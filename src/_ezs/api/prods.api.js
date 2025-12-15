@@ -103,7 +103,9 @@ const ProdsAPI = {
   updateConsumableMaterialsId: body =>
     http.post(`/api/v3/serviceitem?cmd=saveitem`, body),
   updateCareServiceId: data =>
-    http.post(`/api/v3/orderservicenoti?cmd=noticalendar`, data)
+    http.post(`/api/v3/orderservicenoti?cmd=noticalendar`, data),
+  updateKPITypeAll: data =>
+    http.post(`/api/v3/prod24@UpdateOrdeItemKpiType`, data)
 }
 
 export default ProdsAPI

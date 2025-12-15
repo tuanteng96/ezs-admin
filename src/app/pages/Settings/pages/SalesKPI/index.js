@@ -272,7 +272,7 @@ function SalesKPI(props) {
 
   return (
     <>
-      <div className={clsx('w-full  bg-white dark:bg-dark-app min-h-full')}>
+      <div className={clsx('w-full bg-white dark:bg-dark-app min-h-full px-4')}>
         <FormProvider {...methods}>
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -531,7 +531,7 @@ function SalesKPI(props) {
                       <div className="flex flex-col items-center justify-center pt-10">
                         <img
                           className="max-w-sm"
-                          src={toAbsoluteUrl('/assets/svg/sketchy/5.png')}
+                          src={toAbsoluteUrl('/assets/svg/sketchy/4.png')}
                           alt="Chưa có cấu hình"
                         />
                       </div>

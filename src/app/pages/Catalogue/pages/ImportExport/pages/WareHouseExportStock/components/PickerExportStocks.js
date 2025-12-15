@@ -89,6 +89,7 @@ function PickerExportStocks({ children }) {
             setValue(`Items[${i}].status`, 'success')
             setValue(`Items[${i}].Code`, rs?.data?.data?.Code)
           } else {
+            
             setValue(`Items[${i}].isLoading`, false)
             setValue(`Items[${i}].status`, 'error')
           }
@@ -113,51 +114,6 @@ function PickerExportStocks({ children }) {
         onSuccess: () => {}
       }
     )
-
-    // updateMutation.mutate(
-    //   {
-    //     ...values,
-    //     ie: {
-    //       ...values.ie,
-    //       CreateDate: moment(values.ie.CreateDate).format('YYYY-MM-DD HH:mm'),
-    //       stockItems: values.items.map(x => ({
-    //         ...x,
-    //         ProdTitle: x.ProdTitle.text,
-    //         Desc: x?.Other || ''
-    //       }))
-    //     },
-    //     items: values.items.map(x => ({
-    //       ...x,
-    //       ProdTitle: x.ProdTitle.text,
-    //       Desc: x?.Other || ''
-    //     }))
-    //   },
-    //   {
-    //     onSuccess: data => {
-    //       if (data?.data?.data?.ID) {
-    //         Swal.fire({
-    //           icon: 'success',
-    //           title: 'Xuất kho thành công.',
-    //           html: `Xuất kho chuyển đổi cơ sở thành công. ( Mã ${data?.data?.data?.Code} )`,
-    //           confirmButtonText: 'Đóng'
-    //         }).then(() => {
-    //           navigate({
-    //             pathname: state?.prevFrom || '/catalogue/import-export',
-    //             search: search
-    //           })
-    //         })
-    //       } else {
-    //         Swal.fire({
-    //           icon: 'error',
-    //           title: 'Xảy ra lỗi ?',
-    //           html: `<span class="text-danger">Xuất kho chuyển đổi cơ sở không thành công (${
-    //             data?.data?.error || '202'
-    //           }).</span>`
-    //         })
-    //       }
-    //     }
-    //   }
-    // )
   }
 
   const fileInput = useRef(null)

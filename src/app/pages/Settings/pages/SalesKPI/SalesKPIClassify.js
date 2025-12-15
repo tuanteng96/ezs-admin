@@ -14,6 +14,7 @@ import { SelectCategories, SelectTypeGenerate } from 'src/_ezs/partials/select'
 import { Input } from 'src/_ezs/partials/forms'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
 import Swal from 'sweetalert2'
+import PickerUpdateKPI from './components/PickerUpdateKPI'
 
 const EditableCell = ({ rowData }) => {
   const [value, setValue] = useState('')
@@ -200,8 +201,20 @@ function SalesKPIClassify() {
         >
           <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-4 py-4 border-b lg:px-6 border-separator dark:border-dark-separator">
-              <div className="w-10/12 text-xl font-bold truncate lg:text-2xl dark:text-graydark-800">
-                Phân loại nhóm KPI
+              <div className="w-10/12">
+                <div className="text-xl font-bold truncate lg:text-2xl dark:text-graydark-800">
+                  Phân loại nhóm KPI
+                </div>
+                <PickerUpdateKPI>
+                  {({ open }) => (
+                    <div
+                      className="mt-1 cursor-pointer text-danger"
+                      onClick={open}
+                    >
+                      Cập nhật lại dữ liệu đã tạo theo KPI mới
+                    </div>
+                  )}
+                </PickerUpdateKPI>
               </div>
               <div
                 className="flex items-center justify-center w-10 h-10 transition cursor-pointer lg:w-12 lg:h-12 dark:text-graydark-800 hover:text-primary"
