@@ -95,7 +95,7 @@ export const formatString = {
     if (isDemo) return Dev
     return Production
   },
-  formatNumeric: (value) => {
+  formatNumeric: value => {
     if (value == null || value === '') return ''
 
     let num = Number(value)

@@ -88,10 +88,7 @@ function InventoryStocks(props) {
             cellRenderer: ({ rowData }) => {
               let Qty = 0
               if (stock.ID === 778) {
-                Qty = rowData?.Stocks?.reduce(
-                  (total, item) => total + item.Qty,
-                  0
-                )
+                Qty = rowData?.Ton_Kho || 0
               } else {
                 let index = rowData?.Stocks?.findIndex(
                   x => x?.Stock?.ID === stock.ID
