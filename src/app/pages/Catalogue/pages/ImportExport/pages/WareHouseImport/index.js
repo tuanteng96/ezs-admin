@@ -24,7 +24,7 @@ import {
   SelectSupplier
 } from 'src/_ezs/partials/select'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
-import { ConversionTools } from '../../components'
+import { ConversionTools, PickerIEStocks } from '../../components'
 import UploadsAPI from 'src/_ezs/api/uploads.api'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
@@ -1379,6 +1379,21 @@ function WareHouseImport(props) {
                       onChange={e => handleFileChange(e)}
                       ref={fileInput}
                     />
+                    {xuat_nhap_diem?.IsStocks && (
+                      <>
+                        <span className="pl-1.5">Hoặc chọn</span>
+                        <PickerIEStocks Type="N">
+                          {({ open }) => (
+                            <span
+                              className="text-primary pl-1.5 cursor-pointer"
+                              onClick={open}
+                            >
+                              nhập kho từ nhiều cơ sở.
+                            </span>
+                          )}
+                        </PickerIEStocks>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

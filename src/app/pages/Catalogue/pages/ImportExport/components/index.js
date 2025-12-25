@@ -1,3 +1,4 @@
 import ConversionTools from './ConversionTools'
+import PickerIEStocks from './PickerIEStocks'
 
-export { ConversionTools }
+export { ConversionTools, PickerIEStocks }

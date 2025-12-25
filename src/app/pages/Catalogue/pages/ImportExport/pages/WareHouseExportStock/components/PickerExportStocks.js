@@ -6,7 +6,7 @@ import { LayoutGroup, m } from 'framer-motion'
 import moment from 'moment'
 import React, { useRef, useState } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { LoadingComponentFull } from 'src/_ezs/layout/components/loading/LoadingComponentFull'
@@ -18,7 +18,6 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import { formatString } from 'src/_ezs/utils/formatString'
 
 function PickerExportStocks({ children }) {
-  const navigate = useNavigate()
   const { pathname } = useLocation()
   const { id } = useParams()
   const { adminTools_byStock } = useRoles(['adminTools_byStock'])
@@ -41,7 +40,7 @@ function PickerExportStocks({ children }) {
 
   const watchForm = watch()
 
-  const { fields, remove, append, update } = useFieldArray({
+  const { fields } = useFieldArray({
     control,
     name: 'Items'
   })
@@ -89,7 +88,6 @@ function PickerExportStocks({ children }) {
             setValue(`Items[${i}].status`, 'success')
             setValue(`Items[${i}].Code`, rs?.data?.data?.Code)
           } else {
-            
             setValue(`Items[${i}].isLoading`, false)
             setValue(`Items[${i}].status`, 'error')
           }
@@ -149,7 +147,7 @@ function PickerExportStocks({ children }) {
               // }
               return obj
             })
-            .filter(x => x.FromStocks && x.ToStocks)
+            .filter(x => x.FromStocks && x.ToStocks && x.ProdTitle)
         : []
 
       let StocksItems = []
@@ -184,7 +182,8 @@ function PickerExportStocks({ children }) {
               Other: item.Desc || '', //Ghi chú
               Discount: '', //Giá trị chiết khấu
               Source: item.FromStocks?.ID, // Kho
-              Target: item.ToStocks?.ID //Kho xuất qua
+              Target: item.ToStocks?.ID, //Kho xuất qua
+              UserID: auth?.User?.ID
             }
           })
         }
