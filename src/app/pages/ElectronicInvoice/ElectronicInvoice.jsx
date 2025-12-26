@@ -195,13 +195,37 @@ function ElectronicInvoice(props) {
         selecteds = rs?.data?.lst || []
       }
 
-      let newLst = selecteds.filter(
-        x =>
-          x.Items &&
-          x.Items.length > 0 &&
-          (x.CK || x.QT || x.TM) &&
-          !x.Items.some(o => Number(o.VAT) === -3)
-      )
+      let newLst = selecteds
+        .filter(
+          x =>
+            x.Items &&
+            x.Items.length > 0 &&
+            (x.CK || x.QT || x.TM) &&
+            !x.Items.some(o => Number(o.VAT) === -3)
+        )
+        .map(group => ({
+          ...group,
+          Items: group.Items.flatMap(item => {
+            if (item.TTDB > 0) {
+              let TONG = item.Thanh_toanVAT / (1 + item.TTDB / 100)
+              TONG = Math.round((TONG + Number.EPSILON) * 10) / 10
+              let TONG_TTDB = item.Thanh_toanVAT - TONG
+              return [
+                {
+                  ...item,
+                  Thanh_toanVAT: TONG
+                },
+                {
+                  ...item,
+                  ProdTitle: 'Thuế tiêu thụ đặc biệt',
+                  isClone: true,
+                  Thanh_toanVAT: TONG_TTDB
+                }
+              ]
+            }
+            return [item]
+          })
+        }))
 
       let newRs = []
       let newErs = []
