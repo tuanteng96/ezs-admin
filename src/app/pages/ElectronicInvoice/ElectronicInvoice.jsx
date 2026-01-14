@@ -541,9 +541,8 @@ function ElectronicInvoice(props) {
                 include: 'ENV',
                 body: {
                   init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice,
-                  id_attr: '',
-                  id_partner: dataPost?.id_partner,
-                  type: InvoiceConfig?.InvoiceActive?.init_invoice
+                  id_attr: exportInvoice?.data?.result?.id_attr,
+                  id_partner: '',
                 },
                 resultType: 'json'
               })

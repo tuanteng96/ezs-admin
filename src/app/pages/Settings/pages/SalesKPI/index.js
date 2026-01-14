@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
   ChevronDoubleDownIcon,
   ChevronRightIcon,
+  Cog6ToothIcon,
   MagnifyingGlassIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline'
@@ -27,6 +28,7 @@ import KPIDaySettings from './KPIDaySettings'
 import ConfigAPI from 'src/_ezs/api/config'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import PickerSettingsKPI from './components/PickerSettingsKPI'
 
 const getStockName = (Stocks, StockID) => {
   if (!StockID) return ''
@@ -325,8 +327,8 @@ function SalesKPI(props) {
                   )}
                 </div>
               </div>
-              <div className="flex">
-                <div className="flex mr-2">
+              <div className="flex gap-2">
+                <div className="flex">
                   <Popover className="relative">
                     <Popover.Button className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-white border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary">
                       <MagnifyingGlassIcon className="w-6" />
@@ -349,19 +351,30 @@ function SalesKPI(props) {
                     </Popover.Panel>
                   </Popover>
                 </div>
+                <PickerSettingsKPI>
+                  {({ open }) => (
+                    <button
+                      type="button"
+                      className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-gray-100 border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary"
+                      onClick={open}
+                    >
+                      <Cog6ToothIcon className="w-6" />
+                    </button>
+                  )}
+                </PickerSettingsKPI>
                 <Link
                   to="classify"
                   state={{
                     prevFrom: pathname
                   }}
-                  className="flex items-center h-12 px-4 mr-2 font-semibold text-gray-900 transition bg-white border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary"
+                  className="flex items-center h-12 px-4 font-semibold text-gray-900 transition bg-white border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary"
                 >
                   Phân loại KPI
                 </Link>
                 {!KPIDay && (
                   <Button
                     type="button"
-                    className="relative flex items-center h-12 px-4 mr-2 font-medium text-white transition rounded shadow-lg bg-success hover:bg-success focus:outline-none focus:shadow-none disabled:opacity-70"
+                    className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-success hover:bg-success focus:outline-none focus:shadow-none disabled:opacity-70"
                     onClick={() =>
                       insert(0, {
                         UserID: '',

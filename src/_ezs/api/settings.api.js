@@ -19,7 +19,10 @@ const SettingsAPI = {
   addEditPointVoucher: body =>
     http.post(`/api/v4/gift@edit`, JSON.stringify(body)),
   deletePointVoucher: body =>
-    http.post(`/api/v4/gift@delete`, JSON.stringify(body))
+    http.post(`/api/v4/gift@delete`, JSON.stringify(body)),
+  getKPIConfigs: () => http.get('/api/v3/SalaryConfig23?cmd=list'),
+  updateKPIConfigs: body =>
+    http.post('/api/v3/SalaryConfig23?cmd=save', JSON.stringify(body))
 }
 
 export default SettingsAPI

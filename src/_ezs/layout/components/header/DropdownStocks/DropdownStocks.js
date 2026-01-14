@@ -62,7 +62,7 @@ const DropdownStocks = () => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Listbox.Options className="z-[1001] rounded px-0 py-2 border-0 w-full bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow absolute left-0">
+            <Listbox.Options className="z-[1001] rounded px-0 py-2 border-0 w-full bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow absolute left-0 max-h-[300px] overflow-auto">
               {StockRights.map((item, index) => (
                 <Listbox.Option key={index} value={item}>
                   {({ selected }) => (
