@@ -36,7 +36,7 @@ function Reminder(props) {
     StockID: CrStocks?.ID,
     From: new Date(), //'2026-01-01'
     To: new Date(),
-    IsNoti: '',
+    IsEd: '',
     Ps: 20
   })
 
@@ -56,7 +56,7 @@ function Reminder(props) {
     queryFn: async ({ pageParam = 1 }) => {
       const { data } = await MembersAPI.memberReminder({
         ...filters,
-        IsNoti: filters.IsNoti ? Number(filters.IsNoti) : "",
+        IsEd: filters.IsEd ? Number(filters.IsEd) : "",
         From: moment(filters.From).format('YYYY-MM-DD'), //'2026-01-01'
         To: moment(filters.To).format('YYYY-MM-DD'),
         Pi: pageParam
@@ -122,7 +122,7 @@ function Reminder(props) {
         dataKey: 'IsEd',
         cellRenderer: ({ rowData }) => (
           <>
-            {rowData.IsNoti ? (
+            {rowData.IsEd ? (
               <div className="text-success">Đã nhắc</div>
             ) : (
               <div className="text-warning">Chưa nhắc</div>
@@ -209,7 +209,7 @@ function Reminder(props) {
             )}
           />
           <Controller
-            name="IsNoti"
+            name="IsEd"
             control={control}
             render={({ field: { ref, ...field }, fieldState }) => (
               <div className="w-[220px]">
