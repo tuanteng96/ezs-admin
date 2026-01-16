@@ -87,6 +87,7 @@ function ElectronicInvoice(props) {
   ])
 
   const [selected, setSelected] = useState([])
+  const [replacedSelected, setReplacedSelected] = useState([])
 
   const { data, isLoading, isPreviousData, refetch } = useQuery({
     queryKey: ['ListInvoices', filters],
@@ -231,7 +232,8 @@ function ElectronicInvoice(props) {
       let newErs = []
 
       if (InvoiceConfig?.InvoiceActive?.Code === 'HDPAVN') {
-        for (const bill of newLst) {
+        for (let i = 0; i < newLst.length; i++) {
+          const bill = newLst[i]
           const toastId = toast.loading(`Đang xuất hoá đơn #${bill.ID} ...`, {
             icon: (
               <div className="absolute left-4 top-2/4 -translate-y-2/4">
@@ -516,13 +518,24 @@ function ElectronicInvoice(props) {
                 },
                 resultType: 'json'
               })
+
               rsValue.NewInvoiceID =
                 syncInvoice?.data?.result?.data?.lookup_code +
                 ';' +
                 (lookupInvoice?.data?.result?.data?.sohoadon ||
                   syncInvoice?.data?.result?.data?.no) +
                 ';' +
-                syncInvoice?.data?.result?.data?.code_cqt
+                syncInvoice?.data?.result?.data?.code_cqt +
+                ';' +
+                syncInvoice?.data?.result?.data?.id_attr +
+                ';' +
+                getRefID({
+                  ID: bill.ID,
+                  RefIds: RefIds?.data || [],
+                  CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                }) +
+                ';' +
+                'HDPAVN'
             }
           } else {
             if (exportInvoice?.data?.result?.lookup_code) {
@@ -542,7 +555,7 @@ function ElectronicInvoice(props) {
                 body: {
                   init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice,
                   id_attr: exportInvoice?.data?.result?.id_attr,
-                  id_partner: '',
+                  id_partner: ''
                 },
                 resultType: 'json'
               })
@@ -571,7 +584,17 @@ function ElectronicInvoice(props) {
                   (lookupInvoice?.data?.result?.data?.sohoadon ||
                     syncInvoice?.data?.result?.data?.no) +
                   ';' +
-                  syncInvoice?.data?.result?.data?.code_cqt
+                  syncInvoice?.data?.result?.data?.code_cqt +
+                  ';' +
+                  syncInvoice?.data?.result?.data?.id_attr +
+                  ';' +
+                  getRefID({
+                    ID: bill.ID,
+                    RefIds: RefIds?.data || [],
+                    CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                  }) +
+                  ';' +
+                  'HDPAVN'
               }
             }
           }
@@ -614,7 +637,9 @@ function ElectronicInvoice(props) {
             newErs.push(rsValue)
           }
 
-          await new Promise(r => setTimeout(r, 2000))
+          if (i < newLst.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 2000))
+          }
         }
       } else if (InvoiceConfig?.InvoiceActive?.Code === 'HDMISA') {
         newLst = chunk(newLst, 30)
@@ -828,6 +853,7 @@ function ElectronicInvoice(props) {
             body: dataPost,
             resultType: 'json'
           })
+
           if (exportInvoice?.data?.result?.publishInvoiceResult) {
             let newPublishInvoiceResult = JSON.parse(
               exportInvoice?.data?.result?.publishInvoiceResult
@@ -844,7 +870,15 @@ function ElectronicInvoice(props) {
                   ID: Number(x.RefID.split('-')[0]),
                   InvoiceID: x.RefID,
                   NewInvoiceID:
-                    x.TransactionID + ';' + x.InvNo + ';' + x.InvCode
+                    x.TransactionID +
+                    ';' +
+                    x.InvNo +
+                    ';' +
+                    x.InvCode +
+                    ';' +
+                    x.RefID +
+                    ';' +
+                    'HDMISA'
                 }))
             }
 
@@ -1099,6 +1133,8 @@ function ElectronicInvoice(props) {
               ';' +
               rsMessage[0].keySearch +
               ';' +
+              KeyBill +
+              ';' +
               'HDFAST'
 
             let updatePost = {
@@ -1212,9 +1248,6 @@ function ElectronicInvoice(props) {
               if (x.VAT === -2) {
                 VAT = 'KKKNT'
               }
-              // if (![-1, -2, 0, 5, 8, 10].includes(Number(x.VAT))) {
-              //   VAT = 'KHAC'
-              // }
 
               return {
                 STT: i + 1,
@@ -1253,86 +1286,6 @@ function ElectronicInvoice(props) {
 
             // Chuyển thành mảng
             let TaxRateInfo = Object.values(grouped)
-
-            // let TaxRateInfo = [
-            //   {
-            //     TSuat: '10',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '10%'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '10%'),
-            //       'TThue'
-            //     )
-            //   },
-            //   {
-            //     TSuat: '8',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '8%'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '8%'),
-            //       'TThue'
-            //     )
-            //   },
-            //   {
-            //     TSuat: '5',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '5%'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '5%'),
-            //       'TThue'
-            //     )
-            //   },
-            //   {
-            //     TSuat: '0',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '0%'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === '0%'),
-            //       'TThue'
-            //     )
-            //   },
-            //   {
-            //     TSuat: 'KCT',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === 'KCT'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === 'KCT'),
-            //       'TThue'
-            //     )
-            //   },
-            //   {
-            //     TSuat: 'KKKNT',
-            //     ThTien: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === 'KKKNT'),
-            //       'ThTien'
-            //     ),
-            //     TThue: formatArray.sumTotalKey(
-            //       newItems.filter(x => x.VATRateName === 'KKKNT'),
-            //       'TThue'
-            //     )
-            //   },
-            //   // {
-            //   //   TSuat: 'KHAC',
-            //   //   ThTien: formatArray.sumTotalKey(
-            //   //     newItems.filter(x => x.VATRateName.includes('KHAC')),
-            //   //     'ThTien'
-            //   //   ),
-            //   //   TThue: formatArray.sumTotalKey(
-            //   //     newItems.filter(x => x.VATRateName.includes('KHAC')),
-            //   //     'TThue'
-            //   //   )
-            //   // }
-            // ].filter(x => x.ThTien)
 
             let obj = {
               Fkey: getRefID({
@@ -1590,6 +1543,487 @@ function ElectronicInvoice(props) {
     }
   })
 
+  const replaceInvoiceMutation = useMutation({
+    mutationFn: async body => {
+      let selecteds = replacedSelected
+
+      let newLst = selecteds
+        .filter(
+          x =>
+            x.Items &&
+            x.Items.length > 0 &&
+            (x.CK || x.QT || x.TM) &&
+            !x.Items.some(o => Number(o.VAT) === -3)
+        )
+        .map(group => ({
+          ...group,
+          Items: group.Items.flatMap(item => {
+            if (item.TTDB > 0) {
+              let TONG = item.Thanh_toanVAT / (1 + item.TTDB / 100)
+              TONG = Math.round((TONG + Number.EPSILON) * 10) / 10
+              let TONG_TTDB = item.Thanh_toanVAT - TONG
+              return [
+                {
+                  ...item,
+                  Thanh_toanVAT: TONG
+                },
+                {
+                  ...item,
+                  ProdTitle: 'Thuế tiêu thụ đặc biệt',
+                  isClone: true,
+                  Thanh_toanVAT: TONG_TTDB
+                }
+              ]
+            }
+            return [item]
+          })
+        }))
+
+      let newRs = []
+      let newErs = []
+
+      if (InvoiceConfig?.InvoiceActive?.Code === 'HDPAVN') {
+        for (let i = 0; i < newLst.length; i++) {
+          let bill = newLst[i]
+          const toastId = toast.loading(
+            `Đang replace hoá đơn #${bill.ID} ...`,
+            {
+              icon: (
+                <div className="absolute left-4 top-2/4 -translate-y-2/4">
+                  <svg
+                    aria-hidden="true"
+                    className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+                    viewBox="0 0 100 101"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                      fill="currentColor"
+                    />
+                    <path
+                      d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                      fill="currentFill"
+                    />
+                  </svg>
+                </div>
+              )
+            }
+          )
+
+          let RefIds = await invoiceRefIDMutation.mutateAsync({
+            lst: [
+              {
+                OrderID: bill.ID,
+                Date: moment(bill.CDate).format('YYYY-MM-DD')
+              }
+            ],
+            invoiceNumberID: true
+          })
+
+          let id_attr = '4D4992B152C24443A146AFD4DBC3C16D' || null
+
+          // if (bill.InvoiceID && bill.InvoiceID.split(';').length >= 3) {
+          //   id_attr = bill.InvoiceID.split(';')[3]
+          // }
+
+          let newItems = []
+          let dataPost = null
+          if (InvoiceConfig?.InvoiceActive?.init_invoice === 'HDBHMTT') {
+            newItems = bill.Items.map((x, i) => {
+              return {
+                feature: 1,
+                code: x.ProdCode,
+                name: getProdTitle(x.ProdTitle),
+                unit: x.StockUnit || '',
+                quantity: x.Qty,
+                price: x.Thanh_toanVAT / x.Qty,
+                detailTotal: x.Thanh_toanVAT,
+                detailDiscount: '',
+                detailDiscountAmount: '',
+                detailAmount: x.Thanh_toanVAT
+              }
+            })
+
+            dataPost = {
+              init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice || 'Lỗi',
+              action: 'replace',
+              id_attr: '',
+              reference_id: id_attr,
+              id_partner: getRefID({
+                ID: bill.ID,
+                RefIds: RefIds?.data || [],
+                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+              }),
+              invoice_type: '',
+              name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
+              serial: InvoiceConfig?.InvoiceActive?.InvSeries,
+              date_export: moment().format('YYYY-MM-DD'),
+              customer: {
+                cus_name: '',
+                cus_buyer:
+                  GlobalConfig?.Admin?.hddt?.SenderName || bill.SenderName,
+                cus_tax_code: '',
+                cus_address: bill?.SenderAddress || '',
+                cus_phone:
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                    ? ''
+                    : bill.SenderPhone,
+                cus_email: '',
+                cus_email_cc: '',
+                cus_citizen_identity: '',
+                cus_bank_no: '',
+                cus_bank_name: '',
+                cus_budget_code: '',
+                cus_passport: ''
+              },
+              payment_type: '3', // Tiền mặt / chuyển khoản
+              discount: 0,
+              discount_amount: 0,
+              detail: newItems.map(x => ({
+                ...x,
+                price: formatString.formatVND(x.price, ','),
+                detailTotal: formatString.formatVND(x.detailTotal, ','),
+                detailAmount: formatString.formatVND(x.detailAmount, ',')
+              })),
+              total: formatString.formatVND(
+                formatArray.sumTotalKey(newItems, 'detailTotal'),
+                ','
+              ),
+              amount: formatString.formatVND(
+                formatArray.sumTotalKey(newItems, 'detailAmount'),
+                ','
+              ),
+              amount_in_words: window.to_vietnamese(
+                formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
+              ),
+              returnXml: 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              currency: 'VND'
+            }
+          } else {
+            newItems = bill.Items.map((x, i) => {
+              let PriceVAT =
+                x.VAT > 0
+                  ? Math.round(x.Thanh_toanVAT / ((100 + x.VAT) / 100))
+                  : x.Thanh_toanVAT
+
+              let PriceTotalVAT = x.Thanh_toanVAT - PriceVAT
+
+              let detailVatRate = -3
+              if ([-1, -2, 0, 5, 8, 10].includes(x.VAT)) {
+                detailVatRate = x.VAT
+              }
+              return {
+                feature: 1,
+                code: x.ProdCode,
+                name: getProdTitle(x.ProdTitle),
+                unit: x.StockUnit || '',
+                quantity: x.Qty,
+                price: PriceVAT / x.Qty,
+                detailTotal: PriceVAT,
+                detailVatRate: detailVatRate,
+                detailVatRateOther: detailVatRate === -3 ? x.VAT : '',
+                detailVatAmount: PriceTotalVAT,
+                detailDiscount: '',
+                detailDiscountAmount: '',
+                detailAmount: x.Thanh_toanVAT
+              }
+            })
+
+            dataPost = {
+              init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice || 'Lỗi',
+              action: 'replace',
+              id_attr: '',
+              reference_id: id_attr,
+              id_partner: getRefID({
+                ID: bill.ID,
+                RefIds: RefIds?.data || [],
+                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+              }),
+              invoice_type: '',
+              name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
+              serial: InvoiceConfig?.InvoiceActive?.InvSeries,
+              date_export: moment().format('YYYY-MM-DD'),
+              customer: {
+                cus_name: '',
+                cus_buyer:
+                  GlobalConfig?.Admin?.hddt?.SenderName || bill.SenderName,
+                cus_tax_code: '',
+                cus_address: bill?.SenderAddress || '',
+                cus_phone:
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                    ? ''
+                    : bill.SenderPhone,
+                cus_email: '',
+                cus_email_cc: '',
+                cus_citizen_identity: '',
+                cus_bank_no: '',
+                cus_bank_name: '',
+                cus_budget_code: '',
+                cus_passport: ''
+              },
+              payment_type: '3', // Tiền mặt / chuyển khoản
+              discount: 0,
+              discount_amount: 0,
+              detail: newItems.map(x => ({
+                ...x,
+                price: formatString.formatVND(x.price, ','),
+                detailTotal: formatString.formatVND(x.detailTotal, ','),
+                detailVatAmount: formatString.formatVND(x.detailVatAmount, ','),
+                detailAmount: formatString.formatVND(x.detailAmount, ',')
+              })),
+              total: formatString.formatVND(
+                formatArray.sumTotalKey(newItems, 'detailTotal'),
+                ','
+              ),
+              vat_amount: formatString.formatVND(
+                formatArray.sumTotalKey(newItems, 'detailVatAmount'),
+                ','
+              ),
+              amount: formatString.formatVND(
+                formatArray.sumTotalKey(newItems, 'detailAmount'),
+                ','
+              ),
+              amount_in_words: window.to_vietnamese(
+                formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
+              ),
+              returnXml: 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              currency: 'VND'
+            }
+          }
+
+          // Thông tin công ty
+          if (
+            bill?.InvoiceInfo &&
+            bill?.InvoiceInfo?.CompanyName &&
+            bill?.InvoiceInfo?.CompanyTaxCode
+          ) {
+            dataPost.customer.cus_name = bill?.InvoiceInfo?.CompanyName
+            dataPost.customer.cus_tax_code = bill?.InvoiceInfo?.CompanyTaxCode
+            dataPost.customer.cus_email = bill?.InvoiceInfo?.CompanyEmail
+            dataPost.customer.cus_address = bill?.InvoiceInfo?.CompanyAddress
+          }
+
+          let rsValue = {
+            ID: bill.ID,
+            InvoiceID: dataPost?.id_partner,
+            NewInvoiceID: '' //x.TransactionID + ';' + x.InvNo + ';' + x.InvCode
+          }
+
+          let urlPath = '/api/invoice/create-cash-register'
+          if (InvoiceConfig?.InvoiceActive?.init_invoice === 'HDBHMTT') {
+            urlPath = '/api/invoice/create-bill-of-sale-cash-register'
+          }
+
+          let exportInvoice = await invoiceMutationPA.mutateAsync({
+            url:
+              formatString.getValueENV(
+                InvoiceConfig?.InvoiceActive?.TestUrl,
+                InvoiceConfig?.InvoiceActive?.BaseUrl,
+                InvoiceConfig?.InvoiceActive?.isDemo
+              ) + urlPath,
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            param: {},
+            method: 'POST',
+            include: 'ENV',
+            body: dataPost,
+            resultType: 'json'
+          })
+
+          if (exportInvoice?.data?.result?.status === 422) {
+          } else if (
+            exportInvoice?.data?.result?.status === 400 &&
+            exportInvoice?.data?.result?.message === 'Trùng hóa đơn'
+          ) {
+            let syncInvoice = await invoiceMutationPA.mutateAsync({
+              url:
+                formatString.getValueENV(
+                  InvoiceConfig?.InvoiceActive?.TestUrl,
+                  InvoiceConfig?.InvoiceActive?.BaseUrl,
+                  InvoiceConfig?.InvoiceActive?.isDemo
+                ) + '/api/invoice/sync-data-cash-register',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              param: {},
+              method: 'POST',
+              include: 'ENV',
+              body: {
+                id_attr: '',
+                id_partner: dataPost?.id_partner,
+                type: InvoiceConfig?.InvoiceActive?.init_invoice
+              },
+              resultType: 'json'
+            })
+            if (syncInvoice?.data?.result?.data?.lookup_code) {
+              let lookupInvoice = await invoiceMutationPA.mutateAsync({
+                url:
+                  formatString.getValueENV(
+                    InvoiceConfig?.InvoiceActive?.TestUrl,
+                    InvoiceConfig?.InvoiceActive?.BaseUrl,
+                    InvoiceConfig?.InvoiceActive?.isDemo
+                  ) + '/api/invoice/lookup',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                param: {},
+                method: 'POST',
+                include: 'ENV',
+                body: {
+                  matracuu: syncInvoice?.data?.result?.data?.lookup_code
+                },
+                resultType: 'json'
+              })
+              rsValue.NewInvoiceID =
+                syncInvoice?.data?.result?.data?.lookup_code +
+                ';' +
+                (lookupInvoice?.data?.result?.data?.sohoadon ||
+                  syncInvoice?.data?.result?.data?.no) +
+                ';' +
+                syncInvoice?.data?.result?.data?.code_cqt +
+                ';' +
+                syncInvoice?.data?.result?.data?.id_attr +
+                ';' +
+                getRefID({
+                  ID: bill.ID,
+                  RefIds: RefIds?.data || [],
+                  CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                }) +
+                ';' +
+                'HDPAVN'
+            }
+          } else {
+            if (exportInvoice?.data?.result?.lookup_code) {
+              let syncInvoice = await invoiceMutationPA.mutateAsync({
+                url:
+                  formatString.getValueENV(
+                    InvoiceConfig?.InvoiceActive?.TestUrl,
+                    InvoiceConfig?.InvoiceActive?.BaseUrl,
+                    InvoiceConfig?.InvoiceActive?.isDemo
+                  ) + '/api/invoice/sync-data-cash-register',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                param: {},
+                method: 'POST',
+                include: 'ENV',
+                body: {
+                  init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice,
+                  id_attr: exportInvoice?.data?.result?.id_attr,
+                  id_partner: ''
+                },
+                resultType: 'json'
+              })
+              if (syncInvoice?.data?.result?.data?.lookup_code) {
+                let lookupInvoice = await invoiceMutationPA.mutateAsync({
+                  url:
+                    formatString.getValueENV(
+                      InvoiceConfig?.InvoiceActive?.TestUrl,
+                      InvoiceConfig?.InvoiceActive?.BaseUrl,
+                      InvoiceConfig?.InvoiceActive?.isDemo
+                    ) + '/api/invoice/lookup',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  },
+                  param: {},
+                  method: 'POST',
+                  include: 'ENV',
+                  body: {
+                    matracuu: syncInvoice?.data?.result?.data?.lookup_code
+                  },
+                  resultType: 'json'
+                })
+                rsValue.NewInvoiceID =
+                  syncInvoice?.data?.result?.data?.lookup_code +
+                  ';' +
+                  (lookupInvoice?.data?.result?.data?.sohoadon ||
+                    syncInvoice?.data?.result?.data?.no) +
+                  ';' +
+                  syncInvoice?.data?.result?.data?.code_cqt +
+                  ';' +
+                  syncInvoice?.data?.result?.data?.id_attr +
+                  ';' +
+                  getRefID({
+                    ID: bill.ID,
+                    RefIds: RefIds?.data || [],
+                    CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                  }) +
+                  ';' +
+                  'HDPAVN'
+              }
+            }
+          }
+
+          if (exportInvoice?.data?.result?.lookup_code) {
+            if (rsValue?.NewInvoiceID && rsValue?.ID && rsValue?.InvoiceID) {
+              let updatePost = {
+                arr: [rsValue]
+              }
+
+              const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+
+              if (rsSuccess?.data?.n) {
+                toast.update(toastId, {
+                  render: `Hoá đơn #${bill.ID} replace thành công 🎉`,
+                  type: 'success',
+                  isLoading: false,
+                  autoClose: 2000,
+                  icon: false
+                })
+              } else {
+                toast.update(toastId, {
+                  render: `Hoá đơn #${bill.ID} replace thành công nhưng chưa được cập nhật. Thực hiện cập nhật lại hoá đơn này`,
+                  type: 'warning',
+                  isLoading: false,
+                  autoClose: 2000,
+                  icon: false
+                })
+              }
+
+              newRs.push(rsValue)
+            } else {
+              toast.update(toastId, {
+                render: `Hoá đơn #${bill.ID} replace không thành công. (Error: ${exportInvoice?.data?.result?.message})`,
+                type: 'error',
+                isLoading: false,
+                autoClose: 2000,
+                icon: false
+              })
+
+              newErs.push(rsValue)
+            }
+          } else {
+            toast.update(toastId, {
+              render: `Hoá đơn #${bill.ID} replace không thành công. (Error: ${exportInvoice?.data?.result?.message})`,
+              type: 'error',
+              isLoading: false,
+              autoClose: 2000,
+              icon: false
+            })
+
+            newErs.push(rsValue)
+          }
+
+          if (i < newLst.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 2000))
+          }
+        }
+      }
+
+      await refetch()
+      return {
+        data: newRs,
+        Updated: newRs,
+        Errors: newErs,
+        TotalUpdate: newRs.length
+      }
+    }
+  })
+
   const onPreviewInvoice = InvoiceID => {
     if (!InvoiceConfig?.InvoiceActive) {
       toast.error('Vui lòng cài đặt đơn vị xuất hóa đơn điện tử.')
@@ -1799,12 +2233,6 @@ function ElectronicInvoice(props) {
   }
 
   const rowRenderer = ({ rowData, rowIndex, cells, columns, isScrolling }) => {
-    // if (isScrolling)
-    //   return (
-    //     <div className="pl-15px d-flex align-items">
-    //       <div className="spinner spinner-primary w-40px"></div> Đang tải ...
-    //     </div>
-    //   )
     const indexList = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
     if (rowData.rowSpanIndex > 0) {
@@ -1999,6 +2427,41 @@ function ElectronicInvoice(props) {
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
       },
       {
+        key: 'ReplaceInvoice',
+        title: 'Replace',
+        dataKey: 'ReplaceInvoice',
+        width: 180,
+        headerClassName: 'justify-center',
+        cellRenderer: ({ rowData }) => (
+          <>
+            {rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID && (
+              <div className="flex justify-center w-full">
+                <Checkbox
+                  onChange={e => {
+                    let index = replacedSelected.findIndex(
+                      x => x.ID === rowData.ID
+                    )
+
+                    if (index > -1) {
+                      setReplacedSelected(prevState =>
+                        prevState.filter(x => x.ID !== rowData.ID)
+                      )
+                    } else {
+                      setReplacedSelected(prevState => [...prevState, rowData])
+                    }
+                  }}
+                  className="!w-auto"
+                  checked={replacedSelected.some(x => x.ID === rowData.ID)}
+                />
+              </div>
+            )}
+          </>
+        ),
+        sortable: false,
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        hidden: true
+      },
+      {
         key: 'InvNo',
         title: 'InvNo',
         dataKey: 'InvNo',
@@ -2079,7 +2542,7 @@ function ElectronicInvoice(props) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selected, InvoiceConfig?.InvoiceActive]
+    [selected, replacedSelected, InvoiceConfig?.InvoiceActive]
   )
 
   const onElectronicInvoices = async () => {
@@ -2089,6 +2552,20 @@ function ElectronicInvoice(props) {
         onSuccess: rs => {
           setSelected([])
           toast.success(`Xuất thành công ${rs?.TotalUpdate} hoá đơn điện tử.`)
+        }
+      }
+    )
+  }
+
+  const onReplaceInvoices = async () => {
+    replaceInvoiceMutation.mutate(
+      {},
+      {
+        onSuccess: rs => {
+          setReplacedSelected([])
+          toast.success(
+            `Replace thành công ${rs?.TotalUpdate} hoá đơn điện tử.`
+          )
         }
       }
     )
@@ -2283,6 +2760,19 @@ function ElectronicInvoice(props) {
               selected={filters.From ? new Date(filters.From) : null}
               dateFormat="dd/MM/yyyy"
             />
+            {replacedSelected && replacedSelected.length > 0 && (
+              <Button
+                type="button"
+                className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                onClick={async () => {
+                  onReplaceInvoices()
+                }}
+                loading={replaceInvoiceMutation.isLoading}
+                disabled={replaceInvoiceMutation.isLoading}
+              >
+                <span>Replace {replacedSelected.length} hoá đơn</span>
+              </Button>
+            )}
             {InvoiceConfig?.InvoiceActive && (
               <Button
                 type="button"

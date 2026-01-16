@@ -9,6 +9,7 @@ const ShiftWork = lazy(() => import('./pages/ShiftWork'))
 const ShiftWorkPreview = lazy(() => import('./pages/ShiftWorkPreview'))
 const ExtraSalary = lazy(() => import('./pages/ExtraSalary'))
 const SalesKPI = lazy(() => import('./pages/SalesKPI'))
+const TourKPIConfig = lazy(() => import('./pages/TourKPIConfig'))
 const PointVoucher = lazy(() => import('./pages/PointVoucher'))
 const SalesKPIClassify = lazy(() => import('./pages/SalesKPI/SalesKPIClassify'))
 const BusinessEstablishment = lazy(() =>
@@ -16,7 +17,11 @@ const BusinessEstablishment = lazy(() =>
 )
 
 function SettingsPage(props) {
-  const { kpi_doanhso, kho } = useRoles(['kpi_doanhso', 'kho'])
+  const { kpi_doanhso, kho, kpi_luongtour } = useRoles([
+    'kpi_doanhso',
+    'kho',
+    'kpi_luongtour'
+  ])
   return (
     <Routes>
       <Route
@@ -79,6 +84,17 @@ function SettingsPage(props) {
           />
         </Route>
       </Route>
+      <Route element={<RoleAccess roles={kpi_luongtour.hasRight} />}>
+        <Route
+          path="tour-kpi-config"
+          element={
+            <SuspensedView>
+              <TourKPIConfig />
+            </SuspensedView>
+          }
+        ></Route>
+      </Route>
+
       <Route element={<RoleAccess roles={kho.hasRight} />}>
         <Route
           path="business-establishment"

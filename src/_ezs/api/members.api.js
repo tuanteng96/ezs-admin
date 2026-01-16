@@ -75,7 +75,9 @@ const MembersAPI = {
   memberAddFast: body =>
     http.post(`/api/v3/member23?cmd=add`, JSON.stringify(body)),
   memberListCare: ({ MemberID }) =>
-    http.get(`api/v3/membercare?cmd=get&mid=${MemberID}`)
+    http.get(`api/v3/membercare?cmd=get&mid=${MemberID}`),
+  memberReminder: body =>
+    http.post('/api/v3/membernoti?cmd=list', JSON.stringify(body))
 }
 
 export default MembersAPI
