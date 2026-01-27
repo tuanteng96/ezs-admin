@@ -77,7 +77,11 @@ const MembersAPI = {
   memberListCare: ({ MemberID }) =>
     http.get(`api/v3/membercare?cmd=get&mid=${MemberID}`),
   memberReminder: body =>
-    http.post('/api/v3/membernoti?cmd=list', JSON.stringify(body))
+    http.post('/api/v3/membernoti?cmd=list', JSON.stringify(body)),
+  getClientGroup: (Key = '') =>
+    http.get(`/api/gl/select2?cmd=group_member&q=${Key}&_type=query`),
+  getCampaignsList: (Key = '') =>
+    http.get(`/api/gl/select2?cmd=vouchercampaign&q=${Key}&_type=query`)
 }
 
 export default MembersAPI

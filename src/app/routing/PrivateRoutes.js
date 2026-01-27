@@ -20,6 +20,7 @@ const ProdsPage = lazy(() => import('../pages/Prods'))
 const NotificationsPage = lazy(() => import('../pages/Notifications'))
 const SettingsPage = lazy(() => import('../pages/Settings'))
 const ElectronicInvoicePage = lazy(() => import('../pages/ElectronicInvoice'))
+const PromotionsPage = lazy(() => import('../pages/Promotions'))
 const SearchPage = lazy(() => import('../pages/Search'))
 const UnauthorizedPage = lazy(() => import('../pages/Unauthorized'))
 
@@ -116,7 +117,7 @@ function PrivateRoutes(props) {
         <Route path="banners/*" element={<BannersPage />} />
         <Route path="posts/*" element={<PostsPage />} />
         <Route path="catalogue/*" element={<CataloguePage />} />
-
+        <Route path="promotions/*" element={<PromotionsPage />} />
         <Route
           element={
             <RoleAccess roles={ReadCate?.hasRight || ReadApp_type?.hasRight} />

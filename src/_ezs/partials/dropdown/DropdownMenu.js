@@ -20,9 +20,16 @@ const DropdownMenu = ({
   children,
   trigger,
   zIndex = 1009,
-  className = 'fixed rounded px-0 py-2 border-0 min-w-[180px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow'
+  className = 'fixed rounded px-0 py-2 border-0 min-w-[180px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow',
+  open,
+  onOpenChange
 }) => {
-  const [isOpen, setIsOpen] = useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const isControlled = typeof open === 'boolean'
+  const isOpen = isControlled ? open : uncontrolledOpen
+  const setIsOpen = isControlled
+    ? next => onOpenChange && onOpenChange(next)
+    : setUncontrolledOpen
   const arrowRef = useRef(null)
   const { pathname } = useLocation()
   const { x, y, refs, context, floatingStyles } = useFloating({
@@ -51,6 +58,7 @@ const DropdownMenu = ({
 
   useEffect(() => {
     setIsOpen(false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
   const headingId = useId()

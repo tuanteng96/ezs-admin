@@ -56,7 +56,7 @@ function Reminder(props) {
     queryFn: async ({ pageParam = 1 }) => {
       const { data } = await MembersAPI.memberReminder({
         ...filters,
-        IsEd: filters.IsEd ? Number(filters.IsEd) : "",
+        IsEd: filters.IsEd ? Number(filters.IsEd) : '',
         From: moment(filters.From).format('YYYY-MM-DD'), //'2026-01-01'
         To: moment(filters.To).format('YYYY-MM-DD'),
         Pi: pageParam
@@ -140,7 +140,7 @@ function Reminder(props) {
   const onSubmit = data => {
     setFilters({
       ...data,
-      timeSnap: new Date().getTime()
+      timeStamp: new Date().getTime()
     })
   }
 

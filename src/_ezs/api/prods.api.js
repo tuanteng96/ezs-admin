@@ -105,7 +105,9 @@ const ProdsAPI = {
   updateCareServiceId: data =>
     http.post(`/api/v3/orderservicenoti?cmd=noticalendar`, data),
   updateKPITypeAll: data =>
-    http.post(`/api/v3/prod24@UpdateOrdeItemKpiType`, data)
+    http.post(`/api/v3/prod24@UpdateOrdeItemKpiType`, data),
+  getSelectQuery: body =>
+    http.post(`/api/gl/select2?${formatObject.toQueryString(body)}`)
 }
 
 export default ProdsAPI
