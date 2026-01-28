@@ -1075,9 +1075,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                               </div>
                             </div>
                           )} */}
-                          {rowData?.ID && rowData?.Campaign?.MemberIDs ? (
-                            <></>
-                          ) : (
+                          {!rowData?.Copy && !rowData?.MemberID ? (
                             <div className="flex gap-4">
                               <div className="w-[170px]">
                                 Khách hàng áp dụng
@@ -1230,6 +1228,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                 )}
                               </div>
                             </div>
+                          ) : (
+                            <></>
                           )}
 
                           <div className="flex gap-4">

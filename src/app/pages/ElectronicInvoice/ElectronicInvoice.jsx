@@ -19,6 +19,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 import { PickerSettings } from './components'
 import Tooltip from 'rc-tooltip'
 import SparkMD5 from 'spark-md5'
+import Swal from 'sweetalert2'
 
 window.toastId = null
 
@@ -2546,15 +2547,38 @@ function ElectronicInvoice(props) {
   )
 
   const onElectronicInvoices = async () => {
-    updateInvoiceMutation.mutate(
-      {},
-      {
-        onSuccess: rs => {
-          setSelected([])
-          toast.success(`Xuất thành công ${rs?.TotalUpdate} hoá đơn điện tử.`)
-        }
+    let html = `Bạn có chắc chắn muốn thực hiện xuất hoá đơn tất cả đơn hàng không ? Hành động này không thể được hoàn tác.`
+
+    if (selected && selected.length > 0) {
+      html = `Bạn đang muốn xuất ${
+        selected.length
+      } hoá đơn cho các đơn hàng (${selected.map(x => x.ID).join(', ')})`
+    }
+    Swal.fire({
+      customClass: {
+        confirmButton: '!bg-primary'
+      },
+      title: 'Xuất hoá đơn ?',
+      html: html,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xuất hoá đơn',
+      cancelButtonText: 'Đóng',
+      reverseButtons: true,
+      showLoaderOnConfirm: true,
+      preConfirm: async () => {
+        const data = await updateInvoiceMutation.mutateAsync({})
+        return data
+      },
+      allowOutsideClick: () => !Swal.isLoading()
+    }).then(result => {
+      if (result.isConfirmed) {
+        setSelected([])
+        toast.success(
+          `Xuất thành công ${result?.value?.TotalUpdate} hoá đơn điện tử.`
+        )
       }
-    )
+    })
   }
 
   const onReplaceInvoices = async () => {
@@ -2806,7 +2830,6 @@ function ElectronicInvoice(props) {
             )}
           </div>
         </div>
-
         <ReactBaseTable
           pagination
           wrapClassName="grow"

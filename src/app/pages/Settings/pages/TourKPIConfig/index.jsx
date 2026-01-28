@@ -543,7 +543,7 @@ function TourKPIConfig(props) {
                                   ) : (
                                     <>
                                       <span className="pr-1">(*)</span>
-                                      Nhập dương nếu mỗi ca được cộng thêm.
+                                      Nhập âm nếu mỗi ca được cộng thêm.
                                     </>
                                   )}
                                 </div>

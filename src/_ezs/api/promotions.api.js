@@ -15,7 +15,9 @@ const PromotionsAPI = {
   setGroupVouchers: ({ GroupID, VoucherID }) =>
     http.get(
       `/api/v3/voucher?cmd=GroupMember&GroupID=${GroupID}&VoucherID=${VoucherID}`
-    )
+    ),
+  downloadVouchers: body =>
+    http.get(`/api/v3/voucherExcel?${formatObject.toQueryString(body)}`)
 }
 
 export default PromotionsAPI

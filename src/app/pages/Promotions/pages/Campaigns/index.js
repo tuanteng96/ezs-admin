@@ -420,7 +420,7 @@ function Campaigns(props) {
               Quản lý thêm mới, chỉnh sửa & xoá khuyến mại
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <PickerFilter
               initialValues={filters}
               onChange={val =>

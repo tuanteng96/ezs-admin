@@ -2,6 +2,11 @@ export const storeLocalStorage = (data, key) => {
   if (!window.localStorage || !window.JSON || !key) {
     return null
   }
+  if (!data) {
+    localStorage.removeItem(key)
+    return null
+  }
+
   localStorage.setItem(key, JSON.stringify(data))
 }
 

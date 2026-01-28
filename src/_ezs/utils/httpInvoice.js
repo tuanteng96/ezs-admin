@@ -2,10 +2,18 @@ import axios from 'axios'
 import { toast } from 'react-toastify'
 import { getLocalStorage, storeLocalStorage } from './localStorage'
 
+let invoiceTokenCache = getLocalStorage('v1tk_invoice') || ''
+
+export const setInvoiceToken = token => {
+  invoiceTokenCache = token || ''
+  storeLocalStorage(invoiceTokenCache, 'v1tk_invoice')
+}
+
+const getInvoiceToken = () => invoiceTokenCache
+
 class HttpInvoice {
   constructor() {
     this.accessToken = window?.top?.token || getLocalStorage('access_token')
-    this.accessTokenInvoice = getLocalStorage('v1tk_invoice') || ''
     this.reloadCount = 1
 
     this.instance = axios.create({
@@ -24,10 +32,12 @@ class HttpInvoice {
         if (this.accessToken) {
           config.headers.Authorization = 'Bearer ' + this.accessToken
         }
-        if (this.accessTokenInvoice) {
+
+        const invoiceToken = getInvoiceToken()
+
+        if (invoiceToken) {
           let newData = config.data ? JSON.parse(config.data) : {}
-          newData['headers']['Authorization'] =
-            'Bearer ' + this.accessTokenInvoice
+          newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
           config.data = newData
         }
         return config
@@ -78,11 +88,14 @@ class HttpInvoice {
               }
             }
           )
-          newData['headers']['Authorization'] =
-            'Bearer ' + rs?.data?.result?.data
 
-          this.accessTokenInvoice = rs?.data?.result?.data
-          storeLocalStorage(rs?.data?.result?.data, 'v1tk_invoice')
+          const newInvoiceToken = rs?.data?.result?.data || ''
+          if (newInvoiceToken) {
+            // update cache + localStorage
+            setInvoiceToken(newInvoiceToken)
+
+            newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
+          }
 
           let response = await this.instance({
             ...originalRequest,

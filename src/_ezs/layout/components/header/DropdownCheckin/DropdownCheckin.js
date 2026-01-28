@@ -57,7 +57,7 @@ const DropdownCheckin = props => {
 
   return (
     <>
-      {pos_mng.hasRight && auth?.Present?.CHECKIN[CrStocks?.ID] > 0 && (
+      {pos_mng.hasRight && auth?.Present?.CHECKIN?.[CrStocks?.ID] > 0 && (
         <button
           type="button"
           className="relative flex items-center px-4 text-sm font-medium text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv h-11 focus:outline-none focus:shadow-none text"

@@ -438,25 +438,32 @@ function Vouchers(props) {
     mutationFn: body => PromotionsAPI.setGroupVouchers(body)
   })
 
+  const downloadMutation = useMutation({
+    mutationFn: body => PromotionsAPI.downloadVouchers(body)
+  })
+
   const onDelete = item => {
     Swal.fire({
       title: 'Xác nhận xóa?',
       html: `
-    Bạn chắc chắn muốn xóa mã 
-    <b class="text-danger">${item.Title}</b>
-    và chương trình 
-    <b class="text-danger">${item.Campaign?.Title}</b>?
-  `,
+  Bạn chắc chắn muốn xóa mã 
+  <b class="text-danger">${item.Title}</b>
+  ${
+    item?.Campaign?.Title
+      ? `và chiến dịch <b class="text-danger">${item.Campaign.Title}</b>`
+      : ''
+  }?
+`,
       icon: 'warning',
 
       showCancelButton: true,
       showDenyButton: true,
+      showConfirmButton: item?.Campaign?.Title,
 
       confirmButtonText: 'Xóa mã & chiến dịch',
-      denyButtonText: 'Chỉ xóa mã',
+      denyButtonText: 'Xoá mã',
       cancelButtonText: 'Đóng',
 
-      reverseButtons: true,
       showLoaderOnConfirm: true,
       showLoaderOnDeny: true,
 
@@ -544,6 +551,36 @@ function Vouchers(props) {
     })
   }
 
+  const downloadExcel = () => {
+    downloadMutation.mutate(
+      {
+        cmd: 'get',
+        '(filter)NUse': filters.NUse,
+        '(filter)ForMemberID': filters.ForMemberID?.value || '',
+        '(filter)VoucherCampaignID': filters.VoucherCampaignID?.value || '',
+        '(filter)key': filters.key,
+        '(filter)ForMemberGroupID': filters.ForMemberGroupID?.value || '',
+        Pi: filters.Pi,
+        Ps: filters.Ps
+      },
+      {
+        onSuccess: rs => {
+          if (rs?.data?.data?.excelPath) {
+            const a = document.createElement('a')
+            a.href = rs?.data?.data?.excelPath
+            a.download = ''
+            a.rel = 'noopener'
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+          } else {
+            toast.error('Lỗi không xác định.')
+          }
+        }
+      }
+    )
+  }
+
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
       <div className="flex flex-col h-full px-8 pt-8 pb-5 mx-auto max-w-7xl">
@@ -556,7 +593,38 @@ function Vouchers(props) {
               Quản lý thêm mới, chỉnh sửa & xoá mã giảm giá
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-2">
+            <Button
+              colorSpiner="text-primary"
+              loading={downloadMutation.isLoading}
+              disabled={downloadMutation.isLoading}
+              hideText={downloadMutation.isLoading}
+              onClick={downloadExcel}
+              type="button"
+              className="flex items-center justify-center w-12 h-12 bg-gray-100 border rounded text-primary border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-6 h-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <g transform="translate(-1.5 0)">
+                  {/* File */}
+                  <path d="M14 2H8a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+                  <path d="M14 2v5h5" />
+
+                  {/* Download arrow (centered) */}
+                  <path d="M12 9v7" />
+                  <path d="M9.5 13.5L12 16l2.5-2.5" />
+                  <path d="M9 19h6" />
+                </g>
+              </svg>
+            </Button>
             <PickerFilter
               initialValues={filters}
               onChange={val =>

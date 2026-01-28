@@ -12,6 +12,9 @@ import ConfigAPI from 'src/_ezs/api/config'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { Switch } from '@headlessui/react'
 import { toast } from 'react-toastify'
+import { setInvoiceToken } from 'src/_ezs/utils/httpInvoice'
+import { setInvoiceTokenPA } from 'src/_ezs/utils/httpInvoicePA'
+import { setInvoiceTokenSAAS } from 'src/_ezs/utils/httpInvoiceSAAS'
 // import Select from 'react-select'
 
 // let OptionTypeInvoice = [
@@ -164,6 +167,17 @@ function PickerSettings({ children, initialValues, onChange }) {
       },
       {
         onSuccess: data => {
+          let active = newInvoiceTypes.find(x => x.isActive)
+          if (active) {
+            // removeLocalStorage('v1tk_invoice')
+            // removeLocalStorage('v1tk_invoicePA')
+            // removeLocalStorage('v1tk_invoiceSAAS')
+
+            setInvoiceToken('')
+            setInvoiceTokenPA('')
+            setInvoiceTokenSAAS('')
+          }
+
           toast.success('Cập nhật thành công.')
           onHide()
         }
