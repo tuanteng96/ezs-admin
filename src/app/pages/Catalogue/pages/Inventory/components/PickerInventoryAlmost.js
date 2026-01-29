@@ -1,5 +1,5 @@
 import { FloatingPortal } from '@floating-ui/react'
-import { XMarkIcon } from '@heroicons/react/24/outline'
+import { Cog8ToothIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { AnimatePresence, m } from 'framer-motion'
 import moment from 'moment'
@@ -9,6 +9,7 @@ import { ImageLazy } from 'src/_ezs/partials/images'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
 import { formatArray } from 'src/_ezs/utils/formatArray'
+import PickerInventoryMinimum from './PickerInventoryMinimum'
 
 function PickerInventoryAlmost({ queryConfig }) {
   const [visible, setVisible] = useState(false)
@@ -150,7 +151,18 @@ function PickerInventoryAlmost({ queryConfig }) {
                     <div className="w-10/12 text-xl font-bold truncate lg:text-2xl dark:text-graydark-800">
                       Quản lý sản phẩm gần hết hàng
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-3">
+                      <PickerInventoryMinimum>
+                        {({ open }) => (
+                          <div
+                            className="flex items-center justify-center w-10 h-10 transition cursor-pointer lg:w-12 lg:h-12 dark:text-graydark-800 hover:text-primary"
+                            onClick={open}
+                          >
+                            <Cog8ToothIcon className="w-6 lg:w-7" />
+                          </div>
+                        )}
+                      </PickerInventoryMinimum>
+                      <div className="w-[1px] h-9 bg-[#eee]"></div>
                       <div
                         className="flex items-center justify-center w-10 h-10 transition cursor-pointer lg:w-12 lg:h-12 dark:text-graydark-800 hover:text-primary"
                         onClick={() => setVisible(false)}

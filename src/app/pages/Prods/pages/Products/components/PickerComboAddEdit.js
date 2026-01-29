@@ -965,89 +965,6 @@ function PickerComboAddEdit({ children, initialValues }) {
                                     </div>
                                   </div>
                                   <div>
-                                    <div className="mb-4 last:mb-0">
-                                      <div className="font-medium">
-                                        Điểm bán
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name={`OnStocks`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <SelectStocks
-                                              isClearable
-                                              isMulti
-                                              value={field.value}
-                                              onChange={val => {
-                                                if (val) {
-                                                  if (
-                                                    val.some(
-                                                      x => x.value === '*'
-                                                    ) &&
-                                                    field?.value?.findIndex(
-                                                      x => x.value === '*'
-                                                    ) === -1
-                                                  ) {
-                                                    field.onChange(
-                                                      val.filter(
-                                                        x => x.value === '*'
-                                                      )
-                                                    )
-                                                  } else if (
-                                                    val.some(
-                                                      x => x.value === '-1'
-                                                    ) &&
-                                                    field?.value?.findIndex(
-                                                      x => x.value === '-1'
-                                                    ) === -1
-                                                  ) {
-                                                    field.onChange(
-                                                      val.filter(
-                                                        x => x.value === '-1'
-                                                      )
-                                                    )
-                                                  } else {
-                                                    field.onChange(
-                                                      val
-                                                        ? val.filter(
-                                                            x =>
-                                                              x.value !== '*' &&
-                                                              x.value !== '-1'
-                                                          )
-                                                        : []
-                                                    )
-                                                  }
-                                                } else {
-                                                  field.onChange(val)
-                                                }
-                                              }}
-                                              className="select-control"
-                                              menuPosition="fixed"
-                                              styles={{
-                                                menuPortal: base => ({
-                                                  ...base,
-                                                  zIndex: 9999
-                                                })
-                                              }}
-                                              menuPortalTarget={document.body}
-                                              allOption={[
-                                                {
-                                                  label: 'Tất cả cơ sở',
-                                                  value: '*'
-                                                },
-                                                {
-                                                  label: '(Ẩn)',
-                                                  value: '-1'
-                                                }
-                                              ]}
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
                                     <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
                                       <div>
                                         <div className="font-semibold">
@@ -1119,29 +1036,84 @@ function PickerComboAddEdit({ children, initialValues }) {
                                         </div>
                                       </div>
                                       <div>
-                                        <div className="font-semibold">VAT</div>
+                                        <div className="font-medium">
+                                          Điểm bán
+                                        </div>
                                         <div className="mt-1">
                                           <Controller
-                                            name={`VAT`}
+                                            name={`OnStocks`}
                                             control={control}
                                             render={({
                                               field: { ref, ...field },
                                               fieldState
                                             }) => (
-                                              <SelectVAT
-                                                className="select-control"
+                                              <SelectStocks
                                                 isClearable
+                                                isMulti
                                                 value={field.value}
                                                 onChange={val => {
-                                                  field.onChange(
-                                                    val?.value === '' ||
-                                                      typeof val?.value ===
-                                                        'undefined' ||
-                                                      val?.value === undefined
-                                                      ? ''
-                                                      : val?.value
-                                                  )
+                                                  if (val) {
+                                                    if (
+                                                      val.some(
+                                                        x => x.value === '*'
+                                                      ) &&
+                                                      field?.value?.findIndex(
+                                                        x => x.value === '*'
+                                                      ) === -1
+                                                    ) {
+                                                      field.onChange(
+                                                        val.filter(
+                                                          x => x.value === '*'
+                                                        )
+                                                      )
+                                                    } else if (
+                                                      val.some(
+                                                        x => x.value === '-1'
+                                                      ) &&
+                                                      field?.value?.findIndex(
+                                                        x => x.value === '-1'
+                                                      ) === -1
+                                                    ) {
+                                                      field.onChange(
+                                                        val.filter(
+                                                          x => x.value === '-1'
+                                                        )
+                                                      )
+                                                    } else {
+                                                      field.onChange(
+                                                        val
+                                                          ? val.filter(
+                                                              x =>
+                                                                x.value !==
+                                                                  '*' &&
+                                                                x.value !== '-1'
+                                                            )
+                                                          : []
+                                                      )
+                                                    }
+                                                  } else {
+                                                    field.onChange(val)
+                                                  }
                                                 }}
+                                                className="select-control"
+                                                menuPosition="fixed"
+                                                styles={{
+                                                  menuPortal: base => ({
+                                                    ...base,
+                                                    zIndex: 9999
+                                                  })
+                                                }}
+                                                menuPortalTarget={document.body}
+                                                allOption={[
+                                                  {
+                                                    label: 'Tất cả cơ sở',
+                                                    value: '*'
+                                                  },
+                                                  {
+                                                    label: '(Ẩn)',
+                                                    value: '-1'
+                                                  }
+                                                ]}
                                               />
                                             )}
                                           />
@@ -1179,6 +1151,121 @@ function PickerComboAddEdit({ children, initialValues }) {
                                                   </div>
                                                 )}
                                               </div>
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="pt-5 border-t mt-7 border-t-separator">
+                                  <div className="mb-4">
+                                    <div className="mb-1 text-lg font-semibold sm:text-2xl">
+                                      Thiết lập VAT cho hóa đơn
+                                    </div>
+                                    <div className="font-light text-muted2">
+                                      Cài đặt thuế VAT áp dụng cho hóa đơn,
+                                      chứng từ và các giao dịch trong hệ thống.
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                                      <div>
+                                        <div className="font-medium">VAT</div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`VAT`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <SelectVAT
+                                                className="select-control"
+                                                isClearable
+                                                value={field.value}
+                                                onChange={val => {
+                                                  field.onChange(
+                                                    val?.value === '' ||
+                                                      typeof val?.value ===
+                                                        'undefined' ||
+                                                      val?.value === undefined
+                                                      ? ''
+                                                      : val?.value
+                                                  )
+                                                }}
+                                              />
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <div className="font-medium">
+                                          Thuế tiêu thụ đặc biệt
+                                        </div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`Qty`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <div className="relative">
+                                                <InputNumber
+                                                  thousandSeparator={true}
+                                                  value={field.value}
+                                                  placeholder="Nhập giá trị"
+                                                  onValueChange={val =>
+                                                    field.onChange(
+                                                      typeof val?.floatValue !==
+                                                        'undefined'
+                                                        ? val.floatValue
+                                                        : ''
+                                                    )
+                                                  }
+                                                  isAllowed={({
+                                                    floatValue,
+                                                    value
+                                                  }) =>
+                                                    floatValue <= 100 ||
+                                                    value === ''
+                                                  }
+                                                />
+                                                {field.value !== '' && (
+                                                  <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
+                                                    %
+                                                  </div>
+                                                )}
+                                              </div>
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                      <div className="col-span-2">
+                                        <div className="font-medium">
+                                          Tên xuất hoá đơn
+                                        </div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`TitleSEO`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <Input
+                                                placeholder="Nhập tên xuất hoá đơn"
+                                                value={field.value}
+                                                errorMessageForce={
+                                                  fieldState?.invalid
+                                                }
+                                                //errorMessage={fieldState?.error?.message}
+                                                {...field}
+                                                onChange={e => {
+                                                  field.onChange(e.target.value)
+                                                }}
+                                              />
                                             )}
                                           />
                                         </div>

@@ -404,7 +404,7 @@ function PickerCourseAddEdit({ children, initialValues }) {
                 if (e.key === 'Enter') e.preventDefault()
               }}
             >
-              <div className="flex justify-between p-4 border-b sm:px-8 sm:py-6">
+              <div className="flex justify-between p-4 border-b sm:px-8 sm:py-6 border-separator">
                 <div className="flex items-center">
                   <div
                     className="flex items-center justify-center h-full pr-4 cursor-pointer"
@@ -761,8 +761,78 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                       mặt hàng.
                                     </div>
                                   </div>
-                                  <div>
-                                    <div className="mb-4 last:mb-0">
+
+                                  <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                                    <div>
+                                      <div className="font-semibold">
+                                        Giá Cost
+                                      </div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`PriceBase`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <>
+                                              {id && DelApp?.hasRight ? (
+                                                <Input
+                                                  placeholder="*********"
+                                                  value="************"
+                                                  readOnly
+                                                  disabled
+                                                />
+                                              ) : (
+                                                <InputNumber
+                                                  thousandSeparator={true}
+                                                  value={field.value}
+                                                  placeholder="Nhập số tiền"
+                                                  onValueChange={val => {
+                                                    field.onChange(
+                                                      typeof val?.floatValue !==
+                                                        'undefined'
+                                                        ? val.floatValue
+                                                        : ''
+                                                    )
+                                                  }}
+                                                />
+                                              )}
+                                            </>
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="font-semibold">
+                                        Giá bán
+                                      </div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`PriceProduct`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <InputNumber
+                                              thousandSeparator={true}
+                                              value={field.value}
+                                              placeholder="Nhập số tiền"
+                                              onValueChange={val =>
+                                                field.onChange(
+                                                  typeof val?.floatValue !==
+                                                    'undefined'
+                                                    ? val.floatValue
+                                                    : ''
+                                                )
+                                              }
+                                            />
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div>
                                       <div className="font-medium">
                                         Điểm bán
                                       </div>
@@ -845,63 +915,21 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                         />
                                       </div>
                                     </div>
-                                    <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
-                                      <div>
-                                        <div className="font-semibold">
-                                          Giá Cost
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`PriceBase`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <>
-                                                {id && DelApp?.hasRight ? (
-                                                  <Input
-                                                    placeholder="*********"
-                                                    value="************"
-                                                    readOnly
-                                                    disabled
-                                                  />
-                                                ) : (
-                                                  <InputNumber
-                                                    thousandSeparator={true}
-                                                    value={field.value}
-                                                    placeholder="Nhập số tiền"
-                                                    onValueChange={val => {
-                                                      field.onChange(
-                                                        typeof val?.floatValue !==
-                                                          'undefined'
-                                                          ? val.floatValue
-                                                          : ''
-                                                      )
-                                                    }}
-                                                  />
-                                                )}
-                                              </>
-                                            )}
-                                          />
-                                        </div>
-                                      </div>
-                                      <div>
-                                        <div className="font-semibold">
-                                          Giá bán
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`PriceProduct`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
+                                    <div>
+                                      <div className="font-medium">TIP</div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`TIP`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <div className="relative">
                                               <InputNumber
                                                 thousandSeparator={true}
                                                 value={field.value}
-                                                placeholder="Nhập số tiền"
+                                                placeholder="Nhập TIP"
                                                 onValueChange={val =>
                                                   field.onChange(
                                                     typeof val?.floatValue !==
@@ -911,12 +939,34 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                                   )
                                                 }
                                               />
-                                            )}
-                                          />
-                                        </div>
+                                              {field.value !== '' && (
+                                                <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
+                                                  {field.value > 100
+                                                    ? 'VNĐ'
+                                                    : '%'}
+                                                </div>
+                                              )}
+                                            </div>
+                                          )}
+                                        />
                                       </div>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="pt-5 border-t mt-7 border-t-separator">
+                                  <div className="mb-4">
+                                    <div className="mb-1 text-lg font-semibold sm:text-2xl">
+                                      Thiết lập VAT cho hóa đơn
+                                    </div>
+                                    <div className="font-light text-muted2">
+                                      Cài đặt thuế VAT áp dụng cho hóa đơn,
+                                      chứng từ và các giao dịch trong hệ thống.
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
                                       <div>
-                                        <div className="font-semibold">VAT</div>
+                                        <div className="font-medium">VAT</div>
                                         <div className="mt-1">
                                           <Controller
                                             name={`VAT`}
@@ -945,10 +995,12 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                         </div>
                                       </div>
                                       <div>
-                                        <div className="font-medium">TIP</div>
+                                        <div className="font-medium">
+                                          Thuế tiêu thụ đặc biệt
+                                        </div>
                                         <div className="mt-1">
                                           <Controller
-                                            name={`TIP`}
+                                            name={`Qty`}
                                             control={control}
                                             render={({
                                               field: { ref, ...field },
@@ -958,7 +1010,7 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                                 <InputNumber
                                                   thousandSeparator={true}
                                                   value={field.value}
-                                                  placeholder="Nhập TIP"
+                                                  placeholder="Nhập giá trị"
                                                   onValueChange={val =>
                                                     field.onChange(
                                                       typeof val?.floatValue !==
@@ -967,15 +1019,48 @@ function PickerCourseAddEdit({ children, initialValues }) {
                                                         : ''
                                                     )
                                                   }
+                                                  isAllowed={({
+                                                    floatValue,
+                                                    value
+                                                  }) =>
+                                                    floatValue <= 100 ||
+                                                    value === ''
+                                                  }
                                                 />
                                                 {field.value !== '' && (
                                                   <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
-                                                    {field.value > 100
-                                                      ? 'VNĐ'
-                                                      : '%'}
+                                                    %
                                                   </div>
                                                 )}
                                               </div>
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                      <div className="col-span-2">
+                                        <div className="font-medium">
+                                          Tên xuất hoá đơn
+                                        </div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`TitleSEO`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <Input
+                                                placeholder="Nhập tên xuất hoá đơn"
+                                                value={field.value}
+                                                errorMessageForce={
+                                                  fieldState?.invalid
+                                                }
+                                                //errorMessage={fieldState?.error?.message}
+                                                {...field}
+                                                onChange={e => {
+                                                  field.onChange(e.target.value)
+                                                }}
+                                              />
                                             )}
                                           />
                                         </div>

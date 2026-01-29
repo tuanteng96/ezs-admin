@@ -37,6 +37,8 @@ const WarehouseAPI = {
   whousePay: body => http.post(`/api/v3/Whouse3@payed`, JSON.stringify(body)),
   getReceiveStock: body =>
     http.post(`/api/v3/WHouse24@targetList`, JSON.stringify(body)),
+  updateMiniumStock: body =>
+    http.post(`/api/v3/whouse2@UpdateStockMinQty`, JSON.stringify(body)),
   getConvert: body =>
     http.post(`/api/v3/whouse2@getconvert`, JSON.stringify(body)),
   importExcelFile: body =>

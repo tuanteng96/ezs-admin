@@ -93,8 +93,8 @@ const defaultValues = {
   Discount: '',
   CreateDate: '',
   MemberID: '',
-  IsPublic: 1,
-  isPercent: 1,
+  IsPublic: 0,
+  isPercent: 0,
   UserID: '',
   NMax: '',
   Apply: 'NG,KM',
@@ -143,7 +143,7 @@ const defaultValues = {
     Total: 10
   },
   notiCalendars: null,
-  MemberIDs: null,
+  MemberIDs: 0,
   isNMax: '-1',
   isMemberUseMax: '-1',
   isDate: '-1',
@@ -358,7 +358,10 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     let add = Object.fromEntries(
       Object.entries({
         ...newValues,
-        Meta: JSON.stringify(values.Meta)
+        Meta: JSON.stringify({
+          ...values.Meta,
+          Perc: values.MetaPerc
+        })
       }).filter(([key]) => !OMIT_KEYS.includes(key))
     )
 
@@ -366,7 +369,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       ...newValues,
       MemberIDs: values?.MemberIDs
         ? values?.MemberIDs.map(x => x.value).toString()
-        : null,
+        : 0,
       add
     }
 
@@ -664,6 +667,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                     )}
                                   </div>
                                   <InputNumber
+                                    allowNegative={false}
                                     errorMessageForce={fieldState?.invalid}
                                     className="pl-10 pr-3.5 py-3 font-medium placeholder:font-normal"
                                     thousandSeparator={ValueType !== '2'}
@@ -1408,7 +1412,9 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                       value={saveOptions.find(
                                         x => x.value === field.value
                                       )}
-                                      onChange={val => field.onChange(val)}
+                                      onChange={val =>
+                                        field.onChange(val?.value || '')
+                                      }
                                       placeholder="Chọn loại"
                                     />
                                   </div>
