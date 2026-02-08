@@ -88,6 +88,7 @@ function SelectCategoriesAsync({ Type, allOptions = false, ...props }) {
           page: 1
         }}
         classNamePrefix="select"
+        className="select-control"
         noOptionsMessage={() => 'Không có dữ liệu'}
         menuPortalTarget={document.body}
         menuPosition="fixed"

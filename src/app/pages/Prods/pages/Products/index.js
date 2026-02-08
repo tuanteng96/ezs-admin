@@ -6,9 +6,10 @@ import {
 } from '@heroicons/react/24/outline'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import Tooltip from 'rc-tooltip'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
 import ProdsAPI from 'src/_ezs/api/prods.api'
+import useDebounce from 'src/_ezs/hooks/useDebounce'
 import { ImageLazy } from 'src/_ezs/partials/images'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
@@ -29,18 +30,21 @@ import {
 } from '../../components'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import clsx from 'clsx'
-import { useParams } from 'react-router-dom'
+import { NavLink, useParams } from 'react-router-dom'
+import { PickerProvider } from 'src/_ezs/partials/picker'
 
 function ProductsPage(props) {
-  let { CateID } = useParams()
+  let { CateID, CateSubID } = useParams()
 
   const { ReadCate, ReadApp_type } = useRoles(['ReadCate', 'ReadApp_type'])
-  let { MenuActive } = useProds()
+  let { MenuActive, SubActive } = useProds()
+  const [key, setKey] = useState('')
+  const debouncedKey = useDebounce(key, 500)
   let [filters, setFilters] = useState({
     prods: '',
     pi: 1,
     ps: 20,
-    typeid: CateID,
+    typeid: SubActive || MenuActive,
     manu: '',
     byStock: '',
     is_service: 0,
@@ -52,8 +56,23 @@ function ProductsPage(props) {
     v: 2,
     is_sale: 0,
     ServiceOrFee: 0,
-    skip_display: 1
+    skip_display: 1,
+    Status: ''
   })
+
+  useEffect(() => {
+    setFilters(prevState => ({
+      ...prevState,
+      key: debouncedKey
+    }))
+  }, [debouncedKey])
+
+  useEffect(() => {
+    setFilters(prevState => ({
+      ...prevState,
+      typeid: SubActive || MenuActive
+    }))
+  }, [SubActive, MenuActive])
 
   const { data, isLoading, isFetching, refetch, fetchNextPage } =
     useInfiniteQuery({
@@ -64,7 +83,7 @@ function ProductsPage(props) {
           typeid:
             typeof filters?.typeid === 'object'
               ? filters?.typeid?.value
-              : CateID,
+              : filters?.typeid || CateSubID || CateID,
           manu: filters?.manu?.value || '',
           byStock: filters?.byStock || '',
           skip_display: !filters.display ? '1' : '0',
@@ -74,7 +93,8 @@ function ProductsPage(props) {
         return rs?.data?.data
       },
       getNextPageParam: (lastPage, pages) =>
-        lastPage.pi === lastPage.pcount ? undefined : lastPage.pi + 1
+        lastPage.pi === lastPage.pcount ? undefined : lastPage.pi + 1,
+      enabled: Boolean(CateID)
     })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
@@ -186,93 +206,101 @@ function ProductsPage(props) {
         dataKey: '#',
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-center w-full">
-            <Tooltip
-              //visible={true}
-              showArrow={false}
-              overlayClassName=""
-              placement="top"
-              trigger={['click']}
-              overlay={
-                <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
-                  {rowData?.CourseDays || rowData?.CourseNumber ? (
-                    <PickerCourseAddEdit initialValues={rowData}>
-                      {({ open }) => (
+            <PickerProvider keys={['course', 'combo', 'edit']}>
+              {pickers => (
+                <>
+                  <PickerCourseAddEdit initialValues={rowData}>
+                    {({ open }) => {
+                      pickers.bind('course', open)
+                      return null
+                    }}
+                  </PickerCourseAddEdit>
+                  <PickerComboAddEdit initialValues={rowData}>
+                    {({ open }) => {
+                      pickers.bind('combo', open)
+                      return null
+                    }}
+                  </PickerComboAddEdit>
+                  <PickerAddEdit initialValues={rowData}>
+                    {({ open }) => {
+                      pickers.bind('edit', open)
+                      return null
+                    }}
+                  </PickerAddEdit>
+                  <Tooltip
+                    //visible={true}
+                    showArrow={false}
+                    overlayClassName=""
+                    placement="top"
+                    trigger={['click']}
+                    overlay={
+                      <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
+                        {rowData?.CourseDays || rowData?.CourseNumber ? (
+                          <div
+                            className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                            onClick={() => {
+                              pickers.open('course')
+                            }}
+                          >
+                            Chỉnh sửa khoá học
+                          </div>
+                        ) : (
+                          <>
+                            {rowData.Combo ? (
+                              <div
+                                className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                                onClick={() => {
+                                  pickers.open('combo')
+                                }}
+                              >
+                                Chỉnh sửa combo
+                              </div>
+                            ) : (
+                              <div
+                                className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                                onClick={() => {
+                                  pickers.open('edit')
+                                }}
+                              >
+                                Chỉnh sửa sản phẩm
+                              </div>
+                            )}
+                          </>
+                        )}
+
                         <div
-                          className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                          className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
                           onClick={() => {
-                            open()
-                            document.body.click()
+                            onDelete(rowData)
                           }}
                         >
-                          Chỉnh sửa khoá học
+                          Xoá
                         </div>
-                      )}
-                    </PickerCourseAddEdit>
-                  ) : (
-                    <>
-                      {rowData.Combo ? (
-                        <PickerComboAddEdit initialValues={rowData}>
-                          {({ open }) => (
-                            <div
-                              className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                              onClick={() => {
-                                open()
-                                document.body.click()
-                              }}
-                            >
-                              Chỉnh sửa combo
-                            </div>
-                          )}
-                        </PickerComboAddEdit>
-                      ) : (
-                        <PickerAddEdit initialValues={rowData}>
-                          {({ open }) => (
-                            <div
-                              className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                              onClick={() => {
-                                open()
-                                document.body.click()
-                              }}
-                            >
-                              Chỉnh sửa sản phẩm
-                            </div>
-                          )}
-                        </PickerAddEdit>
-                      )}
-                    </>
-                  )}
-
-                  <div
-                    className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
-                    onClick={() => {
-                      document.body.click()
-                      onDelete(rowData)
+                      </div>
+                    }
+                    align={{
+                      offset: [9, 0]
                     }}
                   >
-                    Xoá
-                  </div>
-                </div>
-              }
-              align={{
-                offset: [9, 0]
-              }}
-            >
-              <div className="flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]">
-                Chỉnh sửa
-                <svg
-                  className="w-5 ml-1"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 32 32"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M15.293 12.293a1 1 0 0 1 1.414 0l6.25 6.25a1 1 0 0 1-1.414 1.414L16 14.414l-5.543 5.543a1 1 0 0 1-1.414-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-            </Tooltip>
+                    <div className="flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]">
+                      Chỉnh sửa
+                      <svg
+                        className="w-5 ml-1"
+                        fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 32 32"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M15.293 12.293a1 1 0 0 1 1.414 0l6.25 6.25a1 1 0 0 1-1.414 1.414L16 14.414l-5.543 5.543a1 1 0 0 1-1.414-1.414z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </div>
+                  </Tooltip>
+                </>
+              )}
+            </PickerProvider>
           </div>
         ),
         headerClassName: 'justify-center',
@@ -401,82 +429,128 @@ function ProductsPage(props) {
             <span className="hidden md:block">Quản lý sản phẩm</span>
             <span className="md:hidden">Sản phẩm</span>
           </div>
-          <div className="mt-1.5">Quản lý sản phẩm trong kho của bạn</div>
+          <div className="mt-1.5">
+            {SubActive ? (
+              <nav className="flex" aria-label="Breadcrumb">
+                <ol className="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+                  <li>
+                    <div className="flex items-center space-x-1.5">
+                      <NavLink
+                        to={'/prods/' + MenuActive.NameFr + `/${MenuActive.ID}`}
+                        className="inline-flex items-center text-sm font-medium text-body hover:text-fg-brand"
+                      >
+                        {MenuActive?.Title}
+                      </NavLink>
+                    </div>
+                  </li>
+                  <li aria-current="page">
+                    <div className="flex items-center space-x-1.5">
+                      <svg
+                        className="w-3.5 h-3.5 rtl:rotate-180 text-body"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width={24}
+                        height={24}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="m9 5 7 7-7 7"
+                        />
+                      </svg>
+                      <span className="inline-flex items-center text-sm font-medium text-body-subtle">
+                        {SubActive?.Title}
+                      </span>
+                    </div>
+                  </li>
+                </ol>
+              </nav>
+            ) : (
+              'Quản lý sản phẩm trong kho của bạn'
+            )}
+          </div>
         </div>
         <div className="flex pb-1 gap-2.5">
-          <Tooltip
-            showArrow={false}
-            overlayClassName=""
-            placement="bottom"
-            trigger={['click']}
-            overlay={
-              <div className="rounded px-0 py-2 border-0 w-[150px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
-                <PickerAddEdit>
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        if (!ReadCate?.hasRight) {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        } else {
-                          open()
-                        }
-                        document.body.click()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Sản phẩm
-                    </div>
-                  )}
-                </PickerAddEdit>
-                <PickerCourseAddEdit>
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        if (!ReadCate?.hasRight) {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        } else {
-                          open()
-                        }
-                        document.body.click()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Khoá học
-                    </div>
-                  )}
-                </PickerCourseAddEdit>
+          <PickerProvider keys={['product', 'course', 'combo']}>
+            {pickers => {
+              const guard = fn => {
+                if (!ReadCate?.hasRight)
+                  return toast.error(
+                    'Bạn không có quyền truy cập chức năng này.'
+                  )
+                fn()
+              }
 
-                <PickerComboAddEdit>
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        document.body.click()
-                        open()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Combo
-                    </div>
-                  )}
-                </PickerComboAddEdit>
-              </div>
-            }
-            align={{
-              offset: [9, 0]
+              return (
+                <>
+                  <PickerAddEdit>
+                    {({ open }) => {
+                      pickers.bind('product', open)
+                      return null
+                    }}
+                  </PickerAddEdit>
+
+                  <PickerCourseAddEdit>
+                    {({ open }) => {
+                      pickers.bind('course', open)
+                      return null
+                    }}
+                  </PickerCourseAddEdit>
+
+                  <PickerComboAddEdit>
+                    {({ open }) => {
+                      pickers.bind('combo', open)
+                      return null
+                    }}
+                  </PickerComboAddEdit>
+
+                  <Tooltip
+                    showArrow={false}
+                    overlayClassName=""
+                    placement="bottomRight"
+                    trigger={['click']}
+                    overlay={
+                      <div className="rounded px-0 py-2 border-0 w-[220px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                        <div
+                          onClick={() => guard(() => pickers.open('product'))}
+                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        >
+                          Sản phẩm
+                        </div>
+                        <div
+                          onClick={() => guard(() => pickers.open('combo'))}
+                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        >
+                          Combo
+                        </div>
+                        <div
+                          onClick={() => guard(() => pickers.open('course'))}
+                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        >
+                          Khác (Khoá học, Phí ...)
+                        </div>
+                      </div>
+                    }
+                    align={{
+                      offset: [9, 0]
+                    }}
+                  >
+                    <button className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
+                      Thêm mới
+                      <ChevronDownIcon
+                        className="w-5 h-5 ml-2 -mr-1 text-violet-200 hover:text-violet-100"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </Tooltip>
+                </>
+              )
             }}
-          >
-            <button className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
-              Thêm mới
-              <ChevronDownIcon
-                className="w-5 h-5 ml-2 -mr-1 text-violet-200 hover:text-violet-100"
-                aria-hidden="true"
-              />
-            </button>
-          </Tooltip>
+          </PickerProvider>
         </div>
       </div>
       <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
@@ -489,12 +563,9 @@ function ProductsPage(props) {
               className="border border-[#d3d3d3] h-11 md:h-9 rounded-full md:pl-10 pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[450px] xl:min-w-[450px]"
               type="text"
               placeholder="Nhập tên sản phẩm"
-              value={filters.key}
+              value={key}
               onChange={e => {
-                setFilters(prevState => ({
-                  ...prevState,
-                  key: e.target.value
-                }))
+                setKey(e.target.value)
               }}
             />
             {isFetching && (
@@ -526,7 +597,8 @@ function ProductsPage(props) {
             onChange={val => {
               setFilters(prevState => ({
                 ...prevState,
-                ...val
+                ...val,
+                timeStamp: new Date().getTime()
               }))
             }}
             initialValues={filters}
@@ -546,38 +618,20 @@ function ProductsPage(props) {
           </PickerFilter>
         </div>
         <div>
-          <Tooltip
-            showArrow={false}
-            overlayClassName=""
-            placement="bottom"
-            trigger={['click']}
-            overlay={
-              <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+          <PickerProvider keys={['product', 'brand', 'commission', 'images']}>
+            {pickers => (
+              <>
                 <PickerCatalogue TypeOf="SP">
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        document.body.click()
-                        open()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Quản lý danh mục
-                    </div>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('product', open)
+                    return null
+                  }}
                 </PickerCatalogue>
                 <PickerCatalogue TypeOf="NH">
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        document.body.click()
-                        open()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Quản lý nhãn hàng
-                    </div>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('brand', open)
+                    return null
+                  }}
                 </PickerCatalogue>
                 <PickerSettingsCommission
                   Type={{
@@ -586,62 +640,92 @@ function ProductsPage(props) {
                   }}
                   invalidateQueries={['ListProdsProducts']}
                 >
-                  {({ open }) => (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        document.body.click()
-                        if (!ReadCate?.hasRight) {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        } else {
-                          open()
-                        }
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Quản lý hoa hồng
-                    </button>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('commission', open)
+                    return null
+                  }}
                 </PickerSettingsCommission>
-                <hr className="h-px my-2 bg-gray-200 border-0" />
                 <PickerSettingsImages>
-                  {({ open }) => (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        document.body.click()
-                        if (ReadApp_type?.hasRight) {
-                          open()
-                        } else {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        }
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Cài đặt hình ảnh
-                    </button>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('images', open)
+                    return null
+                  }}
                 </PickerSettingsImages>
-              </div>
-            }
-            align={{
-              offset: [9, 0]
-            }}
-          >
-            <button
-              type="button"
-              className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
-            >
-              <span className="hidden pr-2 text-sm font-medium font-number sm:block">
-                Công cụ
-              </span>
-              <Cog6ToothIcon className="w-5" />
-            </button>
-          </Tooltip>
+                <Tooltip
+                  showArrow={false}
+                  overlayClassName=""
+                  placement="bottom"
+                  trigger={['click']}
+                  overlay={
+                    <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                      <div
+                        onClick={() => {
+                          pickers.open('product')
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Quản lý danh mục
+                      </div>
+                      <div
+                        onClick={() => {
+                          pickers.open('brand')
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Quản lý nhãn hàng
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!ReadCate?.hasRight) {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          } else {
+                            pickers.open('commission')
+                          }
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Quản lý hoa hồng
+                      </button>
+
+                      <hr className="h-px my-2 bg-gray-200 border-0" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (ReadApp_type?.hasRight) {
+                            pickers.open('images')
+                          } else {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          }
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Cài đặt hình ảnh
+                      </button>
+                    </div>
+                  }
+                  align={{
+                    offset: [9, 0]
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                  >
+                    <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                      Công cụ
+                    </span>
+                    <Cog6ToothIcon className="w-5" />
+                  </button>
+                </Tooltip>
+              </>
+            )}
+          </PickerProvider>
         </div>
       </div>
       <ReactBaseTable

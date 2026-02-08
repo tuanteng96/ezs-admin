@@ -4,7 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
-import { SelectCategoryProds, SelectStocks } from 'src/_ezs/partials/select'
+import { SelectCategoriesAsync, SelectStocks } from 'src/_ezs/partials/select'
 import Select from 'react-select'
 
 const OptionsStatus = [
@@ -202,7 +202,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         name="typeid"
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
-                          <SelectCategoryProds
+                          <SelectCategoriesAsync
                             isClearable
                             value={field.value}
                             onChange={val => {
@@ -232,7 +232,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         name="manu"
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
-                          <SelectCategoryProds
+                          <SelectCategoriesAsync
                             isClearable
                             value={field.value}
                             onChange={val => {

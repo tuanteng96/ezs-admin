@@ -18,10 +18,11 @@ const ProdsAPI = {
     byStock = '',
     manu = '',
     byPublic = '',
-    skip_display = ''
+    skip_display = '',
+    Status = ''
   }) =>
     http.get(
-      `/admin/smart.aspx?prods=${prods}&pi=${pi}&ps=${ps}&typeid=${typeid}&is_service=${is_service}&is_fee=${is_fee}&key=${key}&display=${display}&rightApp=${rightApp}&v=${v}&is_sale=${is_sale}&ServiceOrFee=${ServiceOrFee}&byStock=${byStock}&manu=${manu}&byPublic=${byPublic}&skip_display=${skip_display}`
+      `/admin/smart.aspx?prods=${prods}&pi=${pi}&ps=${ps}&typeid=${typeid}&is_service=${is_service}&is_fee=${is_fee}&key=${key}&display=${display}&rightApp=${rightApp}&v=${v}&is_sale=${is_sale}&ServiceOrFee=${ServiceOrFee}&byStock=${byStock}&manu=${manu}&byPublic=${byPublic}&skip_display=${skip_display}&Status=${Status}`
     ),
   getList: ({ cates = '', key = '', pi = 1, ps = 20 }) =>
     http.get(

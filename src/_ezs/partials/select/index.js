@@ -43,6 +43,7 @@ import { SelectUserShifts2 } from './SelectUserShifts2'
 import { SelectProdCode2 } from './SelectProdCode2'
 import { SelectClientGroup } from './SelectClientGroup'
 import { SelectCampaign } from './SelectCampaign'
+import { SelectPublicGenerate } from './SelectPublicGenerate'
 
 export {
   SelectDistrictsOtp,
@@ -89,5 +90,6 @@ export {
   SelectUserShifts2,
   SelectProdCode2,
   SelectClientGroup,
-  SelectCampaign
+  SelectCampaign,
+  SelectPublicGenerate
 }

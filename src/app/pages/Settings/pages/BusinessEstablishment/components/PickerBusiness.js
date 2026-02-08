@@ -284,7 +284,7 @@ function PickerBusiness({ children, initialValues }) {
                 <Button
                   onClick={onHide}
                   type="button"
-                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
                 >
                   Hủy
                 </Button>
@@ -292,7 +292,7 @@ function PickerBusiness({ children, initialValues }) {
                   loading={addEditMutation.isLoading}
                   disabled={addEditMutation.isLoading}
                   type="submit"
-                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
                 >
                   {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
                 </Button>
@@ -728,7 +728,7 @@ function PickerBusiness({ children, initialValues }) {
               <Button
                 onClick={onHide}
                 type="button"
-                className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
               >
                 Hủy
               </Button>
@@ -736,7 +736,7 @@ function PickerBusiness({ children, initialValues }) {
                 loading={addEditMutation.isLoading}
                 disabled={addEditMutation.isLoading}
                 type="submit"
-                className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
               >
                 {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
               </Button>

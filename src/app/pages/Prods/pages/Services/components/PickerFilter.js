@@ -4,7 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
-import { SelectCategoryProds, SelectStocks } from 'src/_ezs/partials/select'
+import { SelectCategoriesAsync, SelectPublicGenerate, SelectStatusGenerate, SelectStocks } from 'src/_ezs/partials/select'
 import Select from 'react-select'
 
 const OptionsStatus = [
@@ -30,6 +30,8 @@ function PickerFilter({ children, initialValues, onChange }) {
       byStock: '',
       manu: '',
       typeid: '',
+      display: '',
+      Status: '',
       byPublic: ''
     }
   })
@@ -40,7 +42,9 @@ function PickerFilter({ children, initialValues, onChange }) {
         byStock: initialValues?.byStock || '',
         manu: initialValues?.manu || '',
         typeid: initialValues?.typeid || '',
-        display: initialValues?.display || ''
+        display: initialValues?.display || '',
+        Status: initialValues?.Status || '',
+        byPublic: initialValues?.byPublic || ''
       })
     } else {
       reset()
@@ -59,7 +63,7 @@ function PickerFilter({ children, initialValues, onChange }) {
     handleSubmit(onSubmit)(e)
   }
 
-  let { byPublic } = watch()
+  let { display } = watch()
 
   return (
     <>
@@ -100,24 +104,8 @@ function PickerFilter({ children, initialValues, onChange }) {
                   </div>
                 </div>
                 <div className="p-5 overflow-auto grow">
-                  {/* <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Tên nhân viên</div>
-                    <div className="mt-1">
-                      <Controller
-                        name="Key"
-                        control={control}
-                        render={({ field: { ref, ...field }, fieldState }) => (
-                          <Input
-                            placeholder="Nhập tên nhân viên"
-                            value={field.value}
-                            {...field}
-                          />
-                        )}
-                      />
-                    </div>
-                  </div> */}
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Trạng thái</div>
+                    <div className="font-semibold">Trạng thái kinh doanh</div>
                     <div className="mt-1">
                       <Controller
                         name="display"
@@ -137,7 +125,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                             }}
                             classNamePrefix="select"
                             options={OptionsStatus}
-                            placeholder="Chọn trạng thái"
+                            placeholder="Chọn trạng thái kinh doanh"
                             noOptionsMessage={() => 'Không có dữ liệu'}
                             menuPosition="fixed"
                             styles={{
@@ -160,7 +148,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <SelectStocks
-                            isDisabled={!byPublic || byPublic === '2'}
+                            isDisabled={!display || display === '2'}
                             isClearable
                             allOption={[
                               {
@@ -194,24 +182,53 @@ function PickerFilter({ children, initialValues, onChange }) {
                         name="typeid"
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
-                          <SelectCategoryProds
+                          <SelectCategoriesAsync
                             isClearable
                             value={field.value}
                             onChange={val => {
                               field.onChange(val)
                             }}
                             Type="DV"
-                            errorMessageForce={fieldState?.invalid}
-                            menuPosition="fixed"
-                            styles={{
-                              menuPortal: base => ({
-                                ...base,
-                                zIndex: 9999
-                              })
-                            }}
-                            menuPortalTarget={document.body}
                             placeholder="Chọn nhóm dịch vụ"
                             noOptionsMessage={() => 'Chưa có nhóm dịch vụ.'}
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-4 last:mb-0">
+                    <div className="font-medium">Trạng thái</div>
+                    <div className="mt-1">
+                      <Controller
+                        name="Status"
+                        control={control}
+                        render={({ field: { ref, ...field }, fieldState }) => (
+                          <SelectStatusGenerate
+                            isClearable
+                            value={field.value}
+                            onChange={val => {
+                              field.onChange(val?.value || '')
+                            }}
+                            className="select-control"
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-4 last:mb-0">
+                    <div className="font-medium">Hiển thị</div>
+                    <div className="mt-1">
+                      <Controller
+                        name="byPublic"
+                        control={control}
+                        render={({ field: { ref, ...field }, fieldState }) => (
+                          <SelectPublicGenerate
+                            isClearable
+                            value={field.value}
+                            onChange={val => {
+                              field.onChange(val?.value || '')
+                            }}
+                            className="select-control"
                           />
                         )}
                       />

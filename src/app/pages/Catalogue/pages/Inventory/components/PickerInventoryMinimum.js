@@ -16,6 +16,7 @@ import { formatArray } from 'src/_ezs/utils/formatArray'
 function PickerInventoryMinimum({ children }) {
   const [visible, setVisible] = useState(false)
   const [key, setKey] = useState('')
+  const [pendingMap, setPendingMap] = useState({})
   const debouncedKey = useDebounce(key, 500)
   const debounceTimersRef = useRef({})
   const latestValuesRef = useRef({})
@@ -82,95 +83,6 @@ function PickerInventoryMinimum({ children }) {
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
 
-  const columns = useMemo(
-    () => {
-      return [
-        {
-          key: 'TypeText',
-          title: 'Hình ảnh',
-          dataKey: 'TypeText',
-          cellRenderer: ({ rowData }) => (
-            <div className="flex justify-center w-full">
-              <div className="border border-separator">
-                {rowData?.Thumbnail ? (
-                  <ImageLazy
-                    wrapperClassName="object-cover w-16 h-16 !block"
-                    className="object-cover w-16 h-16"
-                    effect="blur"
-                    src={toAbsolutePath(rowData?.Thumbnail)}
-                    alt={rowData.Title}
-                  />
-                ) : (
-                  <svg
-                    className="w-16 h-16"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 1000 1000"
-                  >
-                    <path fill="#fff" d="M0 0h1000v1000H0z" />
-                    <g opacity=".1">
-                      <path d="M566.64 267.54V237.6c0-6.74-5.46-12.2-12.2-12.2h-5.37v-68.2c0-6.74-5.46-12.2-12.2-12.2h-73.72c-6.74 0-12.2 5.46-12.2 12.2v68.18h-5.37c-6.74 0-12.2 5.46-12.2 12.2v29.94c-43.58 4.54-76.71 41.22-76.81 85.03v490.23c0 6.74 5.46 12.21 12.2 12.21h262.49c6.74 0 12.2-5.46 12.2-12.2V352.56c-.11-43.81-33.24-80.49-76.82-85.02zM500 166.48c15.23 0 27.58 12.35 27.58 27.58 0 15.23-12.35 27.58-27.58 27.58-15.23 0-27.58-12.35-27.58-27.58 0-15.23 12.35-27.58 27.58-27.58zm-42.23 83.32h84.46v17.33h-84.46V249.8zm161.27 580.79H380.96V352.56c.04-33.68 27.34-60.98 61.02-61.02h116.03c33.68.04 60.98 27.34 61.02 61.02v478.03z" />
-                      <path d="M419.04 406.1c-6.74 0-12.2 5.46-12.2 12.2v263.14c0 6.74 5.46 12.2 12.2 12.2s12.2-5.46 12.2-12.2V418.31c.01-6.74-5.46-12.21-12.2-12.21z" />
-                    </g>
-                  </svg>
-                )}
-              </div>
-            </div>
-          ),
-          width: 100,
-          sortable: false
-          //align: 'center',
-        },
-        {
-          key: 'Title',
-          title: 'Tên sản phẩm',
-          dataKey: 'Title',
-          width: 320,
-          cellRenderer: ({ rowData }) => (
-            <div>
-              <div className="font-semibold">
-                {rowData?.OnStocks === '' ? '[Ngừng kinh doanh] ' : ''}{' '}
-                {rowData.Title}
-              </div>
-              <div className="text-sm">{rowData.ProdCode}</div>
-            </div>
-          ),
-          sortable: false
-        },
-        {
-          key: 'Unit',
-          title: 'Đơn vị',
-          dataKey: 'Unit',
-          width: 120,
-          cellRenderer: ({ rowData }) => <div>{rowData.Unit}</div>,
-          sortable: false
-        },
-        {
-          key: 'Qty',
-          title: 'Tồn tối thiểu',
-          dataKey: 'Qty',
-          width: 300,
-          cellRenderer: ({ rowData }) => (
-            <InputNumber
-              thousandSeparator={false}
-              value={rowData.StockMinQty}
-              placeholder="Nhập tồn tối thiểu"
-              onValueChange={val => {
-                const nextValue =
-                  typeof val.floatValue !== 'undefined' ? val.floatValue : ''
-                scheduleSubmit(rowData, nextValue)
-              }}
-              onBlur={() => flushSubmit(rowData)}
-              allowNegative={false}
-            />
-          ),
-          sortable: false
-        }
-      ]
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
-
   const updateMutation = useMutation({
     mutationFn: async body => {
       let rs = await WarehouseAPI.updateMiniumStock(body)
@@ -188,15 +100,23 @@ function PickerInventoryMinimum({ children }) {
 
   const submitMinQty = useCallback(
     (rowData, value, reason) => {
+      const key = getRowKey(rowData)
+      if (key) {
+        setPendingMap(prev => ({ ...prev, [key]: true }))
+      }
       updateMutation.mutate(
         { updates: [{ ID: rowData?.ProdID, StockMinQty: value }] },
         {
           onSuccess: () => {
             console.log('done')
+          },
+          onSettled: () => {
+            if (key) {
+              setPendingMap(prev => ({ ...prev, [key]: false }))
+            }
           }
         }
       )
-      const key = getRowKey(rowData)
       if (key) {
         lastSubmittedRef.current[key] = value
       }
@@ -209,19 +129,6 @@ function PickerInventoryMinimum({ children }) {
       // })
     },
     [getRowKey, updateMutation]
-  )
-
-  const scheduleSubmit = useCallback(
-    (rowData, value) => {
-      const key = getRowKey(rowData)
-      if (!key) return
-      latestValuesRef.current[key] = value
-      clearTimeout(debounceTimersRef.current[key])
-      debounceTimersRef.current[key] = setTimeout(() => {
-        submitMinQty(rowData, latestValuesRef.current[key], 'debounce')
-      }, 500)
-    },
-    [getRowKey, submitMinQty]
   )
 
   const flushSubmit = useCallback(
@@ -238,6 +145,102 @@ function PickerInventoryMinimum({ children }) {
       }
     },
     [getRowKey, submitMinQty]
+  )
+
+  const columns = useMemo(
+    () => [
+      {
+        key: 'TypeText',
+        title: 'Hình ảnh',
+        dataKey: 'TypeText',
+        cellRenderer: ({ rowData }) => (
+          <div className="flex justify-center w-full">
+            <div className="border border-separator">
+              {rowData?.Thumbnail ? (
+                <ImageLazy
+                  wrapperClassName="object-cover w-16 h-16 !block"
+                  className="object-cover w-16 h-16"
+                  effect="blur"
+                  src={toAbsolutePath(rowData?.Thumbnail)}
+                  alt={rowData.Title}
+                />
+              ) : (
+                <svg
+                  className="w-16 h-16"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 1000 1000"
+                >
+                  <path fill="#fff" d="M0 0h1000v1000H0z" />
+                  <g opacity=".1">
+                    <path d="M566.64 267.54V237.6c0-6.74-5.46-12.2-12.2-12.2h-5.37v-68.2c0-6.74-5.46-12.2-12.2-12.2h-73.72c-6.74 0-12.2 5.46-12.2 12.2v68.18h-5.37c-6.74 0-12.2 5.46-12.2 12.2v29.94c-43.58 4.54-76.71 41.22-76.81 85.03v490.23c0 6.74 5.46 12.21 12.2 12.21h262.49c6.74 0 12.2-5.46 12.2-12.2V352.56c-.11-43.81-33.24-80.49-76.82-85.02zM500 166.48c15.23 0 27.58 12.35 27.58 27.58 0 15.23-12.35 27.58-27.58 27.58-15.23 0-27.58-12.35-27.58-27.58 0-15.23 12.35-27.58 27.58-27.58zm-42.23 83.32h84.46v17.33h-84.46V249.8zm161.27 580.79H380.96V352.56c.04-33.68 27.34-60.98 61.02-61.02h116.03c33.68.04 60.98 27.34 61.02 61.02v478.03z" />
+                    <path d="M419.04 406.1c-6.74 0-12.2 5.46-12.2 12.2v263.14c0 6.74 5.46 12.2 12.2 12.2s12.2-5.46 12.2-12.2V418.31c.01-6.74-5.46-12.21-12.2-12.21z" />
+                  </g>
+                </svg>
+              )}
+            </div>
+          </div>
+        ),
+        width: 100,
+        sortable: false
+      },
+      {
+        key: 'Title',
+        title: 'Tên sản phẩm',
+        dataKey: 'Title',
+        width: 320,
+        cellRenderer: ({ rowData }) => (
+          <div>
+            <div className="font-semibold">
+              {rowData?.OnStocks === '' ? '[Ngừng kinh doanh] ' : ''}{' '}
+              {rowData.Title}
+            </div>
+            <div className="text-sm">{rowData.ProdCode}</div>
+          </div>
+        ),
+        sortable: false
+      },
+      {
+        key: 'Unit',
+        title: 'Đơn vị',
+        dataKey: 'Unit',
+        width: 120,
+        cellRenderer: ({ rowData }) => <div>{rowData.Unit}</div>,
+        sortable: false
+      },
+      {
+        key: 'Qty',
+        title: 'Tồn tối thiểu',
+        dataKey: 'Qty',
+        width: 300,
+        cellRenderer: ({ rowData }) => (
+          <div>
+            <InputNumber
+              thousandSeparator={false}
+              value={rowData.StockMinQty}
+              placeholder="Nhập tồn tối thiểu"
+              onValueChange={val => {
+                const nextValue =
+                  typeof val.floatValue !== 'undefined' ? val.floatValue : ''
+                const key = getRowKey(rowData)
+                if (key) {
+                  latestValuesRef.current[key] = nextValue
+                  setPendingMap(prev => ({ ...prev, [key]: true }))
+                }
+              }}
+              onBlur={() => flushSubmit(rowData)}
+              allowNegative={false}
+            />
+            {/* {pendingMap[getRowKey(rowData)] && (
+              <div className="mt-1 text-xs text-gray-500">
+                Đang thực hiện...
+              </div>
+            )} */}
+          </div>
+        ),
+        sortable: false
+      }
+    ],
+    [flushSubmit, getRowKey]
   )
 
   return (

@@ -1,6 +1,7 @@
 /* eslint-disable react/jsx-no-target-blank */
 
 import React, { useState, useEffect, useRef } from 'react'
+import { m } from 'framer-motion'
 import {
   ArrowSmallLeftIcon,
   PlusCircleIcon,
@@ -25,6 +26,7 @@ import {
   SelectCategoryProds,
   SelectMeasure,
   SelectProdsOption,
+  SelectStatusGenerate,
   SelectStocks,
   SelectTypeGenerate,
   SelectVAT
@@ -49,124 +51,126 @@ import moment from 'moment'
 const schemaAddEdit = yup
   .object({
     Title: yup.string().required('Vui lòng nhập tên sản phẩm'),
-    DynamicID: yup.string().required('Vui lòng nhập mã sản phẩm'),
-    StockUnit: yup.string().required('Vui lòng chọn đơn vị')
+    DynamicID: yup.string().required('Vui lòng nhập mã sản phẩm')
   })
   .required()
 
+let defaultValues = {
+  Title: '',
+  IsPublic: true,
+  IsReady: 1,
+  Type: '',
+  Types: '',
+  OnStocks: [
+    {
+      label: 'Tất cả cơ sở',
+      value: '*'
+    }
+  ],
+  Combo: '',
+  IsService: 0,
+  IsAddFee: 0,
+  Bonus: 0,
+  IsDisplayPrice: 1,
+  InDays: 365,
+  IsMoney: false,
+  IsNVL: false,
+  BonusSale2: '',
+  DynamicID: '',
+  StockUnit: '',
+  PriceBase: '',
+  Manu: '',
+  Meta: {
+    comProdIDs: '',
+    otherUnit: [],
+    ByDomain: {}
+  }, //{"comProdIDs":"","otherUnit":[{"ProdID":"19683","ProdUnit":"Lọ","Qty":0,"Unit":"ML"},{"ProdID":"19676","ProdUnit":"Chai","Qty":0,"Unit":"ML"}],"stockUnit":"ML","ByDomain":{}}
+  PriceProduct: '',
+  BonusSaleJSON: '', //[{"Level":"HOC_VIEN","Salary":"10"},{"Level":"THU_VIEC","Salary":"10"},{"Level":"CHINH_THUC","Salary":null},{"Level":"CHUYEN_VIEN","Salary":null},{"Level":"CHUYEN_GIA","Salary":null}]
+  BonusSale: '',
+  KpiType: '',
+  VAT: '',
+  TIP: '',
+  OtherUnit: [], //[{ ProdID: '', ProdUnit: '', Qty: '', Unit: '' }],
+  id: 0,
+  Desc: '',
+  Detail: '',
+  PhotoList: [],
+  Options: [
+    {
+      Title: '',
+      ProdID: ''
+    }
+  ],
+  isCreateMaterials: false,
+  Materials: {
+    Title: '',
+    IsPublic: '',
+    IsReady: 1,
+    Type: '',
+    Types: '',
+    OnStocks: [
+      {
+        label: '(Ẩn)',
+        value: '-1'
+      }
+    ],
+    Combo: '',
+    IsService: 0,
+    IsAddFee: 0,
+    Bonus: 0,
+    IsDisplayPrice: 1,
+    InDays: 365,
+    IsMoney: false,
+    IsNVL: true,
+    BonusSale2: '',
+    DynamicID: '',
+    StockUnit: 'Gói',
+    PriceBase: '',
+    Manu: '',
+    Meta: {
+      comProdIDs: '',
+      otherUnit: [],
+      ByDomain: {}
+    },
+    PriceProduct: '',
+    BonusSaleJSON: '',
+    BonusSale: '',
+    KpiType: '',
+    VAT: '',
+    id: 0,
+    Desc: '',
+    Detail: '',
+    PhotoList: [],
+    Status: '',
+    Qty: 1
+  },
+  RenewDate: new Date(),
+  Qty: '',
+  TitleSEO: ''
+}
+
 function PickerAddEdit({ children, initialValues }) {
-  const [visible, setVisible] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(0)
-
-  let elRef = useRef()
-
-  let { MenuActive } = useProds()
-
-  const { Stocks } = useAuth()
-  const { GlobalConfig } = useLayout()
-
   const { ReadApp_type, ReadCate, DelApp } = useRoles([
     'ReadApp_type',
     'ReadCate',
     'DelApp'
   ])
 
+  const [visible, setVisible] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(0)
+
+  let elRef = useRef()
+
+  let { MenuActive, SubActive } = useProds()
+
+  const { Stocks } = useAuth()
+  const { GlobalConfig } = useLayout()
+
   const queryClient = useQueryClient()
 
   const methods = useForm({
-    defaultValues: {
-      Title: '',
-      IsPublic: true,
-      IsReady: 1,
-      Type: '',
-      Types: '',
-      OnStocks: [
-        {
-          label: 'Tất cả cơ sở',
-          value: '*'
-        }
-      ],
-      Combo: '',
-      IsService: 0,
-      IsAddFee: 0,
-      Bonus: 0,
-      IsDisplayPrice: 1,
-      InDays: 365,
-      IsMoney: false,
-      IsNVL: false,
-      BonusSale2: '',
-      DynamicID: '',
-      StockUnit: '',
-      PriceBase: '',
-      Manu: '',
-      Meta: {
-        comProdIDs: '',
-        otherUnit: [],
-        ByDomain: {}
-      }, //{"comProdIDs":"","otherUnit":[{"ProdID":"19683","ProdUnit":"Lọ","Qty":0,"Unit":"ML"},{"ProdID":"19676","ProdUnit":"Chai","Qty":0,"Unit":"ML"}],"stockUnit":"ML","ByDomain":{}}
-      PriceProduct: '',
-      BonusSaleJSON: '', //[{"Level":"HOC_VIEN","Salary":"10"},{"Level":"THU_VIEC","Salary":"10"},{"Level":"CHINH_THUC","Salary":null},{"Level":"CHUYEN_VIEN","Salary":null},{"Level":"CHUYEN_GIA","Salary":null}]
-      BonusSale: '',
-      KpiType: '',
-      VAT: '',
-      TIP: '',
-      OtherUnit: [], //[{ ProdID: '', ProdUnit: '', Qty: '', Unit: '' }],
-      id: 0,
-      Desc: '',
-      Detail: '',
-      PhotoList: [],
-      Options: [
-        {
-          Title: '',
-          ProdID: ''
-        }
-      ],
-      isCreateMaterials: false,
-      Materials: {
-        Title: '',
-        IsPublic: '',
-        IsReady: 1,
-        Type: '',
-        Types: '',
-        OnStocks: [
-          {
-            label: '(Ẩn)',
-            value: '-1'
-          }
-        ],
-        Combo: '',
-        IsService: 0,
-        IsAddFee: 0,
-        Bonus: 0,
-        IsDisplayPrice: 1,
-        InDays: 365,
-        IsMoney: false,
-        IsNVL: true,
-        BonusSale2: '',
-        DynamicID: '',
-        StockUnit: 'Gói',
-        PriceBase: '',
-        Manu: '',
-        Meta: {
-          comProdIDs: '',
-          otherUnit: [],
-          ByDomain: {}
-        },
-        PriceProduct: '',
-        BonusSaleJSON: '',
-        BonusSale: '',
-        KpiType: '',
-        VAT: '',
-        id: 0,
-        Desc: '',
-        Detail: '',
-        PhotoList: [],
-        Status: '',
-        Qty: 1
-      },
-      RenewDate: new Date(),
-      Qty: ''
-    },
+    defaultValues,
     resolver: yupResolver(schemaAddEdit)
   })
 
@@ -206,9 +210,11 @@ function PickerAddEdit({ children, initialValues }) {
           ? { label: initialValues?.TypeName, value: initialValues?.Type }
           : ''
       )
-      setSelectedIndex(0)
     } else {
-      reset()
+      reset({
+        ...defaultValues,
+        Type: SubActive || ''
+      })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible])
@@ -221,6 +227,9 @@ function PickerAddEdit({ children, initialValues }) {
 
   const onHide = () => {
     setVisible(false)
+
+    //reset
+    setSelectedIndex(0)
   }
 
   let initialProducts = useQuery({
@@ -347,10 +356,11 @@ function PickerAddEdit({ children, initialValues }) {
 
         setValue('IsPublic', data?.IsPublic && Number(data?.IsPublic) > 0)
 
+        setValue('Qty', data?.Qty)
+        setValue('TitleSEO', data?.TitleSEO || '')
+
         setValue('PriceBase', data?.PriceBase || '')
         setValue('PriceProduct', data?.PriceProduct || '')
-
-        setValue('Qty', data?.Qty || '')
 
         setValue('VAT', data?.VAT !== '' && data?.VAT !== null ? data?.VAT : '')
         setValue('TIP', data?.TIP || '')
@@ -380,6 +390,7 @@ function PickerAddEdit({ children, initialValues }) {
           setValue('BonusSaleJSON', BonusSaleJSON)
         }
 
+        setValue('Status', data?.Status || '')
         setValue('Desc', data?.Desc || '')
         setValue('Detail', data?.Detail || '')
         setValue(
@@ -414,7 +425,7 @@ function PickerAddEdit({ children, initialValues }) {
             values?.OnStocks && values?.OnStocks.some(x => x.value === '-1')
               ? '0'
               : '1',
-          Type: values?.Type?.value || '',
+          Type: values?.Type?.value || MenuActive?.ID || '',
           OnStocks: values?.OnStocks
             ? values?.OnStocks.filter(x => x.value !== '-1')
                 .map(x => x.value)
@@ -479,7 +490,7 @@ function PickerAddEdit({ children, initialValues }) {
         : null,
       IsDisplayPrice: values?.IsDisplayPrice ? '1' : '0',
       IsPublic: values?.IsPublic ? '1' : '0',
-      Type: values?.Type?.value || '',
+      Type: values?.Type?.value || MenuActive?.ID || '',
       OnStocks: values?.OnStocks
         ? values?.OnStocks.filter(x => x.value !== '-1')
             .map(x => x.value)
@@ -552,6 +563,14 @@ function PickerAddEdit({ children, initialValues }) {
 
   let { BonusSaleJSON, id, isCreateMaterials } = watch()
 
+  const onInvalid = errors => {
+    if (errors?.Title || errors?.DynamicID) {
+      setSelectedIndex(0)
+      return
+    }
+    setSelectedIndex(1)
+  }
+
   return (
     <>
       {children({
@@ -561,7 +580,7 @@ function PickerAddEdit({ children, initialValues }) {
         <FloatingPortal root={document.body}>
           <FormProvider {...methods}>
             <form
-              onSubmit={handleSubmit(onSubmit)}
+              onSubmit={handleSubmit(onSubmit, onInvalid)}
               className="fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
               autoComplete="off"
               onKeyDown={e => {
@@ -586,7 +605,7 @@ function PickerAddEdit({ children, initialValues }) {
                   <Button
                     onClick={onHide}
                     type="button"
-                    className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                    className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
                   >
                     Hủy
                   </Button>
@@ -594,7 +613,7 @@ function PickerAddEdit({ children, initialValues }) {
                     loading={addEditMutation.isLoading}
                     disabled={addEditMutation.isLoading}
                     type="submit"
-                    className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
                   >
                     {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
                   </Button>
@@ -659,7 +678,12 @@ function PickerAddEdit({ children, initialValues }) {
                         {ReadCate?.hasRight && (
                           <>
                             <Tab.Panel>
-                              <div>
+                              <m.div
+                                key={`panel-basic-${selectedIndex}`}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                              >
                                 <div className="mb-4">
                                   <div className="mb-1 text-lg font-semibold sm:text-2xl">
                                     Thông tin cơ bản
@@ -1732,335 +1756,383 @@ function PickerAddEdit({ children, initialValues }) {
                                     </div>
                                   </div>
                                 </div>
-                              </div>
+                              </m.div>
                             </Tab.Panel>
                           </>
                         )}
                         {ReadApp_type?.hasRight && (
                           <>
                             <Tab.Panel>
-                              <div className="mb-6">
-                                <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                  Thông tin trên WEBSITE / APP
+                              <m.div
+                                key={`panel-web-${selectedIndex}`}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                              >
+                                <div className="mb-6">
+                                  <div className="mb-1 text-lg font-semibold sm:text-2xl">
+                                    Thông tin trên WEBSITE / APP
+                                  </div>
+                                  <div className="font-light text-muted2">
+                                    Cài đặt các thông tin hiển thị trên Website,
+                                    App, Zalo App
+                                  </div>
                                 </div>
-                                <div className="font-light text-muted2">
-                                  Cài đặt các thông tin hiển thị trên Website,
-                                  App, Zalo App
-                                </div>
-                              </div>
-                              <div>
-                                <div className="mb-4 last:mb-0">
-                                  <div className="font-medium">Hình ảnh</div>
-                                  <div className="grid grid-cols-3 gap-4 mt-1 sm:grid-cols-4">
-                                    {fieldsImage &&
-                                      fieldsImage.map((img, i) => (
-                                        <div
-                                          key={img.id}
-                                          className="relative top-0 left-0 w-full h-full bg-gray-100 dark:bg-graydark-100"
-                                        >
-                                          <a
-                                            className="flex items-center justify-center h-full overflow-hidden rounded"
-                                            href={toAbsolutePath(img.image)}
-                                            target="_blank"
-                                            rel="noopener"
-                                          >
-                                            <img
-                                              onError={e => {
-                                                if (
-                                                  e.target.src !==
-                                                  toAbsoluteUrl(
-                                                    '/assets/images/files/image-default.png'
-                                                  )
-                                                ) {
-                                                  e.target.onerror = null
-                                                  e.target.src = toAbsoluteUrl(
-                                                    '/assets/images/files/image-default.png'
-                                                  )
-                                                }
-                                              }}
-                                              className="w-full"
-                                              src={toAbsolutePath(img.image)}
-                                              alt="Avatar"
-                                            />
-                                          </a>
+                                <div>
+                                  <div className="mb-4 last:mb-0">
+                                    <div className="font-medium">Hình ảnh</div>
+                                    <div className="grid grid-cols-3 gap-4 mt-1 sm:grid-cols-4">
+                                      {fieldsImage &&
+                                        fieldsImage.map((img, i) => (
                                           <div
-                                            className="absolute z-10 flex items-center justify-center text-gray-700 transition bg-white rounded-full shadow-lg cursor-pointer dark:text-darkgray-800 dark:bg-graydark-200 h-7 w-7 -top-4 -right-4 hover:text-primary"
-                                            onClick={() => removeImage(i)}
+                                            key={img.id}
+                                            className="relative top-0 left-0 w-full h-full bg-gray-100 dark:bg-graydark-100"
                                           >
-                                            <XMarkIcon className="w-4" />
+                                            <a
+                                              className="flex items-center justify-center h-full overflow-hidden rounded"
+                                              href={toAbsolutePath(img.image)}
+                                              target="_blank"
+                                              rel="noopener"
+                                            >
+                                              <img
+                                                onError={e => {
+                                                  if (
+                                                    e.target.src !==
+                                                    toAbsoluteUrl(
+                                                      '/assets/images/files/image-default.png'
+                                                    )
+                                                  ) {
+                                                    e.target.onerror = null
+                                                    e.target.src =
+                                                      toAbsoluteUrl(
+                                                        '/assets/images/files/image-default.png'
+                                                      )
+                                                  }
+                                                }}
+                                                className="w-full"
+                                                src={toAbsolutePath(img.image)}
+                                                alt="Avatar"
+                                              />
+                                            </a>
+                                            <div
+                                              className="absolute z-10 flex items-center justify-center text-gray-700 transition bg-white rounded-full shadow-lg cursor-pointer dark:text-darkgray-800 dark:bg-graydark-200 h-7 w-7 -top-4 -right-4 hover:text-primary"
+                                              onClick={() => removeImage(i)}
+                                            >
+                                              <XMarkIcon className="w-4" />
+                                            </div>
+                                          </div>
+                                        ))}
+                                      <UploadFile
+                                        className="aspect-square"
+                                        width="w-auto"
+                                        height="h-auto"
+                                        onChange={val => {
+                                          appendImage({ image: val })
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                  <div className="mb-4 last:mb-0">
+                                    <div className="font-medium">
+                                      Trạng thái
+                                    </div>
+                                    <div className="mt-1">
+                                      <Controller
+                                        name="Status"
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <SelectStatusGenerate
+                                            isMulti
+                                            isClearable
+                                            value={field.value}
+                                            onChange={val => {
+                                              field.onChange(
+                                                val
+                                                  ? val
+                                                      .map(x => x.value)
+                                                      .toString()
+                                                  : ''
+                                              )
+                                            }}
+                                            className="select-control"
+                                          />
+                                        )}
+                                      />
+                                    </div>
+                                  </div>
+                                  <div className="mb-4 last:mb-0">
+                                    <div className="font-medium">Mô tả</div>
+                                    <div className="mt-1">
+                                      <Controller
+                                        name="Desc"
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <CkEditor5
+                                            value={field.value}
+                                            onChange={val =>
+                                              field.onChange(val)
+                                            }
+                                            placeholder="Nhập mô tả"
+                                          />
+                                        )}
+                                      />
+                                    </div>
+                                  </div>
+                                  <div className="mb-5 last:mb-0">
+                                    <div className="font-medium">Chi tiết</div>
+                                    <div className="mt-1">
+                                      <Controller
+                                        name="Detail"
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <CkEditor5
+                                            className="ck-content"
+                                            value={field.value}
+                                            onChange={val =>
+                                              field.onChange(val)
+                                            }
+                                            placeholder="Nhập chi tiết"
+                                          />
+                                        )}
+                                      />
+                                    </div>
+                                  </div>
+                                  <div className="mb-8 last:mb-0">
+                                    <div className="font-medium">
+                                      Ngày làm mới
+                                    </div>
+                                    <div className="mt-1">
+                                      <Controller
+                                        rules={{ required: true }}
+                                        name="RenewDate"
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <InputDatePicker
+                                            placeholderText="Chọn thời gian"
+                                            autoComplete="off"
+                                            onChange={field.onChange}
+                                            selected={
+                                              field.value
+                                                ? new Date(field.value)
+                                                : null
+                                            }
+                                            {...field}
+                                            dateFormat="HH:mm dd/MM/yyyy"
+                                            showTimeSelect
+                                            errorMessageForce={
+                                              fieldState?.invalid
+                                            }
+                                            //timeFormat="HH:mm"
+                                          />
+                                        )}
+                                      />
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="mb-5 last:mb-0">
+                                      <div>
+                                        <Controller
+                                          name={`IsPublic`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <label
+                                              htmlFor="#3"
+                                              className={clsx(
+                                                'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                              )}
+                                            >
+                                              <input
+                                                className="absolute opacity-0"
+                                                type="checkbox"
+                                                id="#3"
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                checked={field.value}
+                                              />
+                                              <span
+                                                className={clsx(
+                                                  'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                )}
+                                                //style={styleChecked}
+                                              ></span>
+                                              <div className="pl-3">
+                                                <div className="text-base font-medium">
+                                                  Hiển thị trên WEB/APP
+                                                </div>
+                                                <div className="text-[#727373] font-light text-[14px]">
+                                                  Bỏ tích này sản phẩm sẽ không
+                                                  được hiển thị.
+                                                </div>
+                                              </div>
+                                            </label>
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="mb-5 last:mb-0">
+                                      <div>
+                                        <Controller
+                                          name={`IsDisplayPrice`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <label
+                                              htmlFor="#4"
+                                              className={clsx(
+                                                'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                              )}
+                                            >
+                                              <input
+                                                className="absolute opacity-0"
+                                                type="checkbox"
+                                                id="#4"
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                checked={field.value}
+                                              />
+                                              <span
+                                                className={clsx(
+                                                  'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                )}
+                                                //style={styleChecked}
+                                              ></span>
+                                              <div className="pl-3">
+                                                <div className="text-base font-medium">
+                                                  Hiển thị giá trên WEB/APP
+                                                </div>
+                                                <div className="text-[#727373] font-light text-[14px]">
+                                                  Bỏ tích này sản phẩm sẽ hiện
+                                                  thị giá liên hệ.
+                                                </div>
+                                              </div>
+                                            </label>
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </m.div>
+                            </Tab.Panel>
+                            <Tab.Panel>
+                              <m.div
+                                key={`panel-options-${selectedIndex}`}
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.2, ease: 'easeOut' }}
+                              >
+                                <div className="mb-6">
+                                  <div className="mb-1 text-lg font-semibold sm:text-2xl">
+                                    Cài đặt Options
+                                  </div>
+                                  <div className="font-light text-muted2">
+                                    Thêm các loại option như kích thước, màu
+                                    sắc, size cho sản phẩm.
+                                  </div>
+                                </div>
+                                <div>
+                                  <div>
+                                    {fieldsOptions &&
+                                      fieldsOptions.map((item, i) => (
+                                        <div
+                                          className="pb-5 mb-4 border-b border-separator last:pb-0 last:mb-0 last:border-0"
+                                          key={item.id}
+                                        >
+                                          <div className="flex gap-4">
+                                            <div className="flex-1">
+                                              <Controller
+                                                name={`Options[${i}].Title`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <div className="relative">
+                                                    <Input
+                                                      className="capitalize-first"
+                                                      value={field.value}
+                                                      errorMessageForce={
+                                                        fieldState?.invalid
+                                                      }
+                                                      placeholder="Tên Option (Size, Màu sắc ,...)"
+                                                      //errorMessage={fieldState?.error?.message}
+                                                      {...field}
+                                                      onChange={e => {
+                                                        field.onChange(
+                                                          e.target.value
+                                                        )
+                                                      }}
+                                                    />
+                                                  </div>
+                                                )}
+                                              />
+                                            </div>
+                                            <div className="flex-1">
+                                              <Controller
+                                                name={`Options[${i}].ProdID`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <SelectProdsOption
+                                                    className="select-control"
+                                                    isClearable
+                                                    value={field.value}
+                                                    onChange={val => {
+                                                      field.onChange(val)
+                                                    }}
+                                                    placeholder="Nhập tên, mã mặt hàng"
+                                                  />
+                                                )}
+                                              />
+                                            </div>
+                                            <div
+                                              className="min-w-12 w-12 h-12 bg-[#f6f6f6] rounded flex items-center justify-center cursor-pointer text-danger"
+                                              onClick={() => removeOptions(i)}
+                                            >
+                                              <TrashIcon className="w-5" />
+                                            </div>
                                           </div>
                                         </div>
                                       ))}
-                                    <UploadFile
-                                      className="aspect-square"
-                                      width="w-auto"
-                                      height="h-auto"
-                                      onChange={val => {
-                                        appendImage({ image: val })
-                                      }}
-                                    />
+                                  </div>
+                                  <div className="mt-6">
+                                    <button
+                                      className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
+                                      type="button"
+                                      onClick={() =>
+                                        appendOptions({
+                                          ProdID: '',
+                                          Title: ''
+                                        })
+                                      }
+                                    >
+                                      <PlusCircleIcon className="w-5" />
+                                      <span className="pl-1.5">
+                                        Thêm mới Option
+                                      </span>
+                                    </button>
                                   </div>
                                 </div>
-                                <div className="mb-4 last:mb-0">
-                                  <div className="font-medium">
-                                    Mô tả sản phẩm
-                                  </div>
-                                  <div className="mt-1">
-                                    <Controller
-                                      name="Desc"
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <CkEditor5
-                                          value={field.value}
-                                          onChange={val => field.onChange(val)}
-                                          placeholder="Nhập mô tả"
-                                        />
-                                      )}
-                                    />
-                                  </div>
-                                </div>
-                                <div className="mb-5 last:mb-0">
-                                  <div className="font-medium">Chi tiết</div>
-                                  <div className="mt-1">
-                                    <Controller
-                                      name="Detail"
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <CkEditor5
-                                          className="ck-content"
-                                          value={field.value}
-                                          onChange={val => field.onChange(val)}
-                                          placeholder="Nhập chi tiết"
-                                        />
-                                      )}
-                                    />
-                                  </div>
-                                </div>
-                                <div className="mb-8 last:mb-0">
-                                  <div className="font-medium">
-                                    Ngày làm mới
-                                  </div>
-                                  <div className="mt-1">
-                                    <Controller
-                                      rules={{ required: true }}
-                                      name="RenewDate"
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <InputDatePicker
-                                          placeholderText="Chọn thời gian"
-                                          autoComplete="off"
-                                          onChange={field.onChange}
-                                          selected={
-                                            field.value
-                                              ? new Date(field.value)
-                                              : null
-                                          }
-                                          {...field}
-                                          dateFormat="HH:mm dd/MM/yyyy"
-                                          showTimeSelect
-                                          errorMessageForce={
-                                            fieldState?.invalid
-                                          }
-                                          //timeFormat="HH:mm"
-                                        />
-                                      )}
-                                    />
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="mb-5 last:mb-0">
-                                    <div>
-                                      <Controller
-                                        name={`IsPublic`}
-                                        control={control}
-                                        render={({
-                                          field: { ref, ...field },
-                                          fieldState
-                                        }) => (
-                                          <label
-                                            htmlFor="#3"
-                                            className={clsx(
-                                              'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
-                                            )}
-                                          >
-                                            <input
-                                              className="absolute opacity-0"
-                                              type="checkbox"
-                                              id="#3"
-                                              value={field.value}
-                                              onChange={field.onChange}
-                                              checked={field.value}
-                                            />
-                                            <span
-                                              className={clsx(
-                                                'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
-                                              )}
-                                              //style={styleChecked}
-                                            ></span>
-                                            <div className="pl-3">
-                                              <div className="text-base font-medium">
-                                                Hiển thị trên WEB/APP
-                                              </div>
-                                              <div className="text-[#727373] font-light text-[14px]">
-                                                Bỏ tích này sản phẩm sẽ không
-                                                được hiển thị.
-                                              </div>
-                                            </div>
-                                          </label>
-                                        )}
-                                      />
-                                    </div>
-                                  </div>
-                                  <div className="mb-5 last:mb-0">
-                                    <div>
-                                      <Controller
-                                        name={`IsDisplayPrice`}
-                                        control={control}
-                                        render={({
-                                          field: { ref, ...field },
-                                          fieldState
-                                        }) => (
-                                          <label
-                                            htmlFor="#4"
-                                            className={clsx(
-                                              'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
-                                            )}
-                                          >
-                                            <input
-                                              className="absolute opacity-0"
-                                              type="checkbox"
-                                              id="#4"
-                                              value={field.value}
-                                              onChange={field.onChange}
-                                              checked={field.value}
-                                            />
-                                            <span
-                                              className={clsx(
-                                                'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
-                                              )}
-                                              //style={styleChecked}
-                                            ></span>
-                                            <div className="pl-3">
-                                              <div className="text-base font-medium">
-                                                Hiển thị giá trên WEB/APP
-                                              </div>
-                                              <div className="text-[#727373] font-light text-[14px]">
-                                                Bỏ tích này sản phẩm sẽ hiện thị
-                                                giá liên hệ.
-                                              </div>
-                                            </div>
-                                          </label>
-                                        )}
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </Tab.Panel>
-                            <Tab.Panel>
-                              <div className="mb-6">
-                                <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                  Cài đặt Options
-                                </div>
-                                <div className="font-light text-muted2">
-                                  Thêm các loại option như kích thước, màu sắc,
-                                  size cho sản phẩm.
-                                </div>
-                              </div>
-                              <div>
-                                <div>
-                                  {fieldsOptions &&
-                                    fieldsOptions.map((item, i) => (
-                                      <div
-                                        className="pb-5 mb-4 border-b border-separator last:pb-0 last:mb-0 last:border-0"
-                                        key={item.id}
-                                      >
-                                        <div className="flex gap-4">
-                                          <div className="flex-1">
-                                            <Controller
-                                              name={`Options[${i}].Title`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <div className="relative">
-                                                  <Input
-                                                    className="capitalize-first"
-                                                    value={field.value}
-                                                    errorMessageForce={
-                                                      fieldState?.invalid
-                                                    }
-                                                    placeholder="Tên Option (Size, Màu sắc ,...)"
-                                                    //errorMessage={fieldState?.error?.message}
-                                                    {...field}
-                                                    onChange={e => {
-                                                      field.onChange(
-                                                        e.target.value
-                                                      )
-                                                    }}
-                                                  />
-                                                </div>
-                                              )}
-                                            />
-                                          </div>
-                                          <div className="flex-1">
-                                            <Controller
-                                              name={`Options[${i}].ProdID`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <SelectProdsOption
-                                                  className="select-control"
-                                                  isClearable
-                                                  value={field.value}
-                                                  onChange={val => {
-                                                    field.onChange(val)
-                                                  }}
-                                                  placeholder="Nhập tên, mã mặt hàng"
-                                                />
-                                              )}
-                                            />
-                                          </div>
-                                          <div
-                                            className="min-w-12 w-12 h-12 bg-[#f6f6f6] rounded flex items-center justify-center cursor-pointer text-danger"
-                                            onClick={() => removeOptions(i)}
-                                          >
-                                            <TrashIcon className="w-5" />
-                                          </div>
-                                        </div>
-                                      </div>
-                                    ))}
-                                </div>
-                                <div className="mt-6">
-                                  <button
-                                    className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
-                                    type="button"
-                                    onClick={() =>
-                                      appendOptions({
-                                        ProdID: '',
-                                        Title: ''
-                                      })
-                                    }
-                                  >
-                                    <PlusCircleIcon className="w-5" />
-                                    <span className="pl-1.5">
-                                      Thêm mới Option
-                                    </span>
-                                  </button>
-                                </div>
-                              </div>
+                              </m.div>
                             </Tab.Panel>
                           </>
                         )}
@@ -2074,7 +2146,7 @@ function PickerAddEdit({ children, initialValues }) {
                 <Button
                   onClick={onHide}
                   type="button"
-                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
                 >
                   Hủy
                 </Button>
@@ -2082,7 +2154,7 @@ function PickerAddEdit({ children, initialValues }) {
                   loading={addEditMutation.isLoading}
                   disabled={addEditMutation.isLoading}
                   type="submit"
-                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
                 >
                   {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
                 </Button>

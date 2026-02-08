@@ -4,7 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
-import { SelectCategoryProds, SelectStocks } from 'src/_ezs/partials/select'
+import { SelectCategoriesAsync, SelectStocks } from 'src/_ezs/partials/select'
 import Select from 'react-select'
 
 const OptionsStatus = [
@@ -202,22 +202,13 @@ function PickerFilter({ children, initialValues, onChange }) {
                         name="typeid"
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
-                          <SelectCategoryProds
+                          <SelectCategoriesAsync
                             isClearable
                             value={field.value}
                             onChange={val => {
                               field.onChange(val)
                             }}
                             Type="TT"
-                            errorMessageForce={fieldState?.invalid}
-                            menuPosition="fixed"
-                            styles={{
-                              menuPortal: base => ({
-                                ...base,
-                                zIndex: 9999
-                              })
-                            }}
-                            menuPortalTarget={document.body}
                             placeholder="Chọn nhóm thẻ tiền"
                             noOptionsMessage={() => 'Chưa có nhóm thẻ tiền.'}
                           />

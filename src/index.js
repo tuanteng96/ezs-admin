@@ -23,7 +23,11 @@ if (!Object.hasOwn) {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false
+      refetchOnWindowFocus: false,
+      networkMode: 'always'
+    },
+    mutations: {
+      networkMode: 'always'
     }
   }
 })

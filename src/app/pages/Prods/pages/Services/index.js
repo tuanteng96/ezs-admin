@@ -1,13 +1,18 @@
 import {
   AdjustmentsVerticalIcon,
+  CheckIcon,
   ChevronDownIcon,
+  CircleStackIcon,
+  ClockIcon,
   Cog6ToothIcon,
   EllipsisVerticalIcon,
-  MagnifyingGlassIcon
+  ListBulletIcon,
+  MagnifyingGlassIcon,
+  XCircleIcon
 } from '@heroicons/react/24/outline'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import Tooltip from 'rc-tooltip'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { toast } from 'react-toastify'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { ImageLazy } from 'src/_ezs/partials/images'
@@ -22,7 +27,8 @@ import {
   PickerCare,
   PickerCombosAddEdit,
   PickerConsumableMaterials,
-  PickerFilter
+  PickerFilter,
+  PickerRootAddEdit
 } from './components'
 import {
   PickerCatalogue,
@@ -31,20 +37,26 @@ import {
   PickerSettingsTourSalary
 } from '../../components'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
-import { useParams } from 'react-router-dom'
+import { NavLink, useParams } from 'react-router-dom'
 import useInfiniteScroll from 'react-infinite-scroll-hook'
 import { NotFound } from 'src/_ezs/layout/components/notfound'
+import useDebounce from 'src/_ezs/hooks/useDebounce'
+import clsx from 'clsx'
+import { PickerProvider } from 'src/_ezs/partials/picker'
 
 function ServicesPage(props) {
-  let { CateID } = useParams()
+  let { CateID, CateSubID } = useParams()
 
   const { ReadCate, ReadApp_type } = useRoles(['ReadCate', 'ReadApp_type'])
-  let { MenuActive } = useProds()
+  let { MenuActive, SubActive } = useProds()
+  const [key, setKey] = useState('')
+  const debouncedKey = useDebounce(key, 500)
+
   let [filters, setFilters] = useState({
     prods: 1,
     pi: 1,
     ps: 20,
-    typeid: CateID,
+    typeid: SubActive || MenuActive,
     manu: '',
     byStock: '',
     is_service: 0,
@@ -59,6 +71,20 @@ function ServicesPage(props) {
     skip_display: 1
   })
 
+  useEffect(() => {
+    setFilters(prevState => ({
+      ...prevState,
+      key: debouncedKey
+    }))
+  }, [debouncedKey])
+
+  useEffect(() => {
+    setFilters(prevState => ({
+      ...prevState,
+      typeid: SubActive || MenuActive
+    }))
+  }, [SubActive, MenuActive])
+
   const { data, isLoading, isFetching, refetch, fetchNextPage, hasNextPage } =
     useInfiniteQuery({
       queryKey: ['ListProdsServices', { filters }],
@@ -68,7 +94,7 @@ function ServicesPage(props) {
           typeid:
             typeof filters?.typeid === 'object'
               ? filters?.typeid?.value
-              : CateID,
+              : filters?.typeid || CateSubID || CateID,
           manu: filters?.manu?.value || '',
           byStock: filters?.byStock || '',
           skip_display: !filters.display ? '1' : '0',
@@ -76,24 +102,36 @@ function ServicesPage(props) {
         })
 
         let newLists = [...(rs?.data?.data?.list || [])]
+
         if (newLists && newLists.length > 0) {
           var bodyFormData = new FormData()
           bodyFormData.append('ids', newLists.map(x => x.ID).toString())
           bodyFormData.append('sale', false)
-          bodyFormData.append('bystock', '')
+          bodyFormData.append('bystock', filters?.byStock || '')
           bodyFormData.append('x', '1')
+
+          if (filters?.display === '2') {
+            bodyFormData.append('OnStocks', 'Empty')
+          } else {
+            bodyFormData.append('OnStocks', '')
+          }
 
           let { data } = await ProdsAPI.getListIds(bodyFormData)
           if (data?.data && data?.data.length > 0) {
             for (let item of data?.data) {
               let index = newLists.findIndex(x => x.ID === item.id)
-              if (index > -1) newLists[index]['Items'] = item.items
+              if (index > -1)
+                newLists[index]['Items'] = item.items
+                  ? item.items.map(x => ({
+                      ...x
+                    }))
+                  : null
             }
           }
         }
         return {
           ...rs?.data?.data,
-          list: newLists.filter(x => x.Items && x.Items.length > 0)
+          list: newLists
         }
       },
       getNextPageParam: (lastPage, pages) =>
@@ -104,76 +142,101 @@ function ServicesPage(props) {
 
   const columns = useMemo(
     () => [
+      {
+        key: 'ID',
+        title: 'ID',
+        dataKey: 'ID',
+        width: 100,
+        sortable: false,
+        className: '!font-number'
+      },
       // {
-      //   key: 'ID',
-      //   title: 'ID',
-      //   dataKey: 'ID',
+      //   key: 'TypeText',
+      //   title: 'Hình ảnh',
+      //   dataKey: 'TypeText',
+      //   cellRenderer: ({ rowData }) => (
+      //     <div className="flex justify-center w-full">
+      //       <div className="border border-separator">
+      //         {rowData?.Thumbnail ? (
+      //           <ImageLazy
+      //             wrapperClassName="object-cover w-16 h-16 !block"
+      //             className="object-cover w-16 h-16"
+      //             effect="blur"
+      //             src={toAbsolutePath(rowData?.Thumbnail)}
+      //             alt={rowData.Title}
+      //           />
+      //         ) : (
+      //           <svg
+      //             className="w-16 h-16"
+      //             xmlns="http://www.w3.org/2000/svg"
+      //             viewBox="0 0 1000 1000"
+      //           >
+      //             <path fill="#fff" d="M0 0h1000v1000H0z" />
+      //             <g opacity=".1">
+      //               <path d="M566.64 267.54V237.6c0-6.74-5.46-12.2-12.2-12.2h-5.37v-68.2c0-6.74-5.46-12.2-12.2-12.2h-73.72c-6.74 0-12.2 5.46-12.2 12.2v68.18h-5.37c-6.74 0-12.2 5.46-12.2 12.2v29.94c-43.58 4.54-76.71 41.22-76.81 85.03v490.23c0 6.74 5.46 12.21 12.2 12.21h262.49c6.74 0 12.2-5.46 12.2-12.2V352.56c-.11-43.81-33.24-80.49-76.82-85.02zM500 166.48c15.23 0 27.58 12.35 27.58 27.58 0 15.23-12.35 27.58-27.58 27.58-15.23 0-27.58-12.35-27.58-27.58 0-15.23 12.35-27.58 27.58-27.58zm-42.23 83.32h84.46v17.33h-84.46V249.8zm161.27 580.79H380.96V352.56c.04-33.68 27.34-60.98 61.02-61.02h116.03c33.68.04 60.98 27.34 61.02 61.02v478.03z" />
+      //               <path d="M419.04 406.1c-6.74 0-12.2 5.46-12.2 12.2v263.14c0 6.74 5.46 12.2 12.2 12.2s12.2-5.46 12.2-12.2V418.31c.01-6.74-5.46-12.21-12.2-12.21z" />
+      //             </g>
+      //           </svg>
+      //         )}
+      //       </div>
+      //     </div>
+      //   ),
       //   width: 100,
       //   sortable: false
+      //   //align: 'center',
       // },
-      {
-        key: 'TypeText',
-        title: 'Hình ảnh',
-        dataKey: 'TypeText',
-        cellRenderer: ({ rowData }) => (
-          <div className="flex justify-center w-full">
-            <div className="border border-separator">
-              {rowData?.Thumbnail ? (
-                <ImageLazy
-                  wrapperClassName="object-cover w-16 h-16 !block"
-                  className="object-cover w-16 h-16"
-                  effect="blur"
-                  src={toAbsolutePath(rowData?.Thumbnail)}
-                  alt={rowData.Title}
-                />
-              ) : (
-                <svg
-                  className="w-16 h-16"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 1000 1000"
-                >
-                  <path fill="#fff" d="M0 0h1000v1000H0z" />
-                  <g opacity=".1">
-                    <path d="M566.64 267.54V237.6c0-6.74-5.46-12.2-12.2-12.2h-5.37v-68.2c0-6.74-5.46-12.2-12.2-12.2h-73.72c-6.74 0-12.2 5.46-12.2 12.2v68.18h-5.37c-6.74 0-12.2 5.46-12.2 12.2v29.94c-43.58 4.54-76.71 41.22-76.81 85.03v490.23c0 6.74 5.46 12.21 12.2 12.21h262.49c6.74 0 12.2-5.46 12.2-12.2V352.56c-.11-43.81-33.24-80.49-76.82-85.02zM500 166.48c15.23 0 27.58 12.35 27.58 27.58 0 15.23-12.35 27.58-27.58 27.58-15.23 0-27.58-12.35-27.58-27.58 0-15.23 12.35-27.58 27.58-27.58zm-42.23 83.32h84.46v17.33h-84.46V249.8zm161.27 580.79H380.96V352.56c.04-33.68 27.34-60.98 61.02-61.02h116.03c33.68.04 60.98 27.34 61.02 61.02v478.03z" />
-                    <path d="M419.04 406.1c-6.74 0-12.2 5.46-12.2 12.2v263.14c0 6.74 5.46 12.2 12.2 12.2s12.2-5.46 12.2-12.2V418.31c.01-6.74-5.46-12.21-12.2-12.21z" />
-                  </g>
-                </svg>
-              )}
-            </div>
-          </div>
-        ),
-        width: 100,
-        sortable: false
-        //align: 'center',
-      },
       {
         key: 'Title',
         title: 'Tên sản phẩm',
         dataKey: 'Title',
-        width: 280,
+        width: 380,
         sortable: false,
-        cellRenderer: ({ rowData }) => (
-          <div>
-            <div className="mb-1 font-medium line-clamp-2">{rowData.Title}</div>
-            <div className="text-sm text-muted2 font-number">
-              #{rowData.ID} / {rowData?.DynamicID}
+        cellRenderer: ({ rowData }) => {
+          let Combo = rowData.Combo ? JSON.parse(rowData.Combo) : []
+
+          let Qty = Combo && Combo.length > 0 ? Number(Combo[0].qty) : 0
+
+          let Text = 'Buổi lẻ'
+
+          if (Combo.length === 1 && Qty > 1) {
+            Text = `Thẻ ${Qty} buổi`
+          }
+          if (Combo.length > 1) {
+            Text = `Thẻ Combo`
+          }
+          return (
+            <div>
+              <div className="mb-1 font-medium line-clamp-2 font-number">
+                {rowData.Title}
+              </div>
+              <div className="flex gap-1.5">
+                <div className="inline-flex px-2 text-[13px] rounded text-primary font-number bg-primarylight gap-2 items-center">
+                  {rowData?.DynamicID}
+                  <div className="w-1 h-1 rounded-full bg-primary"></div>
+                  {Text}
+                </div>
+                {rowData.OnStocks === '' && (
+                  <div className="inline-flex px-2 text-[13px] rounded text-danger font-number bg-dangerlight gap-2 items-center">
+                    Ngừng kinh doanh
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )
+          )
+        }
       },
       {
         key: 'TypeName',
         title: 'Phân loại',
         dataKey: 'TypeName',
         width: 250,
-        cellRenderer: ({ rowData }) => <div>{rowData.TypeName}</div>,
         sortable: false
       },
       {
         key: 'PriceProduct',
         title: 'Giá bán',
         dataKey: 'PriceProduct',
-        width: 180,
+        width: 160,
         cellRenderer: ({ rowData }) => (
           <div className="font-medium font-number">
             {formatString.formatVND(rowData?.PriceProduct)}
@@ -185,100 +248,138 @@ function ServicesPage(props) {
         key: '#',
         title: 'Lựa chọn',
         dataKey: '#',
-        cellRenderer: ({ rowData }) => (
-          <div className="flex justify-center w-full">
-            <Tooltip
-              //visible={true}
-              showArrow={false}
-              overlayClassName=""
-              placement="top"
-              trigger={['click']}
-              overlay={
-                <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
-                  <PickerAddEdit initialValues={rowData}>
-                    {({ open }) => (
-                      <div
-                        className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                        onClick={() => {
-                          open()
-                          document.body.click()
-                        }}
-                      >
-                        Chỉnh sửa dịch vụ
+        cellRenderer: ({ rowData }) => {
+          let Combo = rowData.Combo ? JSON.parse(rowData.Combo) : []
+
+          let Qty = Combo && Combo.length > 0 ? Number(Combo[0].qty) : 0
+
+          return (
+            <div className="flex justify-center w-full">
+              <PickerProvider keys={['edit', 'combo', 'care', 'nl']}>
+                {pickers => (
+                  <>
+                    <PickerAddEdit initialValues={rowData}>
+                      {({ open }) => {
+                        pickers.bind('edit', open)
+                        return null
+                      }}
+                    </PickerAddEdit>
+                    <PickerCombosAddEdit initialValues={rowData}>
+                      {({ open }) => {
+                        pickers.bind('combo', open)
+                        return null
+                      }}
+                    </PickerCombosAddEdit>
+                    <PickerCare item={rowData}>
+                      {({ open }) => {
+                        pickers.bind('care', open)
+                        return null
+                      }}
+                    </PickerCare>
+                    <PickerConsumableMaterials item={rowData}>
+                      {({ open }) => {
+                        pickers.bind('nl', open)
+                        return null
+                      }}
+                    </PickerConsumableMaterials>
+
+                    <Tooltip
+                      //visible={true}
+                      showArrow={false}
+                      overlayClassName=""
+                      placement="topRight"
+                      trigger={['click']}
+                      overlay={
+                        <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
+                          {Combo.length === 1 && Qty === 1 ? (
+                            <div
+                              className="w-full px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                              onClick={() => {
+                                pickers.open('edit')
+                              }}
+                            >
+                              Chỉnh sửa dịch vụ
+                            </div>
+                          ) : (
+                            <div
+                              className="w-full px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                              onClick={() => {
+                                pickers.open('combo')
+                              }}
+                            >
+                              Chỉnh sửa dịch vụ
+                            </div>
+                          )}
+                          <div
+                            onClick={() => {
+                              if (!ReadCate?.hasRight) {
+                                toast.error(
+                                  'Bạn không có quyền truy cập chức năng này.'
+                                )
+                              } else {
+                                if (Combo && Combo.length > 1) {
+                                  toast.error(
+                                    `Thẻ này chứa ${Combo.length} dịch vụ, bạn cần thiết lập nguyên liệu cho từng dịch vụ con.`
+                                  )
+                                } else {
+                                  pickers.open('nl')
+                                }
+                              }
+                            }}
+                            className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                          >
+                            NL Tiêu hao
+                          </div>
+                          <div
+                            onClick={() => {
+                              if (!ReadCate?.hasRight) {
+                                toast.error(
+                                  'Bạn không có quyền truy cập chức năng này.'
+                                )
+                              } else {
+                                pickers.open('care')
+                              }
+                            }}
+                            className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                          >
+                            Cài đặt chăm sóc
+                          </div>
+                          <div
+                            className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
+                            onClick={() => {
+                              onDelete(rowData)
+                            }}
+                          >
+                            Xoá
+                          </div>
+                        </div>
+                      }
+                      align={{
+                        offset: [9, 0]
+                      }}
+                    >
+                      <div className="flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]">
+                        Chỉnh sửa
+                        <svg
+                          className="w-5 ml-1"
+                          fill="currentColor"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 32 32"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M15.293 12.293a1 1 0 0 1 1.414 0l6.25 6.25a1 1 0 0 1-1.414 1.414L16 14.414l-5.543 5.543a1 1 0 0 1-1.414-1.414z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
                       </div>
-                    )}
-                  </PickerAddEdit>
-                  <PickerConsumableMaterials item={rowData}>
-                    {({ open }) => (
-                      <div
-                        onClick={() => {
-                          if (!ReadCate?.hasRight) {
-                            toast.error(
-                              'Bạn không có quyền truy cập chức năng này.'
-                            )
-                          } else {
-                            open()
-                          }
-                          document.body.click()
-                        }}
-                        className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                      >
-                        Nguyên vật liệu
-                      </div>
-                    )}
-                  </PickerConsumableMaterials>
-                  <PickerCare item={rowData}>
-                    {({ open }) => (
-                      <div
-                        onClick={() => {
-                          if (!ReadCate?.hasRight) {
-                            toast.error(
-                              'Bạn không có quyền truy cập chức năng này.'
-                            )
-                          } else {
-                            open()
-                          }
-                          document.body.click()
-                        }}
-                        className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                      >
-                        Cài đặt chăm sóc
-                      </div>
-                    )}
-                  </PickerCare>
-                  <div
-                    className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
-                    onClick={() => {
-                      document.body.click()
-                      onDelete(rowData)
-                    }}
-                  >
-                    Xoá
-                  </div>
-                </div>
-              }
-              align={{
-                offset: [9, 0]
-              }}
-            >
-              <div className="flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]">
-                Chỉnh sửa
-                <svg
-                  className="w-5 ml-1"
-                  fill="currentColor"
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 32 32"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M15.293 12.293a1 1 0 0 1 1.414 0l6.25 6.25a1 1 0 0 1-1.414 1.414L16 14.414l-5.543 5.543a1 1 0 0 1-1.414-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </div>
-            </Tooltip>
-          </div>
-        ),
+                    </Tooltip>
+                  </>
+                )}
+              </PickerProvider>
+            </div>
+          )
+        },
         headerClassName: 'justify-center',
         width: 160,
         sortable: false,
@@ -516,68 +617,119 @@ function ServicesPage(props) {
             <span className="hidden md:block">Quản lý dịch vụ</span>
             <span className="md:hidden">Dịch vụ</span>
           </div>
-          <div className="mt-1.5">Quản lý dịch vụ, thẻ dịch vụ của bạn</div>
+          <div className="mt-1.5">
+            {SubActive ? (
+              <nav className="flex" aria-label="Breadcrumb">
+                <ol className="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
+                  <li>
+                    <div className="flex items-center space-x-1.5">
+                      <NavLink
+                        to={'/prods/' + MenuActive.NameFr + `/${MenuActive.ID}`}
+                        className="inline-flex items-center text-sm font-medium text-body hover:text-fg-brand"
+                      >
+                        {MenuActive?.Title}
+                      </NavLink>
+                    </div>
+                  </li>
+                  <li aria-current="page">
+                    <div className="flex items-center space-x-1.5">
+                      <svg
+                        className="w-3.5 h-3.5 rtl:rotate-180 text-body"
+                        aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width={24}
+                        height={24}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="m9 5 7 7-7 7"
+                        />
+                      </svg>
+                      <span className="inline-flex items-center text-sm font-medium text-body-subtle">
+                        {SubActive?.Title}
+                      </span>
+                    </div>
+                  </li>
+                </ol>
+              </nav>
+            ) : (
+              'Quản lý dịch vụ, thẻ dịch vụ của bạn'
+            )}
+          </div>
         </div>
         <div className="flex pb-1 gap-2.5">
-          <Tooltip
-            showArrow={false}
-            overlayClassName=""
-            placement="bottom"
-            trigger={['click']}
-            overlay={
-              <div className="rounded px-0 py-2 border-0 w-[250px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+          <PickerProvider keys={['add', 'combo']}>
+            {pickers => (
+              <>
                 <PickerAddEdit>
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        if (!ReadCate?.hasRight) {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        } else {
-                          open()
-                        }
-                        document.body.click()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Thêm mới dịch vụ (Buổi lẻ)
-                    </div>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('add', open)
+                    return null
+                  }}
                 </PickerAddEdit>
                 <PickerCombosAddEdit>
-                  {({ open }) => (
-                    <div
-                      onClick={() => {
-                        if (!ReadCate?.hasRight) {
-                          toast.error(
-                            'Bạn không có quyền truy cập chức năng này.'
-                          )
-                        } else {
-                          open()
-                        }
-                        document.body.click()
-                      }}
-                      className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                    >
-                      Thêm mới thẻ liệu trình
-                    </div>
-                  )}
+                  {({ open }) => {
+                    pickers.bind('combo', open)
+                    return null
+                  }}
                 </PickerCombosAddEdit>
-              </div>
-            }
-            align={{
-              offset: [9, 0]
-            }}
-          >
-            <button className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
-              Thêm mới
-              <ChevronDownIcon
-                className="w-5 h-5 ml-2 -mr-1 text-violet-200 hover:text-violet-100"
-                aria-hidden="true"
-              />
-            </button>
-          </Tooltip>
+                <Tooltip
+                  showArrow={false}
+                  overlayClassName=""
+                  placement="bottomRight"
+                  trigger={['click']}
+                  overlay={
+                    <div className="rounded px-0 py-2 border-0 w-[250px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                      <div
+                        onClick={() => {
+                          if (!ReadCate?.hasRight) {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          } else {
+                            pickers.open('add')
+                          }
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Thêm mới dịch vụ (Buổi lẻ)
+                      </div>
+                      <div
+                        onClick={() => {
+                          if (!ReadCate?.hasRight) {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          } else {
+                            pickers.open('combo')
+                          }
+                        }}
+                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        Thêm mới thẻ liệu trình
+                      </div>
+                    </div>
+                  }
+                  align={{
+                    offset: [9, 0]
+                  }}
+                >
+                  <button className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
+                    Thêm mới
+                    <ChevronDownIcon
+                      className="w-5 h-5 ml-2 -mr-1 text-violet-200 hover:text-violet-100"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </Tooltip>
+              </>
+            )}
+          </PickerProvider>
         </div>
       </div>
       <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
@@ -590,12 +742,9 @@ function ServicesPage(props) {
               className="border border-[#d3d3d3] h-11 md:h-9 rounded-full md:pl-10 pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[450px] xl:min-w-[450px]"
               type="text"
               placeholder="Nhập tên dịch vụ"
-              value={filters.key}
+              value={key}
               onChange={e => {
-                setFilters(prevState => ({
-                  ...prevState,
-                  key: e.target.value
-                }))
+                setKey(e.target.value)
               }}
             />
             {isFetching && (
@@ -627,7 +776,8 @@ function ServicesPage(props) {
             onChange={val => {
               setFilters(prevState => ({
                 ...prevState,
-                ...val
+                ...val,
+                timeStamp: new Date().getTime()
               }))
             }}
             initialValues={filters}
@@ -647,88 +797,89 @@ function ServicesPage(props) {
           </PickerFilter>
         </div>
         <div>
-          <Tooltip
-            showArrow={false}
-            overlayClassName=""
-            placement="bottom"
-            trigger={['click']}
-            overlay={
-              <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
-                <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
-                  <PickerCatalogue TypeOf="DV">
-                    {({ open }) => (
+          <PickerProvider keys={['service', 'commission', 'tour', 'images']}>
+            {pickers => (
+              <>
+                <PickerCatalogue TypeOf="DV">
+                  {({ open }) => {
+                    pickers.bind('service', open)
+                    return null
+                  }}
+                </PickerCatalogue>
+                <PickerSettingsCommission
+                  Type={{
+                    label: 'Tất cả dịch vụ',
+                    value: MenuActive?.ID
+                  }}
+                  invalidateQueries={['ListProdsServices']}
+                >
+                  {({ open }) => {
+                    pickers.bind('commission', open)
+                    return null
+                  }}
+                </PickerSettingsCommission>
+                <PickerSettingsTourSalary
+                  Type={{
+                    label: 'Tất cả dịch vụ',
+                    value: MenuActive?.ID
+                  }}
+                  invalidateQueries={['ListProdsServices']}
+                >
+                  {({ open }) => {
+                    pickers.bind('tour', open)
+                    return null
+                  }}
+                </PickerSettingsTourSalary>
+                <PickerSettingsImages>
+                  {({ open }) => {
+                    pickers.bind('images', open)
+                    return null
+                  }}
+                </PickerSettingsImages>
+                <Tooltip
+                  showArrow={false}
+                  overlayClassName=""
+                  placement="bottom"
+                  trigger={['click']}
+                  overlay={
+                    <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
                       <div
                         onClick={() => {
-                          document.body.click()
-                          open()
+                          pickers.open('service')
                         }}
                         className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
                         Quản lý danh mục
                       </div>
-                    )}
-                  </PickerCatalogue>
-                  <PickerSettingsCommission
-                    Type={{
-                      label: 'Tất cả dịch vụ',
-                      value: MenuActive?.ID
-                    }}
-                    invalidateQueries={['ListProdsFees']}
-                  >
-                    {({ open }) => (
                       <button
                         type="button"
                         onClick={() => {
-                          document.body.click()
                           if (!ReadCate?.hasRight) {
                             toast.error(
                               'Bạn không có quyền truy cập chức năng này.'
                             )
                           } else {
-                            open()
+                            pickers.open('commission')
                           }
                         }}
                         className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
                         Quản lý hoa hồng
                       </button>
-                    )}
-                  </PickerSettingsCommission>
-                  <PickerSettingsTourSalary
-                    Type={{
-                      label: 'Tất cả dịch vụ',
-                      value: MenuActive?.ID
-                    }}
-                    invalidateQueries={['ListProdsFees']}
-                  >
-                    {({ open }) => (
-                      <button
-                        type="button"
+                      <div
                         onClick={() => {
-                          document.body.click()
-                          if (!ReadCate?.hasRight) {
-                            toast.error(
-                              'Bạn không có quyền truy cập chức năng này.'
-                            )
-                          } else {
-                            open()
-                          }
+                          pickers.open('tour')
                         }}
                         className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
                         Quản lý lương Tour
-                      </button>
-                    )}
-                  </PickerSettingsTourSalary>
-                  <hr className="h-px my-2 bg-gray-200 border-0" />
-                  <PickerSettingsImages>
-                    {({ open }) => (
+                      </div>
+                      <hr className="h-px my-2 bg-gray-200 border-0" />
                       <button
                         type="button"
                         onClick={() => {
-                          document.body.click()
                           if (ReadApp_type?.hasRight) {
-                            open()
+                            pickers.open('images')
                           } else {
                             toast.error(
                               'Bạn không có quyền truy cập chức năng này.'
@@ -739,25 +890,25 @@ function ServicesPage(props) {
                       >
                         Cài đặt hình ảnh
                       </button>
-                    )}
-                  </PickerSettingsImages>
-                </div>
-              </div>
-            }
-            align={{
-              offset: [9, 0]
-            }}
-          >
-            <button
-              type="button"
-              className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
-            >
-              <span className="hidden pr-2 text-sm font-medium font-number sm:block">
-                Công cụ
-              </span>
-              <Cog6ToothIcon className="w-5" />
-            </button>
-          </Tooltip>
+                    </div>
+                  }
+                  align={{
+                    offset: [9, 0]
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                  >
+                    <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                      Công cụ
+                    </span>
+                    <Cog6ToothIcon className="w-5" />
+                  </button>
+                </Tooltip>
+              </>
+            )}
+          </PickerProvider>
         </div>
       </div>
       <div className="overflow-auto grow" ref={rootRef}>
@@ -806,95 +957,169 @@ function ServicesPage(props) {
             {Lists &&
               Lists.length > 0 &&
               Lists.map((item, index) => (
-                <div key={index} ref={sentryRef}>
-                  <div className="flex py-1 items-center relative after:w-full after:h-[1px] after:content-[''] after:border-t font-number after:border-dashed after:border-[#eee] after:absolute after:top-7 after:left-0 after:hidden border-b border-[#eee]">
-                    <div className="w-2/4">
-                      <div className="relative z-10 inline-block pr-4 text-sm font-semibold uppercase bg-white text-muted2">
-                        {item.Title}
+                <div
+                  className="mt-4 border border-[#eaeaea] rounded shadow"
+                  key={index}
+                  ref={sentryRef}
+                >
+                  <div className="flex gap-3 py-3 items-center relative after:w-full after:h-[1px] after:content-[''] after:border-t font-number after:border-dashed after:border-[#eee] after:absolute after:top-7 after:left-0 after:hidden border-b border-[#eee] pl-4">
+                    <div className="flex justify-center">
+                      <div className="border rounded-full border-separator">
+                        {item?.Thumbnail ? (
+                          <ImageLazy
+                            wrapperClassName="object-cover w-12 h-12 !block"
+                            className="object-cover w-12 h-12 rounded-full"
+                            effect="blur"
+                            src={toAbsolutePath(item?.Thumbnail)}
+                            alt={item.Title}
+                          />
+                        ) : (
+                          <svg
+                            className="w-12 h-12 rounded-full"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 1000 1000"
+                          >
+                            <path fill="#fff" d="M0 0h1000v1000H0z" />
+                            <g opacity=".1">
+                              <path d="M566.64 267.54V237.6c0-6.74-5.46-12.2-12.2-12.2h-5.37v-68.2c0-6.74-5.46-12.2-12.2-12.2h-73.72c-6.74 0-12.2 5.46-12.2 12.2v68.18h-5.37c-6.74 0-12.2 5.46-12.2 12.2v29.94c-43.58 4.54-76.71 41.22-76.81 85.03v490.23c0 6.74 5.46 12.21 12.2 12.21h262.49c6.74 0 12.2-5.46 12.2-12.2V352.56c-.11-43.81-33.24-80.49-76.82-85.02zM500 166.48c15.23 0 27.58 12.35 27.58 27.58 0 15.23-12.35 27.58-27.58 27.58-15.23 0-27.58-12.35-27.58-27.58 0-15.23 12.35-27.58 27.58-27.58zm-42.23 83.32h84.46v17.33h-84.46V249.8zm161.27 580.79H380.96V352.56c.04-33.68 27.34-60.98 61.02-61.02h116.03c33.68.04 60.98 27.34 61.02 61.02v478.03z" />
+                              <path d="M419.04 406.1c-6.74 0-12.2 5.46-12.2 12.2v263.14c0 6.74 5.46 12.2 12.2 12.2s12.2-5.46 12.2-12.2V418.31c.01-6.74-5.46-12.21-12.2-12.21z" />
+                            </g>
+                          </svg>
+                        )}
                       </div>
                     </div>
-                    <div className="relative z-10 flex items-center justify-end flex-1 pr-4">
-                      <div className="inline-block pr-2 bg-white text-muted2">
-                        {item?.IsRootPublic
-                          ? 'Cho phép đặt lịch'
-                          : 'Cấm đặt lịch'}
-                      </div>
-                      <Tooltip
-                        showArrow={false}
-                        overlayClassName=""
-                        placement="bottom"
-                        trigger={['click']}
-                        overlay={
-                          <div className="rounded px-0 py-2 border-0 w-[220px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
-                            <PickerAddEdit>
-                              {({ open }) => (
-                                <div
-                                  onClick={() => {
-                                    if (!ReadCate?.hasRight) {
-                                      toast.error(
-                                        'Bạn không có quyền truy cập chức năng này.'
-                                      )
-                                    } else {
-                                      open()
-                                    }
-                                    document.body.click()
-                                  }}
-                                  className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                                >
-                                  Chỉnh sửa
-                                </div>
-                              )}
-                            </PickerAddEdit>
-                            <PickerConsumableMaterials item={item}>
-                              {({ open }) => (
-                                <div
-                                  onClick={() => {
-                                    if (!ReadCate?.hasRight) {
-                                      toast.error(
-                                        'Bạn không có quyền truy cập chức năng này.'
-                                      )
-                                    } else {
-                                      open()
-                                    }
-                                    document.body.click()
-                                  }}
-                                  className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                                >
-                                  Nguyên liệu tiêu hao
-                                </div>
-                              )}
-                            </PickerConsumableMaterials>
+                    <div className="relative z-10 inline-block text-sm font-semibold uppercase max-w-[300px] truncate">
+                      {item.Title}
+                    </div>
+
+                    <div className="relative z-10 flex items-center justify-end flex-1 gap-2 pr-4">
+                      <div className="flex gap-2 font-number">
+                        {item.PhacDo && (
+                          <div className="bg-[#f4f4f5] border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] flex items-center gap-1.5">
+                            <ListBulletIcon className="w-5" />
+                            Phác đồ
+                          </div>
+                        )}
+
+                        <div className="bg-[#f4f4f5] border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] flex items-center gap-1.5">
+                          <ClockIcon className="w-4" />
+                          {item.ServiceMinutes}p
+                        </div>
+                        <div
+                          className={clsx(
+                            'border px-2.5 h-9 rounded flex items-center gap-1.5 bg-[#f4f4f5] text-[#1b1718] border-[#ebebee]'
+                          )}
+                        >
+                          {item?.IsRootPublic ? (
+                            <CheckIcon className="w-5" />
+                          ) : (
+                            <XCircleIcon className="w-5" />
+                          )}
+
+                          {item?.IsRootPublic
+                            ? 'Đặt lịch Online'
+                            : 'Cấm đặt lịch'}
+                        </div>
+                        <PickerConsumableMaterials item={item}>
+                          {({ open }) => (
                             <div
-                              className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] font-inter transition cursor-pointer text-danger"
+                              className="border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] cursor-pointer flex items-center gap-1.5 hover:bg-white transition-all"
                               onClick={() => {
-                                document.body.click()
-                                onDeleteOrigin(item)
+                                if (!ReadCate?.hasRight) {
+                                  toast.error(
+                                    'Bạn không có quyền truy cập chức năng này.'
+                                  )
+                                } else {
+                                  let Combo = item.Combo
+                                    ? JSON.parse(item.Combo)
+                                    : null
+                                  if (Combo && Combo.length > 1) {
+                                    toast.error(
+                                      `Thẻ này chứa ${Combo.length} dịch vụ, bạn cần thiết lập nguyên liệu cho từng dịch vụ con.`
+                                    )
+                                  } else {
+                                    open()
+                                  }
+                                }
                               }}
                             >
-                              Xoá
+                              <CircleStackIcon className="w-4" />
+                              NL Tiêu hao
                             </div>
-                          </div>
-                        }
-                        align={{
-                          offset: [9, 0]
-                        }}
-                      >
-                        <div className="flex items-center justify-center w-12 h-12 bg-white cursor-pointer">
-                          <EllipsisVerticalIcon className="w-6" />
-                        </div>
-                      </Tooltip>
+                          )}
+                        </PickerConsumableMaterials>
+                      </div>
+                      <PickerProvider keys={['edit']}>
+                        {pickers => (
+                          <>
+                            <PickerRootAddEdit initialValues={item}>
+                              {({ open }) => {
+                                pickers.bind('edit', open)
+                                return null
+                              }}
+                            </PickerRootAddEdit>
+                            <Tooltip
+                              showArrow={false}
+                              overlayClassName=""
+                              placement="bottomRight"
+                              trigger={['click']}
+                              overlay={
+                                <div className="rounded px-0 py-2 border-0 w-[180px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                                  <div
+                                    onClick={() => {
+                                      if (!ReadCate?.hasRight) {
+                                        toast.error(
+                                          'Bạn không có quyền truy cập chức năng này.'
+                                        )
+                                      } else {
+                                        pickers.open('edit')
+                                      }
+                                    }}
+                                    className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                                  >
+                                    Chỉnh sửa
+                                  </div>
+                                  <div
+                                    className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] font-inter transition cursor-pointer text-danger"
+                                    onClick={() => {
+                                      document.body.click()
+                                      onDeleteOrigin(item)
+                                    }}
+                                  >
+                                    Xoá
+                                  </div>
+                                </div>
+                              }
+                              align={{
+                                offset: [9, 0]
+                              }}
+                            >
+                              <div className="border border-[#ebebee] w-9 h-9 rounded text-[#1b1718] cursor-pointer flex items-center justify-center transition-all">
+                                <EllipsisVerticalIcon className="w-6" />
+                              </div>
+                            </Tooltip>
+                          </>
+                        )}
+                      </PickerProvider>
                     </div>
                   </div>
                   <ReactBaseTable
                     wrapStyle={{
-                      height: `${99 * (item?.Items.length || 1)}px`
+                      height: `${79 * (item?.Items.length || 1)}px`
                     }}
                     wrapClassName="BaseTable__body_height basetable-no-border"
                     headerHeight={0}
                     rowKey="ID"
                     columns={columns}
-                    data={item?.Items || []}
-                    estimatedRowHeight={96}
+                    data={
+                      item?.Items
+                        ? item?.Items?.map(x => {
+                            const { Items, ...root } = item
+                            return { ...x, Root: root }
+                          })
+                        : []
+                    }
+                    estimatedRowHeight={79}
                     emptyRenderer={() =>
                       !isLoading && (
                         <div className="flex items-center justify-center h-full text-sm font-light text-muted2">

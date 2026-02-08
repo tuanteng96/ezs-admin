@@ -22,15 +22,25 @@ const SelectStatusGenerate = ({ value, allOption = [], ...props }) => {
       <Select
         value={
           value
-            ? data.filter(x =>
-                value.split(',').some(v => Number(v) === x.value)
-              )
+            ? props.isMulti
+              ? data.filter(x =>
+                  value.split(',').some(v => Number(v) === x.value)
+                )
+              : data.filter(x => Number(x.value) === Number(value))
             : []
         }
         classNamePrefix="select"
         options={[...allOption, ...data]}
         placeholder="Chọn trạng thái"
         noOptionsMessage={() => 'Không có dữ liệu'}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+        styles={{
+          menuPortal: base => ({
+            ...base,
+            zIndex: 9999
+          })
+        }}
         {...props}
       />
     </div>

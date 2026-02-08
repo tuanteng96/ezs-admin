@@ -3,7 +3,13 @@ import { Editor } from '@tinymce/tinymce-react'
 import UploadsAPI from 'src/_ezs/api/uploads.api'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
 
-function CkEditor5({ value = '', onChange, placeholder }) {
+function CkEditor5({
+  value = '',
+  onChange,
+  placeholder,
+  minHeight = 300,
+  maxHeight = 500
+}) {
   const editorRef = useRef(null)
   const [loading, setLoading] = useState(true)
   const [initValue] = useState(
@@ -32,11 +38,17 @@ function CkEditor5({ value = '', onChange, placeholder }) {
         onInit={(_, editor) => {
           editorRef.current = editor
           setLoading(false)
+          const container = editor.getContainer()
+          if (container) {
+            container.style.visibility = 'visible'
+            container.style.minHeight = `${minHeight}px`
+            container.style.maxHeight = `${maxHeight}px`
+          }
         }}
         initialValue={initValue} // ✅ chỉ khởi tạo 1 lần
         init={{
-          height: 300,
-          max_height: 500,
+          min_height: minHeight,
+          max_height: maxHeight,
           menubar: false,
           branding: false,
           license_key: 'gpl',

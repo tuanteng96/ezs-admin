@@ -1,31 +1,39 @@
 /* eslint-disable no-useless-concat */
 
-import React from 'react'
+import React, { useState } from 'react'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { AsyncPaginate } from 'react-select-async-paginate'
 
-const SelectProdsSurchargeCard = ({ ...props }) => {
-  async function loadOptions(search, loadedOptions, { page }) {
-    const { data } = await ProdsAPI.getProdSurchargeCard(search)
+const SelectProdsSurchargeCard = ({ isLoading, ...props }) => {
+  const [loading, setLoading] = useState(false)
 
-    return {
-      options: data?.data
-        ? data?.data.map(x => ({
-            ...x,
-            label: x.text + ` (${x.suffix})`,
-            value: x.id
-          }))
-        : [],
-      hasMore: false,
-      additional: {
-        page: 1
+  async function loadOptions(search, loadedOptions, { page }) {
+    setLoading(true)
+    try {
+      const { data } = await ProdsAPI.getProdSurchargeCard(search)
+
+      return {
+        options: data?.data
+          ? data?.data.map(x => ({
+              ...x,
+              label: x.text + ` (${x.suffix})`,
+              value: x.id
+            }))
+          : [],
+        hasMore: false,
+        additional: {
+          page: 1
+        }
       }
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
     <div>
       <AsyncPaginate
+        debounceTimeout={500}
         loadOptions={loadOptions}
         additional={{
           page: 1
@@ -44,6 +52,7 @@ const SelectProdsSurchargeCard = ({ ...props }) => {
             zIndex: 9999
           })
         }}
+        isLoading={Boolean(isLoading || loading)}
         {...props}
       />
     </div>

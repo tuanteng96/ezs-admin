@@ -24,6 +24,7 @@ import { FloatingPortal } from '@floating-ui/react'
 import {
   SelectCategoryProds,
   SelectMeasure,
+  SelectStatusGenerate,
   SelectStocks,
   SelectTypeGenerate,
   SelectVAT
@@ -103,6 +104,7 @@ const CustomOption = ({ innerProps, data, isSelected }) => (
 function PickerAddEdit({ children, initialValues }) {
   const [visible, setVisible] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [isSalary, setIsSalary] = useState(false)
 
   let elRef = useRef()
 
@@ -132,7 +134,7 @@ function PickerAddEdit({ children, initialValues }) {
           value: '*'
         }
       ],
-      IsService: 0,
+      IsService: 1,
       IsAddFee: 0,
       Bonus: 0,
       IsDisplayPrice: 1,
@@ -232,14 +234,17 @@ function PickerAddEdit({ children, initialValues }) {
         IsRootPublic: true,
         ServiceType: '1',
         CostBaseOption: '0',
-        PriceBase: ''
+        PriceBase: '',
+        DynamicID: ''
       },
       AutoScheduleConfig: {
         Type: '',
         Day: '',
         Differents: []
       },
-      RenewDate: new Date()
+      RenewDate: new Date(),
+      Qty: '',
+      TitleSEO: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -249,6 +254,11 @@ function PickerAddEdit({ children, initialValues }) {
   const { fields: fieldsBonusSale } = useFieldArray({
     control,
     name: 'BonusSaleJSON'
+  })
+
+  const { fields: fieldsUserLevel } = useFieldArray({
+    control,
+    name: '_USERLEVEL'
   })
 
   const {
@@ -289,7 +299,6 @@ function PickerAddEdit({ children, initialValues }) {
           ? { label: initialValues?.TypeName, value: initialValues?.Type }
           : ''
       )
-      setSelectedIndex(0)
     } else {
       reset()
     }
@@ -304,10 +313,11 @@ function PickerAddEdit({ children, initialValues }) {
 
   const onHide = () => {
     setVisible(false)
+    setSelectedIndex(0)
   }
 
   let initialProducts = useQuery({
-    queryKey: ['initialProducts', { MenuActive }],
+    queryKey: ['initialServices', { MenuActive }],
     queryFn: async () => {
       let dataPost = {
         id: 0,
@@ -332,10 +342,14 @@ function PickerAddEdit({ children, initialValues }) {
         bodyFormData.append(property, dataPost[property])
       }
 
+      let { data: Roots } = await ProdsAPI.getInitialProdId(bodyFormData)
       let { data } = await ProdsAPI.getInitialProdId(bodyFormData)
-      return data?.data
+
+      return {
+        data: data?.data
+      }
     },
-    onSuccess: data => {
+    onSuccess: ({ data }) => {
       if (data?.DynamicID) {
         setValue('DynamicID', data?.DynamicID)
       }
@@ -430,6 +444,13 @@ function PickerAddEdit({ children, initialValues }) {
         )
         setValue('IsPublic', data?.IsPublic && Number(data?.IsPublic) > 0)
 
+        if (data?.Combo) {
+          setValue('Combo', JSON.parse(data?.Combo))
+        }
+
+        setValue('Qty', data?.Qty)
+        setValue('TitleSEO', data?.TitleSEO || '')
+
         setValue('PriceBase', data?.PriceBase || '')
         setValue('PriceProduct', data?.PriceProduct || '')
         setValue('VAT', data?.VAT !== '' && data?.VAT !== null ? data?.VAT : '')
@@ -477,7 +498,12 @@ function PickerAddEdit({ children, initialValues }) {
       const { data } = await ProdsAPI.getLevelProdId()
       return data?.data?.levels || []
     },
-    enabled: visible
+    onSuccess: ({ ul }) => {
+      if (initialValues?.ID && ul && ul.length > 0) {
+        setValue('_USERLEVEL', ul)
+      }
+    },
+    enabled: visible && initialValues?.ID > 0
   })
 
   const addEditMutation = useMutation({
@@ -494,7 +520,7 @@ function PickerAddEdit({ children, initialValues }) {
             values?.OnStocks && values?.OnStocks.some(x => x.value === '-1')
               ? '0'
               : '1',
-          Type: values?.Type?.value || '',
+          Type: values?.Type?.value || MenuActive?.ID || '',
           OnStocks: values?.OnStocks
             ? values?.OnStocks.filter(x => x.value !== '-1')
                 .map(x => x.value)
@@ -559,7 +585,7 @@ function PickerAddEdit({ children, initialValues }) {
         : null,
       IsDisplayPrice: values?.IsDisplayPrice ? '1' : '0',
       IsPublic: values?.IsPublic ? '1' : '0',
-      Type: values?.Type?.value || '',
+      Type: values?.Type?.value || MenuActive?.ID || '',
       OnStocks: values?.OnStocks
         ? values?.OnStocks.filter(x => x.value !== '-1')
             .map(x => x.value)
@@ -572,62 +598,65 @@ function PickerAddEdit({ children, initialValues }) {
       },
       Manu: values?.Manu?.value || '',
       KpiType: values?.KpiType?.value || '',
-      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : []
+      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : [],
+      Combo: values.Combo ? values.Combo.filter(x => x.Id) : []
     }
 
-    var bodyFormData = new FormData()
-    for (const property in newValues) {
-      if (property === 'id') {
-        bodyFormData.append(property, newValues[property])
-      } else if (property === 'OtherUnit' || property === 'Options') {
-      } else if (typeof newValues[property] === 'object') {
-        bodyFormData.append(
-          `[${property}]`,
-          JSON.stringify(newValues[property])
-        )
-      } else if (property === 'Desc' || property === 'Detail') {
-        bodyFormData.append(`[${property}]`, encodeURI(newValues[property]))
-      } else {
-        bodyFormData.append(`[${property}]`, newValues[property])
-      }
-    }
+    // var bodyFormData = new FormData()
+    // for (const property in newValues) {
+    //   if (property === 'id') {
+    //     bodyFormData.append(property, newValues[property])
+    //   } else if (property === 'OtherUnit' || property === 'Options') {
+    //   } else if (typeof newValues[property] === 'object') {
+    //     bodyFormData.append(
+    //       `[${property}]`,
+    //       JSON.stringify(newValues[property])
+    //     )
+    //   } else if (property === 'Desc' || property === 'Detail') {
+    //     bodyFormData.append(`[${property}]`, encodeURI(newValues[property]))
+    //   } else {
+    //     bodyFormData.append(`[${property}]`, newValues[property])
+    //   }
+    // }
 
-    var optionsFormData = new FormData()
-    optionsFormData.append('did', values.DynamicID)
-    optionsFormData.append('set', '1')
-    for (let i of values?.Options || []) {
-      if (i.ProdID && i.Title) {
-        optionsFormData.append(
-          `[${i.Title},]`,
-          i.ProdID?.DynamicID || i.ProdID?.DynamicID_1
-        )
-      }
-    }
+    // var optionsFormData = new FormData()
+    // optionsFormData.append('did', values.DynamicID)
+    // optionsFormData.append('set', '1')
+    // for (let i of values?.Options || []) {
+    //   if (i.ProdID && i.Title) {
+    //     optionsFormData.append(
+    //       `[${i.Title},]`,
+    //       i.ProdID?.DynamicID || i.ProdID?.DynamicID_1
+    //     )
+    //   }
+    // }
 
-    addEditMutation.mutate(
-      {
-        bodyFormData,
-        optionsFormData,
-        Materials: {
-          ...values.Materials,
-          isCreateMaterials: values.isCreateMaterials
-        }
-      },
-      {
-        onSuccess: ({ data }) => {
-          if (data?.error) {
-            toast.error(data?.error)
-          } else {
-            toast.success(
-              initialValues?.ID
-                ? 'Cập nhật thành công.'
-                : 'Thêm mới thành công.'
-            )
-            onHide()
-          }
-        }
-      }
-    )
+    console.log(values)
+
+    // addEditMutation.mutate(
+    //   {
+    //     bodyFormData,
+    //     optionsFormData,
+    //     Materials: {
+    //       ...values.Materials,
+    //       isCreateMaterials: values.isCreateMaterials
+    //     }
+    //   },
+    //   {
+    //     onSuccess: ({ data }) => {
+    //       if (data?.error) {
+    //         toast.error(data?.error)
+    //       } else {
+    //         toast.success(
+    //           initialValues?.ID
+    //             ? 'Cập nhật thành công.'
+    //             : 'Thêm mới thành công.'
+    //         )
+    //         onHide()
+    //       }
+    //     }
+    //   }
+    // )
   }
 
   let {
@@ -636,8 +665,21 @@ function PickerAddEdit({ children, initialValues }) {
     isCreateMaterials,
     Combo,
     OriginalService,
-    AutoScheduleConfig
+    AutoScheduleConfig,
+    _USERLEVEL
   } = watch()
+
+  const onInvalid = errors => {
+    if (errors?.Title || errors?.DynamicID || errors?.StockUnit) {
+      setSelectedIndex(0)
+      return
+    }
+    if (errors?.Combo) {
+      setSelectedIndex(1)
+      return
+    }
+    setSelectedIndex(2)
+  }
 
   return (
     <>
@@ -648,7 +690,7 @@ function PickerAddEdit({ children, initialValues }) {
         <FloatingPortal root={document.body}>
           <FormProvider {...methods}>
             <form
-              onSubmit={handleSubmit(onSubmit)}
+              onSubmit={handleSubmit(onSubmit, onInvalid)}
               className="fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
               autoComplete="off"
               onKeyDown={e => {
@@ -673,7 +715,7 @@ function PickerAddEdit({ children, initialValues }) {
                   <Button
                     onClick={onHide}
                     type="button"
-                    className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                    className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
                   >
                     Hủy
                   </Button>
@@ -681,16 +723,17 @@ function PickerAddEdit({ children, initialValues }) {
                     loading={addEditMutation.isLoading}
                     disabled={addEditMutation.isLoading}
                     type="submit"
-                    className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
                   >
                     {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
                   </Button>
                 </div>
               </div>
+
               {(
                 initialValues?.ID
-                  ? initialProductsID?.isLoading
-                  : initialProducts?.isLoading
+                  ? initialProductsID?.isFetching
+                  : initialProducts?.isFetching
               ) ? (
                 <div className="relative grow">
                   <LoadingComponentFull bgClassName="bg-white" loading={true} />
@@ -1049,108 +1092,133 @@ function PickerAddEdit({ children, initialValues }) {
                                       mặt hàng.
                                     </div>
                                   </div>
-                                  <div>
-                                    <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
-                                      <div className="col-span-2">
-                                        <div className="font-medium">
-                                          Điểm bán
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`OnStocks`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <SelectStocks
-                                                isClearable
-                                                isMulti
-                                                value={field.value}
-                                                onChange={val => {
-                                                  if (val) {
-                                                    if (
-                                                      val.some(
-                                                        x => x.value === '*'
-                                                      ) &&
-                                                      field?.value?.findIndex(
-                                                        x => x.value === '*'
-                                                      ) === -1
-                                                    ) {
-                                                      field.onChange(
-                                                        val.filter(
-                                                          x => x.value === '*'
-                                                        )
-                                                      )
-                                                    } else if (
-                                                      val.some(
-                                                        x => x.value === '-1'
-                                                      ) &&
-                                                      field?.value?.findIndex(
-                                                        x => x.value === '-1'
-                                                      ) === -1
-                                                    ) {
-                                                      field.onChange(
-                                                        val.filter(
-                                                          x => x.value === '-1'
-                                                        )
-                                                      )
-                                                    } else {
-                                                      field.onChange(
-                                                        val
-                                                          ? val.filter(
-                                                              x =>
-                                                                x.value !==
-                                                                  '*' &&
-                                                                x.value !== '-1'
-                                                            )
-                                                          : []
-                                                      )
-                                                    }
-                                                  } else {
-                                                    field.onChange(val)
-                                                  }
-                                                }}
-                                                className="select-control"
-                                                menuPosition="fixed"
-                                                styles={{
-                                                  menuPortal: base => ({
-                                                    ...base,
-                                                    zIndex: 9999
-                                                  })
-                                                }}
-                                                menuPortalTarget={document.body}
-                                                allOption={[
-                                                  {
-                                                    label: 'Tất cả cơ sở',
-                                                    value: '*'
-                                                  },
-                                                  {
-                                                    label: '(Ẩn)',
-                                                    value: '-1'
-                                                  }
-                                                ]}
-                                              />
-                                            )}
-                                          />
-                                        </div>
+
+                                  <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                                    <div className="col-span-2">
+                                      <div className="font-medium">
+                                        Điểm bán
                                       </div>
-                                      <div>
-                                        <div className="font-medium">
-                                          Giá bán
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`PriceProduct`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`OnStocks`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <SelectStocks
+                                              isClearable
+                                              isMulti
+                                              value={field.value}
+                                              onChange={val => {
+                                                if (val) {
+                                                  if (
+                                                    val.some(
+                                                      x => x.value === '*'
+                                                    ) &&
+                                                    field?.value?.findIndex(
+                                                      x => x.value === '*'
+                                                    ) === -1
+                                                  ) {
+                                                    field.onChange(
+                                                      val.filter(
+                                                        x => x.value === '*'
+                                                      )
+                                                    )
+                                                  } else if (
+                                                    val.some(
+                                                      x => x.value === '-1'
+                                                    ) &&
+                                                    field?.value?.findIndex(
+                                                      x => x.value === '-1'
+                                                    ) === -1
+                                                  ) {
+                                                    field.onChange(
+                                                      val.filter(
+                                                        x => x.value === '-1'
+                                                      )
+                                                    )
+                                                  } else {
+                                                    field.onChange(
+                                                      val
+                                                        ? val.filter(
+                                                            x =>
+                                                              x.value !== '*' &&
+                                                              x.value !== '-1'
+                                                          )
+                                                        : []
+                                                    )
+                                                  }
+                                                } else {
+                                                  field.onChange(val)
+                                                }
+                                              }}
+                                              className="select-control"
+                                              menuPosition="fixed"
+                                              styles={{
+                                                menuPortal: base => ({
+                                                  ...base,
+                                                  zIndex: 9999
+                                                })
+                                              }}
+                                              menuPortalTarget={document.body}
+                                              allOption={[
+                                                {
+                                                  label: 'Tất cả cơ sở',
+                                                  value: '*'
+                                                },
+                                                {
+                                                  label: '(Ẩn)',
+                                                  value: '-1'
+                                                }
+                                              ]}
+                                            />
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="font-medium">Giá bán</div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`PriceProduct`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <InputNumber
+                                              thousandSeparator={true}
+                                              value={field.value}
+                                              placeholder="Nhập số tiền"
+                                              onValueChange={val =>
+                                                field.onChange(
+                                                  typeof val?.floatValue !==
+                                                    'undefined'
+                                                    ? val.floatValue
+                                                    : ''
+                                                )
+                                              }
+                                            />
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="font-medium">TIP</div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`TIP`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <div className="relative">
                                               <InputNumber
                                                 thousandSeparator={true}
                                                 value={field.value}
-                                                placeholder="Nhập số tiền"
+                                                placeholder="Nhập TIP"
                                                 onValueChange={val =>
                                                   field.onChange(
                                                     typeof val?.floatValue !==
@@ -1160,45 +1228,16 @@ function PickerAddEdit({ children, initialValues }) {
                                                   )
                                                 }
                                               />
-                                            )}
-                                          />
-                                        </div>
-                                      </div>
-                                      <div>
-                                        <div className="font-medium">TIP</div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`TIP`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <div className="relative">
-                                                <InputNumber
-                                                  thousandSeparator={true}
-                                                  value={field.value}
-                                                  placeholder="Nhập TIP"
-                                                  onValueChange={val =>
-                                                    field.onChange(
-                                                      typeof val?.floatValue !==
-                                                        'undefined'
-                                                        ? val.floatValue
-                                                        : ''
-                                                    )
-                                                  }
-                                                />
-                                                {field.value !== '' && (
-                                                  <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
-                                                    {field.value > 100
-                                                      ? 'VNĐ'
-                                                      : '%'}
-                                                  </div>
-                                                )}
-                                              </div>
-                                            )}
-                                          />
-                                        </div>
+                                              {field.value !== '' && (
+                                                <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
+                                                  {field.value > 100
+                                                    ? 'VNĐ'
+                                                    : '%'}
+                                                </div>
+                                              )}
+                                            </div>
+                                          )}
+                                        />
                                       </div>
                                     </div>
                                   </div>
@@ -1593,6 +1632,217 @@ function PickerAddEdit({ children, initialValues }) {
                                     </div>
                                   </div>
                                 </div>
+                                <div className="pt-5 border-t mt-7 border-t-separator">
+                                  <div>
+                                    <div className="mb-4 last:mb-0">
+                                      <div className="mb-1 text-lg font-semibold sm:text-2xl">
+                                        Lương nhân viên
+                                      </div>
+                                      {Combo && Combo.length > 1 ? (
+                                        <div className="font-light text-muted2">
+                                          Do thẻ có {Combo.length} dịch vụ nên
+                                          lương ca dịch vụ sẽ tính theo dịch vụ
+                                          gốc được thực hiện.
+                                        </div>
+                                      ) : (
+                                        <div className="font-light text-muted2">
+                                          Lương ca dịch vụ được tính theo cài
+                                          đặt dịch vụ gốc, trường hợp Thẻ liệu
+                                          trình có mức lương Tour thì
+                                          <span
+                                            className="pl-1 font-medium cursor-pointer text-primary"
+                                            onClick={() =>
+                                              setIsSalary(!isSalary)
+                                            }
+                                          >
+                                            setup tại đây.
+                                          </span>
+                                        </div>
+                                      )}
+                                    </div>
+                                    {isSalary && (
+                                      <div className="mb-4 last:mb-0">
+                                        <div>
+                                          {_USERLEVEL &&
+                                          _USERLEVEL.length > 0 ? (
+                                            <div className="grid grid-cols-1 gap-4">
+                                              {fieldsUserLevel &&
+                                                fieldsUserLevel.map((x, i) => (
+                                                  <div
+                                                    className="flex flex-col sm:items-center sm:flex-row"
+                                                    key={x.id}
+                                                  >
+                                                    <div className="font-medium sm:w-[250px]">
+                                                      {x.LevelName}
+                                                    </div>
+                                                    <Controller
+                                                      name={`_USERLEVEL[${i}].Salary`}
+                                                      control={control}
+                                                      render={({
+                                                        field: {
+                                                          ref,
+                                                          ...field
+                                                        },
+                                                        fieldState
+                                                      }) => (
+                                                        <div className="relative flex-1 mt-1 sm:mt-0">
+                                                          <InputNumber
+                                                            thousandSeparator={
+                                                              true
+                                                            }
+                                                            value={field.value}
+                                                            placeholder="Nhập lương"
+                                                            onValueChange={val =>
+                                                              field.onChange(
+                                                                typeof val?.floatValue !==
+                                                                  'undefined'
+                                                                  ? val.floatValue
+                                                                  : ''
+                                                              )
+                                                            }
+                                                          />
+                                                        </div>
+                                                      )}
+                                                    />
+                                                  </div>
+                                                ))}
+                                            </div>
+                                          ) : (
+                                            <div>
+                                              <Controller
+                                                name={`Bonus`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <div className="relative">
+                                                    <InputNumber
+                                                      thousandSeparator={true}
+                                                      value={field.value}
+                                                      placeholder="Nhập lương"
+                                                      onValueChange={val =>
+                                                        field.onChange(
+                                                          typeof val?.floatValue !==
+                                                            'undefined'
+                                                            ? val.floatValue
+                                                            : ''
+                                                        )
+                                                      }
+                                                    />
+                                                  </div>
+                                                )}
+                                              />
+                                            </div>
+                                          )}
+                                        </div>
+                                        <div className="flex items-center justify-between mt-3">
+                                          <div className="pr-4 font-light text-muted2">
+                                            Chọn Switch để cài đặt lương khác
+                                            nhau cho từng cấp bậc
+                                          </div>
+
+                                          <Switch
+                                            checked={
+                                              _USERLEVEL &&
+                                              _USERLEVEL.length > 0
+                                            }
+                                            onChange={e => {
+                                              if (
+                                                !LevelsMaterials?.data
+                                                  ?.Levels ||
+                                                LevelsMaterials?.data?.Levels
+                                                  ?.length === 0
+                                              ) {
+                                                toast.warning(
+                                                  'Vui lòng cài đặt cấp bậc nhân viên.'
+                                                )
+                                              } else {
+                                                if (e) {
+                                                  setValue(
+                                                    '_USERLEVEL',
+                                                    LevelsMaterials?.data?.Levels?.map(
+                                                      x => ({
+                                                        LevelName: x,
+                                                        Salary: '',
+                                                        ProdID:
+                                                          initialValues?.ID ||
+                                                          0,
+                                                        UserID: 0
+                                                      })
+                                                    )
+                                                  )
+                                                  setValue('Bonus', '')
+                                                } else {
+                                                  setValue('_USERLEVEL', '')
+                                                }
+                                              }
+                                            }}
+                                            className={clsx(
+                                              'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                                              _USERLEVEL &&
+                                                _USERLEVEL.length > 0
+                                                ? 'bg-primary'
+                                                : 'bg-[#d3d3d3]'
+                                            )}
+                                          >
+                                            <span className="sr-only">
+                                              Use setting
+                                            </span>
+                                            <span
+                                              aria-hidden="true"
+                                              className={clsx(
+                                                'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                                                _USERLEVEL &&
+                                                  _USERLEVEL.length > 0
+                                                  ? 'translate-x-5'
+                                                  : 'translate-x-0'
+                                              )}
+                                            />
+                                          </Switch>
+                                        </div>
+                                        {GlobalConfig?.Admin?.extrasalary && (
+                                          <div className="mt-4">
+                                            <div className="font-medium">
+                                              ExtraTour
+                                            </div>
+                                            <div className="mt-1">
+                                              <Controller
+                                                name={`BonusExtra`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <div className="relative">
+                                                    <InputNumber
+                                                      thousandSeparator={true}
+                                                      value={field.value}
+                                                      placeholder="Nhập ExtraTour"
+                                                      onValueChange={val => {
+                                                        field.onChange(
+                                                          typeof val?.floatValue !==
+                                                            'undefined'
+                                                            ? val.floatValue
+                                                            : ''
+                                                        )
+                                                      }}
+                                                    />
+                                                    <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
+                                                      {field.value > 100
+                                                        ? 'VNĐ'
+                                                        : '%'}
+                                                    </div>
+                                                  </div>
+                                                )}
+                                              />
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
                             </Tab.Panel>
                           </>
@@ -1941,10 +2191,9 @@ function PickerAddEdit({ children, initialValues }) {
                                 Thông tin nâng cao
                               </div>
                               <div className="font-light text-muted2">
-                                Encourage clients to book additional services
-                                and buy suitable memberships when booking
-                                online. Manage your workspace settings or learn
-                                more.
+                                Thiết lập các thông tin mở rộng như giá cost,
+                                thời lượng, phân loại dịch vụ và các cấu hình bổ
+                                sung.
                               </div>
                             </div>
 
@@ -1980,13 +2229,13 @@ function PickerAddEdit({ children, initialValues }) {
                                               )}
                                               //style={styleChecked}
                                             ></span>
-                                            <div className="pl-3">
+                                            <div className="flex-1 pl-3">
                                               <div className="text-base font-medium">
                                                 Dịch vụ thường
                                               </div>
                                               <div className="text-[#727373] font-light text-[14px]">
-                                                Encourage clients to book
-                                                additional services.
+                                                Dịch vụ thực hiện riêng lẻ, giá
+                                                và thời lượng tiêu chuẩn.
                                               </div>
                                             </div>
                                           </label>
@@ -2023,13 +2272,13 @@ function PickerAddEdit({ children, initialValues }) {
                                               )}
                                               //style={styleChecked}
                                             ></span>
-                                            <div className="pl-3">
+                                            <div className="flex-1 pl-3">
                                               <div className="text-base font-medium">
                                                 Dịch vụ Nail
                                               </div>
                                               <div className="text-[#727373] font-light text-[14px]">
-                                                Buy suitable memberships when
-                                                booking online.
+                                                Dịch vụ chăm sóc hoặc làm đẹp
+                                                móng tay, móng chân.
                                               </div>
                                             </div>
                                           </label>
@@ -2066,13 +2315,13 @@ function PickerAddEdit({ children, initialValues }) {
                                               )}
                                               //style={styleChecked}
                                             ></span>
-                                            <div className="pl-3">
+                                            <div className="flex-1 pl-3">
                                               <div className="text-base font-medium">
                                                 Dịch vụ phác đồ
                                               </div>
                                               <div className="text-[#727373] font-light text-[14px]">
-                                                Manage your workspace settings
-                                                or learn more.
+                                                Gói kết hợp nhiều dịch vụ, áp
+                                                dụng giá ưu đãi theo liệu trình.
                                               </div>
                                             </div>
                                           </label>
@@ -2088,7 +2337,14 @@ function PickerAddEdit({ children, initialValues }) {
                                 <div className="font-medium">
                                   Cách tính / Giá Cost
                                 </div>
-                                <div className="grid grid-cols-2 gap-4 mt-1">
+                                <div
+                                  className={clsx(
+                                    'grid gap-4 mt-1',
+                                    OriginalService?.CostBaseOption !== '1'
+                                      ? 'grid-cols-2'
+                                      : 'grid-cols-1'
+                                  )}
+                                >
                                   <div>
                                     <Controller
                                       name={`OriginalService.CostBaseOption`}
@@ -2129,84 +2385,88 @@ function PickerAddEdit({ children, initialValues }) {
                                       )}
                                     />
                                   </div>
-                                  <div>
+                                  {OriginalService?.CostBaseOption !== '1' && (
+                                    <div>
+                                      <Controller
+                                        name={`OriginalService.PriceBase`}
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <>
+                                            {id && DelApp?.hasRight ? (
+                                              <Input
+                                                placeholder="*********"
+                                                value="************"
+                                                readOnly
+                                                disabled
+                                              />
+                                            ) : (
+                                              <InputNumber
+                                                disabled={
+                                                  OriginalService?.CostBaseOption ===
+                                                  '1'
+                                                }
+                                                thousandSeparator={true}
+                                                value={field.value}
+                                                placeholder="Nhập giá Cost"
+                                                onValueChange={val => {
+                                                  field.onChange(
+                                                    typeof val?.floatValue !==
+                                                      'undefined'
+                                                      ? val.floatValue
+                                                      : ''
+                                                  )
+                                                }}
+                                              />
+                                            )}
+                                          </>
+                                        )}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-1 gap-4 mb-5 last:mb-0">
+                                <div>
+                                  <div className="font-medium">
+                                    Tính giá buổi dịch vụ
+                                  </div>
+                                  <div className="mt-1">
                                     <Controller
-                                      name={`OriginalService.PriceBase`}
+                                      name={`OSCostMethod`}
                                       control={control}
                                       render={({
                                         field: { ref, ...field },
                                         fieldState
                                       }) => (
-                                        <>
-                                          {id && DelApp?.hasRight ? (
-                                            <Input
-                                              placeholder="*********"
-                                              value="************"
-                                              readOnly
-                                              disabled
-                                            />
-                                          ) : (
-                                            <InputNumber
-                                              disabled={
-                                                OriginalService?.CostBaseOption ===
-                                                '1'
-                                              }
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập giá Cost"
-                                              onValueChange={val => {
-                                                field.onChange(
-                                                  typeof val?.floatValue !==
-                                                    'undefined'
-                                                    ? val.floatValue
-                                                    : ''
-                                                )
-                                              }}
-                                            />
+                                        <Select
+                                          menuPortalTarget={document.body}
+                                          menuPosition="fixed"
+                                          styles={{
+                                            menuPortal: base => ({
+                                              ...base,
+                                              zIndex: 9999
+                                            })
+                                          }}
+                                          onChange={val => {
+                                            field.onChange(val?.value || '')
+                                          }}
+                                          className="flex-1 select-control"
+                                          value={OptionSsessionPrice.filter(
+                                            x => x.value === field?.value
                                           )}
-                                        </>
+                                          classNamePrefix="select"
+                                          options={OptionSsessionPrice || []}
+                                          placeholder="Chọn cách tính giá Cost"
+                                          noOptionsMessage={() =>
+                                            'Không có dữ liệu'
+                                          }
+                                        />
                                       )}
                                     />
                                   </div>
-                                </div>
-                              </div>
-                              <div className="mb-5 last:mb-0">
-                                <div className="font-medium">
-                                  Tính giá buổi dịch vụ
-                                </div>
-                                <div className="mt-1">
-                                  <Controller
-                                    name={`OSCostMethod`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <Select
-                                        menuPortalTarget={document.body}
-                                        menuPosition="fixed"
-                                        styles={{
-                                          menuPortal: base => ({
-                                            ...base,
-                                            zIndex: 9999
-                                          })
-                                        }}
-                                        onChange={val => {
-                                          field.onChange(val?.value || '')
-                                        }}
-                                        className="flex-1 select-control"
-                                        value={OptionSsessionPrice.filter(
-                                          x => x.value === field?.value
-                                        )}
-                                        classNamePrefix="select"
-                                        options={OptionSsessionPrice || []}
-                                        placeholder="Chọn cách tính giá Cost"
-                                        noOptionsMessage={() =>
-                                          'Không có dữ liệu'
-                                        }
-                                      />
-                                    )}
-                                  />
                                 </div>
                               </div>
                             </div>
@@ -2514,9 +2774,36 @@ function PickerAddEdit({ children, initialValues }) {
                                   </div>
                                 </div>
                                 <div className="mb-4 last:mb-0">
-                                  <div className="font-medium">
-                                    Mô tả sản phẩm
+                                  <div className="font-medium">Trạng thái</div>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name="Status"
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <SelectStatusGenerate
+                                          isMulti
+                                          isClearable
+                                          value={field.value}
+                                          onChange={val => {
+                                            field.onChange(
+                                              val
+                                                ? val
+                                                    .map(x => x.value)
+                                                    .toString()
+                                                : ''
+                                            )
+                                          }}
+                                          className="select-control"
+                                        />
+                                      )}
+                                    />
                                   </div>
+                                </div>
+                                <div className="mb-4 last:mb-0">
+                                  <div className="font-medium">Mô tả</div>
                                   <div className="mt-1">
                                     <Controller
                                       name="Desc"
@@ -2743,7 +3030,7 @@ function PickerAddEdit({ children, initialValues }) {
                 <Button
                   onClick={onHide}
                   type="button"
-                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                  className="relative flex items-center h-12 px-6 font-bold transition border border-gray-300 rounded dark:border-gray-700 hover:border-gray-800 focus:outline-none focus:shadow-none"
                 >
                   Hủy
                 </Button>
@@ -2751,7 +3038,7 @@ function PickerAddEdit({ children, initialValues }) {
                   loading={addEditMutation.isLoading}
                   disabled={addEditMutation.isLoading}
                   type="submit"
-                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                  className="relative flex items-center h-12 px-6 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
                 >
                   {initialValues?.ID ? 'Lưu thay đổi' : 'Thêm mới'}
                 </Button>

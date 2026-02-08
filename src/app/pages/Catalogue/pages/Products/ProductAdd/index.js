@@ -697,7 +697,7 @@ function ProductAdd(props) {
                           </div>
                           <div className="p-5">
                             <div className="mb-3.5">
-                              <div className="font-medium">Mô tả sản phẩm</div>
+                              <div className="font-medium">Mô tả</div>
                               <div className="mt-1">
                                 <Controller
                                   name="Desc"
@@ -757,14 +757,6 @@ function ProductAdd(props) {
                                         )
                                       }}
                                       className="select-control"
-                                      menuPortalTarget={document.body}
-                                      menuPosition="fixed"
-                                      styles={{
-                                        menuPortal: base => ({
-                                          ...base,
-                                          zIndex: 9999
-                                        })
-                                      }}
                                     />
                                   )}
                                 />
