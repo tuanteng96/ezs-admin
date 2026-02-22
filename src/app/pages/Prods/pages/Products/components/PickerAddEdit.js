@@ -162,7 +162,7 @@ function PickerAddEdit({ children, initialValues }) {
 
   let elRef = useRef()
 
-  let { MenuActive, SubActive } = useProds()
+  let { MenuActive, SubActive, Prods } = useProds()
 
   const { Stocks } = useAuth()
   const { GlobalConfig } = useLayout()
@@ -419,13 +419,16 @@ function PickerAddEdit({ children, initialValues }) {
       if (Materials?.isCreateMaterials && rs?.data?.data?.ID) {
         let product = rs?.data?.data
         let values = Materials
+
+        let NVL = Prods && Prods.find(x => x.Title === 'Nguyên vật liệu')
         let newValues = {
           ...values,
           IsPublic:
             values?.OnStocks && values?.OnStocks.some(x => x.value === '-1')
               ? '0'
               : '1',
-          Type: values?.Type?.value || MenuActive?.ID || '',
+          Type: NVL?.ID || MenuActive?.ID || '',
+          Types: NVL?.ID || MenuActive?.ID || '',
           OnStocks: values?.OnStocks
             ? values?.OnStocks.filter(x => x.value !== '-1')
                 .map(x => x.value)
@@ -447,7 +450,9 @@ function PickerAddEdit({ children, initialValues }) {
           KpiType: values?.KpiType?.value || '',
           PhotoList: values?.PhotoList
             ? values?.PhotoList.map(x => x.image)
-            : []
+            : [],
+          IsNVL: true,
+          Title: values?.Title + ` (${values?.StockUnit || 'NVL'})`
         }
 
         var bodyMaterialsFormData = new FormData()
@@ -714,12 +719,6 @@ function PickerAddEdit({ children, initialValues }) {
                                             {...field}
                                             onChange={e => {
                                               field.onChange(e.target.value)
-                                              if (isCreateMaterials) {
-                                                setValue(
-                                                  'Materials.Title',
-                                                  e.target.value + ' (NVL)'
-                                                )
-                                              }
                                             }}
                                           />
                                         )}
@@ -750,12 +749,6 @@ function PickerAddEdit({ children, initialValues }) {
                                                 {...field}
                                                 onChange={e => {
                                                   field.onChange(e.target.value)
-                                                  if (isCreateMaterials) {
-                                                    setValue(
-                                                      'Materials.Title',
-                                                      'NVL' + e.target.value
-                                                    )
-                                                  }
                                                 }}
                                               />
                                             )}
@@ -816,6 +809,22 @@ function PickerAddEdit({ children, initialValues }) {
                                                   htmlFor="isCreateMaterials"
                                                   {...field}
                                                   checked={field?.value}
+                                                  onChange={e => {
+                                                    field.onChange(
+                                                      e.target.checked
+                                                    )
+                                                    if (e.target.checked) {
+                                                      setValue(
+                                                        'Materials.Title',
+                                                        watch('Title')
+                                                      )
+                                                      setValue(
+                                                        'Materials.DynamicID',
+                                                        'NVL' +
+                                                          watch('DynamicID')
+                                                      )
+                                                    }
+                                                  }}
                                                 />
                                               )}
                                             />

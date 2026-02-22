@@ -137,7 +137,8 @@ function PickerRootAddEdit({ children, initialValues }) {
         Differents: []
       },
       RenewDate: new Date(),
-      BonusExtra: ''
+      BonusExtra: '',
+      Status: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -161,10 +162,11 @@ function PickerRootAddEdit({ children, initialValues }) {
   const {
     fields: fieldsDifferents,
     append: appendDifferents,
-    remove: removeDifferents
+    remove: removeDifferents,
+    replace: replaceDifferents
   } = useFieldArray({
     control,
-    name: 'Differents'
+    name: 'AutoScheduleConfig.Differents'
   })
 
   useEffect(() => {
@@ -295,6 +297,34 @@ function PickerRootAddEdit({ children, initialValues }) {
         setValue('BonusExtra', data?.BonusExtra || '')
         setValue('CostBaseOption', data?.CostBaseOption?.toString() || '0')
         setValue('PhacDo', data?.PhacDo)
+        setValue('Status', data?.Status?.toString() || '')
+
+        if (data?.ProcessBookDay) {
+          const re = /^\d+-\d+:\d+(;\d+-\d+:\d+)*$/
+
+          if (re.test(data.ProcessBookDay)) {
+            const differents = data.ProcessBookDay.split(';').map(part => {
+              const [range, dayStr] = part.split(':')
+              const [fromStr, toStr] = range.split('-')
+
+              return {
+                From: Number(fromStr),
+                To: Number(toStr),
+                Day: Number(dayStr)
+              }
+            })
+
+            setValue('AutoScheduleConfig.Type', '2')
+            setValue('AutoScheduleConfig.Day', '')
+            replaceDifferents(differents)
+          } else {
+            setValue('AutoScheduleConfig', {
+              Type: '1',
+              Day: data.ProcessBookDay,
+              Differents: []
+            })
+          }
+        }
 
         if (data?.ContextJSON) {
           let ContextJSON = JSON.parse(data?.ContextJSON)
@@ -337,7 +367,10 @@ function PickerRootAddEdit({ children, initialValues }) {
     queryFn: async () => {
       const { data } = await ProdsAPI.getLevelProdId(initialValues?.ID || 0)
 
-      return data?.data || null
+      return {
+        Levels: data?.data?.levels || [],
+        ul: data?.data?.ul || []
+      }
     },
     onSuccess: ({ ul }) => {
       if (initialValues?.ID && ul && ul.length > 0) {
@@ -345,7 +378,7 @@ function PickerRootAddEdit({ children, initialValues }) {
         setIsSalary(true)
       }
     },
-    enabled: visible && initialValues?.ID > 0
+    enabled: visible
   })
 
   const addEditMutation = useMutation({
@@ -378,8 +411,28 @@ function PickerRootAddEdit({ children, initialValues }) {
       Combo: values.Combo ? values.Combo.filter(x => x.Id) : [],
       ContextJSON: JSON.stringify({
         IsNail: values?.IsNail || false
-      })
+      }),
+      ProcessBookDay: ''
     }
+
+    if (AutoScheduleConfig?.Type) {
+      if (AutoScheduleConfig?.Type === '1') {
+        newValues.ProcessBookDay = AutoScheduleConfig?.Day || ''
+      } else {
+        if (
+          AutoScheduleConfig?.Differents &&
+          AutoScheduleConfig?.Differents.length > 0
+        ) {
+          newValues.ProcessBookDay = AutoScheduleConfig?.Differents.filter(
+            x => x.From !== '' && x.To !== '' && x.Day !== ''
+          )
+            .map(item => `${item.From}-${item.To}:${item.Day}`)
+            .join(';')
+        }
+      }
+    }
+
+    delete newValues.AutoScheduleConfig
 
     var bodyFormData = new FormData()
     for (const property in newValues) {
@@ -867,33 +920,6 @@ function PickerRootAddEdit({ children, initialValues }) {
                                         />
                                       </div>
                                     </div>
-                                    <div>
-                                      <div className="font-medium">Giá bán</div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name={`PriceBase`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <InputNumber
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập số tiền"
-                                              onValueChange={val =>
-                                                field.onChange(
-                                                  typeof val?.floatValue !==
-                                                    'undefined'
-                                                    ? val.floatValue
-                                                    : ''
-                                                )
-                                              }
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
                                   </div>
                                 </div>
                                 <div className="pt-5 border-t mt-7 border-t-separator">
@@ -1125,50 +1151,53 @@ function PickerRootAddEdit({ children, initialValues }) {
                             </div>
 
                             <div className="mb-6">
-                              <div className="grid grid-cols-2 gap-4">
+                              <div className="gap-4">
                                 <div>
-                                  <div className="mb-5 last:mb-0">
-                                    <div>
-                                      <Controller
-                                        name={`IsNail`}
-                                        control={control}
-                                        render={({
-                                          field: { ref, ...field },
-                                          fieldState
-                                        }) => (
-                                          <label
-                                            htmlFor="#tp1"
-                                            className={clsx(
-                                              'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
-                                            )}
-                                          >
-                                            <input
-                                              className="absolute opacity-0"
-                                              type="checkbox"
-                                              id="#tp1"
-                                              onChange={field.onChange}
-                                              checked={field.value}
-                                            />
-                                            <span
+                                  {GlobalConfig?.Admin?.isRootNail && (
+                                    <div className="mb-5 last:mb-0">
+                                      <div>
+                                        <Controller
+                                          name={`IsNail`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <label
+                                              htmlFor="#tp1"
                                               className={clsx(
-                                                'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
                                               )}
-                                              //style={styleChecked}
-                                            ></span>
-                                            <div className="flex-1 pl-3">
-                                              <div className="text-base font-medium">
-                                                Dịch vụ Nail
+                                            >
+                                              <input
+                                                className="absolute opacity-0"
+                                                type="checkbox"
+                                                id="#tp1"
+                                                onChange={field.onChange}
+                                                checked={field.value}
+                                              />
+                                              <span
+                                                className={clsx(
+                                                  'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                )}
+                                                //style={styleChecked}
+                                              ></span>
+                                              <div className="flex-1 pl-3">
+                                                <div className="text-base font-medium">
+                                                  Dịch vụ Nail
+                                                </div>
+                                                <div className="text-[#727373] font-light text-[14px]">
+                                                  Dịch vụ chăm sóc hoặc làm đẹp
+                                                  móng tay, móng chân.
+                                                </div>
                                               </div>
-                                              <div className="text-[#727373] font-light text-[14px]">
-                                                Dịch vụ chăm sóc hoặc làm đẹp
-                                                móng tay, móng chân.
-                                              </div>
-                                            </div>
-                                          </label>
-                                        )}
-                                      />
+                                            </label>
+                                          )}
+                                        />
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
+
                                   <div className="mb-5 last:mb-0">
                                     <div>
                                       <Controller
@@ -1202,8 +1231,9 @@ function PickerRootAddEdit({ children, initialValues }) {
                                                 Dịch vụ phác đồ
                                               </div>
                                               <div className="text-[#727373] font-light text-[14px]">
-                                                Gói kết hợp nhiều dịch vụ, áp
-                                                dụng giá ưu đãi theo liệu trình.
+                                                Gói kết hợp nhiều dịch vụ - có
+                                                thể setup riêng cho từng khách
+                                                hàng.
                                               </div>
                                             </div>
                                           </label>
@@ -1421,7 +1451,7 @@ function PickerRootAddEdit({ children, initialValues }) {
                                             </div>
                                             <div>
                                               <Controller
-                                                name={`Differents[${index}].From`}
+                                                name={`AutoScheduleConfig.Differents[${index}].From`}
                                                 control={control}
                                                 render={({
                                                   field: { ref, ...field },
@@ -1452,7 +1482,7 @@ function PickerRootAddEdit({ children, initialValues }) {
                                             </div>
                                             <div>
                                               <Controller
-                                                name={`Differents[${index}].To`}
+                                                name={`AutoScheduleConfig.Differents[${index}].To`}
                                                 control={control}
                                                 render={({
                                                   field: { ref, ...field },
@@ -1483,7 +1513,7 @@ function PickerRootAddEdit({ children, initialValues }) {
                                             </div>
                                             <div>
                                               <Controller
-                                                name={`Differents[${index}].Day`}
+                                                name={`AutoScheduleConfig.Differents[${index}].Day`}
                                                 control={control}
                                                 render={({
                                                   field: { ref, ...field },

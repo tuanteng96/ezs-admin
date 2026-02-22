@@ -77,7 +77,8 @@ const ProdsAPI = {
     http.post('/api/v3/file25@Get', JSON.stringify(data)),
   getThreeCate: () => http.get(`/admin/smart.aspx?ThreeCate=1`),
   getLevelProdId: (pid = 0) => http.get(`/api/v3/userlevel?cmd=get&pid=${pid}`),
-  getInitialProdId: data => http.post('/admin/smart.aspx?set_product=1', data),
+  getInitialProdId: (data, isRoot = false) =>
+    http.post(`/admin/smart.aspx?set_product=1&root=${isRoot}`, data),
   getEditProdId: ({ key = '', foredit = '' }) =>
     http.post(
       `/admin/smart.aspx?prods=1&key=${encodeURIComponent(

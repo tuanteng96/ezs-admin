@@ -1,3 +1,4 @@
+import PickerAdd from './PickerAdd'
 import PickerAddEdit from './PickerAddEdit'
 import PickerCare from './PickerCare'
 import PickerCombosAddEdit from './PickerCombosAddEdit'
@@ -13,5 +14,6 @@ export {
   PickerCare,
   PickerCombosAddEdit,
   RenderCombos,
-  PickerRootAddEdit
+  PickerRootAddEdit,
+  PickerAdd
 }

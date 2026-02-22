@@ -441,7 +441,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
         setValue('_USERLEVEL', ul)
       }
     },
-    enabled: visible && initialValues?.ID > 0
+    enabled: visible
   })
 
   const addEditMutation = useMutation({

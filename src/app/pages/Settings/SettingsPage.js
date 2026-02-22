@@ -15,6 +15,7 @@ const SalesKPIClassify = lazy(() => import('./pages/SalesKPI/SalesKPIClassify'))
 const BusinessEstablishment = lazy(() =>
   import('./pages/BusinessEstablishment')
 )
+const OrderCommissionBonus = lazy(() => import('./pages/OrderCommissionBonus'))
 
 function SettingsPage(props) {
   const { kpi_doanhso, kho, kpi_luongtour } = useRoles([
@@ -105,6 +106,14 @@ function SettingsPage(props) {
           }
         />
       </Route>
+      <Route
+        path="order-commission-bonus"
+        element={
+          <SuspensedView>
+            <OrderCommissionBonus />
+          </SuspensedView>
+        }
+      />
     </Routes>
   )
 }

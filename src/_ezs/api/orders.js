@@ -18,7 +18,21 @@ const OrdersAPI = {
     http.post(`/api/v3/Order23@finish`, JSON.stringify(body)),
   orderCancel: body =>
     http.post(`/services/preview.aspx?cmd=ORDER_CANCEL`, body),
-  orderDelete: body => http.post(`/api/v3/Order23@delete`, JSON.stringify(body))
+  orderDelete: body =>
+    http.post(`/api/v3/Order23@delete`, JSON.stringify(body)),
+
+  postOrderItemBonus: data => {
+    return http.post(`/api/v3/orderbonus?cmd=calc`, JSON.stringify(data))
+  },
+  changeCashOrderBonus: data => {
+    return http.post(`/api/v3/SysAdminTools@cash`, JSON.stringify(data))
+  },
+  changeCashOrderDsBonus: data => {
+    return http.post(
+      `/api/v3/SysAdminTools@Orderitemuser`,
+      JSON.stringify(data)
+    )
+  }
 }
 
 export default OrdersAPI

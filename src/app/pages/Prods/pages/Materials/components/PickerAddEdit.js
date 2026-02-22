@@ -293,6 +293,7 @@ function PickerAddEdit({ children, initialValues }) {
         )
 
         let Meta = JSON.parse(data?.Meta)
+
         setValue(
           'OtherUnit',
           Meta?.otherUnit && Meta?.otherUnit.length > 0
@@ -300,7 +301,7 @@ function PickerAddEdit({ children, initialValues }) {
                 ...x,
                 ProdID: {
                   label: x.ProdTitle,
-                  x: x.ProdID,
+                  value: x.ProdID,
                   Unit: data?.StockUnit || ''
                 }
               }))
@@ -372,7 +373,7 @@ function PickerAddEdit({ children, initialValues }) {
           ? values.OtherUnit.map(x => ({
               ...x,
               ProdID: x?.ProdID?.value || '',
-              ProdTitle: x?.ProdID?.text || ''
+              ProdTitle: x?.ProdID?.label || ''
             })).filter(x => x.ProdID)
           : []
       },

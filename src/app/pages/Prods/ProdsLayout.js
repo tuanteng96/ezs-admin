@@ -94,7 +94,7 @@ function ProdsLayout() {
   }, [CateID, pathname])
 
   return (
-    <ProdsContext.Provider value={{ MenuActive, SubActive }}>
+    <ProdsContext.Provider value={{ MenuActive, SubActive, Prods: data }}>
       <div className="flex h-full">
         <div className="relative h-full w-[210px] bg-white border-r border-[#eaeaea] flex flex-col">
           <div className="px-4 pb-4 overflow-auto grow scrollbar-thin scrollbar-thumb-gray-300">

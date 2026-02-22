@@ -2020,9 +2020,12 @@ function PickerComboAddEdit({ children, initialValues }) {
                                                         return true
                                                       }}
                                                     />
-                                                    <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
-                                                      Buổi
-                                                    </div>
+                                                    {Combo[i]?.isService ===
+                                                      1 && (
+                                                      <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
+                                                        Buổi
+                                                      </div>
+                                                    )}
                                                   </div>
                                                 )}
                                               />

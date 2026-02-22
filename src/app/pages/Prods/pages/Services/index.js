@@ -23,6 +23,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 import Swal from 'sweetalert2'
 import { useProds } from '../../ProdsLayout'
 import {
+  PickerAdd,
   PickerAddEdit,
   PickerCare,
   PickerCombosAddEdit,
@@ -62,7 +63,7 @@ function ServicesPage(props) {
     is_service: 0,
     is_fee: 0,
     key: '',
-    display: '',
+    display: '1',
     byPublic: '',
     rightApp: '',
     v: 2,
@@ -666,12 +667,12 @@ function ServicesPage(props) {
           <PickerProvider keys={['add', 'combo']}>
             {pickers => (
               <>
-                <PickerAddEdit>
+                <PickerAdd>
                   {({ open }) => {
                     pickers.bind('add', open)
                     return null
                   }}
-                </PickerAddEdit>
+                </PickerAdd>
                 <PickerCombosAddEdit>
                   {({ open }) => {
                     pickers.bind('combo', open)
@@ -994,6 +995,11 @@ function ServicesPage(props) {
 
                     <div className="relative z-10 flex items-center justify-end flex-1 gap-2 pr-4">
                       <div className="flex gap-2 font-number">
+                        {item.OnStocks === '' && (
+                          <div className="bg-dangerlight border border-[#fde2e5] px-2.5 h-9 rounded text-danger flex items-center gap-1.5">
+                            Ngừng kinh doanh
+                          </div>
+                        )}
                         {item.PhacDo && (
                           <div className="bg-[#f4f4f5] border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] flex items-center gap-1.5">
                             <ListBulletIcon className="w-5" />
