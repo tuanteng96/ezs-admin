@@ -16,8 +16,8 @@ import { ReactBaseTable } from 'src/_ezs/partials/table'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { formatString } from 'src/_ezs/utils/formatString'
-import { PickerSettings } from './components'
-import Tooltip from 'rc-tooltip'
+import { PickerCompany, PickerSettings } from './components'
+// import Tooltip from 'rc-tooltip'
 import SparkMD5 from 'spark-md5'
 import Swal from 'sweetalert2'
 
@@ -2310,47 +2310,57 @@ function ElectronicInvoice(props) {
           !rowData?.InvoiceInfo ? (
             <div>{rowData?.SenderName}</div>
           ) : (
-            <Tooltip
-              //visible={true}
-              overlayClassName="text-white dark:text-dark-light"
-              placement="top"
-              trigger={['hover']}
-              overlay={
-                <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg dark:text-graydark-800 max-w-[300px]">
-                  <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-                    <div className="text-gray-700 text-[13px]">Tên công ty</div>
-                    <div className="text-sm font-medium text-black">
-                      {rowData?.InvoiceInfo?.CompanyName}
-                    </div>
-                  </div>
-                  <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-                    <div className="text-gray-700 text-[13px]">Mã số thuế</div>
-                    <div className="text-sm font-medium text-black">
-                      {rowData?.InvoiceInfo?.CompanyTaxCode}
-                    </div>
-                  </div>
-                  <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-                    <div className="text-gray-700 text-[13px]">Email</div>
-                    <div className="text-sm font-medium text-black">
-                      {rowData?.InvoiceInfo?.CompanyEmail}
-                    </div>
-                  </div>
-                  <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-                    <div className="text-gray-700 text-[13px]">Địa chỉ</div>
-                    <div className="text-sm font-medium text-black">
-                      {rowData?.InvoiceInfo?.CompanyAddress}
-                    </div>
-                  </div>
+            // <Tooltip
+            //   //visible={true}
+            //   overlayClassName="text-white dark:text-dark-light"
+            //   placement="top"
+            //   trigger={['hover']}
+            //   overlay={
+            //     <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg dark:text-graydark-800 max-w-[300px]">
+            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
+            //         <div className="text-gray-700 text-[13px]">Tên công ty</div>
+            //         <div className="text-sm font-medium text-black">
+            //           {rowData?.InvoiceInfo?.CompanyName}
+            //         </div>
+            //       </div>
+            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
+            //         <div className="text-gray-700 text-[13px]">Mã số thuế</div>
+            //         <div className="text-sm font-medium text-black">
+            //           {rowData?.InvoiceInfo?.CompanyTaxCode}
+            //         </div>
+            //       </div>
+            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
+            //         <div className="text-gray-700 text-[13px]">Email</div>
+            //         <div className="text-sm font-medium text-black">
+            //           {rowData?.InvoiceInfo?.CompanyEmail}
+            //         </div>
+            //       </div>
+            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
+            //         <div className="text-gray-700 text-[13px]">Địa chỉ</div>
+            //         <div className="text-sm font-medium text-black">
+            //           {rowData?.InvoiceInfo?.CompanyAddress}
+            //         </div>
+            //       </div>
+            //     </div>
+            //   }
+            //   align={{
+            //     offset: [9, 0]
+            //   }}
+            // >
+            //   <div className="flex items-center justify-between w-full cursor-pointer">
+            //     {rowData?.SenderName} <BuildingOffice2Icon className="w-5" />
+            //   </div>
+            // </Tooltip>
+            <PickerCompany initialValues={rowData}>
+              {({ open }) => (
+                <div
+                  className="flex items-center justify-between w-full cursor-pointer"
+                  onClick={open}
+                >
+                  {rowData?.SenderName} <BuildingOffice2Icon className="w-5" />
                 </div>
-              }
-              align={{
-                offset: [9, 0]
-              }}
-            >
-              <div className="flex items-center justify-between w-full cursor-pointer">
-                {rowData?.SenderName} <BuildingOffice2Icon className="w-5" />
-              </div>
-            </Tooltip>
+              )}
+            </PickerCompany>
           ),
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
         width: 250,

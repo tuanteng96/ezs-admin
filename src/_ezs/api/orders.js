@@ -32,7 +32,9 @@ const OrdersAPI = {
       `/api/v3/SysAdminTools@Orderitemuser`,
       JSON.stringify(data)
     )
-  }
+  },
+  invoiceInfo: data =>
+    http.post(`/api/v3/Order23@InvoiceInfo`, JSON.stringify(data))
 }
 
 export default OrdersAPI
