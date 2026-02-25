@@ -299,7 +299,8 @@ function PickerCombosAddEdit({ children, initialValues }) {
               ...x.baohanh,
               max_bh: Number(x.baohanh?.tg_bh) > 0 ? '1' : '-1',
               max_buoi: Number(x.baohanh?.slg_bh_toi_da) > 0 ? '1' : '-1'
-            }
+            },
+            qty: x.qty || 1
           }
           let Id = CbProds?.data?.find(k => k.id === obj.Id)
           if (x.addfee) {

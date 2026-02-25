@@ -780,7 +780,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                       hasRight: ReadCate?.hasRight
                                     },
                                     {
-                                      Title: 'Thông tin bảo hành',
+                                      Title: 'Thông tin thẻ',
                                       hasRight: true
                                     },
                                     {
@@ -1905,7 +1905,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                 <div className="flex items-center justify-between mb-4">
                                   <div>
                                     <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                      Thông tin bảo hành
+                                      Thông tin thẻ
                                     </div>
                                     <div className="flex items-center justify-between">
                                       <div className="pr-4 font-light text-muted2">

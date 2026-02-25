@@ -292,7 +292,15 @@ function ServicesPage(props) {
                       trigger={['click']}
                       overlay={
                         <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
-                          {Combo.length === 1 && Qty === 1 ? (
+                          <div
+                            className="w-full px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                            onClick={() => {
+                              pickers.open('combo')
+                            }}
+                          >
+                            Chỉnh sửa dịch vụ
+                          </div>
+                          {/* {Combo.length === 1 && Qty === 1 ? (
                             <div
                               className="w-full px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer"
                               onClick={() => {
@@ -310,7 +318,7 @@ function ServicesPage(props) {
                             >
                               Chỉnh sửa dịch vụ
                             </div>
-                          )}
+                          )} */}
                           <div
                             onClick={() => {
                               if (!ReadCate?.hasRight) {

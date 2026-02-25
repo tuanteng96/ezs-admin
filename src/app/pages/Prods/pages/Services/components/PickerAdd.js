@@ -1962,285 +1962,46 @@ function PickerAdd({ children, initialValues }) {
                                     >
                                       <div>
                                         {Combo[i].baohanh.bh && (
-                                          <div>
-                                            <div className="grid grid-cols-2">
-                                              <div className="grid grid-cols-1 gap-4">
-                                                <div>
-                                                  <div className="font-medium">
-                                                    Lương bảo hành
-                                                  </div>
-                                                  <div className="mt-1">
-                                                    <Controller
-                                                      name={`Combo[${i}].baohanh.luong_bh`}
-                                                      control={control}
-                                                      render={({
-                                                        field: {
-                                                          ref,
-                                                          ...field
-                                                        },
-                                                        fieldState
-                                                      }) => (
-                                                        <div className="relative">
-                                                          <InputNumber
-                                                            thousandSeparator={
-                                                              true
-                                                            }
-                                                            errorMessageForce={
-                                                              fieldState.invalid
-                                                            }
-                                                            placeholder="Nhập số tiền"
-                                                            value={field.value}
-                                                            onValueChange={val => {
-                                                              field.onChange(
-                                                                typeof val.floatValue !==
-                                                                  'undefined'
-                                                                  ? val.floatValue
-                                                                  : ''
-                                                              )
-                                                            }}
-                                                          />
-                                                        </div>
-                                                      )}
-                                                    />
-                                                  </div>
-                                                </div>
-                                                <div>
-                                                  <div className="mb-1 font-medium">
-                                                    Số ngày bảo hành
-                                                  </div>
-                                                  <div className="flex gap-3">
-                                                    <Controller
-                                                      name={`Combo[${i}].baohanh.max_bh`}
-                                                      control={control}
-                                                      render={({
-                                                        field: {
-                                                          ref,
-                                                          ...field
-                                                        },
-                                                        fieldState
-                                                      }) => (
-                                                        <>
-                                                          <Select
-                                                            menuPortalTarget={
-                                                              document.body
-                                                            }
-                                                            menuPosition="fixed"
-                                                            styles={{
-                                                              menuPortal:
-                                                                base => ({
-                                                                  ...base,
-                                                                  zIndex: 9999
-                                                                })
-                                                            }}
-                                                            onChange={val => {
-                                                              field.onChange(
-                                                                val?.value || ''
-                                                              )
-
-                                                              setValue(
-                                                                `Combo[${i}].baohanh.tg_bh`,
-                                                                val?.value ===
-                                                                  '1'
-                                                                  ? 365
-                                                                  : ''
-                                                              )
-                                                            }}
-                                                            className="flex-1 select-control"
-                                                            value={MaxDateOptions.filter(
-                                                              x =>
-                                                                x.value ===
-                                                                field?.value
-                                                            )}
-                                                            classNamePrefix="select"
-                                                            options={
-                                                              MaxDateOptions ||
-                                                              []
-                                                            }
-                                                            placeholder="Chọn loại"
-                                                            noOptionsMessage={() =>
-                                                              'Không có dữ liệu'
-                                                            }
-                                                          />
-                                                        </>
-                                                      )}
-                                                    />
-                                                    {Combo[i].baohanh.max_bh !==
-                                                      '-1' && (
-                                                      <Controller
-                                                        name={`Combo[${i}].baohanh.tg_bh`}
-                                                        control={control}
-                                                        render={({
-                                                          field: {
-                                                            ref,
-                                                            ...field
-                                                          },
-                                                          fieldState
-                                                        }) => (
-                                                          <>
-                                                            <div className="relative w-[140px]">
-                                                              <InputNumber
-                                                                className="pl-3.5 pr-12 py-3 font-medium placeholder:font-normal"
-                                                                thousandSeparator={
-                                                                  false
-                                                                }
-                                                                errorMessageForce={
-                                                                  fieldState.invalid
-                                                                }
-                                                                placeholder="Số ngày"
-                                                                value={
-                                                                  field.value
-                                                                }
-                                                                onValueChange={val => {
-                                                                  field.onChange(
-                                                                    typeof val.floatValue !==
-                                                                      'undefined'
-                                                                      ? val.floatValue
-                                                                      : ''
-                                                                  )
-                                                                }}
-                                                                disabled={
-                                                                  field.value ===
-                                                                  '-1'
-                                                                }
-                                                              />
-                                                              <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
-                                                                Ngày
-                                                              </div>
-                                                            </div>
-                                                          </>
-                                                        )}
+                                          <div className="grid grid-cols-2 gap-4">
+                                            <div>
+                                              <div className="font-medium">
+                                                Lương bảo hành
+                                              </div>
+                                              <div className="mt-1">
+                                                <Controller
+                                                  name={`Combo[${i}].baohanh.luong_bh`}
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <div className="relative">
+                                                      <InputNumber
+                                                        thousandSeparator={true}
+                                                        errorMessageForce={
+                                                          fieldState.invalid
+                                                        }
+                                                        placeholder="Nhập số tiền"
+                                                        value={field.value}
+                                                        onValueChange={val => {
+                                                          field.onChange(
+                                                            typeof val.floatValue !==
+                                                              'undefined'
+                                                              ? val.floatValue
+                                                              : ''
+                                                          )
+                                                        }}
                                                       />
-                                                    )}
-                                                  </div>
-                                                </div>
-                                                <div>
-                                                  <div className="mb-1 font-medium">
-                                                    Số buổi bảo hành
-                                                  </div>
-                                                  <div className="flex gap-3">
-                                                    <Controller
-                                                      name={`Combo[${i}].baohanh.max_buoi`}
-                                                      control={control}
-                                                      render={({
-                                                        field: {
-                                                          ref,
-                                                          ...field
-                                                        },
-                                                        fieldState
-                                                      }) => (
-                                                        <>
-                                                          <Select
-                                                            menuPortalTarget={
-                                                              document.body
-                                                            }
-                                                            menuPosition="fixed"
-                                                            styles={{
-                                                              menuPortal:
-                                                                base => ({
-                                                                  ...base,
-                                                                  zIndex: 9999
-                                                                })
-                                                            }}
-                                                            onChange={val => {
-                                                              field.onChange(
-                                                                val?.value || ''
-                                                              )
-                                                              if (
-                                                                val?.value !==
-                                                                '-1'
-                                                              ) {
-                                                                setValue(
-                                                                  `Combo[${i}].baohanh.slg_bh_toi_da`,
-                                                                  1
-                                                                )
-                                                              } else {
-                                                                setValue(
-                                                                  `Combo[${i}].baohanh.slg_bh_toi_da`,
-                                                                  -1
-                                                                )
-                                                              }
-                                                            }}
-                                                            className="flex-1 select-control"
-                                                            value={MaxOptions.filter(
-                                                              x =>
-                                                                x.value ===
-                                                                field?.value
-                                                            )}
-                                                            classNamePrefix="select"
-                                                            options={
-                                                              MaxOptions || []
-                                                            }
-                                                            placeholder="Chọn loại"
-                                                            noOptionsMessage={() =>
-                                                              'Không có dữ liệu'
-                                                            }
-                                                          />
-                                                        </>
-                                                      )}
-                                                    />
-                                                    {Combo[i].baohanh
-                                                      .max_buoi !== '-1' && (
-                                                      <Controller
-                                                        name={`Combo[${i}].baohanh.slg_bh_toi_da`}
-                                                        control={control}
-                                                        render={({
-                                                          field: {
-                                                            ref,
-                                                            ...field
-                                                          },
-                                                          fieldState
-                                                        }) => (
-                                                          <>
-                                                            <div className="relative w-[140px]">
-                                                              <InputNumber
-                                                                className="pl-3.5 pr-12 py-3 font-medium placeholder:font-normal"
-                                                                thousandSeparator={
-                                                                  false
-                                                                }
-                                                                errorMessageForce={
-                                                                  fieldState.invalid
-                                                                }
-                                                                placeholder="Số ngày"
-                                                                value={
-                                                                  field.value
-                                                                }
-                                                                onValueChange={val => {
-                                                                  field.onChange(
-                                                                    typeof val.floatValue !==
-                                                                      'undefined'
-                                                                      ? val.floatValue
-                                                                      : ''
-                                                                  )
-                                                                }}
-                                                                disabled={
-                                                                  field.value ===
-                                                                  '-1'
-                                                                }
-                                                              />
-                                                              <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
-                                                                Buổi
-                                                              </div>
-                                                            </div>
-                                                          </>
-                                                        )}
-                                                      />
-                                                    )}
-                                                  </div>
-                                                </div>
+                                                    </div>
+                                                  )}
+                                                />
                                               </div>
                                             </div>
-                                            <div className="mt-6">
-                                              <div>
-                                                <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                                  Tính hạn bảo hành
-                                                </div>
-                                                <div className="font-light text-muted2">
-                                                  Cách phương thức tính ra hạn
-                                                  bảo hành chính xác của buổi
-                                                  dịch vụ.
-                                                </div>
+                                            <div>
+                                              <div className="font-medium">
+                                                Cách tính hạn bảo hành
                                               </div>
-                                              <div className="mt-3">
+                                              <div className="mt-1">
                                                 <Controller
                                                   name={`Combo[${i}].baohanh.tinh_han_bh`}
                                                   control={control}
@@ -2279,6 +2040,208 @@ function PickerAdd({ children, initialValues }) {
                                                     />
                                                   )}
                                                 />
+                                              </div>
+                                            </div>
+                                            <div>
+                                              <div className="mb-1 font-medium">
+                                                Số ngày bảo hành
+                                              </div>
+                                              <div className="flex gap-3">
+                                                <Controller
+                                                  name={`Combo[${i}].baohanh.max_bh`}
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <>
+                                                      <Select
+                                                        menuPortalTarget={
+                                                          document.body
+                                                        }
+                                                        menuPosition="fixed"
+                                                        styles={{
+                                                          menuPortal: base => ({
+                                                            ...base,
+                                                            zIndex: 9999
+                                                          })
+                                                        }}
+                                                        onChange={val => {
+                                                          field.onChange(
+                                                            val?.value || ''
+                                                          )
+
+                                                          setValue(
+                                                            `Combo[${i}].baohanh.tg_bh`,
+                                                            val?.value === '1'
+                                                              ? 365
+                                                              : ''
+                                                          )
+                                                        }}
+                                                        className="flex-1 select-control"
+                                                        value={MaxDateOptions.filter(
+                                                          x =>
+                                                            x.value ===
+                                                            field?.value
+                                                        )}
+                                                        classNamePrefix="select"
+                                                        options={
+                                                          MaxDateOptions || []
+                                                        }
+                                                        placeholder="Chọn loại"
+                                                        noOptionsMessage={() =>
+                                                          'Không có dữ liệu'
+                                                        }
+                                                      />
+                                                    </>
+                                                  )}
+                                                />
+                                                {Combo[i].baohanh.max_bh !==
+                                                  '-1' && (
+                                                  <Controller
+                                                    name={`Combo[${i}].baohanh.tg_bh`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <>
+                                                        <div className="relative w-[140px]">
+                                                          <InputNumber
+                                                            className="pl-3.5 pr-12 py-3 font-medium placeholder:font-normal"
+                                                            thousandSeparator={
+                                                              false
+                                                            }
+                                                            errorMessageForce={
+                                                              fieldState.invalid
+                                                            }
+                                                            placeholder="Số ngày"
+                                                            value={field.value}
+                                                            onValueChange={val => {
+                                                              field.onChange(
+                                                                typeof val.floatValue !==
+                                                                  'undefined'
+                                                                  ? val.floatValue
+                                                                  : ''
+                                                              )
+                                                            }}
+                                                            disabled={
+                                                              field.value ===
+                                                              '-1'
+                                                            }
+                                                          />
+                                                          <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
+                                                            Ngày
+                                                          </div>
+                                                        </div>
+                                                      </>
+                                                    )}
+                                                  />
+                                                )}
+                                              </div>
+                                            </div>
+                                            <div>
+                                              <div className="mb-1 font-medium">
+                                                Số buổi bảo hành
+                                              </div>
+                                              <div className="flex gap-3">
+                                                <Controller
+                                                  name={`Combo[${i}].baohanh.max_buoi`}
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <>
+                                                      <Select
+                                                        menuPortalTarget={
+                                                          document.body
+                                                        }
+                                                        menuPosition="fixed"
+                                                        styles={{
+                                                          menuPortal: base => ({
+                                                            ...base,
+                                                            zIndex: 9999
+                                                          })
+                                                        }}
+                                                        onChange={val => {
+                                                          field.onChange(
+                                                            val?.value || ''
+                                                          )
+                                                          if (
+                                                            val?.value !== '-1'
+                                                          ) {
+                                                            setValue(
+                                                              `Combo[${i}].baohanh.slg_bh_toi_da`,
+                                                              1
+                                                            )
+                                                          } else {
+                                                            setValue(
+                                                              `Combo[${i}].baohanh.slg_bh_toi_da`,
+                                                              -1
+                                                            )
+                                                          }
+                                                        }}
+                                                        className="flex-1 select-control"
+                                                        value={MaxOptions.filter(
+                                                          x =>
+                                                            x.value ===
+                                                            field?.value
+                                                        )}
+                                                        classNamePrefix="select"
+                                                        options={
+                                                          MaxOptions || []
+                                                        }
+                                                        placeholder="Chọn loại"
+                                                        noOptionsMessage={() =>
+                                                          'Không có dữ liệu'
+                                                        }
+                                                      />
+                                                    </>
+                                                  )}
+                                                />
+                                                {Combo[i].baohanh.max_buoi !==
+                                                  '-1' && (
+                                                  <Controller
+                                                    name={`Combo[${i}].baohanh.slg_bh_toi_da`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <>
+                                                        <div className="relative w-[140px]">
+                                                          <InputNumber
+                                                            className="pl-3.5 pr-12 py-3 font-medium placeholder:font-normal"
+                                                            thousandSeparator={
+                                                              false
+                                                            }
+                                                            errorMessageForce={
+                                                              fieldState.invalid
+                                                            }
+                                                            placeholder="Số ngày"
+                                                            value={field.value}
+                                                            onValueChange={val => {
+                                                              field.onChange(
+                                                                typeof val.floatValue !==
+                                                                  'undefined'
+                                                                  ? val.floatValue
+                                                                  : ''
+                                                              )
+                                                            }}
+                                                            disabled={
+                                                              field.value ===
+                                                              '-1'
+                                                            }
+                                                          />
+                                                          <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
+                                                            Buổi
+                                                          </div>
+                                                        </div>
+                                                      </>
+                                                    )}
+                                                  />
+                                                )}
                                               </div>
                                             </div>
                                           </div>
