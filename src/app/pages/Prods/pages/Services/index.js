@@ -113,7 +113,7 @@ function ServicesPage(props) {
 
           if (filters?.display === '2') {
             bodyFormData.append('OnStocks', 'Empty')
-          } else {
+          } else if (!filters?.display || filters?.display === '') {
             bodyFormData.append('OnStocks', '')
           }
 
