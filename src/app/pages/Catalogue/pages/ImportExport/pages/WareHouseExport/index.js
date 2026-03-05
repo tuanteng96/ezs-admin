@@ -850,7 +850,7 @@ function WareHouseExport(props) {
     window?.top?.loading &&
       window?.top?.loading('Đang thực hiện ...', () => {
         ExcelHepers.dataToExcel(
-          'don-nhap-kho-' + data.Code,
+          'don-xuat-kho-' + data.Code,
           (sheet, workbook) => {
             workbook.suspendPaint()
             workbook.suspendEvent()
@@ -915,7 +915,7 @@ function WareHouseExport(props) {
             workbook
               .getActiveSheet()
               .getCell(0, 0)
-              .value('Đơn nhập kho ' + data.Code)
+              .value('Đơn xuất kho ' + data.Code)
             workbook.getActiveSheet().getCell(0, 0).font('18pt Arial')
 
             workbook

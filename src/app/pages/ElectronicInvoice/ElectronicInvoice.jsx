@@ -804,6 +804,8 @@ function ElectronicInvoice(props) {
               BuyerEmail: '',
               BuyerFullName:
                 GlobalConfig?.Admin?.hddt?.SenderName || item.SenderName,
+              BuyerIDNumber: item?.GovID || '', //Số định danh cá nhân
+              BuyerPassport: '', // Số hộ chiếu
               BuyerBankAccount: '',
               BuyerBankName: '',
               TotalSaleAmountOC: formatArray.sumTotalKey(newItems, 'Amount'),

@@ -999,6 +999,40 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                           </div>
                                         </div>
                                       </div>
+                                      <div>
+                                        <div className="font-medium">
+                                          Hạn sử dụng
+                                        </div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`InDays`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <div className="relative">
+                                                <InputNumber
+                                                  thousandSeparator={false}
+                                                  value={field.value}
+                                                  placeholder="Nhập số ngày"
+                                                  onValueChange={val =>
+                                                    field.onChange(
+                                                      typeof val?.floatValue !==
+                                                        'undefined'
+                                                        ? val.floatValue
+                                                        : ''
+                                                    )
+                                                  }
+                                                />
+                                                <div className="absolute top-0 right-0 flex items-center justify-center w-16 h-full pointer-events-none text-muted">
+                                                  Ngày
+                                                </div>
+                                              </div>
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
                                     </div>
                                     <div className="pt-5 border-t mt-7 border-t-separator">
                                       <div className="mb-4">

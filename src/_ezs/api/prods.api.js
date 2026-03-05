@@ -67,9 +67,9 @@ const ProdsAPI = {
   getListProd24: body => http.post(`/api/v3/prod24@get`, JSON.stringify(body)),
   prod24UpdateKPI: body =>
     http.post(`/api/v3/prod24@KpiUpdate`, JSON.stringify(body)),
-  originalServices: ({ pi = 1, ps = 20 }) =>
+  originalServices: ({ pi = 1, ps = 20, key="" }) =>
     http.get(
-      `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=&stockid=`
+      `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=${key}&stockid=`
     ),
   updateImageProd: data =>
     http.post('/api/v3/file25@updates', JSON.stringify(data)),

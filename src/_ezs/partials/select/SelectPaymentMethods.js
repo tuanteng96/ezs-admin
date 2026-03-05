@@ -23,7 +23,7 @@ const SelectPaymentMethods = ({ value, ...props }) => {
         value={data.filter(x => Number(x.value) === Number(value))}
         classNamePrefix="select"
         options={data}
-        placeholder="Chọn giới tính"
+        placeholder="Chọn phương thức"
         noOptionsMessage={() => 'Không có dữ liệu'}
         {...props}
       />

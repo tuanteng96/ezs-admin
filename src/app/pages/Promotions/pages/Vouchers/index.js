@@ -1,6 +1,5 @@
 import {
   AdjustmentsVerticalIcon,
-  CheckIcon,
   EllipsisVerticalIcon
 } from '@heroicons/react/24/outline'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -15,7 +14,6 @@ import Text from 'react-texty'
 import moment from 'moment'
 import Swal from 'sweetalert2'
 import { toast } from 'react-toastify'
-import clsx from 'clsx'
 
 const ActionMenu = ({ rowData, onDelete }) => {
   const openPickerRef = useRef(null)
@@ -338,34 +336,29 @@ function Vouchers(props) {
                       {rowData?.MemberGroup?.Title}
                     </Text>
                   </div>
-                  <div>
-                    <div
-                      className="inline-flex items-center gap-2 cursor-pointer"
-                      onClick={() => SetGroupMember(rowData)}
-                    >
-                      <div
-                        className={clsx(
-                          'w-[22px] h-[22px] border rounded relative flex items-center justify-center',
-                          !(rowData?.MemberGroup?.CurrentVoucherID > 0)
-                            ? 'border-primary bg-primary'
-                            : 'border-[#d3d3d3]'
-                        )}
-                      >
-                        <CheckIcon
-                          className={clsx(
-                            'w-5 text-white',
-                            !(rowData?.MemberGroup?.CurrentVoucherID > 0)
-                              ? 'opacity-100'
-                              : 'opacity-0'
-                          )}
-                        />
+                  <div className="font-number">
+                    {!(rowData?.MemberGroup?.CurrentVoucherID > 0) ? (
+                      <>
+                        <button
+                          onClick={() => SetGroupMember(rowData)}
+                          className="px-2.5 py-1 text-white rounded bg-primary"
+                          type="button"
+                        >
+                          Cài đặt mặc định
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex items-center gap-2 italic">
+                        <div className="font-medium">Đã đặt mặc định</div>
+                        <button
+                          onClick={() => SetGroupMember(rowData)}
+                          className="px-2 py-1 text-white rounded bg-danger text-[13px]"
+                          type="button"
+                        >
+                          Huỷ
+                        </button>
                       </div>
-                      <div className="flex-1">
-                        <div className="italic font-number">
-                          Mặc định cho nhóm
-                        </div>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </>
               ) : (

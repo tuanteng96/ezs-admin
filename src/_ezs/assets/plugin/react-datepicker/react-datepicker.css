@@ -767,7 +767,7 @@ html.dark {
 
 .react-datepicker__month-text:hover,
 .react-datepicker__quarter-text:hover {
-    background-color: #f0f0f0;
+    /* background-color: #f0f0f0; */
 }
 
 .react-datepicker__input-container {

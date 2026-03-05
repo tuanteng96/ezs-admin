@@ -166,7 +166,7 @@ let defaultValues = {
       addfee: null,
       isService: 0,
       isAddfee: false,
-      qty: '',
+      qty: 1,
       price: ''
     }
   ],
@@ -1095,7 +1095,7 @@ function PickerAdd({ children, initialValues }) {
                                     </div>
                                     <div>
                                       <div className="font-medium">
-                                        Thời gian sử dụng
+                                        Hạn sử dụng
                                       </div>
                                       <div className="mt-1">
                                         <Controller

@@ -381,7 +381,7 @@ function ImportExport(props) {
                   </NavLink>
                 </div>
               )}
-              
+
               {!hasWarehouse &&
                 (adminTools_byStock?.hasRight ||
                   (!adminTools_byStock?.hasRight &&
@@ -445,13 +445,7 @@ function ImportExport(props) {
             let Response = [Head]
             let newRows = []
 
-            var indexStart = 3
-
             for (let [index, item] of data.data.entries()) {
-              indexStart =
-                index > 0
-                  ? data.data[index - 1].Items.length + indexStart
-                  : indexStart
               for (let [i, prod] of item.Items.entries()) {
                 let Title = ''
                 if (item.Target > 0) {
@@ -490,13 +484,6 @@ function ImportExport(props) {
                   newArray.splice(3, 3)
                 }
                 Response.push(newArray)
-                if (i === 0 && item.Items.length > 0) {
-                  const rowObj = {
-                    row: indexStart,
-                    rowCount: item.Items && item.Items.length
-                  }
-                  newRows.push(rowObj)
-                }
               }
             }
 

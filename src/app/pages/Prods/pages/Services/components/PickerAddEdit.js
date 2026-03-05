@@ -1064,7 +1064,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                         </div>
                                         <div>
                                           <div className="font-medium">
-                                            Thời gian sử dụng
+                                            Hạn sử dụng
                                           </div>
                                           <div className="mt-1">
                                             <Controller

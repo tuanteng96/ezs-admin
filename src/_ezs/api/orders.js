@@ -1,3 +1,4 @@
+import { formatObject } from '../utils/formatObject'
 import http from '../utils/http'
 
 const OrdersAPI = {
@@ -34,7 +35,9 @@ const OrdersAPI = {
     )
   },
   invoiceInfo: data =>
-    http.post(`/api/v3/Order23@InvoiceInfo`, JSON.stringify(data))
+    http.post(`/api/v3/Order23@InvoiceInfo`, JSON.stringify(data)),
+  getOrderSalary: ({ data, query }) =>
+    http.post(`/api/gl/select2?${formatObject.toQueryString(query)}`, data)
 }
 
 export default OrdersAPI

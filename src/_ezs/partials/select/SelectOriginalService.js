@@ -23,6 +23,7 @@ function SelectOriginalService(props) {
   return (
     <div>
       <AsyncPaginate
+        debounceTimeout={500}
         loadOptions={loadOptions}
         additional={{
           page: 1

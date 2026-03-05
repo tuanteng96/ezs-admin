@@ -17,6 +17,7 @@ const ClientsPage = lazy(() => import('../pages/Clients'))
 const AppointmentsPage = lazy(() => import('../pages/Appointments'))
 const CataloguePage = lazy(() => import('../pages/Catalogue'))
 const ProdsPage = lazy(() => import('../pages/Prods'))
+const PayrollPage = lazy(() => import('../pages/Payroll'))
 const NotificationsPage = lazy(() => import('../pages/Notifications'))
 const SettingsPage = lazy(() => import('../pages/Settings'))
 const ElectronicInvoicePage = lazy(() => import('../pages/ElectronicInvoice'))
@@ -26,12 +27,20 @@ const UnauthorizedPage = lazy(() => import('../pages/Unauthorized'))
 
 function PrivateRoutes(props) {
   const [searchParams] = useSearchParams()
-  const { pos_mng, notification, thu_chi, ReadApp_type, ReadCate } = useRoles([
+  const {
+    pos_mng,
+    notification,
+    thu_chi,
+    ReadApp_type,
+    ReadCate,
+    csluong_bangluong
+  } = useRoles([
     'pos_mng',
     'notification',
     'thu_chi',
     'ReadApp_type',
-    'ReadCate'
+    'ReadCate',
+    'csluong_bangluong'
   ])
 
   return (
@@ -85,7 +94,16 @@ function PrivateRoutes(props) {
             </SuspensedView>
           }
         />
-
+        <Route element={<RoleAccess roles={csluong_bangluong.hasRight} />}>
+          <Route
+            path="payroll/*"
+            element={
+              <SuspensedView>
+                <PayrollPage />
+              </SuspensedView>
+            }
+          />
+        </Route>
         <Route
           path="massage/*"
           element={

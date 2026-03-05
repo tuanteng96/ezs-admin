@@ -1,6 +1,11 @@
 import http from 'src/_ezs/utils/http'
 
 const UsersAPI = {
+  listParams: params => {
+    return http.get('/api/gl/select2', {
+      params: params
+    })
+  },
   updateProfile: body => http.post('/api/v3/user@edit', JSON.stringify(body)),
   listSelect: () =>
     http.get(
@@ -32,7 +37,20 @@ const UsersAPI = {
   getRolesUserId: body =>
     http.post('/api/v3/user24@info', JSON.stringify(body)),
   deleteUsersRoles: body => http.post('/admin/smart.aspx?user_group=1', body),
-  updateRatingUser: body => http.post('/api/v3/userrate@save', body)
+  updateRatingUser: body => http.post('/api/v3/userrate@save', body),
+  keepSalary: ({ StockID }) =>
+    http.post(`/api/v3/UserMng@KeepSalary?stockid=${StockID}`, {}),
+  payKeepSalary: body =>
+    http.post(`/api/v3/UserMng@PayKeepSalary`, JSON.stringify(body)),
+  userSalary: params => {
+    return http.get('/api/v3/usersalary', {
+      params: params
+    })
+  },
+  staffPayroll: body =>
+    http.post(`/api/v3/r23/nhan-vien/bang-luong`, JSON.stringify(body)),
+  getSetupPayroll: ({ Name, body }) =>
+    http.post(`/api/v3/r23detail@${Name}`, JSON.stringify(body))
 }
 
 export default UsersAPI
