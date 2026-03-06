@@ -691,6 +691,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                         <RenderCombos
                           fieldsCombos={fieldsCombos}
                           removeCombos={removeCombos}
+                          activeType={true}
                         />
                         {Combo?.length > 1 && (
                           <div className="mt-3.5 font-light text-warning flex gap-2">

@@ -297,7 +297,7 @@ const SwitchFee = ({ i }) => {
   )
 }
 
-function RenderCombos({ fieldsCombos, removeCombos }) {
+function RenderCombos({ fieldsCombos, removeCombos, activeType }) {
   const { control, watch, clearErrors, setValue } = useFormContext()
 
   let { Combo } = watch()
@@ -402,6 +402,17 @@ function RenderCombos({ fieldsCombos, removeCombos }) {
                               tinh_han_bh: 'ngay_kich_hoat',
                               unlimit: []
                             })
+                          }
+                          if (activeType && i === 0) {
+                            setValue(
+                              'Type',
+                              val
+                                ? {
+                                    label: val?.TypeTitle,
+                                    value: val?.Type
+                                  }
+                                : ''
+                            )
                           }
                         }}
                         placeholder="Nhập tên mặt hàng"

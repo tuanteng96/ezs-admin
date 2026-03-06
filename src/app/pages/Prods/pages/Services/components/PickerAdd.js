@@ -643,6 +643,7 @@ function PickerAdd({ children, initialValues }) {
     let newRootsValues = {
       ...values,
       ...values?.Roots,
+      DynamicID: values.DynamicID + 'G',
       RenewDate: values.RenewDate
         ? moment(values.RenewDate).format('MM/DD/YYYY HH:mm')
         : null,
