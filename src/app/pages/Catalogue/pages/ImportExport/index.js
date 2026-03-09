@@ -719,7 +719,8 @@ function ImportExport(props) {
         rowKey="ID"
         columns={columns}
         data={data?.data || []}
-        estimatedRowHeight={96}
+        //estimatedRowHeight={96}
+        rowHeight={96}
         emptyRenderer={() =>
           !isLoading && (
             <div className="flex items-center justify-center h-full">

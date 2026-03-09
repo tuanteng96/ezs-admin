@@ -322,7 +322,7 @@ function InventoryStocks(props) {
         rowKey="ID"
         columns={columns}
         data={data?.data || []}
-        estimatedRowHeight={96}
+        rowHeight={80}
         emptyRenderer={() =>
           !isLoading && (
             <div className="flex items-center justify-center h-full">
