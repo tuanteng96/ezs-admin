@@ -1008,7 +1008,7 @@ function ServicesPage(props) {
                             Ngừng kinh doanh
                           </div>
                         )}
-                        {item.PhacDo && (
+                        {/* {item.PhacDo && (
                           <div className="bg-[#f4f4f5] border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] flex items-center gap-1.5">
                             <ListBulletIcon className="w-5" />
                             Phác đồ
@@ -1033,7 +1033,7 @@ function ServicesPage(props) {
                           {item?.IsRootPublic
                             ? 'Đặt lịch Online'
                             : 'Cấm đặt lịch'}
-                        </div>
+                        </div> */}
                         <PickerConsumableMaterials item={item}>
                           {({ open }) => (
                             <div

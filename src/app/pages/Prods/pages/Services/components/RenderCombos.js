@@ -316,7 +316,7 @@ function RenderCombos({ fieldsCombos, removeCombos, activeType }) {
                   name={`Combo[${i}].Id`}
                   control={control}
                   render={({ field: { ref, ...field }, fieldState }) =>
-                    item?.isOptions ? (
+                    !item?.isOptions ? (
                       <SelectProdsCombos
                         className={clsx(
                           'select-control',

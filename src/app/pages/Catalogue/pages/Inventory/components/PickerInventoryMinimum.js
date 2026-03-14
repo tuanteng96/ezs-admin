@@ -2,8 +2,8 @@ import { FloatingPortal } from '@floating-ui/react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { AnimatePresence, m } from 'framer-motion'
-import moment from 'moment'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import ProdsAPI from 'src/_ezs/api/prods.api'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
 import { Input, InputNumber } from 'src/_ezs/partials/forms'
@@ -23,17 +23,16 @@ function PickerInventoryMinimum({ children }) {
   const lastSubmittedRef = useRef({})
 
   const [filters, setFilters] = useState({
-    cmd: 'prodinstock',
-    Pi: 1,
-    Ps: 30,
-    to: moment().format('HH:mm DD/MM/YYYY'),
-    Only: true,
-    RootTypeID: '794',
-    manus: '',
-    StockID: '',
-    Key: '',
-    NotDelv: false,
-    IsPublic: ''
+    pi: 1,
+    ps: 30,
+    key: '',
+    types: [794],
+    display: '',
+    setBonus: 1,
+    hascombo: 1,
+    getRootFirst: 1,
+    skip_display: '1',
+    byPublic: ''
   })
 
   useEffect(() => {
@@ -48,33 +47,33 @@ function PickerInventoryMinimum({ children }) {
   useEffect(() => {
     setFilters(prevState => ({
       ...prevState,
-      Key: debouncedKey
+      key: debouncedKey
     }))
   }, [debouncedKey])
+
+  useEffect(() => {
+    if (!visible) {
+      setKey('')
+    }
+  }, [visible])
 
   const { data, isLoading, fetchNextPage } = useInfiniteQuery({
     queryKey: ['InventoryAlmost', filters],
     queryFn: async ({ pageParam = 1 }) => {
       let newQueryConfig = {
-        cmd: filters.cmd,
-        Pi: pageParam,
-        Ps: filters.Ps,
-        manus: filters.manus,
-        to: filters?.to,
-        '(filter)Only': filters.Only,
-        '(filter)RootTypeID': filters.RootTypeID,
-        '(filter)StockID': filters.StockID,
-        '(filter)key': filters.Key,
-        '(filter)NotDelv': filters.NotDelv,
-        '(filter)IsPublic': filters.IsPublic
+        ...filters,
+        types:
+          filters.types && filters.types.length > 0
+            ? filters.types.toString()
+            : '794,3298',
+        pi: pageParam
       }
 
-      let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
-
-      return data?.data
+      let { data } = await ProdsAPI.getListProd24(newQueryConfig)
+      return data
     },
     getNextPageParam: (lastPage, pages) =>
-      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1,
+      lastPage.pi === lastPage.pcount ? undefined : lastPage.ps + 1,
     cacheTime: 0,
     staleTime: 0,
     keepPreviousData: true,
@@ -86,11 +85,6 @@ function PickerInventoryMinimum({ children }) {
   const updateMutation = useMutation({
     mutationFn: async body => {
       let rs = await WarehouseAPI.updateMiniumStock(body)
-
-      // await Promise.all([
-      //   queryClient.invalidateQueries(['ListIEProcessed']),
-      //   queryClient.invalidateQueries(['ReceiveStock'])
-      // ])
 
       return rs
     }
@@ -105,7 +99,7 @@ function PickerInventoryMinimum({ children }) {
         setPendingMap(prev => ({ ...prev, [key]: true }))
       }
       updateMutation.mutate(
-        { updates: [{ ID: rowData?.ProdID, StockMinQty: value }] },
+        { updates: [{ ID: rowData?.ID, StockMinQty: value }] },
         {
           onSuccess: () => {
             console.log('done')
@@ -120,13 +114,6 @@ function PickerInventoryMinimum({ children }) {
       if (key) {
         lastSubmittedRef.current[key] = value
       }
-      // console.log('[InventoryMinimum] submit min qty', {
-      //   ID: rowData?.ID,
-      //   ProdID: rowData?.ProdID,
-      //   StockID: rowData?.StockID,
-      //   StockMinQty: value,
-      //   reason
-      // })
     },
     [getRowKey, updateMutation]
   )
@@ -289,11 +276,11 @@ function PickerInventoryMinimum({ children }) {
                       isMulti
                       allOptions={true}
                       isClearable
-                      value={filters.RootTypeID}
+                      value={filters.types}
                       onChange={val =>
                         setFilters(prevState => ({
                           ...prevState,
-                          RootTypeID: val ? val.map(x => x.value) : []
+                          types: val ? val.map(x => x.value) : []
                         }))
                       }
                       Type="SP,NVL"

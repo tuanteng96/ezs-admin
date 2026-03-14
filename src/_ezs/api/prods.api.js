@@ -67,7 +67,7 @@ const ProdsAPI = {
   getListProd24: body => http.post(`/api/v3/prod24@get`, JSON.stringify(body)),
   prod24UpdateKPI: body =>
     http.post(`/api/v3/prod24@KpiUpdate`, JSON.stringify(body)),
-  originalServices: ({ pi = 1, ps = 20, key="" }) =>
+  originalServices: ({ pi = 1, ps = 20, key = '' }) =>
     http.get(
       `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=${key}&stockid=`
     ),
@@ -89,9 +89,11 @@ const ProdsAPI = {
   addEditOptions: data => http.post('/admin/smart.aspx?ProductJoin=1', data),
   getProdsOption: (key = '') =>
     http.get(`/services/prod/get.aspx?cmd=get&key=${key}`),
-  getProdsCombos: (key = '') =>
+  getProdsCombos: (key = '', isAdvanced = false) =>
     http.get(
-      `/api/gl/select2?cmd=prod&ignore_all=1&only_root_and_cate_name=san_pham%2Cthe_tien%2Cnvl&includeSource=1&_type=query&q=${key}`
+      `/api/gl/select2?cmd=prod&ignore_all=1&only_root_and_cate_name=san_pham,dich_vu,the_tien,nvl&includeSource=1&_type=query&q=${key}&includeCourse=1&is_advanced=${
+        isAdvanced ? 1 : 0
+      }`
     ),
   getProdsIdOption: data => http.post(`/admin/smart.aspx?ProductJoin=1`, data),
   getProdSurchargeCard: (key = '') =>

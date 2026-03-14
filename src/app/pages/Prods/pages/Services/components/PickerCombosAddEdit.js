@@ -379,6 +379,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
         setValue('TitleSEO', data?.TitleSEO || '')
 
         setValue('BonusExtra', data?.BonusExtra || '')
+        setValue('Bonus', data?.Bonus || '')
 
         setValue('CostBaseOption', data?.CostBaseOption.toString())
         setValue('OSCostMethod', data?.OSCostMethod.toString())
@@ -1901,7 +1902,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                   </div>
                                 </div>
                                 <div>
-                                  <div className="mb-5 last:mb-0">
+                                  {/* <div className="mb-5 last:mb-0">
                                     <div className="font-medium">
                                       Cách tính / Giá Cost
                                     </div>
@@ -1991,7 +1992,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                         </div>
                                       )}
                                     </div>
-                                  </div>
+                                  </div> */}
                                   <div className="mb-5 last:mb-0">
                                     <div className="font-medium">
                                       Tính giá buổi dịch vụ

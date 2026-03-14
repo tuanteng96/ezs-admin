@@ -109,7 +109,7 @@ const LayoutProvider = ({ children }) => {
           ID: 3,
           Code: 'HDFAST',
           Title: 'Hóa đơn FAST',
-          BaseUrl: 'https://tcservice.fast.com.vn/api/Command/Executecommand',
+          BaseUrl: 'https://cr-api.fast.com.vn/api/Command/ExecuteCommand',
           TestUrl: 'https://tcservice.fast.com.vn/api/Command/Executecommand',
           SignType: 1,
           InvSeries: 'C25MGB',

@@ -77,7 +77,7 @@ let defaultValues = {
   IsNVL: true,
   BonusSale2: '',
   DynamicID: '',
-  StockUnit: 'Gói',
+  StockUnit: '',
   PriceBase: '',
   Manu: '',
   Meta: {
@@ -379,7 +379,10 @@ function PickerAddEdit({ children, initialValues }) {
       },
       Manu: values?.Manu?.value || '',
       KpiType: values?.KpiType?.value || '',
-      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : []
+      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : [],
+      RenewDate: values.RenewDate
+        ? moment(values.RenewDate).format('MM/DD/YYYY HH:mm')
+        : null
     }
 
     var bodyFormData = new FormData()

@@ -83,7 +83,6 @@ const CustomOption = ({ innerProps, data, isSelected }) => (
 function PickerRootAddEdit({ children, initialValues }) {
   const [visible, setVisible] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [isSalary, setIsSalary] = useState(false)
 
   let elRef = useRef()
 
@@ -295,9 +294,13 @@ function PickerRootAddEdit({ children, initialValues }) {
 
         setValue('ServiceMinutes', data?.ServiceMinutes || '')
         setValue('BonusExtra', data?.BonusExtra || '')
+        setValue('Bonus', data?.Bonus || '')
+
         setValue('CostBaseOption', data?.CostBaseOption?.toString() || '0')
         setValue('PhacDo', data?.PhacDo)
         setValue('Status', data?.Status?.toString() || '')
+
+        setValue('SaleDecs', data?.SaleDecs || '')
 
         if (data?.ProcessBookDay) {
           const re = /^\d+-\d+:\d+(;\d+-\d+:\d+)*$/
@@ -328,6 +331,7 @@ function PickerRootAddEdit({ children, initialValues }) {
 
         if (data?.ContextJSON) {
           let ContextJSON = JSON.parse(data?.ContextJSON)
+
           if (ContextJSON?.IsNail) {
             setValue('IsNail', ContextJSON?.IsNail)
           }
@@ -375,7 +379,6 @@ function PickerRootAddEdit({ children, initialValues }) {
     onSuccess: ({ ul }) => {
       if (initialValues?.ID && ul && ul.length > 0) {
         setValue('_USERLEVEL', ul)
-        setIsSalary(true)
       }
     },
     enabled: visible
@@ -465,7 +468,7 @@ function PickerRootAddEdit({ children, initialValues }) {
     })
   }
 
-  let { id, Combo, CostBaseOption, AutoScheduleConfig, _USERLEVEL } = watch()
+  let { id, CostBaseOption, AutoScheduleConfig, _USERLEVEL } = watch()
 
   const onInvalid = errors => {
     if (errors?.Title || errors?.DynamicID) {
@@ -928,209 +931,179 @@ function PickerRootAddEdit({ children, initialValues }) {
                                       <div className="mb-1 text-lg font-semibold sm:text-2xl">
                                         Lương nhân viên
                                       </div>
-                                      {Combo && Combo.length > 1 ? (
-                                        <div className="font-light text-muted2">
-                                          Do thẻ có {Combo.length} dịch vụ nên
-                                          lương ca dịch vụ sẽ tính theo dịch vụ
-                                          gốc được thực hiện.
-                                        </div>
-                                      ) : (
-                                        <div className="font-light text-muted2">
-                                          Lương ca dịch vụ được tính theo cài
-                                          đặt dịch vụ gốc, trường hợp Thẻ liệu
-                                          trình có mức lương Tour thì
-                                          <span
-                                            className="pl-1 font-medium cursor-pointer text-primary"
-                                            onClick={() =>
-                                              setIsSalary(!isSalary)
-                                            }
-                                          >
-                                            setup tại đây.
-                                          </span>
-                                        </div>
-                                      )}
                                     </div>
-                                    {isSalary && (
-                                      <div className="mb-4 last:mb-0">
-                                        <div>
-                                          {_USERLEVEL &&
-                                          _USERLEVEL.length > 0 ? (
-                                            <div className="grid grid-cols-1 gap-4">
-                                              {fieldsUserLevel &&
-                                                fieldsUserLevel.map((x, i) => (
-                                                  <div
-                                                    className="flex flex-col sm:items-center sm:flex-row"
-                                                    key={x.id}
-                                                  >
-                                                    <div className="font-medium sm:w-[250px]">
-                                                      {x.LevelName}
-                                                    </div>
-                                                    <Controller
-                                                      name={`_USERLEVEL[${i}].Salary`}
-                                                      control={control}
-                                                      render={({
-                                                        field: {
-                                                          ref,
-                                                          ...field
-                                                        },
-                                                        fieldState
-                                                      }) => (
-                                                        <div className="relative flex-1 mt-1 sm:mt-0">
-                                                          <InputNumber
-                                                            thousandSeparator={
-                                                              true
-                                                            }
-                                                            value={field.value}
-                                                            placeholder="Nhập lương"
-                                                            onValueChange={val =>
-                                                              field.onChange(
-                                                                typeof val?.floatValue !==
-                                                                  'undefined'
-                                                                  ? val.floatValue
-                                                                  : ''
-                                                              )
-                                                            }
-                                                          />
-                                                        </div>
-                                                      )}
-                                                    />
-                                                  </div>
-                                                ))}
-                                            </div>
-                                          ) : (
-                                            <div>
-                                              <Controller
-                                                name={`Bonus`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <div className="relative">
-                                                    <InputNumber
-                                                      thousandSeparator={true}
-                                                      value={field.value}
-                                                      placeholder="Nhập lương"
-                                                      onValueChange={val =>
-                                                        field.onChange(
-                                                          typeof val?.floatValue !==
-                                                            'undefined'
-                                                            ? val.floatValue
-                                                            : ''
-                                                        )
-                                                      }
-                                                    />
-                                                  </div>
-                                                )}
-                                              />
-                                            </div>
-                                          )}
-                                        </div>
-                                        <div className="flex items-center justify-between mt-3">
-                                          <div className="pr-4 font-light text-muted2">
-                                            Chọn Switch để cài đặt lương khác
-                                            nhau cho từng cấp bậc
-                                          </div>
 
-                                          <Switch
-                                            checked={
-                                              _USERLEVEL &&
-                                              _USERLEVEL.length > 0
-                                            }
-                                            onChange={e => {
-                                              if (
-                                                !LevelsMaterials?.data
-                                                  ?.Levels ||
-                                                LevelsMaterials?.data?.Levels
-                                                  ?.length === 0
-                                              ) {
-                                                toast.warning(
-                                                  'Vui lòng cài đặt cấp bậc nhân viên.'
-                                                )
-                                              } else {
-                                                if (e) {
-                                                  setValue(
-                                                    '_USERLEVEL',
-                                                    LevelsMaterials?.data?.Levels?.map(
-                                                      x => ({
-                                                        LevelName: x,
-                                                        Salary: '',
-                                                        ProdID:
-                                                          initialValues?.ID ||
-                                                          0,
-                                                        UserID: 0
-                                                      })
-                                                    )
-                                                  )
-                                                  setValue('Bonus', '')
-                                                } else {
-                                                  setValue('_USERLEVEL', '')
-                                                }
-                                              }
-                                            }}
-                                            className={clsx(
-                                              'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
-                                              _USERLEVEL &&
-                                                _USERLEVEL.length > 0
-                                                ? 'bg-primary'
-                                                : 'bg-[#d3d3d3]'
-                                            )}
-                                          >
-                                            <span className="sr-only">
-                                              Use setting
-                                            </span>
-                                            <span
-                                              aria-hidden="true"
-                                              className={clsx(
-                                                'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
-                                                _USERLEVEL &&
-                                                  _USERLEVEL.length > 0
-                                                  ? 'translate-x-5'
-                                                  : 'translate-x-0'
+                                    <div className="mb-4 last:mb-0">
+                                      <div>
+                                        {_USERLEVEL && _USERLEVEL.length > 0 ? (
+                                          <div className="grid grid-cols-1 gap-4">
+                                            {fieldsUserLevel &&
+                                              fieldsUserLevel.map((x, i) => (
+                                                <div
+                                                  className="flex flex-col sm:items-center sm:flex-row"
+                                                  key={x.id}
+                                                >
+                                                  <div className="font-medium sm:w-[250px]">
+                                                    {x.LevelName}
+                                                  </div>
+                                                  <Controller
+                                                    name={`_USERLEVEL[${i}].Salary`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <div className="relative flex-1 mt-1 sm:mt-0">
+                                                        <InputNumber
+                                                          thousandSeparator={
+                                                            true
+                                                          }
+                                                          value={field.value}
+                                                          placeholder="Nhập lương"
+                                                          onValueChange={val =>
+                                                            field.onChange(
+                                                              typeof val?.floatValue !==
+                                                                'undefined'
+                                                                ? val.floatValue
+                                                                : ''
+                                                            )
+                                                          }
+                                                        />
+                                                      </div>
+                                                    )}
+                                                  />
+                                                </div>
+                                              ))}
+                                          </div>
+                                        ) : (
+                                          <div>
+                                            <Controller
+                                              name={`Bonus`}
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <div className="relative">
+                                                  <InputNumber
+                                                    thousandSeparator={true}
+                                                    value={field.value}
+                                                    placeholder="Nhập lương"
+                                                    onValueChange={val =>
+                                                      field.onChange(
+                                                        typeof val?.floatValue !==
+                                                          'undefined'
+                                                          ? val.floatValue
+                                                          : ''
+                                                      )
+                                                    }
+                                                  />
+                                                </div>
                                               )}
                                             />
-                                          </Switch>
-                                        </div>
-                                        {GlobalConfig?.Admin?.extrasalary && (
-                                          <div className="mt-4">
-                                            <div className="font-medium">
-                                              ExtraTour
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name={`BonusExtra`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <div className="relative">
-                                                    <InputNumber
-                                                      thousandSeparator={true}
-                                                      value={field.value}
-                                                      placeholder="Nhập ExtraTour"
-                                                      onValueChange={val => {
-                                                        field.onChange(
-                                                          typeof val?.floatValue !==
-                                                            'undefined'
-                                                            ? val.floatValue
-                                                            : ''
-                                                        )
-                                                      }}
-                                                    />
-                                                    <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
-                                                      {field.value > 100
-                                                        ? 'VNĐ'
-                                                        : '%'}
-                                                    </div>
-                                                  </div>
-                                                )}
-                                              />
-                                            </div>
                                           </div>
                                         )}
                                       </div>
-                                    )}
+                                      <div className="flex items-center justify-between mt-3">
+                                        <div className="pr-4 font-light text-muted2">
+                                          Chọn Switch để cài đặt lương khác nhau
+                                          cho từng cấp bậc
+                                        </div>
+
+                                        <Switch
+                                          checked={
+                                            _USERLEVEL && _USERLEVEL.length > 0
+                                          }
+                                          onChange={e => {
+                                            if (
+                                              !LevelsMaterials?.data?.Levels ||
+                                              LevelsMaterials?.data?.Levels
+                                                ?.length === 0
+                                            ) {
+                                              toast.warning(
+                                                'Vui lòng cài đặt cấp bậc nhân viên.'
+                                              )
+                                            } else {
+                                              if (e) {
+                                                setValue(
+                                                  '_USERLEVEL',
+                                                  LevelsMaterials?.data?.Levels?.map(
+                                                    x => ({
+                                                      LevelName: x,
+                                                      Salary: '',
+                                                      ProdID:
+                                                        initialValues?.ID || 0,
+                                                      UserID: 0
+                                                    })
+                                                  )
+                                                )
+                                                setValue('Bonus', '')
+                                              } else {
+                                                setValue('_USERLEVEL', '')
+                                              }
+                                            }
+                                          }}
+                                          className={clsx(
+                                            'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                                            _USERLEVEL && _USERLEVEL.length > 0
+                                              ? 'bg-primary'
+                                              : 'bg-[#d3d3d3]'
+                                          )}
+                                        >
+                                          <span className="sr-only">
+                                            Use setting
+                                          </span>
+                                          <span
+                                            aria-hidden="true"
+                                            className={clsx(
+                                              'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                                              _USERLEVEL &&
+                                                _USERLEVEL.length > 0
+                                                ? 'translate-x-5'
+                                                : 'translate-x-0'
+                                            )}
+                                          />
+                                        </Switch>
+                                      </div>
+                                      {GlobalConfig?.Admin?.extrasalary && (
+                                        <div className="mt-4">
+                                          <div className="font-medium">
+                                            ExtraTour
+                                          </div>
+                                          <div className="mt-1">
+                                            <Controller
+                                              name={`BonusExtra`}
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <div className="relative">
+                                                  <InputNumber
+                                                    thousandSeparator={true}
+                                                    value={field.value}
+                                                    placeholder="Nhập ExtraTour"
+                                                    onValueChange={val => {
+                                                      field.onChange(
+                                                        typeof val?.floatValue !==
+                                                          'undefined'
+                                                          ? val.floatValue
+                                                          : ''
+                                                      )
+                                                    }}
+                                                  />
+                                                  <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
+                                                    {field.value > 100
+                                                      ? 'VNĐ'
+                                                      : '%'}
+                                                  </div>
+                                                </div>
+                                              )}
+                                            />
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>

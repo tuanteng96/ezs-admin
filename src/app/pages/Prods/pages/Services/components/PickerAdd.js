@@ -599,9 +599,11 @@ function PickerAdd({ children, initialValues }) {
       },
       Manu: values?.Manu?.value || '',
       KpiType: values?.KpiType?.value || '',
-      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : []
+      PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : [],
+      ContextJSON: {
+        IsNail: values?.Roots?.IsNail || false
+      }
     }
-
     if (newValues.Combo && newValues.Combo.length > 0) {
       newValues.Combo = newValues.Combo
         ? newValues.Combo.map(x => {
@@ -647,8 +649,8 @@ function PickerAdd({ children, initialValues }) {
       RenewDate: values.RenewDate
         ? moment(values.RenewDate).format('MM/DD/YYYY HH:mm')
         : null,
-      IsDisplayPrice: values?.IsDisplayPrice ? '1' : '0',
-      IsPublic: values?.IsPublic ? '1' : '0',
+      IsDisplayPrice: '1',
+      IsPublic: '0',
       Type: values?.Type?.value || MenuActive?.ID || '',
       Types: values?.Type?.value || MenuActive?.ID || '',
       OnStocks: values?.OnStocks
@@ -658,13 +660,13 @@ function PickerAdd({ children, initialValues }) {
         : '',
       PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : [],
       Combo: values.Combo ? values.Combo.filter(x => x?.Id) : [],
-      ContextJSON: JSON.stringify({
-        IsNail: values?.IsNail || false
-      }),
       ServiceMinutes: values?.Roots?.ServiceMinutes || '',
       IsRootPublic: values?.Roots?.IsRootPublic || true,
       SaleDecs: values?.Roots?.SaleDecs || '',
-      KpiType: values?.KpiType?.value || ''
+      KpiType: values?.KpiType?.value || '',
+      ContextJSON: {
+        IsNail: values?.Roots?.IsNail || false
+      }
     }
 
     if (values?.Roots?.AutoScheduleConfig?.Type) {
@@ -687,8 +689,44 @@ function PickerAdd({ children, initialValues }) {
     }
 
     delete newValues.Roots
-    delete newRootsValues.Roots
-    delete newRootsValues.AutoScheduleConfig
+
+    //Reset & Delete Root
+    for (let key of ['Roots', 'AutoScheduleConfig', 'IsNail']) {
+      typeof newRootsValues[key] !== 'undefined' && delete newRootsValues[key]
+    }
+    for (let key of [
+      'StockUnit',
+      'InDays',
+      'TIP',
+      'VAT',
+      'Qty',
+      'TitleSEO',
+      'BonusSaleJSON',
+      'BonusSale',
+      'BonusSale2',
+      'KpiType',
+      'Combo',
+      'OSCostMethod',
+      'PriceProduct'
+    ]) {
+      newRootsValues[key] = ''
+    }
+
+    // Reset & Delete Values
+    for (let key of ['Roots']) {
+      typeof newValues[key] !== 'undefined' && delete newRootsValues[key]
+    }
+    for (let key of [
+      '_USERLEVEL',
+      'Bonus',
+      'ContextJSON',
+      'PriceBase',
+      'CostBaseOption',
+      'Desc',
+      'Detail'
+    ]) {
+      newValues[key] = ''
+    }
 
     addEditMutation.mutate(
       {

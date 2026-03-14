@@ -272,6 +272,7 @@ function PickerAddEdit({ children, initialValues }) {
         )
         setValue('BonusSale2_1', data?.BonusSale2_1 || '')
         setValue('BonusSale_1', data?.BonusSale_1 || '')
+        setValue('Bonus', data?.Bonus || '')
         setValue('StockUnit', data?.StockUnit || '')
         setValue(
           'Manu',
@@ -321,6 +322,8 @@ function PickerAddEdit({ children, initialValues }) {
     onSuccess: ({ ul }) => {
       if (initialValues?.ID && ul && ul.length > 0) {
         setValue('_USERLEVEL', ul)
+      } else {
+        setValue('_USERLEVEL', [])
       }
     },
     enabled: visible

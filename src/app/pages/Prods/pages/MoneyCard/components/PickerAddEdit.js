@@ -357,6 +357,7 @@ function PickerAddEdit({ children, initialValues }) {
 
         setValue('MoneyInfo', {
           ...MoneyInfo,
+          inDays: MoneyInfo?.inDays ? MoneyInfo?.inDays : 'khong_gioi_han',
           isCategoryLimits: Boolean(
             MoneyInfo?.limit?.cates ||
               MoneyInfo?.limit?.manus ||
@@ -425,6 +426,28 @@ function PickerAddEdit({ children, initialValues }) {
   })
 
   const onSubmit = values => {
+    let MoneyInfo = {
+      ...values?.MoneyInfo,
+      inDays:
+        values.MoneyInfo?.inDays === 'khong_gioi_han'
+          ? ''
+          : values.MoneyInfo?.inDays,
+      limit: {
+        cates: values?.MoneyInfo?.limit?.cates
+          ? values?.MoneyInfo?.limit?.cates.map(x => x.value).toString()
+          : '',
+        manus: values?.MoneyInfo?.limit?.manus
+          ? values?.MoneyInfo?.limit?.manus.map(x => x.value).toString()
+          : '',
+        prods: values?.MoneyInfo?.limit?.prods
+          ? values?.MoneyInfo?.limit?.prods.map(x => x.value).toString()
+          : ''
+      }
+    }
+
+    delete MoneyInfo['isSpendingLimits']
+    delete MoneyInfo['isCategoryLimits']
+
     let newValues = {
       ...values,
       RenewDate: values.RenewDate
@@ -442,20 +465,7 @@ function PickerAddEdit({ children, initialValues }) {
       Manu: values?.Manu?.value || '',
       KpiType: values?.KpiType?.value || '',
       PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : [],
-      MoneyInfo: {
-        ...values?.MoneyInfo,
-        limit: {
-          cates: values?.MoneyInfo?.limit?.cates
-            ? values?.MoneyInfo?.limit?.cates.map(x => x.value).toString()
-            : '',
-          manus: values?.MoneyInfo?.limit?.manus
-            ? values?.MoneyInfo?.limit?.manus.map(x => x.value).toString()
-            : '',
-          prods: values?.MoneyInfo?.limit?.prods
-            ? values?.MoneyInfo?.limit?.prods.map(x => x.value).toString()
-            : ''
-        }
-      }
+      MoneyInfo
     }
 
     var bodyFormData = new FormData()
@@ -1306,14 +1316,22 @@ function PickerAddEdit({ children, initialValues }) {
                                                       thousandSeparator={true}
                                                       value={field.value}
                                                       placeholder="Nhập số tiền"
-                                                      onValueChange={val =>
-                                                        field.onChange(
+                                                      onValueChange={val => {
+                                                        let Total = Number(
+                                                          MoneyInfo.total
+                                                        )
+                                                        let newValue =
                                                           typeof val?.floatValue !==
-                                                            'undefined'
+                                                          'undefined'
                                                             ? val.floatValue
                                                             : ''
+                                                        field.onChange(newValue)
+                                                        setValue(
+                                                          'MoneyInfo.serviceValue',
+                                                          Total -
+                                                            (newValue || 0)
                                                         )
-                                                      }
+                                                      }}
                                                     />
                                                   )}
                                                 />
@@ -1335,14 +1353,22 @@ function PickerAddEdit({ children, initialValues }) {
                                                       thousandSeparator={true}
                                                       value={field.value}
                                                       placeholder="Nhập số tiền"
-                                                      onValueChange={val =>
-                                                        field.onChange(
+                                                      onValueChange={val => {
+                                                        let Total = Number(
+                                                          MoneyInfo.total
+                                                        )
+                                                        let newValue =
                                                           typeof val?.floatValue !==
-                                                            'undefined'
+                                                          'undefined'
                                                             ? val.floatValue
                                                             : ''
+                                                        field.onChange(newValue)
+                                                        setValue(
+                                                          'MoneyInfo.prodValue',
+                                                          Total -
+                                                            (newValue || 0)
                                                         )
-                                                      }
+                                                      }}
                                                     />
                                                   )}
                                                 />

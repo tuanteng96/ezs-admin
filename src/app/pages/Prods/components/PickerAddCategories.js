@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { m } from 'framer-motion'
 import { ArrowSmallLeftIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
@@ -64,6 +64,21 @@ function PickerAddCategories({
     },
     resolver: yupResolver(schemaAdd)
   })
+
+  useEffect(() => {
+    if (!visible) {
+      reset({
+        ID: '',
+        $type: TypeOf,
+        Title: '',
+        Thumbnail: '',
+        Desc: '',
+        IsPublic: 1
+      })
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible])
 
   const { isLoading } = useQuery({
     queryKey: ['CategoryID', initialValues],

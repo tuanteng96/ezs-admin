@@ -1,6 +1,5 @@
 import {
   AdjustmentsVerticalIcon,
-  ChevronDownIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon
 } from '@heroicons/react/24/outline'
@@ -17,12 +16,7 @@ import { formatArray } from 'src/_ezs/utils/formatArray'
 import { formatString } from 'src/_ezs/utils/formatString'
 import Swal from 'sweetalert2'
 import { useProds } from '../../ProdsLayout'
-import {
-  PickerAddEdit,
-  PickerComboAddEdit,
-  PickerCourseAddEdit,
-  PickerFilter
-} from './components'
+import { PickerAddEdit, PickerFilter } from './components'
 import {
   PickerCatalogue,
   PickerSettingsCommission,
@@ -41,7 +35,7 @@ function ProductsPage(props) {
   const [key, setKey] = useState('')
   const debouncedKey = useDebounce(key, 500)
   let [filters, setFilters] = useState({
-    prods: '',
+    prods: '1',
     pi: 1,
     ps: 20,
     typeid: SubActive || MenuActive,
@@ -206,21 +200,9 @@ function ProductsPage(props) {
         dataKey: '#',
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-center w-full">
-            <PickerProvider keys={['course', 'combo', 'edit']}>
+            <PickerProvider keys={['edit']}>
               {pickers => (
                 <>
-                  <PickerCourseAddEdit initialValues={rowData}>
-                    {({ open }) => {
-                      pickers.bind('course', open)
-                      return null
-                    }}
-                  </PickerCourseAddEdit>
-                  <PickerComboAddEdit initialValues={rowData}>
-                    {({ open }) => {
-                      pickers.bind('combo', open)
-                      return null
-                    }}
-                  </PickerComboAddEdit>
                   <PickerAddEdit initialValues={rowData}>
                     {({ open }) => {
                       pickers.bind('edit', open)
@@ -235,38 +217,14 @@ function ProductsPage(props) {
                     trigger={['click']}
                     overlay={
                       <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
-                        {rowData?.CourseDays || rowData?.CourseNumber ? (
-                          <div
-                            className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                            onClick={() => {
-                              pickers.open('course')
-                            }}
-                          >
-                            Chỉnh sửa khoá học
-                          </div>
-                        ) : (
-                          <>
-                            {rowData.Combo ? (
-                              <div
-                                className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                                onClick={() => {
-                                  pickers.open('combo')
-                                }}
-                              >
-                                Chỉnh sửa combo
-                              </div>
-                            ) : (
-                              <div
-                                className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
-                                onClick={() => {
-                                  pickers.open('edit')
-                                }}
-                              >
-                                Chỉnh sửa sản phẩm
-                              </div>
-                            )}
-                          </>
-                        )}
+                        <div
+                          className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                          onClick={() => {
+                            pickers.open('edit')
+                          }}
+                        >
+                          Chỉnh sửa sản phẩm
+                        </div>
 
                         <div
                           className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
@@ -475,82 +433,23 @@ function ProductsPage(props) {
           </div>
         </div>
         <div className="flex pb-1 gap-2.5">
-          <PickerProvider keys={['product', 'course', 'combo']}>
-            {pickers => {
-              const guard = fn => {
-                if (!ReadCate?.hasRight)
-                  return toast.error(
-                    'Bạn không có quyền truy cập chức năng này.'
-                  )
-                fn()
-              }
-
-              return (
-                <>
-                  <PickerAddEdit>
-                    {({ open }) => {
-                      pickers.bind('product', open)
-                      return null
-                    }}
-                  </PickerAddEdit>
-
-                  <PickerCourseAddEdit>
-                    {({ open }) => {
-                      pickers.bind('course', open)
-                      return null
-                    }}
-                  </PickerCourseAddEdit>
-
-                  <PickerComboAddEdit>
-                    {({ open }) => {
-                      pickers.bind('combo', open)
-                      return null
-                    }}
-                  </PickerComboAddEdit>
-
-                  <Tooltip
-                    showArrow={false}
-                    overlayClassName=""
-                    placement="bottomRight"
-                    trigger={['click']}
-                    overlay={
-                      <div className="rounded px-0 py-2 border-0 w-[220px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
-                        <div
-                          onClick={() => guard(() => pickers.open('product'))}
-                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                        >
-                          Sản phẩm
-                        </div>
-                        <div
-                          onClick={() => guard(() => pickers.open('combo'))}
-                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                        >
-                          Combo
-                        </div>
-                        <div
-                          onClick={() => guard(() => pickers.open('course'))}
-                          className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                        >
-                          Khác (Khoá học, Phí ...)
-                        </div>
-                      </div>
-                    }
-                    align={{
-                      offset: [9, 0]
-                    }}
-                  >
-                    <button className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
-                      Thêm mới
-                      <ChevronDownIcon
-                        className="w-5 h-5 ml-2 -mr-1 text-violet-200 hover:text-violet-100"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </Tooltip>
-                </>
-              )
-            }}
-          </PickerProvider>
+          <PickerAddEdit>
+            {({ open }) => (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!ReadCate?.hasRight) {
+                    toast.error('Bạn không có quyền truy cập chức năng này.')
+                  } else {
+                    open()
+                  }
+                }}
+                className="relative flex items-center h-12 px-2.5 md:px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+              >
+                Thêm mới
+              </button>
+            )}
+          </PickerAddEdit>
         </div>
       </div>
       <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
