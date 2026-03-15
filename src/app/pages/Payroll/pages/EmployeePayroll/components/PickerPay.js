@@ -25,16 +25,6 @@ function PickerPay({
 
   const [visible, setVisible] = useState(false)
 
-  useEffect(() => {
-    if (initialValues?.InvoiceInfo) {
-      reset({
-        ...initialValues?.InvoiceInfo
-      })
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible])
-
   const { control, handleSubmit, reset } = useForm({
     defaultValues: {
       cmd: 'salary',

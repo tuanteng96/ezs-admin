@@ -16,7 +16,7 @@ const SelectStocks = ({
         value={
           isMulti
             ? value
-            : [...allOption, ...Stocks].filter(
+            : [...allOption, ...(StockRoles || Stocks)].filter(
                 x => Number(x.value) === (value === '' ? '' : Number(value))
               )
         }

@@ -611,7 +611,7 @@ function PayrollReports(props) {
         className: '!font-number'
       }
     ], // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters]
+    [filters, data]
   )
 
   const headerRenderer = ({ cells, columns, headerIndex }) => {
