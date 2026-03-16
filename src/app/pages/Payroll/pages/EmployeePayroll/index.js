@@ -334,6 +334,30 @@ function EmployeePayroll(props) {
     }
   }
 
+  const SumTotalKPI = () => {
+    let Total = 0
+    if (
+      !GlobalConfig?.Admin?.kpi2 &&
+      data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList &&
+      data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList.length > 0
+    ) {
+      Total += formatArray.sumTotalKey(
+        data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList,
+        'Value'
+      )
+    } else if (
+      data?.Kpi2Result?.ItemList &&
+      data?.Kpi2Result?.ItemList.length > 0
+    ) {
+      Total += formatArray.sumTotalKey(data?.Kpi2Result?.ItemList, 'Value')
+    }
+
+    if (data?.KpiTourResult) {
+      Total += data?.KpiTourResult?.Value || 0
+    }
+    return Total
+  }
+
   const exportEmpPayrollTable = () => {
     if (!data) return
 
@@ -1629,7 +1653,7 @@ function EmployeePayroll(props) {
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
                     {formatString.formatVND(
-                      formatArray.sumTotalKey(data?.BonusSales, 'Value')
+                      formatArray.sumTotalKey(data?.DOANH_SO, 'Value')
                     )}
                   </div>
                 </div>
@@ -1714,6 +1738,14 @@ function EmployeePayroll(props) {
                         </div>
                       </div>
                     ))}
+                </div>
+                <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
+                  <div className="px-4 py-3 font-semibold text-gray-800 uppercase">
+                    Tổng
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
+                    {formatString.formatVND(SumTotalKPI())}
+                  </div>
                 </div>
               </div>
             )}
