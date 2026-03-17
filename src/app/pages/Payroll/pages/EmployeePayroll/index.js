@@ -349,7 +349,7 @@ function EmployeePayroll(props) {
       data?.Kpi2Result?.ItemList &&
       data?.Kpi2Result?.ItemList.length > 0
     ) {
-      Total += formatArray.sumTotalKey(data?.Kpi2Result?.ItemList, 'Value')
+      Total += formatArray.sumTotalKey(data?.Kpi2Result?.ItemList, 'BonusValue')
     }
 
     if (data?.KpiTourResult) {

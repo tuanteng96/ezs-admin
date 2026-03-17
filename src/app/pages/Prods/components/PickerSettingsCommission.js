@@ -37,14 +37,14 @@ const RendererLevelAll = ({ onSubmit }) => {
       thousandSeparator={true}
       value={Value}
       onValueChange={val => {
-        setValue(val.floatValue)
+        setValue(val.value === '' ? '' : val.floatValue)
 
         if (typingTimeoutRef.current) {
           clearTimeout(typingTimeoutRef.current)
         }
         typingTimeoutRef.current = setTimeout(() => {
           onSubmit({
-            Value: val.floatValue,
+            Value: val.value === '' ? '' : val.floatValue,
             callback: () => setValue('')
           })
         }, 600)
@@ -71,14 +71,14 @@ const RendererBonusAll = ({ onSubmit }) => {
       thousandSeparator={true}
       value={Value}
       onValueChange={val => {
-        setValue(val.floatValue)
+        setValue(val.value === '' ? '' : val.floatValue)
 
         if (typingTimeoutRef.current) {
           clearTimeout(typingTimeoutRef.current)
         }
         typingTimeoutRef.current = setTimeout(() => {
           onSubmit({
-            Value: val.floatValue,
+            Value: val.value === '' ? '' : val.floatValue,
             callback: () => setValue('')
           })
         }, 600)
@@ -267,7 +267,7 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
                     thousandSeparator={true}
                     value={field.value}
                     onValueChange={val => {
-                      field.onChange(val.floatValue)
+                      field.onChange(val.value === '' ? '' : val.floatValue)
                     }}
                     allowNegative={false}
                     isAllowed={inputObj => {
@@ -330,7 +330,7 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
                     thousandSeparator={true}
                     value={field.value}
                     onValueChange={val => {
-                      field.onChange(val.floatValue)
+                      field.onChange(val.value === '' ? '' : val.floatValue)
                     }}
                     allowNegative={false}
                     isAllowed={inputObj => {
@@ -391,7 +391,7 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
                     thousandSeparator={true}
                     value={field.value}
                     onValueChange={val => {
-                      field.onChange(val.floatValue)
+                      field.onChange(val.value === '' ? '' : val.floatValue)
                     }}
                     allowNegative={false}
                     isAllowed={inputObj => {
