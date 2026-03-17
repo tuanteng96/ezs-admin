@@ -1,4 +1,5 @@
 import http from 'src/_ezs/utils/http'
+import { formatObject } from '../utils/formatObject'
 
 const UsersAPI = {
   listParams: params => {
@@ -50,7 +51,11 @@ const UsersAPI = {
   staffPayroll: body =>
     http.post(`/api/v3/r23/nhan-vien/bang-luong`, JSON.stringify(body)),
   getSetupPayroll: ({ Name, body }) =>
-    http.post(`/api/v3/r23detail@${Name}`, JSON.stringify(body))
+    http.post(`/api/v3/r23detail@${Name}`, JSON.stringify(body)),
+  getRewardPenalty: body =>
+    http.get(`/api/v3/cash?${formatObject.toQueryString(body)}`),
+  addEditCashs: body => http.post(`/api/v3/cash?cmd=save`, body),
+  deleteCashs: body => http.post(`/api/v3/cash?cmd=delete`, body)
 }
 
 export default UsersAPI

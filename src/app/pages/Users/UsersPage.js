@@ -5,14 +5,10 @@ import { RoleAccess } from 'src/_ezs/layout/RoleAccess'
 import SuspensedView from 'src/app/routing/SuspensedView'
 
 const Home = lazy(() => import('./pages/Home'))
-// const SalesKPI = lazy(() => import('./pages/SalesKPI'))
-// const SalesKPIClassify = lazy(() => import('./pages/SalesKPI/SalesKPIClassify'))
-// const BusinessEstablishment = lazy(() =>
-//   import('./pages/BusinessEstablishment')
-// )
+const RewardPenalty = lazy(() => import('./pages/RewardPenalty'))
 
 function UsersPage(props) {
-  const { usrmng } = useRoles(['usrmng'])
+  const { usrmng, thuong_phat } = useRoles(['usrmng', 'thuong_phat'])
   return (
     <Routes>
       <Route element={<RoleAccess roles={usrmng.hasRight} />}>
@@ -21,6 +17,16 @@ function UsersPage(props) {
           element={
             <SuspensedView>
               <Home />
+            </SuspensedView>
+          }
+        />
+      </Route>
+      <Route element={<RoleAccess roles={thuong_phat.hasRight} />}>
+        <Route
+          path="reward-penalty"
+          element={
+            <SuspensedView>
+              <RewardPenalty />
             </SuspensedView>
           }
         />
