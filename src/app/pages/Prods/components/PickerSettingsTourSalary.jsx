@@ -29,6 +29,15 @@ const RendererLevelAll = ({ onSubmit }) => {
   const [Value, setValue] = useState('')
 
   const typingTimeoutRef = useRef(null)
+  const ignoreNextValueChangeRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+      }
+    }
+  }, [])
 
   return (
     <InputNumber
@@ -37,15 +46,24 @@ const RendererLevelAll = ({ onSubmit }) => {
       thousandSeparator={true}
       value={Value}
       onValueChange={val => {
-        setValue(val.value === '' ? '' : val.floatValue)
+        if (ignoreNextValueChangeRef.current) {
+          ignoreNextValueChangeRef.current = false
+          return
+        }
+
+        const nextValue = val.value === '' ? '' : val.floatValue
+        setValue(nextValue)
 
         if (typingTimeoutRef.current) {
           clearTimeout(typingTimeoutRef.current)
         }
         typingTimeoutRef.current = setTimeout(() => {
           onSubmit({
-            Value: val.value === '' ? '' : val.floatValue,
-            callback: () => setValue('')
+            Value: nextValue,
+            callback: () => {
+              ignoreNextValueChangeRef.current = true
+              setValue('')
+            }
           })
         }, 600)
       }}
@@ -63,6 +81,15 @@ const RendererBonusAll = ({ onSubmit }) => {
   const [Value, setValue] = useState('')
 
   const typingTimeoutRef = useRef(null)
+  const ignoreNextValueChangeRef = useRef(false)
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+      }
+    }
+  }, [])
 
   return (
     <InputNumber
@@ -71,15 +98,24 @@ const RendererBonusAll = ({ onSubmit }) => {
       thousandSeparator={true}
       value={Value}
       onValueChange={val => {
-        setValue(val.value === '' ? '' : val.floatValue)
+        if (ignoreNextValueChangeRef.current) {
+          ignoreNextValueChangeRef.current = false
+          return
+        }
+
+        const nextValue = val.value === '' ? '' : val.floatValue
+        setValue(nextValue)
 
         if (typingTimeoutRef.current) {
           clearTimeout(typingTimeoutRef.current)
         }
         typingTimeoutRef.current = setTimeout(() => {
           onSubmit({
-            Value: val.value === '' ? '' : val.floatValue,
-            callback: () => setValue('')
+            Value: nextValue,
+            callback: () => {
+              ignoreNextValueChangeRef.current = true
+              setValue('')
+            }
           })
         }, 600)
       }}
@@ -415,9 +451,9 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
         confirmButton: 'bg-success'
       },
       title: 'Xác nhận cập nhật ?',
-      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${formatString.formatVND(
-        Value || 0
-      )} và không thể khôi phục.`,
+      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${
+        Value > 100 ? formatString.formatVND(Value || 0) : Value || 0
+      } và không thể khôi phục.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Thực hiện',
@@ -434,8 +470,8 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
-        callback && callback()
       }
+      callback && callback()
     })
   }
 
@@ -450,9 +486,9 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
         confirmButton: 'bg-success'
       },
       title: 'Xác nhận cập nhật ?',
-      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${formatString.formatVND(
-        Value || 0
-      )} và không thể khôi phục.`,
+      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${
+        Value > 100 ? formatString.formatVND(Value || 0) : Value || 0
+      } và không thể khôi phục.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Thực hiện',
@@ -469,8 +505,8 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
-        callback && callback()
       }
+      callback && callback()
     })
   }
 

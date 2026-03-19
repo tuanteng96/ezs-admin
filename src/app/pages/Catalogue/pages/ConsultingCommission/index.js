@@ -414,9 +414,9 @@ function ConsultingCommission() {
         confirmButton: 'bg-success'
       },
       title: 'Xác nhận cập nhật ?',
-      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${formatString.formatVND(
-        Value || 0
-      )} và không thể khôi phục.`,
+      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${
+        Value > 100 ? formatString.formatVND(Value || 0) : Value || 0
+      } và không thể khôi phục.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Thực hiện',
@@ -433,8 +433,8 @@ function ConsultingCommission() {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
-        callback && callback()
       }
+      callback && callback()
     })
   }
 
@@ -449,9 +449,9 @@ function ConsultingCommission() {
         confirmButton: 'bg-success'
       },
       title: 'Xác nhận cập nhật ?',
-      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${formatString.formatVND(
-        Value || 0
-      )} và không thể khôi phục.`,
+      html: `Tất cả các mặt hàng được tìm kiếm theo bộ lọc sẽ được cập nhật về ${name} : ${
+        Value > 100 ? formatString.formatVND(Value || 0) : Value || 0
+      } và không thể khôi phục.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Thực hiện',
@@ -468,8 +468,8 @@ function ConsultingCommission() {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
-        callback && callback()
       }
+      callback && callback()
     })
   }
 
