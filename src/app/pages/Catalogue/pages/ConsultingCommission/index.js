@@ -433,8 +433,8 @@ function ConsultingCommission() {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
+        callback && callback()
       }
-      callback && callback()
     })
   }
 
@@ -468,8 +468,8 @@ function ConsultingCommission() {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
+        callback && callback()
       }
-      callback && callback()
     })
   }
 

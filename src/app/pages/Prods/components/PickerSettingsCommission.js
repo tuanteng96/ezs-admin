@@ -465,8 +465,8 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
+        callback && callback()
       }
-      callback && callback()
     })
   }
 
@@ -500,8 +500,8 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
         window?.top?.toastr?.success('Đã cập nhật tất cả.', '', {
           timeOut: 1500
         })
+        callback && callback()
       }
-      callback && callback()
     })
   }
 
