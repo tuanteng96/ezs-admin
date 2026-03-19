@@ -20,7 +20,7 @@ import clsx from 'clsx'
 
 const schema = yup
   .object({
-    File: yup.string().required('Vui lòng chọn file.')
+    File: yup.mixed().required('Vui lòng chọn file.')
   })
   .required()
 
@@ -69,7 +69,25 @@ function PickerImport({ children }) {
 
   const excelMutation = useMutation({
     mutationFn: async body => {
-      let rows = await readXlsxFile(body.File)
+      const file = body?.File
+      if (!file) {
+        throw new Error('Không tìm thấy file để import.')
+      }
+
+      const ext = String(file.name || '').toLowerCase()
+      if (!ext.endsWith('.xlsx')) {
+        throw new Error('Chỉ hỗ trợ file Excel .xlsx')
+      }
+
+      let rows
+      try {
+        rows = await readXlsxFile(file)
+      } catch (err) {
+        throw new Error(
+          'File không đúng định dạng Excel hoặc bị lỗi hỏng, vui lòng xuất lại từ mẫu .xlsx.'
+        )
+      }
+
       let itemErrs = []
       if (rows && rows.length > 0) {
         let newRow = []
@@ -145,6 +163,9 @@ function PickerImport({ children }) {
       onSuccess: () => {
         toast.success('Thêm mới thành công.')
         onHide()
+      },
+      onError: error => {
+        toast.error(error?.message || 'Xử lý file thất bại.')
       }
     })
   }
@@ -325,7 +346,7 @@ function PickerImport({ children }) {
                                 value=""
                                 className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
                                 type="file"
-                                accept=".xlsx, .xls"
+                                accept=".xlsx"
                                 onChange={e => {
                                   const file = e.target.files
                                     ? e.target.files[0]

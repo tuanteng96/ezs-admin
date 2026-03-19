@@ -785,7 +785,7 @@ function PickerComboAddEdit({ children, initialValues }) {
     }
 
     if (!newValues.Combo || newValues.Combo.length === 0) {
-      newValues.Combo = null
+      newValues.Combo = ''
     }
 
     var bodyFormData = new FormData()

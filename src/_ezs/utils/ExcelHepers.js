@@ -1,6 +1,6 @@
 const GC = window.GC
 
-const dataToExcel = (fileName, fn) => {
+const dataToExcel = (fileName, fn, options = {}) => {
   //1. Chuẩn bị xuất
 
   var excelIO = new GC.Spread.Excel.IO()
@@ -27,8 +27,13 @@ const dataToExcel = (fileName, fn) => {
   var workbook = new GC.Spread.Sheets.Workbook(inner)
   var sheet = workbook.getActiveSheet()
 
-  sheet.setRowCount(300000)
-  sheet.setColumnCount(50)
+  const rowCount = Number.isFinite(options.rowCount) ? options.rowCount : 300000
+  const columnCount = Number.isFinite(options.columnCount)
+    ? options.columnCount
+    : 50
+
+  sheet.setRowCount(rowCount)
+  sheet.setColumnCount(columnCount)
 
   fn(sheet, workbook)
 

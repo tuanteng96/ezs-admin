@@ -10,6 +10,8 @@ import WorksheetAPI from 'src/_ezs/api/workshee.api'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { LoadingComponentFull } from 'src/_ezs/layout/components/loading/LoadingComponentFull'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import { Button } from 'src/_ezs/partials/button'
+import { PickerExportExcel } from './components'
 
 function getDaysOfMonthFromDate(dateObj) {
   const date = moment(dateObj)
@@ -37,7 +39,7 @@ function ShiftWorkPreview(props) {
   const { GlobalConfig } = useLayout()
   let { month } = useParams()
 
-  const { isLoading, data } = useQuery({
+  const { isLoading, data, isFetching } = useQuery({
     queryKey: ['ShiftWorkPreview', { month, CrStocks, GlobalConfig }],
     queryFn: async () => {
       const { data: Rosters } = await SettingsAPI.getRoster({
@@ -173,161 +175,180 @@ function ShiftWorkPreview(props) {
   }
 
   return (
-    <div className="relative h-full bg-white dark:bg-dark-app">
-      <LoadingComponentFull
-        bgClassName="bg-white/40 z-[10000]"
-        loading={isLoading}
-      />
-      <div className="flex flex-col h-full gap-5 px-5 pt-5 pb-5 mx-auto">
-        <div className="overflow-x-auto border border-[#eee] relative grow">
-          <table className="min-w-full border-separate border-spacing-0">
-            <thead
-              className="sticky top-0 bg-[#f8f8f8] z-[1000] border-b border-b-[#eee]"
-              style={{
-                boxShadow: '0 10px 30px 0 rgba(82, 63, 105, .08)'
-              }}
-            >
-              {data && data.length > 0 && (
-                <>
-                  {data.slice(0, 1).map((user, index) => (
-                    <tr key={index}>
-                      <th className="sticky left-0 px-4 py-3 text-sm font-semibold text-left z-[1000] max-w-[100px] min-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
-                        ID
-                      </th>
-                      <th className="sticky left-0 px-4 py-3 text-sm font-semibold text-left z-[1000] max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
-                        Họ tên nhân viên
-                      </th>
-                      <th className="px-4 py-3 text-sm font-semibold text-left max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
-                        Cơ sở
-                      </th>
-                      {user.Dates.map((date, i) => (
-                        <th
-                          className={clsx(
-                            'capitalize px-4 py-3 font-semibold text-left min-w-[100px] max-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm',
-                            (moment(date.Date).day() === 0 ||
-                              moment(date.Date).day() === 6) &&
-                              'bg-[#a0ffaf]'
-                          )}
-                          key={i}
-                        >
-                          <div className="flex flex-col w-full text-center">
-                            <div>{moment(date.Date).format('ddd')}</div>
-                            <div className="text-[13px] font-normal leading-3 mt-1">
-                              {moment(date.Date).format('DD/MM')}
-                            </div>
-                          </div>
+    <div className="relative flex flex-col h-full gap-4 py-5 bg-white dark:bg-dark-app">
+      <div className="overflow-auto grow">
+        <div className="flex flex-col h-full gap-5 px-5 mx-auto">
+          <div className="overflow-x-auto border border-[#eee] relative grow">
+            <table className="min-w-full border-separate border-spacing-0">
+              <thead
+                className="sticky top-0 bg-[#f8f8f8] z-[1000] border-b border-b-[#eee]"
+                style={{
+                  boxShadow: '0 10px 30px 0 rgba(82, 63, 105, .08)'
+                }}
+              >
+                {data && data.length > 0 && (
+                  <>
+                    {data.slice(0, 1).map((user, index) => (
+                      <tr key={index}>
+                        <th className="sticky left-0 px-4 py-3 text-sm font-semibold text-left z-[1000] max-w-[100px] min-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
+                          ID
                         </th>
-                      ))}
-                      <th className="text-center sticky right-0 px-4 py-3 text-sm font-semibold z-[1000] max-w-[130px] min-w-[130px] border-b border-b-[#eee] border-l border-l-[#eee] bg-[#a0ffaf] h-[50px] uppercase">
-                        Tổng cộng
-                      </th>
-                    </tr>
-                  ))}
-                </>
-              )}
-            </thead>
+                        <th className="sticky left-0 px-4 py-3 text-sm font-semibold text-left z-[1000] max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
+                          Họ tên nhân viên
+                        </th>
+                        <th className="px-4 py-3 text-sm font-semibold text-left max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 bg-[#f8f8f8] h-[50px] uppercase">
+                          Cơ sở
+                        </th>
+                        {user.Dates.map((date, i) => (
+                          <th
+                            className={clsx(
+                              'capitalize px-4 py-3 font-semibold text-left min-w-[100px] max-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 h-[50px] font-number text-sm',
+                              (moment(date.Date).day() === 0 ||
+                                moment(date.Date).day() === 6) &&
+                                'bg-[#a0ffaf]'
+                            )}
+                            key={i}
+                          >
+                            <div className="flex flex-col w-full text-center">
+                              <div>{moment(date.Date).format('ddd')}</div>
+                              <div className="text-[13px] font-normal leading-3 mt-1">
+                                {moment(date.Date).format('DD/MM')}
+                              </div>
+                            </div>
+                          </th>
+                        ))}
+                        <th className="text-center sticky right-0 px-4 py-3 text-sm font-semibold z-[1000] max-w-[130px] min-w-[130px] border-b border-b-[#eee] border-l border-l-[#eee] bg-[#a0ffaf] h-[50px] uppercase">
+                          Tổng cộng
+                        </th>
+                      </tr>
+                    ))}
+                  </>
+                )}
+              </thead>
 
-            <tbody className="bg-white divide-y divide-gray-200">
-              {data && data.length > 0 && (
-                <>
-                  {data.map((user, index) => (
-                    <tr key={index}>
-                      <td className="h-[73px] sticky left-0 px-4 py-4 text-sm z-[999] font-medium bg-white max-w-[100px] min-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                        {user.UserID}
-                      </td>
-                      <td className="h-[73px] sticky left-0 px-4 py-4 text-sm z-[999] font-medium bg-white max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                        <div>{user.UserName}</div>
-                        {!user.IsLoading && (
-                          <>
-                            {!user.isDelete &&
-                              user.StockID !== user.UserStockID && (
-                                <div className="mt-1 text-[13px] font-light text-danger flex gap-2">
-                                  Khác điểm : {getStockByName(user.UserStockID)}
+              <tbody className="bg-white divide-y divide-gray-200">
+                {data && data.length > 0 && (
+                  <>
+                    {data.map((user, index) => (
+                      <tr key={index}>
+                        <td className="h-[73px] sticky left-0 px-4 py-4 text-sm z-[999] font-medium bg-white max-w-[100px] min-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          {user.UserID}
+                        </td>
+                        <td className="h-[73px] sticky left-0 px-4 py-4 text-sm z-[999] font-medium bg-white max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          <div>{user.UserName}</div>
+                          {!user.IsLoading && (
+                            <>
+                              {!user.isDelete &&
+                                user.StockID !== user.UserStockID && (
+                                  <div className="mt-1 text-[13px] font-light text-danger flex gap-2">
+                                    Khác điểm :{' '}
+                                    {getStockByName(user.UserStockID)}
+                                  </div>
+                                )}
+                              {user.isDelete && (
+                                <>
+                                  <div className="mt-1 text-[13px] font-light text-warning flex gap-2">
+                                    <ExclamationTriangleIcon className="w-5" />
+                                    Đã xoá hoặc chuyển cơ sở
+                                  </div>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </td>
+                        <td className="h-[73px] px-4 py-4 text-sm font-medium bg-white max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                          <div>{getStockByName(user.UserStockID)}</div>
+                        </td>
+                        {user.Dates.map((date, i) => (
+                          <td
+                            className="h-[73px] px-4 py-4 text-sm min-w-[100px] max-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 relative"
+                            key={i}
+                          >
+                            {date?.WorkShiftType &&
+                              date?.WorkShiftType.length > 0 && (
+                                <div className="absolute top-0 left-0 flex w-full h-full z-1">
+                                  {date?.WorkShiftType.map((x, k) => (
+                                    <div
+                                      className="flex-1"
+                                      style={{
+                                        backgroundColor: x.Color
+                                      }}
+                                      key={k}
+                                    ></div>
+                                  ))}
                                 </div>
                               )}
-                            {user.isDelete && (
-                              <>
-                                <div className="mt-1 text-[13px] font-light text-warning flex gap-2">
-                                  <ExclamationTriangleIcon className="w-5" />
-                                  Đã xoá hoặc chuyển cơ sở
-                                </div>
-                              </>
-                            )}
-                          </>
-                        )}
-                      </td>
-                      <td className="h-[73px] px-4 py-4 text-sm font-medium bg-white max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                        <div>{getStockByName(user.UserStockID)}</div>
-                      </td>
-                      {user.Dates.map((date, i) => (
-                        <td
-                          className="h-[73px] px-4 py-4 text-sm min-w-[100px] max-w-[100px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 relative"
-                          key={i}
-                        >
-                          {date?.WorkShiftType &&
-                            date?.WorkShiftType.length > 0 && (
-                              <div className="absolute top-0 left-0 flex w-full h-full z-1">
-                                {date?.WorkShiftType.map((x, k) => (
-                                  <div
-                                    className="flex-1"
-                                    style={{
-                                      backgroundColor: x.Color
-                                    }}
-                                    key={k}
-                                  ></div>
-                                ))}
-                              </div>
-                            )}
-                          <div
-                            className={clsx(
-                              'relative z-10 flex flex-col items-center justify-center w-full h-full',
-                              date?.WorkShiftType &&
-                                date?.WorkShiftType.some(
-                                  x => x?.Symbol === 'DO' || x?.Symbol === 'ALL'
-                                ) &&
-                                'text-danger font-semibold text-base'
-                            )}
-                          >
-                            <div>
-                              {date?.WorkShiftType?.filter(x => x?.Symbol)
-                                .map(x => x.Symbol)
-                                .join(', ')}
-                            </div>
-                            {date?.WorkShiftType?.map(x =>
-                              Number(x?.Hours || 0)
-                            ).reduce((acc, curr) => acc + curr, 0) > 0 && (
+                            <div
+                              className={clsx(
+                                'relative z-10 flex flex-col items-center justify-center w-full h-full',
+                                date?.WorkShiftType &&
+                                  date?.WorkShiftType.some(
+                                    x =>
+                                      x?.Symbol === 'DO' || x?.Symbol === 'ALL'
+                                  ) &&
+                                  'text-danger font-semibold text-base'
+                              )}
+                            >
                               <div>
-                                {date?.WorkShiftType?.map(x =>
-                                  Number(x?.Hours || 0)
-                                ).reduce((acc, curr) => acc + curr, 0)}
+                                {date?.WorkShiftType?.filter(x => x?.Symbol)
+                                  .map(x => x.Symbol)
+                                  .join(', ')}
                               </div>
-                            )}
-
-                            {date?.WorkTrack && date?.WorkTrack.length > 0 && (
-                              <div className="px-2 mt-1 bg-white rounded">
-                                {SumTotalWorkTrackHours(date?.WorkTrack)}
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                      ))}
-                      <td className="h-[73px] sticky right-0 px-4 py-4 text-sm z-[999] font-medium bg-[#a0ffaf] max-w-[130px] min-w-[130px] border-b border-b-[#eee] border-l border-l-[#eee] text-center">
-                        {user.Dates.map(date =>
-                          date?.WorkShiftType && date?.WorkShiftType.length > 0
-                            ? date?.WorkShiftType?.map(x =>
+                              {date?.WorkShiftType?.map(x =>
                                 Number(x?.Hours || 0)
-                              ).reduce((acc, curr) => acc + curr, 0)
-                            : 0
-                        ).reduce((acc, curr) => acc + curr, 0)}
-                      </td>
-                    </tr>
-                  ))}
-                </>
-              )}
-            </tbody>
-          </table>
+                              ).reduce((acc, curr) => acc + curr, 0) > 0 && (
+                                <div>
+                                  {date?.WorkShiftType?.map(x =>
+                                    Number(x?.Hours || 0)
+                                  ).reduce((acc, curr) => acc + curr, 0)}
+                                </div>
+                              )}
+
+                              {date?.WorkTrack &&
+                                date?.WorkTrack.length > 0 && (
+                                  <div className="px-2 mt-1 bg-white rounded">
+                                    {SumTotalWorkTrackHours(date?.WorkTrack)}
+                                  </div>
+                                )}
+                            </div>
+                          </td>
+                        ))}
+                        <td className="h-[73px] sticky right-0 px-4 py-4 text-sm z-[999] font-medium bg-[#a0ffaf] max-w-[130px] min-w-[130px] border-b border-b-[#eee] border-l border-l-[#eee] text-center">
+                          {user.Dates.map(date =>
+                            date?.WorkShiftType &&
+                            date?.WorkShiftType.length > 0
+                              ? date?.WorkShiftType?.map(x =>
+                                  Number(x?.Hours || 0)
+                                ).reduce((acc, curr) => acc + curr, 0)
+                              : 0
+                          ).reduce((acc, curr) => acc + curr, 0)}
+                        </td>
+                      </tr>
+                    ))}
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
+      <div className="flex justify-end px-5">
+        <PickerExportExcel Mon={month}>
+          {({ open }) => (
+            <Button
+              onClick={open}
+              className="relative flex items-center h-12 px-5 text-sm font-medium text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-60"
+              type="button"
+            >
+              Xuất Excel
+            </Button>
+          )}
+        </PickerExportExcel>
+      </div>
+      <LoadingComponentFull
+        bgClassName="bg-white/80 z-[10000]"
+        loading={isLoading || isFetching}
+      />
     </div>
   )
 }

@@ -1624,12 +1624,6 @@ function ElectronicInvoice(props) {
             invoiceNumberID: true
           })
 
-          let id_attr = '4D4992B152C24443A146AFD4DBC3C16D' || null
-
-          // if (bill.InvoiceID && bill.InvoiceID.split(';').length >= 3) {
-          //   id_attr = bill.InvoiceID.split(';')[3]
-          // }
-
           let newItems = []
           let dataPost = null
           if (InvoiceConfig?.InvoiceActive?.init_invoice === 'HDBHMTT') {
@@ -1652,7 +1646,7 @@ function ElectronicInvoice(props) {
               init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice || 'Lỗi',
               action: 'replace',
               id_attr: '',
-              reference_id: id_attr,
+              reference_id: '',
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],
@@ -1738,7 +1732,7 @@ function ElectronicInvoice(props) {
               init_invoice: InvoiceConfig?.InvoiceActive?.init_invoice || 'Lỗi',
               action: 'replace',
               id_attr: '',
-              reference_id: id_attr,
+              reference_id: '',
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],

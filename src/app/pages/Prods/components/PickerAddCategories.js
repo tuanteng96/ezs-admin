@@ -86,7 +86,7 @@ function PickerAddCategories({
       const { data } = await ProdsAPI.getCategoryID({ ID: initialValues?.ID })
       return data.Cate
     },
-    enabled: !addMode,
+    enabled: !addMode && visible,
     onSuccess: data => {
       if (data) {
         reset({

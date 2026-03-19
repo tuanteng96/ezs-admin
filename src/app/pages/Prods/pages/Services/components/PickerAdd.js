@@ -639,7 +639,7 @@ function PickerAdd({ children, initialValues }) {
     }
 
     if (!newValues.Combo || newValues.Combo.length === 0) {
-      newValues.Combo = null
+      newValues.Combo = ''
     }
 
     let newRootsValues = {
