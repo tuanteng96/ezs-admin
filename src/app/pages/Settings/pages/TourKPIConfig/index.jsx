@@ -619,9 +619,9 @@ function TourKPIConfig(props) {
                                             : val.floatValue
                                         )
                                       }
-                                      isAllowed={({ floatValue, value }) =>
-                                        floatValue <= 100 || value === ''
-                                      }
+                                      // isAllowed={({ floatValue, value }) =>
+                                      //   floatValue <= 100 || value === ''
+                                      // }
                                       errorMessageForce={fieldState?.invalid}
                                       errorMessage={fieldState?.error?.message}
                                     />
@@ -650,9 +650,9 @@ function TourKPIConfig(props) {
                                             : val.floatValue
                                         )
                                       }
-                                      isAllowed={({ floatValue, value }) =>
-                                        floatValue <= 100 || value === ''
-                                      }
+                                      // isAllowed={({ floatValue, value }) =>
+                                      //   floatValue <= 100 || value === ''
+                                      // }
                                       errorMessageForce={fieldState?.invalid}
                                       errorMessage={fieldState?.error?.message}
                                     />
