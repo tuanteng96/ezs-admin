@@ -207,7 +207,7 @@ function ServicesPage(props) {
           }
           return (
             <div>
-              <div className="mb-1 font-medium line-clamp-2 font-number">
+              <div className="mb-1.5 font-medium line-clamp-2 font-number">
                 {rowData.Title}
               </div>
               <div className="flex gap-1.5">
@@ -1119,7 +1119,7 @@ function ServicesPage(props) {
                   </div>
                   <ReactBaseTable
                     wrapStyle={{
-                      height: `${79 * (item?.Items.length || 1)}px`
+                      height: `${100 * (item?.Items.length || 1)}px`
                     }}
                     wrapClassName="BaseTable__body_height basetable-no-border"
                     headerHeight={0}
@@ -1133,7 +1133,7 @@ function ServicesPage(props) {
                           })
                         : []
                     }
-                    estimatedRowHeight={79}
+                    rowHeight={100}
                     emptyRenderer={() =>
                       !isLoading && (
                         <div className="flex items-center justify-center h-full text-sm font-light text-muted2">
