@@ -6,12 +6,17 @@ import SuspensedView from 'src/app/routing/SuspensedView'
 
 const Home = lazy(() => import('./pages/Home'))
 const RewardPenalty = lazy(() => import('./pages/RewardPenalty'))
+const SalarySettings = lazy(() => import('./pages/SalarySettings'))
 
 function UsersPage(props) {
-  const { usrmng, thuong_phat } = useRoles(['usrmng', 'thuong_phat'])
+  const { usrmng, thuong_phat, csluong_bangluong } = useRoles([
+    'usrmng',
+    'thuong_phat',
+    'csluong_bangluong'
+  ])
   return (
     <Routes>
-      <Route element={<RoleAccess roles={usrmng.hasRight} />}>
+      <Route element={<RoleAccess roles={usrmng?.hasRight} />}>
         <Route
           index
           element={
@@ -21,12 +26,22 @@ function UsersPage(props) {
           }
         />
       </Route>
-      <Route element={<RoleAccess roles={thuong_phat.hasRight} />}>
+      <Route element={<RoleAccess roles={thuong_phat?.hasRight} />}>
         <Route
           path="reward-penalty"
           element={
             <SuspensedView>
               <RewardPenalty />
+            </SuspensedView>
+          }
+        />
+      </Route>
+      <Route element={<RoleAccess roles={csluong_bangluong?.hasRight} />}>
+        <Route
+          path="salary-settings"
+          element={
+            <SuspensedView>
+              <SalarySettings />
             </SuspensedView>
           }
         />

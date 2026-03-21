@@ -22,7 +22,13 @@ const SettingsAPI = {
     http.post(`/api/v4/gift@delete`, JSON.stringify(body)),
   getKPIConfigs: () => http.get('/api/v3/SalaryConfig23?cmd=list'),
   updateKPIConfigs: body =>
-    http.post('/api/v3/SalaryConfig23?cmd=save', JSON.stringify(body))
+    http.post('/api/v3/SalaryConfig23?cmd=save', JSON.stringify(body)),
+  getSalarySettings: ({ StockID, Mon }) =>
+    http.get(
+      `/api/v3/common?cmd=UserSalaryConfigSave&mon=&userStockID=${StockID}&mon=${Mon}`
+    ),
+  saveSalarySettings: body =>
+    http.post(`/api/v3/common?cmd=UserSalaryConfigSave`, body)
 }
 
 export default SettingsAPI

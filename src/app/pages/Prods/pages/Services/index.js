@@ -1,14 +1,10 @@
 import {
   AdjustmentsVerticalIcon,
-  CheckIcon,
   ChevronDownIcon,
   CircleStackIcon,
-  ClockIcon,
   Cog6ToothIcon,
   EllipsisVerticalIcon,
-  ListBulletIcon,
-  MagnifyingGlassIcon,
-  XCircleIcon
+  MagnifyingGlassIcon
 } from '@heroicons/react/24/outline'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import Tooltip from 'rc-tooltip'
@@ -42,7 +38,7 @@ import { NavLink, useParams } from 'react-router-dom'
 import useInfiniteScroll from 'react-infinite-scroll-hook'
 import { NotFound } from 'src/_ezs/layout/components/notfound'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
-import clsx from 'clsx'
+
 import { PickerProvider } from 'src/_ezs/partials/picker'
 
 function ServicesPage(props) {
