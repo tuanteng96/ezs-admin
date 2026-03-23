@@ -135,7 +135,7 @@ function RewardPenalty(props) {
         width: 180,
         sortable: false,
         cellRenderer: ({ rowData }) =>
-          moment(rowData?.CreatedDate).format('HH:mm DD/MM/YYYY'),
+          moment(rowData?.CreateDate).format('HH:mm DD/MM/YYYY'),
         className: '!font-number'
       },
       {

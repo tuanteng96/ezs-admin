@@ -294,19 +294,19 @@ function SalarySettings(props) {
                           Lương cơ bản
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                          Phụ cấp
+                          Tính tổng công theo
+                        </th>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Phụ cấp tháng
+                        </th>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Trợ cấp ngày
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Giữ lương
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Số tháng giữ lương
-                        </th>
-                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                          Tính tổng công theo
-                        </th>
-                        <th className="py-3.5 px-4 font-semibold text-left min-w-[180px] max-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                          Trợ cấp ngày
                         </th>
                         {GlobalConfig?.Admin?.chinhsachluongchitiet && (
                           <>
@@ -396,159 +396,6 @@ function SalarySettings(props) {
                                     thousandSeparator={true}
                                     value={field.value}
                                     placeholder="Nhập số tiền"
-                                    onValueChange={val =>
-                                      field.onChange(
-                                        typeof val.floatValue === 'undefined'
-                                          ? val?.value
-                                          : val.floatValue
-                                      )
-                                    }
-                                    allowNegative={false}
-                                    isAllowed={({ floatValue }) =>
-                                      floatValue === undefined ||
-                                      floatValue >= 0
-                                    }
-                                  />
-                                )}
-                              />
-                            </td>
-                            <td className="py-3.5 px-4 bg-white max-w-[300px] min-w-[300px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                              <div className="flex gap-2">
-                                <div className="w-[120px]">
-                                  <Controller
-                                    name={`Users[${index}].Setting.CHECK_ALLOWANCE_TYPE`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <Select
-                                        className="select-control"
-                                        classNamePrefix="select"
-                                        options={OptionsAllowance || []}
-                                        value={OptionsAllowance.filter(
-                                          x => x.value === field.value
-                                        )}
-                                        onChange={val =>
-                                          field.onChange(val?.value || '')
-                                        }
-                                        placeholder="Chọn loại"
-                                        noOptionsMessage={() =>
-                                          'Không có dữ liệu'
-                                        }
-                                      />
-                                    )}
-                                  />
-                                </div>
-                                <div className="flex-1">
-                                  {Users[index]?.Setting
-                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_THANG' && (
-                                    <Controller
-                                      name={`Users[${index}].Setting.PHU_CAP`}
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <InputNumber
-                                          thousandSeparator={true}
-                                          value={field.value}
-                                          placeholder="Số tiền"
-                                          onValueChange={val =>
-                                            field.onChange(
-                                              typeof val.floatValue ===
-                                                'undefined'
-                                                ? val?.value
-                                                : val.floatValue
-                                            )
-                                          }
-                                          allowNegative={false}
-                                          isAllowed={({ floatValue }) =>
-                                            floatValue === undefined ||
-                                            floatValue >= 0
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  )}
-                                  {Users[index]?.Setting
-                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_NGAY' && (
-                                    <Controller
-                                      name={`Users[${index}].Setting.PHU_CAP_NGAY`}
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <InputNumber
-                                          thousandSeparator={true}
-                                          value={field.value}
-                                          placeholder="Số tiền"
-                                          onValueChange={val =>
-                                            field.onChange(
-                                              typeof val.floatValue ===
-                                                'undefined'
-                                                ? val?.value
-                                                : val.floatValue
-                                            )
-                                          }
-                                          allowNegative={false}
-                                          isAllowed={({ floatValue }) =>
-                                            floatValue === undefined ||
-                                            floatValue >= 0
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  )}
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                              <Controller
-                                name={`Users[${index}].Setting.GIU_LUONG`}
-                                control={control}
-                                render={({
-                                  field: { ref, ...field },
-                                  fieldState
-                                }) => (
-                                  <div className="relative">
-                                    <InputNumber
-                                      thousandSeparator={true}
-                                      value={field.value}
-                                      placeholder="% hoặc tiền"
-                                      onValueChange={val =>
-                                        field.onChange(
-                                          typeof val.floatValue === 'undefined'
-                                            ? val?.value
-                                            : val.floatValue
-                                        )
-                                      }
-                                      allowNegative={false}
-                                      isAllowed={({ floatValue }) =>
-                                        floatValue === undefined ||
-                                        floatValue >= 0
-                                      }
-                                    />
-                                    <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-gray-800 pointer-events-none">
-                                      {field.value > 100 ? 'đ' : '%'}
-                                    </div>
-                                  </div>
-                                )}
-                              />
-                            </td>
-                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                              <Controller
-                                name={`Users[${index}].Setting.SO_THANG_GIU_LUONG`}
-                                control={control}
-                                render={({
-                                  field: { ref, ...field },
-                                  fieldState
-                                }) => (
-                                  <InputNumber
-                                    thousandSeparator={false}
-                                    value={field.value}
-                                    placeholder="Nhập số tháng"
                                     onValueChange={val =>
                                       field.onChange(
                                         typeof val.floatValue === 'undefined'
@@ -657,6 +504,124 @@ function SalarySettings(props) {
                                 </div>
                               </div>
                             </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`Users[${index}].Setting.PHU_CAP`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <InputNumber
+                                    thousandSeparator={true}
+                                    value={field.value}
+                                    placeholder="Số tiền"
+                                    onValueChange={val =>
+                                      field.onChange(
+                                        typeof val.floatValue === 'undefined'
+                                          ? val?.value
+                                          : val.floatValue
+                                      )
+                                    }
+                                    allowNegative={false}
+                                    isAllowed={({ floatValue }) =>
+                                      floatValue === undefined ||
+                                      floatValue >= 0
+                                    }
+                                  />
+                                )}
+                              />
+                              {/* <div className="flex gap-2">
+                                <div className="w-[120px]">
+                                  <Controller
+                                    name={`Users[${index}].Setting.CHECK_ALLOWANCE_TYPE`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <Select
+                                        className="select-control"
+                                        classNamePrefix="select"
+                                        options={OptionsAllowance || []}
+                                        value={OptionsAllowance.filter(
+                                          x => x.value === field.value
+                                        )}
+                                        onChange={val =>
+                                          field.onChange(val?.value || '')
+                                        }
+                                        placeholder="Chọn loại"
+                                        noOptionsMessage={() =>
+                                          'Không có dữ liệu'
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </div>
+                                <div className="flex-1">
+                                  {Users[index]?.Setting
+                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_THANG' && (
+                                    <Controller
+                                      name={`Users[${index}].Setting.PHU_CAP`}
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <InputNumber
+                                          thousandSeparator={true}
+                                          value={field.value}
+                                          placeholder="Số tiền"
+                                          onValueChange={val =>
+                                            field.onChange(
+                                              typeof val.floatValue ===
+                                                'undefined'
+                                                ? val?.value
+                                                : val.floatValue
+                                            )
+                                          }
+                                          allowNegative={false}
+                                          isAllowed={({ floatValue }) =>
+                                            floatValue === undefined ||
+                                            floatValue >= 0
+                                          }
+                                        />
+                                      )}
+                                    />
+                                  )}
+                                  {Users[index]?.Setting
+                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_NGAY' && (
+                                    <Controller
+                                      name={`Users[${index}].Setting.PHU_CAP_NGAY`}
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <InputNumber
+                                          thousandSeparator={true}
+                                          value={field.value}
+                                          placeholder="Số tiền"
+                                          onValueChange={val =>
+                                            field.onChange(
+                                              typeof val.floatValue ===
+                                                'undefined'
+                                                ? val?.value
+                                                : val.floatValue
+                                            )
+                                          }
+                                          allowNegative={false}
+                                          isAllowed={({ floatValue }) =>
+                                            floatValue === undefined ||
+                                            floatValue >= 0
+                                          }
+                                        />
+                                      )}
+                                    />
+                                  )}
+                                </div>
+                              </div> */}
+                            </td>
                             <td className="py-3.5 px-4 bg-white max-w-[180px] min-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                               <Controller
                                 name={`Users[${index}].Setting.TRO_CAP_NGAY`}
@@ -669,6 +634,67 @@ function SalarySettings(props) {
                                     thousandSeparator={true}
                                     value={field.value}
                                     placeholder="Nhập số tiền"
+                                    onValueChange={val =>
+                                      field.onChange(
+                                        typeof val.floatValue === 'undefined'
+                                          ? val?.value
+                                          : val.floatValue
+                                      )
+                                    }
+                                    allowNegative={false}
+                                    isAllowed={({ floatValue }) =>
+                                      floatValue === undefined ||
+                                      floatValue >= 0
+                                    }
+                                  />
+                                )}
+                              />
+                            </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`Users[${index}].Setting.GIU_LUONG`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <div className="relative">
+                                    <InputNumber
+                                      thousandSeparator={true}
+                                      value={field.value}
+                                      placeholder="% hoặc tiền"
+                                      onValueChange={val =>
+                                        field.onChange(
+                                          typeof val.floatValue === 'undefined'
+                                            ? val?.value
+                                            : val.floatValue
+                                        )
+                                      }
+                                      allowNegative={false}
+                                      isAllowed={({ floatValue }) =>
+                                        floatValue === undefined ||
+                                        floatValue >= 0
+                                      }
+                                    />
+                                    <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-gray-800 pointer-events-none">
+                                      {field.value > 100 ? 'đ' : '%'}
+                                    </div>
+                                  </div>
+                                )}
+                              />
+                            </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`Users[${index}].Setting.SO_THANG_GIU_LUONG`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <InputNumber
+                                    thousandSeparator={false}
+                                    value={field.value}
+                                    placeholder="Nhập số tháng"
                                     onValueChange={val =>
                                       field.onChange(
                                         typeof val.floatValue === 'undefined'

@@ -101,6 +101,8 @@ function PickerAddEdit({ children, initialValues, Type }) {
             }
           : null,
         CreateDate: initialValues?.CreateDate
+          ? moment(initialValues?.CreateDate, 'YYYY-MM-DD HH:mm').toDate()
+          : null
       })
     } else {
       reset({
@@ -307,9 +309,8 @@ function PickerAddEdit({ children, initialValues, Type }) {
                                   field.onChange(e)
                                 }}
                                 dateFormat="HH:mm dd/MM/yyyy"
-                                showTimeSelect
                                 errorMessageForce={fieldState?.invalid}
-                                timeFormat="HH:mm"
+                                showTimeSelect
                               />
                             )}
                           />

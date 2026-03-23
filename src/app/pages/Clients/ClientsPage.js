@@ -12,6 +12,7 @@ const ViewOrderDetail = lazy(() => import('./pages/ViewOrderDetail'))
 const ViewDiaryHistory = lazy(() => import('./pages/ViewDiaryHistory'))
 const SettingsPoint = lazy(() => import('./pages/SettingsPoint'))
 const Reminder = lazy(() => import('./pages/Reminder'))
+const TagsOrder = lazy(() => import('./pages/TagsOrder'))
 
 function ClientsPage(props) {
   return (
@@ -104,6 +105,14 @@ function ClientsPage(props) {
           element={
             <SuspensedView>
               <Reminder />
+            </SuspensedView>
+          }
+        />
+        <Route
+          path="tags-order"
+          element={
+            <SuspensedView>
+              <TagsOrder />
             </SuspensedView>
           }
         />
