@@ -33,7 +33,8 @@ function TagsOrder(props) {
       if (filters?.Status) {
         rs = rs.filter(x => x.Status === filters?.Status)
       }
-      return rs
+
+      return rs.sort((a, b) => a.Index - b.Index)
     },
     keepPreviousData: true
   })
@@ -113,7 +114,7 @@ function TagsOrder(props) {
         width: 120,
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-center w-full gap-1.5">
-            <PickerAddEdit data={rowData} Items={data || []}>
+            <PickerAddEdit data={rowData} Items={data || []} refetch={refetch}>
               {({ open }) => (
                 <Button
                   onClick={open}
@@ -178,7 +179,7 @@ function TagsOrder(props) {
             />
           </div>
           <div>
-            <PickerAddEdit Items={data || []}>
+            <PickerAddEdit Items={data || []} refetch={refetch}>
               {({ open }) => (
                 <Button
                   onClick={open}

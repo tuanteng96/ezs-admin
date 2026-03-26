@@ -4,7 +4,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Input, InputNumber } from 'src/_ezs/partials/forms'
 import Select from 'react-select'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { toast } from 'react-toastify'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
@@ -29,14 +29,12 @@ const Options = [
   }
 ]
 
-function PickerAddEdit({ children, data, Items }) {
+function PickerAddEdit({ children, data, Items, refetch }) {
   const [visible, setVisible] = useState(false)
 
   const onHide = () => {
     setVisible(false)
   }
-
-  const queryClient = useQueryClient()
 
   const { control, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -67,7 +65,10 @@ function PickerAddEdit({ children, data, Items }) {
   const addEditMutation = useMutation({
     mutationFn: async body => {
       let rs = await ConfigAPI.saveName(body)
-      queryClient.invalidateQueries({ queryKey: ['TagsOrder'] })
+      if (typeof refetch === 'function') {
+        await refetch()
+      }
+
       return rs
     }
   })
@@ -80,13 +81,17 @@ function PickerAddEdit({ children, data, Items }) {
       ID: crypto.randomUUID()
     }
 
-    let newItems = [...Items]
-    let index = newItems && newItems.findIndex(x => x.ID === data?.ID)
+    const currentItems = Array.isArray(Items) ? Items : []
+    const index = currentItems.findIndex(x => x.ID === data?.ID)
+    let newItems = [...currentItems]
 
     if (index > -1) {
-      newItems[index].Status = values?.Status?.value || ''
-      newItems[index].Title = values?.Title
-      newItems[index].Index = values?.Index ? Number(values?.Index) : 0
+      newItems[index] = {
+        ...newItems[index],
+        Status: values?.Status?.value || '',
+        Title: values?.Title,
+        Index: values?.Index ? Number(values?.Index) : 0
+      }
     } else {
       newItems.unshift(newValues)
     }
@@ -100,7 +105,7 @@ function PickerAddEdit({ children, data, Items }) {
         onSuccess: ({ data }) => {
           onHide()
           reset()
-          toast.success('Thêm mới thành công.')
+          toast.success(!data ? 'Thêm mới thành công.' : 'Cập nhật thành công.')
         }
       }
     )
