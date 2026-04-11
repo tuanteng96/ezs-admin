@@ -383,7 +383,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                   >
                     <ArrowLeftIcon className="w-6" />
                   </Button>
-                  
+
                   <AnimatePresence initial={false}>
                     {isScrolled && (
                       <m.div

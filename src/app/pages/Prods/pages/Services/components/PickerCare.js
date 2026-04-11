@@ -1,14 +1,20 @@
 import { FloatingPortal } from '@floating-ui/react'
 import React, { useMemo, useState } from 'react'
 import { m } from 'framer-motion'
-import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import {
+  BellAlertIcon,
+  CubeIcon,
+  PlusIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline'
 import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import { Input, InputNumber, InputTextarea } from 'src/_ezs/partials/forms'
+import { Input, InputNumber } from 'src/_ezs/partials/forms'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { toast } from 'react-toastify'
+import clsx from 'clsx'
 
 function PickerCare({ children, item }) {
   const [visible, setVisible] = useState(false)
@@ -21,7 +27,7 @@ function PickerCare({ children, item }) {
     }
   })
 
-  const { fields, insert, remove, update } = useFieldArray({
+  const { fields, remove, append } = useFieldArray({
     control,
     name: 'Items'
   })
@@ -45,17 +51,7 @@ function PickerCare({ children, item }) {
     },
     onSuccess: rs => {
       reset({
-        Items:
-          rs && rs.length > 0
-            ? rs
-            : [
-                {
-                  AfterDay: 1,
-                  Content: '',
-                  DayIndex: 1,
-                  Title: ''
-                }
-              ]
+        Items: rs && rs.length > 0 ? rs : []
       })
     },
     enabled: Boolean(item?.ID) && visible
@@ -149,7 +145,8 @@ function PickerCare({ children, item }) {
         ),
         dataKey: 'Title',
         width: 250,
-        sortable: false
+        sortable: false,
+        flexGrow: 1
       },
       {
         key: 'Content',
@@ -161,7 +158,7 @@ function PickerCare({ children, item }) {
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <div className="pb-3.5 group-last:pb-0 pt-3.5">
-                  <InputTextarea
+                  <Input
                     placeholder="Nhập nội dung"
                     value={field.value}
                     onChange={field.onChange}
@@ -183,7 +180,7 @@ function PickerCare({ children, item }) {
         dataKey: '#',
         cellRenderer: ({ rowIndex }) => (
           <div className="flex justify-center w-full gap-1.5">
-            <button
+            {/* <button
               className="flex items-center justify-center text-white transition-all rounded w-9 h-9 bg-success hover:bg-successhv"
               type="button"
               onClick={() => {
@@ -196,21 +193,12 @@ function PickerCare({ children, item }) {
               }}
             >
               <PlusIcon className="w-5" />
-            </button>
+            </button> */}
             <button
-              className="flex items-center justify-center text-white transition-all rounded bg-danger w-9 h-9 hover:bg-dangerhv"
+              className="flex items-center justify-center text-gray-700 transition-all rounded-lg hover:text-danger hover:bg-dangerlight w-9 h-9 disabled:opacity-30"
               type="button"
               onClick={() => {
-                if (watchForm?.Items.length > 1) {
-                  remove(rowIndex)
-                } else {
-                  update(rowIndex, {
-                    AfterDay: 1,
-                    Content: '',
-                    DayIndex: 1,
-                    Title: ''
-                  })
-                }
+                remove(rowIndex)
               }}
             >
               <svg
@@ -229,7 +217,7 @@ function PickerCare({ children, item }) {
           </div>
         ),
         headerClassName: 'justify-center',
-        width: 120,
+        width: 70,
         sortable: false
         // frozen: 'right'
       }
@@ -262,6 +250,49 @@ function PickerCare({ children, item }) {
     handleSubmit(onSubmit)(e)
   }
 
+  const footerRenderer = arg => {
+    return (
+      <div className="h-full bg-[#fafbfc] flex px-4 justify-center items-center relative">
+        <div
+          className="transition-all duration-200 ease-out flex items-center h-10 gap-1 px-5 text-sm font-semibold border border-dashed rounded-full cursor-pointer border-primary text-primary font-number shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] hover:scale-[1.03] hover:bg-white"
+          onClick={() => {
+            append({
+              AfterDay: 1,
+              Content: '',
+              DayIndex: watchForm.Items.length + 1,
+              Title: ''
+            })
+          }}
+        >
+          <PlusIcon className="w-4" /> Thêm kịch bản
+        </div>
+        {/* {tableData && tableData.length > 0 && (
+          <div
+            className="absolute flex items-center h-10 gap-1 px-3 text-sm font-medium transition-all duration-200 ease-out rounded-lg cursor-pointer right-4 hover:bg-dangerlight text-danger font-number"
+            onClick={() => {
+              const currentItems = watchForm?.Items || []
+              replace(currentItems.filter(x => x.disabled))
+            }}
+          >
+            <svg
+              className="w-5"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10.879 3.545A3 3 0 0 1 13 2.667h6a3 3 0 0 1 3 3v1h5a1 1 0 1 1 0 2h-1v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-18H5a1 1 0 0 1 0-2h5v-1a3 3 0 0 1 .879-2.122M8 8.667v18h16v-18zm12-2h-8v-1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1zm-7 6a1 1 0 0 1 1 1v8a1 1 0 1 1-2 0v-8a1 1 0 0 1 1-1m5 1a1 1 0 1 1 2 0v8a1 1 0 1 1-2 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Xoá tất cả
+          </div>
+        )} */}
+      </div>
+    )
+  }
+
   return (
     <>
       {children({
@@ -292,11 +323,19 @@ function PickerCare({ children, item }) {
             >
               <div className="flex flex-col h-full bg-white rounded shadow-lg dark:bg-dark-aside">
                 <div className="relative flex justify-between px-5 py-4 border-b border-separator dark:border-dark-separator">
-                  <div className="text-2xl font-bold">
-                    Cài đặt chăm sóc
-                    <span className="text-sm font-medium pl-1.5 text-gray-600">
-                      {item?.Title}
-                    </span>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-center w-12 h-12 shadow rounded-xl bg-warninglight text-warning">
+                      <BellAlertIcon className="w-6" />
+                    </div>
+                    <div>
+                      <div className="text-xl font-bold">Kịch bản tin nhắn</div>
+                      <div className="mt-px text-sm font-number text-muted2">
+                        Cài đặt cho
+                        <span className="pl-1 text-sm font-semibold uppercase text-primary">
+                          {!item?.Root?.ID ? `${item?.Title}` : item?.Title}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                   <div
                     className="absolute flex items-center justify-center w-12 h-12 cursor-pointer right-2 top-2/4 -translate-y-2/4"
@@ -306,19 +345,32 @@ function PickerCare({ children, item }) {
                   </div>
                 </div>
                 <ReactBaseTable
-                  wrapClassName="grow p-4"
+                  wrapClassName={clsx(
+                    'grow p-5 BaseTable__body_radius BaseTable__body_noborder BaseTable__body_footer'
+                  )}
                   rowKey="id"
                   columns={columns}
                   data={fields || []}
                   emptyRenderer={() =>
                     !isLoading && (
-                      <div className="flex items-center justify-center h-full text-sm font-light text-muted2">
-                        Chưa có nguyên vật liệu nào.
+                      <div className="flex items-center justify-center h-full text-sm font-light text-muted2 font-number">
+                        <div className="text-center">
+                          <div className="flex justify-center mb-4">
+                            <CubeIcon className="w-16 text-muted2" />
+                          </div>
+                          <div className="mb-1 font-semibold text-gray-800">
+                            Chưa có kịch bản nào.
+                          </div>
+                          <div>Bấm "Thêm kịch bản" bên dưới để thiết lập</div>
+                        </div>
                       </div>
                     )
                   }
                   loading={isLoading}
-                  estimatedRowHeight={96}
+                  footerRenderer={footerRenderer}
+                  footerHeight={70}
+                  rowHeight={75}
+                  fixed={false}
                 />
                 <div className="flex justify-end p-5 border-t border-separator dark:border-dark-separator">
                   <Button

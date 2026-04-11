@@ -4,7 +4,6 @@ import { AsyncPaginate } from 'react-select-async-paginate'
 
 function SelectProdDynamic({ Params, Key, ...props }) {
   async function loadOptions(search, loadedOptions, { page }) {
-    
     let { data } = await WarehouseAPI.getListProdCode({ ...Params, q: search })
     let options = [
       {

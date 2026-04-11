@@ -32,16 +32,16 @@ let OptionsWorks = [
   }
 ]
 
-let OptionsAllowance = [
-  {
-    label: 'Tháng',
-    value: 'THEO_THANG'
-  },
-  {
-    label: 'Ngày',
-    value: 'THEO_NGAY'
-  }
-]
+// let OptionsAllowance = [
+//   {
+//     label: 'Tháng',
+//     value: 'THEO_THANG'
+//   },
+//   {
+//     label: 'Ngày',
+//     value: 'THEO_NGAY'
+//   }
+// ]
 
 function SalarySettings(props) {
   const { CrStocks } = useAuth()
@@ -204,7 +204,7 @@ function SalarySettings(props) {
       >
         <div className="flex items-end justify-between mb-8">
           <div>
-            <nav className="flex mb-3" aria-label="Breadcrumb">
+            <nav className="flex mb-1" aria-label="Breadcrumb">
               <ol className="inline-flex items-center space-x-1 md:space-x-2">
                 <li className="inline-flex items-center">
                   <Link
@@ -235,12 +235,12 @@ function SalarySettings(props) {
               <div className="text-xl font-extrabold ">Danh sách nhân viên</div>
               <div className="flex gap-3">
                 <SelectStocks
-                  StockRoles={csluong_bangluong?.StockRoles || []}
+                  StockRoles={csluong_bangluong?.StockRolesAll || []}
                   value={filters.StockID}
                   onChange={val =>
                     setFilters(prevState => ({
                       ...prevState,
-                      StockID: val?.value || ''
+                      StockID: val?.value !== '' ? val?.value : ''
                     }))
                   }
                   className="select-control w-[350px]"

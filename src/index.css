@@ -1,6 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 :root {
     --ezs-body-bg: #f5f8fa;
     --ezs-body-color: #181C32;
@@ -93,8 +94,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     border-color: transparent;
     border-style: solid;
     border-width: 0 2px 2px 0
-    /*rtl:ignore*/
-    !important;
+        /*rtl:ignore*/
+        !important;
     -webkit-transform: rotate(45deg);
     /*rtl:ignore*/
     transform: rotate(45deg);
@@ -112,7 +113,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     display: block;
 }
 
-.checkbox.checkbox-border input:checked +.icon.checkbox-primary {
+.checkbox.checkbox-border input:checked+.icon.checkbox-primary {
     @apply border-primary
 }
 
@@ -136,7 +137,7 @@ body .react-viewer-list>li>img {
 .tox-statusbar,
 .tox .tox-promotion,
 .tox .tox-menubar {
-  display: none !important;
+    display: none !important;
 }
 
 /* .tox-toolbar__primary .tox-toolbar__group:last-child {
@@ -162,4 +163,43 @@ body .react-viewer-list>li>img {
 
 .BaseTable__body_height .BaseTable__table-frozen-right .BaseTable__body {
     @apply !overflow-hidden
+}
+
+.BaseTable__body_radius .BaseTable__table {
+    @apply rounded-lg
+}
+
+.BaseTable__body_radius.BaseTable__body_footer .BaseTable__table {
+    @apply rounded-b-none
+}
+
+.BaseTable__body_radius .BaseTable__table .BaseTable__header {
+    @apply rounded-t-lg
+}
+
+.BaseTable__body_radius .BaseTable__table .BaseTable__body {
+    @apply rounded-b-lg
+}
+
+.BaseTable__body_radius.BaseTable__body_footer .BaseTable__table .BaseTable__body {
+    @apply !rounded-b-none
+}
+
+.BaseTable__body_radius.BaseTable__body_footer .BaseTable {
+    outline: 1px solid var(--tabel-bs-border-color);
+    @apply rounded-lg
+}
+
+.BaseTable__body_radius.BaseTable__body_footer .BaseTable__table {
+    @apply outline-0
+}
+
+.BaseTable__body_radius.BaseTable__body_footer .BaseTable__footer {
+    border-top: 1px solid var(--tabel-bs-border-color);
+    @apply rounded-b-lg
+}
+
+.BaseTable__body_noborder .BaseTable__header-cell, 
+.BaseTable__body_noborder .BaseTable__row-cell {
+    @apply border-r-0
 }

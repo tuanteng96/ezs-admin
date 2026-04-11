@@ -854,11 +854,11 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                   })
                                 }}
                                 menuPortalTarget={document.body}
-                                onSuccess={rs => {
-                                  if (!initialValues?.ID && rs.length > 0) {
-                                    setValue('chluongLevels', rs[0].value)
-                                  }
-                                }}
+                                // onSuccess={rs => {
+                                //   if (!initialValues?.ID && rs.length > 0) {
+                                //     setValue('chluongLevels', rs[0].value)
+                                //   }
+                                // }}
                                 label="Cấp bậc"
                                 name="chluongLevels"
                                 wrapClassName="mb-4"

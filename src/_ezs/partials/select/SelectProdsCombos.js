@@ -1,12 +1,45 @@
 /* eslint-disable no-useless-concat */
 
-import React, { useState } from 'react'
+import React from 'react'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { AsyncPaginate } from 'react-select-async-paginate'
-import { Checkbox } from '../forms'
+import { components } from 'react-select'
+import Tooltip from 'rc-tooltip'
 
-const SelectProdsCombos = ({ ...props }) => {
-  const [isAdvanced, setIsAdvanced] = useState(false)
+const SelectProdsCombos = ({ isAdvanced, ...props }) => {
+  const CustomControl = ({ children, ...controlProps }) => {
+    const selectedValue = controlProps?.selectProps?.value
+    const tooltipText = Array.isArray(selectedValue)
+      ? selectedValue
+          .map(x => x?.label)
+          .filter(Boolean)
+          .join(', ')
+      : selectedValue?.label || ''
+
+    if (!tooltipText) {
+      return (
+        <components.Control {...controlProps}>{children}</components.Control>
+      )
+    }
+
+    return (
+      <Tooltip
+        placement="top"
+        trigger={['hover']}
+        overlayClassName="!z-[10000]"
+        overlay={
+          <div className="max-w-[420px] break-words bg-white shadow-lg p-4 font-number rounded">
+            {tooltipText}
+          </div>
+        }
+        destroyTooltipOnHide
+      >
+        <div className="w-full">
+          <components.Control {...controlProps}>{children}</components.Control>
+        </div>
+      </Tooltip>
+    )
+  }
 
   async function loadOptions(search, loadedOptions, { page }) {
     let rs = []
@@ -66,23 +99,10 @@ const SelectProdsCombos = ({ ...props }) => {
             zIndex: 9999
           })
         }}
+        components={{
+          Control: CustomControl
+        }}
       />
-      <div className="mt-3">
-        <Checkbox
-          labelText="Nâng cao (Thêm các mặt hàng khác như sản phẩm, thẻ tiền, phụ phí, ...)"
-          id="IsPublic"
-          labelClassName="text-[14px] pl-2 font-light text-muted2"
-          className="checked:!bg-primary border-0"
-          checked={isAdvanced}
-          onChange={event => {
-            const next =
-              typeof event === 'boolean'
-                ? event
-                : event?.target?.checked ?? !isAdvanced
-            setIsAdvanced(next)
-          }}
-        />
-      </div>
     </>
   )
 }

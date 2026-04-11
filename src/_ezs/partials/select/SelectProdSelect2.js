@@ -20,7 +20,7 @@ function SelectProdSelect2({
               label: isSuffix ? `${x.text} (${x.suffix})` : x.text,
               value: x.id
             }
-            if (obj.label === 'TAT_CA') obj.label = 'Tất cả'
+            if (obj.text === 'TAT_CA') obj.label = 'Tất cả'
             return obj
           })
           .filter(x => !removes.includes(x.id))
@@ -37,6 +37,7 @@ function SelectProdSelect2({
 
   return (
     <AsyncPaginate
+      debounceTimeout={500}
       key={Key}
       loadOptions={loadOptions}
       additional={{

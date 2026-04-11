@@ -3,9 +3,19 @@
 import React, { useState, useEffect, useRef } from 'react'
 import {
   ArrowSmallLeftIcon,
+  BanknotesIcon,
+  BuildingLibraryIcon,
+  ChevronDownIcon,
+  Cog6ToothIcon,
+  CreditCardIcon,
+  CurrencyDollarIcon,
   ExclamationTriangleIcon,
+  GlobeAltIcon,
+  HeartIcon,
+  InformationCircleIcon,
   PlusCircleIcon,
   QuestionMarkCircleIcon,
+  TagIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline'
 import {
@@ -47,6 +57,7 @@ import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import moment from 'moment'
 import { CkEditor5 } from 'src/_ezs/partials/ckeditor'
 import RenderCombos from './RenderCombos'
+import Disclosure from 'src/_ezs/partials/Disclosure'
 
 const schemaAddEdit = yup
   .object({
@@ -55,9 +66,15 @@ const schemaAddEdit = yup
   })
   .required()
 
-let OptionsCost = [
-  { label: 'Tính giá cost cố đinh', value: '0' },
-  { label: 'Tính giá cost theo nguyên vật liệu tiêu hao', value: '1' }
+let OptionsExpiry = [
+  { label: '1 ngày', value: 1 },
+  { label: '7 ngày', value: 7 },
+  { label: '1 tháng', value: 30 },
+  { label: '3 tháng', value: 90 },
+  { label: '9 tháng', value: 270 },
+  { label: '1 năm', value: 365 },
+  { label: 'Không giới hạn', value: 9999 },
+  { label: 'Tự nhập số ngày', value: '-2' }
 ]
 
 let OptionSsessionPrice = [
@@ -86,6 +103,7 @@ let defaultValues = {
   Bonus: 0,
   IsDisplayPrice: 1,
   InDays: 365,
+  OptionsInDays: 365,
   IsMoney: false,
   IsNVL: false,
   BonusSale2: '',
@@ -143,6 +161,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [isSalary, setIsSalary] = useState(false)
+  const [isAdvance, setIsAdvance] = useState(false)
 
   let elRef = useRef()
 
@@ -151,11 +170,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
   const { Stocks } = useAuth()
   const { GlobalConfig } = useLayout()
 
-  const { ReadApp_type, ReadCate, DelApp } = useRoles([
-    'ReadApp_type',
-    'ReadCate',
-    'DelApp'
-  ])
+  const { ReadApp_type, ReadCate } = useRoles(['ReadApp_type', 'ReadCate'])
 
   const queryClient = useQueryClient()
 
@@ -165,6 +180,37 @@ function PickerCombosAddEdit({ children, initialValues }) {
   })
 
   const { control, handleSubmit, reset, setValue, watch, setError } = methods
+
+  let { BonusSaleJSON, Combo, _USERLEVEL, OptionsInDays } = watch()
+
+  const comboWithRoot =
+    Combo && Array.isArray(Combo) ? Combo.filter(x => x?.Id) : []
+  const rootChangeId = (() => {
+    if (comboWithRoot.length !== 1 || !comboWithRoot[0]?.Id) return ''
+
+    const selectedId = comboWithRoot[0].Id
+    if (typeof selectedId === 'object') {
+      return selectedId?.value || selectedId?.id || ''
+    }
+
+    return selectedId
+  })()
+
+  const canLoadRootsChange = Boolean(
+    visible &&
+      !initialValues?.ID &&
+      comboWithRoot.length === 1 &&
+      comboWithRoot[0]?.Id &&
+      rootChangeId !== ''
+  )
+
+  const rootId = initialValues?.ID
+    ? initialValues?.Root?.ID || ''
+    : rootChangeId
+  const canLoadRoots = Boolean(
+    (visible && initialValues?.ID && initialValues?.Root?.ID) ||
+      canLoadRootsChange
+  )
 
   const { fields: fieldsBonusSale } = useFieldArray({
     control,
@@ -207,6 +253,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
       )
       setActiveStep(1)
     } else {
+      setIsSalary(true)
       reset({
         ...defaultValues,
         Type: SubActive || '',
@@ -221,6 +268,16 @@ function PickerCombosAddEdit({ children, initialValues }) {
       elRef.current.scrollTo(0, 0)
     }
   }, [selectedIndex])
+
+  useEffect(() => {
+    if (!Combo || Combo.length === 0) {
+      if (initialValues?.ID) {
+        setIsSalary(false)
+      } else {
+        setIsSalary(true)
+      }
+    }
+  }, [Combo, initialValues])
 
   const onHide = () => {
     setVisible(false)
@@ -327,6 +384,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
           return obj
         })
       }
+
       return data?.data?.list && data?.data?.list.length > 0
         ? {
             ...data?.data?.list[0],
@@ -421,6 +479,16 @@ function PickerCombosAddEdit({ children, initialValues }) {
           'PhotoList',
           data?.PhotoList ? data?.PhotoList.map(x => ({ image: x })) : []
         )
+        if (data?.InDays) {
+          let index = OptionsExpiry.findIndex(x => x.value === data?.InDays)
+          if (index > -1) {
+            setValue('InDays', data?.InDays)
+            setValue('OptionsInDays', data?.InDays)
+          } else {
+            setValue('InDays', data?.InDays)
+            setValue('OptionsInDays', '-2')
+          }
+        }
         if (data?.BonusExtra || data?.Bonus) {
           setIsSalary(true)
         }
@@ -429,8 +497,8 @@ function PickerCombosAddEdit({ children, initialValues }) {
     enabled: Boolean(visible && initialValues?.ID)
   })
 
-  const LevelsMaterials = useQuery({
-    queryKey: ['LevelsMaterials'],
+  const LevelsSalary = useQuery({
+    queryKey: ['LevelsSalary'],
     queryFn: async () => {
       const { data } = await ProdsAPI.getLevelProdId(initialValues?.ID || 0)
       return {
@@ -444,6 +512,37 @@ function PickerCombosAddEdit({ children, initialValues }) {
       }
     },
     enabled: visible
+  })
+
+  const Roots = useQuery({
+    queryKey: ['Roots', rootId],
+    queryFn: async () => {
+      const { data } = await ProdsAPI.getLevelProdId(rootId || 0)
+      let Root = null
+      if (rootId) {
+        let { data: RootData } = await ProdsAPI.getEditProdId({
+          key: rootId,
+          foredit: rootId
+        })
+        Root =
+          RootData?.data?.list && RootData?.data?.list.length > 0
+            ? RootData?.data?.list[0]
+            : null
+      }
+
+      return {
+        Levels: data?.data?.levels || [],
+        ul: data?.data?.ul || [],
+        BonusExtra: Root?.BonusExtra || 0,
+        Bonus: Root?.Bonus || 0
+      }
+    },
+    onSuccess: () => {
+      if (canLoadRootsChange) {
+        setIsSalary(false)
+      }
+    },
+    enabled: canLoadRoots
   })
 
   const addEditMutation = useMutation({
@@ -480,6 +579,16 @@ function PickerCombosAddEdit({ children, initialValues }) {
       Manu: values?.Manu?.value || '',
       KpiType: values?.KpiType?.value || '',
       PhotoList: values?.PhotoList ? values?.PhotoList.map(x => x.image) : []
+    }
+
+    if (initialServicesID?.data?.RenewDate) {
+      if (
+        moment(initialServicesID?.data?.RenewDate).format(
+          'MM/DD/YYYY HH:mm'
+        ) === newValues.RenewDate
+      ) {
+        delete newValues.RenewDate
+      }
     }
 
     if (newValues.Combo && newValues.Combo.length > 0) {
@@ -560,8 +669,6 @@ function PickerCombosAddEdit({ children, initialValues }) {
     )
   }
 
-  let { BonusSaleJSON, id, Combo, CostBaseOption, _USERLEVEL } = watch()
-
   const onInvalid = errors => {
     if (errors?.Title || errors?.DynamicID) {
       setSelectedIndex(0)
@@ -584,13 +691,13 @@ function PickerCombosAddEdit({ children, initialValues }) {
           <FormProvider {...methods}>
             <form
               onSubmit={handleSubmit(onSubmit, onInvalid)}
-              className="fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
+              className="fixed top-0 left-0 z-[1003] bg-[#f5f5f5] h-full w-full flex flex-col"
               autoComplete="off"
               onKeyDown={e => {
                 if (e.key === 'Enter') e.preventDefault()
               }}
             >
-              <div className="flex justify-between p-4 sm:px-8 sm:py-6">
+              <div className="flex justify-between p-4 bg-white border-t backdrop-blur-lg border-white/20 sm:px-8 sm:py-6">
                 <div className="flex items-center">
                   <div
                     className="flex items-center justify-center h-full pr-4 cursor-pointer"
@@ -632,6 +739,14 @@ function PickerCombosAddEdit({ children, initialValues }) {
                             }
                           }
                         } else {
+                          let index = Combo.findIndex(x => x.Id)
+                          if (index > -1) {
+                            setValue('Type', {
+                              label: Combo[index].Id?.TypeTitle,
+                              value: Combo[index].Id?.Types
+                            })
+                          }
+
                           setActiveStep(1)
                         }
                       }}
@@ -653,18 +768,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
                   )}
                 </div>
               </div>
-              <div className="relative h-[3px] min-h-[3px] bg-gray-200 w-full">
-                <div
-                  className="absolute top-0 left-0 h-full bg-primary"
-                  style={{
-                    width: activeStep === 0 ? '50%' : '100%',
-                    transition: 'width 200ms ease'
-                  }}
-                ></div>
-              </div>
               {(
                 initialValues?.ID
-                  ? initialServicesID?.isLoading
+                  ? initialServicesID?.isLoading || Roots.isLoading
                   : initialServices?.isLoading
               ) ? (
                 <div className="relative grow">
@@ -672,67 +778,83 @@ function PickerCombosAddEdit({ children, initialValues }) {
                 </div>
               ) : (
                 <div
-                  className="relative overflow-auto grow lg:py-10 sm:p-4"
+                  className="relative overflow-auto grow xl:py-6 sm:p-4"
                   ref={elRef}
                 >
                   {activeStep === 0 && (
                     <div>
-                      <div className="max-w-[800px] w-full mx-auto">
-                        <div className="mb-6">
-                          <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                            Thiết lập dịch vụ
-                          </div>
-                          <div className="font-light text-muted2">
-                            Vui lòng chọn dịch vụ và số buổi (ví dụ: 3 buổi, 5
-                            buổi). Nếu thẻ liệu trình bao gồm nhiều dịch vụ khác
-                            nhau, vui lòng bấm “Chọn thêm” để thêm dịch vụ bên
-                            dưới.
-                          </div>
-                        </div>
-                        <RenderCombos
-                          fieldsCombos={fieldsCombos}
-                          removeCombos={removeCombos}
-                          activeType={true}
-                        />
-                        {Combo?.length > 1 && (
-                          <div className="mt-3.5 font-light text-warning flex gap-2">
-                            <ExclamationTriangleIcon className="float-left w-6" />
-                            <div className="flex-1 text-[14px]">
-                              Vui lòng nhập giá buổi trong combo để hệ thống
-                              tính toán chính xác doanh số dịch vụ - Giá thực tế
-                              từng buổi trong combo sau khi đã giảm so với mua
-                              lẻ.
+                      <div className="w-full mx-auto xl:max-w-5xl">
+                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                          <div className="mb-4 font-number">
+                            <div className="flex items-center gap-2">
+                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-primarylight text-primary">
+                                <HeartIcon className="w-[22px]" />
+                              </div>
+                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                Thiết lập dịch vụ
+                              </div>
+                            </div>
+                            <div className="flex items-center py-3 px-4 gap-3 border rounded-lg bg-infolight border-[#c7d2fe] text-info text-sm mt-4">
+                              <div className="pt-1">
+                                <InformationCircleIcon className="w-6" />
+                              </div>
+                              <div className="font-number text-[14px] flex-1">
+                                Vui lòng chọn dịch vụ và số buổi (ví dụ: 3 buổi,
+                                5 buổi). Nếu thẻ liệu trình bao gồm nhiều dịch
+                                vụ khác nhau, vui lòng bấm
+                                <b className="px-1 italic">
+                                  “Thêm mới dịch vụ”
+                                </b>
+                                để thêm dịch vụ bên dưới.
+                              </div>
                             </div>
                           </div>
-                        )}
-                        <div className="mt-6">
-                          <button
-                            className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
-                            type="button"
-                            onClick={() => {
-                              appendCombos({
-                                Id: '',
-                                baohanh: {
-                                  max_bh: '-1',
-                                  max_buoi: '-1',
-                                  bh: false,
-                                  luong_bh: '',
-                                  tg_bh: '-1',
-                                  slg_bh_toi_da: '-1',
-                                  tinh_han_bh: 'ngay_kich_hoat',
-                                  unlimit: []
-                                },
-                                addfee: null,
-                                isService: 0,
-                                qty: '',
-                                price: '',
-                                isAddfee: false
-                              })
-                            }}
-                          >
-                            <PlusCircleIcon className="w-5" />
-                            <span className="pl-1.5">Thêm mới dịch vụ</span>
-                          </button>
+
+                          <RenderCombos
+                            addMoreItemsToComboPrompt="Bạn muốn chọn thêm sảm phẩm, thẻ tiền vào combo ?"
+                            fieldsCombos={fieldsCombos}
+                            removeCombos={removeCombos}
+                            activeType={true}
+                          />
+                          {Combo?.length > 1 && (
+                            <div className="mt-3.5 rounded-lg text-amber-600 border bg-amber-50 border-amber-200 flex items-center py-3 px-4 gap-3">
+                              <ExclamationTriangleIcon className="float-left w-6" />
+                              <div className="flex-1 text-[14px]">
+                                Thiết lập giá từng buổi trong combo để hệ thống
+                                tính toán doanh số dịch vụ chính xác theo đơn
+                                giá thực tế sau giảm giá.
+                              </div>
+                            </div>
+                          )}
+                          <div className="mt-6">
+                            <button
+                              className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
+                              type="button"
+                              onClick={() => {
+                                appendCombos({
+                                  Id: '',
+                                  baohanh: {
+                                    max_bh: '-1',
+                                    max_buoi: '-1',
+                                    bh: false,
+                                    luong_bh: '',
+                                    tg_bh: '-1',
+                                    slg_bh_toi_da: '-1',
+                                    tinh_han_bh: 'ngay_kich_hoat',
+                                    unlimit: []
+                                  },
+                                  addfee: null,
+                                  isService: 0,
+                                  qty: '',
+                                  price: '',
+                                  isAddfee: false
+                                })
+                              }}
+                            >
+                              <PlusCircleIcon className="w-5" />
+                              <span className="pl-1.5">Thêm mới dịch vụ</span>
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -744,23 +866,15 @@ function PickerCombosAddEdit({ children, initialValues }) {
                         onChange={setSelectedIndex}
                         manual
                       >
-                        <div className="flex xl:flex-row flex-col w-full max-w-6xl mx-auto sm:gap-6 xl:gap-[80px]">
+                        <div className="flex flex-col w-full mx-auto max-w-7xl xl:flex-row sm:gap-4 xl:gap-6">
                           {ReadCate?.hasRight && (
                             <StickyBox style={{ zIndex: 1000 }}>
-                              <div className="xl:w-[300px] max-w-[780px] sticky z-10 top-0 mx-auto">
-                                <Tab.List className="sm:border border-b border-separator sm:border-[#e5e5e5] bg-white sm:rounded-lg px-4 py-3 sm:py-4 flex xl:flex-col gap-1.5 overflow-auto">
+                              <div className="xl:w-[300px] sticky z-10 top-0 mx-auto">
+                                <Tab.List className="sm:border border-b border-separator sm:border-[#e5e5e5] bg-white sm:rounded-xl px-4 py-3 sm:py-4 flex xl:flex-col gap-1.5 overflow-auto shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
                                   {[
                                     {
                                       Title: 'Thông tin cơ bản',
                                       hasRight: ReadCate?.hasRight
-                                    },
-                                    {
-                                      Title: 'Thông tin thẻ',
-                                      hasRight: true
-                                    },
-                                    {
-                                      Title: 'Thông tin nâng cao',
-                                      hasRight: true
                                     },
                                     {
                                       Title: 'Thông tin trên WEB / APP',
@@ -788,568 +902,255 @@ function PickerCombosAddEdit({ children, initialValues }) {
                             </StickyBox>
                           )}
 
-                          <Tab.Panels className="w-full flex-1 max-w-[780px] mx-auto p-4 sm:p-0">
+                          <Tab.Panels className="flex-1 w-full p-4 mx-auto sm:p-0">
                             {ReadCate?.hasRight && (
                               <>
                                 <Tab.Panel>
-                                  <div>
-                                    <div className="mb-4">
-                                      <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                        Thông tin cơ bản
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <div className="mb-4 last:mb-0">
-                                        <div className="font-medium">
-                                          Tên thẻ liệu trình *
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name="Title"
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <Input
-                                                placeholder="Nhập tên thẻ liệu trình"
-                                                value={field.value}
-                                                errorMessageForce={
-                                                  fieldState?.invalid
-                                                }
-                                                errorMessage={
-                                                  fieldState?.error?.message
-                                                }
-                                                {...field}
-                                                onChange={e => {
-                                                  field.onChange(e.target.value)
-                                                }}
-                                              />
-                                            )}
-                                          />
-                                        </div>
-                                      </div>
-                                      <div className="mb-4 last:mb-0">
-                                        <div className="grid grid-cols-1 gap-4 mb-4 xl:grid-cols-2 last:mb-0">
-                                          <div>
-                                            <div className="font-medium">
-                                              Mã dịch vụ *
+                                  <div className="flex flex-col gap-5">
+                                    <Disclosure initialState={false}>
+                                      {({ isOpen, toggle }) => (
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-primarylight text-primary">
+                                                <TagIcon className="w-[22px]" />
+                                              </div>
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                                Thông tin cơ bản
+                                              </div>
                                             </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name="DynamicID"
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <Input
-                                                    placeholder="Nhập mã"
-                                                    value={field.value}
-                                                    errorMessageForce={
-                                                      fieldState?.invalid
-                                                    }
-                                                    //errorMessage={fieldState?.error?.message}
-                                                    {...field}
-                                                    onChange={e => {
-                                                      field.onChange(
-                                                        e.target.value
-                                                      )
-                                                    }}
-                                                  />
+                                            <div
+                                              className={clsx(
+                                                'relative flex items-center justify-center w-10 h-10 border border-[#e5e5e5] rounded-full cursor-pointer hover:bg-gray-100 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                                                isOpen && 'bg-gray-50'
+                                              )}
+                                              onClick={toggle}
+                                            >
+                                              <ChevronDownIcon
+                                                className={clsx(
+                                                  'absolute w-5 top-2.5 transform transition-transform duration-200',
+                                                  isOpen ? 'rotate-180' : ''
                                                 )}
                                               />
                                             </div>
                                           </div>
-                                          <div>
-                                            <div className="font-medium">
-                                              Đơn vị *
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name="StockUnit"
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <SelectMeasure
-                                                    value={field.value}
-                                                    onChange={val => {
-                                                      field.onChange(
-                                                        val ? val.value : ''
-                                                      )
-                                                    }}
-                                                    errorMessageForce={
-                                                      fieldState?.invalid
-                                                    }
-                                                    menuPortalTarget={
-                                                      document.body
-                                                    }
-                                                    menuPosition="fixed"
-                                                    styles={{
-                                                      menuPortal: base => ({
-                                                        ...base,
-                                                        zIndex: 9999
-                                                      })
-                                                    }}
-                                                  />
-                                                )}
-                                              />
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-
-                                      <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-1 last:mb-0">
-                                        <div>
-                                          <div className="font-medium">
-                                            Nhóm dịch vụ
-                                          </div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name="Type"
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <PickerAddCategories
-                                                  TypeOf="DV"
-                                                  onAddSuccess={val => {
-                                                    field.onChange({
-                                                      label: val?.Title || '',
-                                                      value: val?.ID
-                                                    })
-                                                  }}
-                                                >
-                                                  {({ open }) => (
-                                                    <SelectCategoryProds
-                                                      isClearable
+                                          <div className="mt-4">
+                                            <div className="mb-4 last:mb-0">
+                                              <div className="font-number">
+                                                Tên thẻ liệu trình *
+                                              </div>
+                                              <div className="mt-1">
+                                                <Controller
+                                                  name="Title"
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <Input
+                                                      placeholder="Nhập tên thẻ liệu trình"
                                                       value={field.value}
-                                                      onChange={val => {
-                                                        field.onChange(val)
-                                                      }}
-                                                      Type="DV"
                                                       errorMessageForce={
                                                         fieldState?.invalid
                                                       }
-                                                      menuPosition="fixed"
-                                                      styles={{
-                                                        menuPortal: base => ({
-                                                          ...base,
-                                                          zIndex: 9999
-                                                        })
-                                                      }}
-                                                      menuPortalTarget={
-                                                        document.body
+                                                      errorMessage={
+                                                        fieldState?.error
+                                                          ?.message
                                                       }
-                                                      placeholder="Chọn nhóm dịch vụ"
-                                                      noOptionsMessage={() =>
-                                                        'Chưa có nhóm dịch vụ.'
-                                                      }
-                                                      createOptionPosition="first"
-                                                      isValidNewOption={(
-                                                        inputValue,
-                                                        selectValue,
-                                                        options
-                                                      ) => {
-                                                        let returnValue = false
-                                                        options.forEach(
-                                                          option => {
-                                                            if (
-                                                              inputValue &&
-                                                              inputValue.toLowerCase() !==
-                                                                option.label.toLowerCase()
-                                                            ) {
-                                                              returnValue = true
-                                                            }
-                                                          }
+                                                      {...field}
+                                                      onChange={e => {
+                                                        field.onChange(
+                                                          e.target.value
                                                         )
-                                                        return returnValue
-                                                      }}
-                                                      formatCreateLabel={val => (
-                                                        <span className="text-primary">
-                                                          Tạo mới nhóm
-                                                          {val ? (
-                                                            <span className="pl-1">
-                                                              "{val}"
-                                                            </span>
-                                                          ) : (
-                                                            <></>
-                                                          )}
-                                                        </span>
-                                                      )}
-                                                      onCreateOption={inputValue => {
-                                                        if (
-                                                          !ReadCate?.hasRight
-                                                        ) {
-                                                          toast.error(
-                                                            'Bạn không có quyền truy cập chức năng này.'
-                                                          )
-                                                        } else {
-                                                          open({
-                                                            Title: inputValue
-                                                          })
-                                                        }
                                                       }}
                                                     />
                                                   )}
-                                                </PickerAddCategories>
-                                              )}
-                                            />
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div>
-                                        <div className="font-medium">
-                                          Hạn sử dụng
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name={`InDays`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <div className="relative">
-                                                <InputNumber
-                                                  thousandSeparator={false}
-                                                  value={field.value}
-                                                  placeholder="Nhập số ngày"
-                                                  onValueChange={val =>
-                                                    field.onChange(
-                                                      typeof val?.floatValue !==
-                                                        'undefined'
-                                                        ? val.floatValue
-                                                        : ''
-                                                    )
-                                                  }
                                                 />
-                                                <div className="absolute top-0 right-0 flex items-center justify-center w-16 h-full pointer-events-none text-muted">
-                                                  Ngày
+                                              </div>
+                                            </div>
+
+                                            <div
+                                              className={clsx(
+                                                'grid grid-cols-2 gap-4 mb-4 last:mb-0'
+                                              )}
+                                            >
+                                              <div>
+                                                <div className="font-number">
+                                                  Giá bán
+                                                </div>
+                                                <div className="mt-1">
+                                                  <Controller
+                                                    name={`PriceProduct`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <InputNumber
+                                                        thousandSeparator={true}
+                                                        value={field.value}
+                                                        placeholder="Nhập số tiền"
+                                                        onValueChange={val =>
+                                                          field.onChange(
+                                                            typeof val?.floatValue !==
+                                                              'undefined'
+                                                              ? val.floatValue
+                                                              : ''
+                                                          )
+                                                        }
+                                                      />
+                                                    )}
+                                                  />
                                                 </div>
                                               </div>
-                                            )}
-                                          />
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="pt-5 border-t mt-7 border-t-separator">
-                                      <div className="mb-4">
-                                        <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                          Thông tin bán hàng
-                                        </div>
-                                        <div className="font-light text-muted2">
-                                          Cài đặt thông tin giá cost, giá bán
-                                          của mặt hàng.
-                                        </div>
-                                      </div>
-
-                                      <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
-                                        <div className="col-span-2">
-                                          <div className="font-medium">
-                                            Điểm bán
-                                          </div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name={`OnStocks`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <SelectStocks
-                                                  isClearable
-                                                  isMulti
-                                                  value={field.value}
-                                                  onChange={val => {
-                                                    if (val) {
-                                                      if (
-                                                        val.some(
-                                                          x => x.value === '*'
-                                                        ) &&
-                                                        field?.value?.findIndex(
-                                                          x => x.value === '*'
-                                                        ) === -1
-                                                      ) {
-                                                        field.onChange(
-                                                          val.filter(
-                                                            x => x.value === '*'
-                                                          )
-                                                        )
-                                                      } else if (
-                                                        val.some(
-                                                          x => x.value === '-1'
-                                                        ) &&
-                                                        field?.value?.findIndex(
-                                                          x => x.value === '-1'
-                                                        ) === -1
-                                                      ) {
-                                                        field.onChange(
-                                                          val.filter(
-                                                            x =>
-                                                              x.value === '-1'
-                                                          )
-                                                        )
-                                                      } else {
-                                                        field.onChange(
-                                                          val
-                                                            ? val.filter(
-                                                                x =>
-                                                                  x.value !==
-                                                                    '*' &&
-                                                                  x.value !==
-                                                                    '-1'
-                                                              )
-                                                            : []
-                                                        )
-                                                      }
-                                                    } else {
-                                                      field.onChange(val)
-                                                    }
-                                                  }}
-                                                  className="select-control"
-                                                  menuPosition="fixed"
-                                                  styles={{
-                                                    menuPortal: base => ({
-                                                      ...base,
-                                                      zIndex: 9999
-                                                    })
-                                                  }}
-                                                  menuPortalTarget={
-                                                    document.body
-                                                  }
-                                                  allOption={[
-                                                    {
-                                                      label: 'Tất cả cơ sở',
-                                                      value: '*'
-                                                    },
-                                                    {
-                                                      label: '(Ẩn)',
-                                                      value: '-1'
-                                                    }
-                                                  ]}
-                                                />
-                                              )}
-                                            />
-                                          </div>
-                                        </div>
-                                        <div>
-                                          <div className="font-medium">
-                                            Giá bán
-                                          </div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name={`PriceProduct`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <InputNumber
-                                                  thousandSeparator={true}
-                                                  value={field.value}
-                                                  placeholder="Nhập số tiền"
-                                                  onValueChange={val =>
-                                                    field.onChange(
-                                                      typeof val?.floatValue !==
-                                                        'undefined'
-                                                        ? val.floatValue
-                                                        : ''
-                                                    )
-                                                  }
-                                                />
-                                              )}
-                                            />
-                                          </div>
-                                        </div>
-                                        <div>
-                                          <div className="font-medium">TIP</div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name={`TIP`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <div className="relative">
-                                                  <InputNumber
-                                                    thousandSeparator={true}
-                                                    value={field.value}
-                                                    placeholder="Nhập TIP"
-                                                    onValueChange={val =>
-                                                      field.onChange(
-                                                        typeof val?.floatValue !==
-                                                          'undefined'
-                                                          ? val.floatValue
-                                                          : ''
-                                                      )
-                                                    }
-                                                  />
-                                                  {field.value !== '' && (
-                                                    <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
-                                                      {field.value > 100
-                                                        ? 'VNĐ'
-                                                        : '%'}
-                                                    </div>
-                                                  )}
+                                              <div>
+                                                <div className="font-number">
+                                                  Mã dịch vụ *
                                                 </div>
-                                              )}
-                                            />
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="pt-5 border-t mt-7 border-t-separator">
-                                      <div className="mb-4">
-                                        <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                          Thiết lập VAT cho hóa đơn
-                                        </div>
-                                        <div className="font-light text-muted2">
-                                          Cài đặt thuế VAT áp dụng cho hóa đơn,
-                                          chứng từ và các giao dịch trong hệ
-                                          thống.
-                                        </div>
-                                      </div>
-                                      <div>
-                                        <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
-                                          <div>
-                                            <div className="font-medium">
-                                              VAT
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name={`VAT`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <SelectVAT
-                                                    className="select-control"
-                                                    isClearable
-                                                    value={field.value}
-                                                    onChange={val => {
-                                                      field.onChange(
-                                                        val?.value === '' ||
-                                                          typeof val?.value ===
-                                                            'undefined' ||
-                                                          val?.value ===
-                                                            undefined
-                                                          ? ''
-                                                          : val?.value
-                                                      )
-                                                    }}
-                                                  />
-                                                )}
-                                              />
-                                            </div>
-                                          </div>
-                                          <div>
-                                            <div className="font-medium">
-                                              Thuế tiêu thụ đặc biệt
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name={`Qty`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <div className="relative">
-                                                    <InputNumber
-                                                      thousandSeparator={true}
-                                                      value={field.value}
-                                                      placeholder="Nhập giá trị"
-                                                      onValueChange={val =>
-                                                        field.onChange(
-                                                          typeof val?.floatValue !==
-                                                            'undefined'
-                                                            ? val.floatValue
-                                                            : ''
-                                                        )
-                                                      }
-                                                      isAllowed={({
-                                                        floatValue,
-                                                        value
-                                                      }) =>
-                                                        floatValue <= 100 ||
-                                                        value === ''
-                                                      }
-                                                    />
-                                                    {field.value !== '' && (
-                                                      <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4">
-                                                        %
-                                                      </div>
+                                                <div className="mt-1">
+                                                  <Controller
+                                                    name="DynamicID"
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <Input
+                                                        placeholder="Nhập mã"
+                                                        value={field.value}
+                                                        errorMessageForce={
+                                                          fieldState?.invalid
+                                                        }
+                                                        //errorMessage={fieldState?.error?.message}
+                                                        {...field}
+                                                        onChange={e => {
+                                                          field.onChange(
+                                                            e.target.value
+                                                          )
+                                                        }}
+                                                      />
                                                     )}
-                                                  </div>
-                                                )}
-                                              />
-                                            </div>
-                                          </div>
-                                          <div className="col-span-2">
-                                            <div className="font-medium">
-                                              Tên xuất hoá đơn
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name={`TitleSEO`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <Input
-                                                    placeholder="Nhập tên xuất hoá đơn"
-                                                    value={field.value}
-                                                    errorMessageForce={
-                                                      fieldState?.invalid
-                                                    }
-                                                    //errorMessage={fieldState?.error?.message}
-                                                    {...field}
-                                                    onChange={e => {
-                                                      field.onChange(
-                                                        e.target.value
-                                                      )
-                                                    }}
                                                   />
-                                                )}
-                                              />
+                                                </div>
+                                              </div>
                                             </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="pt-5 border-t mt-7 border-t-separator">
-                                      <div className="mb-4">
-                                        <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                          Hoa hồng tư vấn
-                                        </div>
-                                        <div className="font-light text-muted2">
-                                          Cài đặt giá trị hoa hồng của mặt hàng
-                                          mà nhân viên được hưởng.
-                                        </div>
-                                      </div>
-                                      <div className="mb-4">
-                                        <div>
-                                          {BonusSaleJSON &&
-                                          BonusSaleJSON.length > 0 ? (
-                                            <div className="grid grid-cols-1 gap-4">
-                                              {fieldsBonusSale &&
-                                                fieldsBonusSale.map((x, i) => (
-                                                  <div
-                                                    className="flex flex-col sm:items-center sm:flex-row"
-                                                    key={x.id}
-                                                  >
-                                                    <div className="font-medium sm:w-[250px]">
-                                                      {x.Level}
-                                                    </div>
+
+                                            <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2 last:mb-0">
+                                              <div
+                                                className={clsx(
+                                                  isOpen && 'col-span-2'
+                                                )}
+                                              >
+                                                <div className="font-number">
+                                                  Phân loại nhóm dịch vụ
+                                                </div>
+                                                <div className="mt-1">
+                                                  <Controller
+                                                    name="Type"
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <PickerAddCategories
+                                                        TypeOf="DV"
+                                                        onAddSuccess={val => {
+                                                          field.onChange({
+                                                            label:
+                                                              val?.Title || '',
+                                                            value: val?.ID
+                                                          })
+                                                        }}
+                                                      >
+                                                        {({ open }) => (
+                                                          <SelectCategoryProds
+                                                            isClearable
+                                                            value={field.value}
+                                                            onChange={val => {
+                                                              field.onChange(
+                                                                val
+                                                              )
+                                                            }}
+                                                            Type="DV"
+                                                            errorMessageForce={
+                                                              fieldState?.invalid
+                                                            }
+                                                            menuPosition="fixed"
+                                                            styles={{
+                                                              menuPortal:
+                                                                base => ({
+                                                                  ...base,
+                                                                  zIndex: 9999
+                                                                })
+                                                            }}
+                                                            menuPortalTarget={
+                                                              document.body
+                                                            }
+                                                            placeholder="Chọn nhóm dịch vụ"
+                                                            noOptionsMessage={() =>
+                                                              'Chưa có nhóm dịch vụ.'
+                                                            }
+                                                            createOptionPosition="first"
+                                                            isValidNewOption={(
+                                                              inputValue,
+                                                              selectValue,
+                                                              options
+                                                            ) => {
+                                                              let returnValue = false
+                                                              options.forEach(
+                                                                option => {
+                                                                  if (
+                                                                    inputValue &&
+                                                                    inputValue.toLowerCase() !==
+                                                                      option.label.toLowerCase()
+                                                                  ) {
+                                                                    returnValue = true
+                                                                  }
+                                                                }
+                                                              )
+                                                              return returnValue
+                                                            }}
+                                                            formatCreateLabel={val => (
+                                                              <span className="text-primary">
+                                                                Tạo mới nhóm
+                                                                {val ? (
+                                                                  <span className="pl-1">
+                                                                    "{val}"
+                                                                  </span>
+                                                                ) : (
+                                                                  <></>
+                                                                )}
+                                                              </span>
+                                                            )}
+                                                            onCreateOption={inputValue => {
+                                                              if (
+                                                                !ReadCate?.hasRight
+                                                              ) {
+                                                                toast.error(
+                                                                  'Bạn không có quyền truy cập chức năng này.'
+                                                                )
+                                                              } else {
+                                                                open({
+                                                                  Title:
+                                                                    inputValue
+                                                                })
+                                                              }
+                                                            }}
+                                                          />
+                                                        )}
+                                                      </PickerAddCategories>
+                                                    )}
+                                                  />
+                                                </div>
+                                              </div>
+                                              {isOpen && (
+                                                <div>
+                                                  <div className="font-number">
+                                                    Đơn vị *
+                                                  </div>
+                                                  <div className="mt-1">
                                                     <Controller
-                                                      name={`BonusSaleJSON[${i}].Salary`}
+                                                      name="StockUnit"
                                                       control={control}
                                                       render={({
                                                         field: {
@@ -1358,7 +1159,656 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                         },
                                                         fieldState
                                                       }) => (
-                                                        <div className="relative flex-1 mt-1 sm:mt-0">
+                                                        <SelectMeasure
+                                                          value={field.value}
+                                                          onChange={val => {
+                                                            field.onChange(
+                                                              val
+                                                                ? val.value
+                                                                : ''
+                                                            )
+                                                          }}
+                                                          errorMessageForce={
+                                                            fieldState?.invalid
+                                                          }
+                                                          menuPortalTarget={
+                                                            document.body
+                                                          }
+                                                          menuPosition="fixed"
+                                                          styles={{
+                                                            menuPortal:
+                                                              base => ({
+                                                                ...base,
+                                                                zIndex: 9999
+                                                              })
+                                                          }}
+                                                        />
+                                                      )}
+                                                    />
+                                                  </div>
+                                                </div>
+                                              )}
+                                              <div>
+                                                <div className="font-number">
+                                                  Hạn sử dụng
+                                                </div>
+                                                <div
+                                                  className={clsx(
+                                                    'flex gap-4 mt-1'
+                                                  )}
+                                                >
+                                                  <div className="flex-1">
+                                                    <Controller
+                                                      name={`OptionsInDays`}
+                                                      control={control}
+                                                      render={({
+                                                        field: {
+                                                          ref,
+                                                          ...field
+                                                        },
+                                                        fieldState
+                                                      }) => (
+                                                        <Select
+                                                          menuPortalTarget={
+                                                            document.body
+                                                          }
+                                                          menuPosition="fixed"
+                                                          styles={{
+                                                            menuPortal:
+                                                              base => ({
+                                                                ...base,
+                                                                zIndex: 9999
+                                                              })
+                                                          }}
+                                                          onChange={val => {
+                                                            if (
+                                                              val?.value ===
+                                                              '-2'
+                                                            ) {
+                                                              setValue(
+                                                                'InDays',
+                                                                ''
+                                                              )
+                                                            }
+                                                            field.onChange(
+                                                              val?.value || ''
+                                                            )
+                                                          }}
+                                                          className="flex-1 select-control"
+                                                          value={OptionsExpiry.filter(
+                                                            x =>
+                                                              x.value ===
+                                                              field?.value
+                                                          )}
+                                                          classNamePrefix="select"
+                                                          options={
+                                                            OptionsExpiry || []
+                                                          }
+                                                          placeholder="Chọn chọn sử dụng"
+                                                          noOptionsMessage={() =>
+                                                            'Không có dữ liệu'
+                                                          }
+                                                        />
+                                                      )}
+                                                    />
+                                                  </div>
+                                                  {OptionsInDays === '-2' && (
+                                                    <Controller
+                                                      name={`InDays`}
+                                                      control={control}
+                                                      render={({
+                                                        field: {
+                                                          ref,
+                                                          ...field
+                                                        },
+                                                        fieldState
+                                                      }) => (
+                                                        <div className="relative w-[150px]">
+                                                          <InputNumber
+                                                            thousandSeparator={
+                                                              false
+                                                            }
+                                                            value={field.value}
+                                                            placeholder="Số ngày"
+                                                            onValueChange={val =>
+                                                              field.onChange(
+                                                                typeof val?.floatValue !==
+                                                                  'undefined'
+                                                                  ? val.floatValue
+                                                                  : ''
+                                                              )
+                                                            }
+                                                          />
+                                                          <div className="absolute top-0 right-0 flex items-center justify-center w-16 h-full pointer-events-none font-number text-muted">
+                                                            Ngày
+                                                          </div>
+                                                        </div>
+                                                      )}
+                                                    />
+                                                  )}
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </Disclosure>
+
+                                    <Disclosure initialState={false}>
+                                      {({ isOpen, toggle }) => (
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                          <div className="flex items-center justify-between mb-4">
+                                            <div className="flex items-center gap-2">
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 text-green-600 rounded-lg bg-green-50">
+                                                <BuildingLibraryIcon className="w-[22px]" />
+                                              </div>
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                                Thuế
+                                              </div>
+                                            </div>
+                                            <div
+                                              className={clsx(
+                                                'relative flex items-center justify-center w-10 h-10 border border-[#e5e5e5] rounded-full cursor-pointer hover:bg-gray-100 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                                                isOpen && 'bg-gray-50'
+                                              )}
+                                              onClick={toggle}
+                                            >
+                                              <ChevronDownIcon
+                                                className={clsx(
+                                                  'absolute w-5 top-2.5 transform transition-transform duration-200',
+                                                  isOpen ? 'rotate-180' : ''
+                                                )}
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                              <div
+                                                className={clsx(
+                                                  !isOpen && 'sm:col-span-2'
+                                                )}
+                                              >
+                                                <div className="font-number">
+                                                  Thuế VAT
+                                                </div>
+                                                <div className="mt-1">
+                                                  <Controller
+                                                    name={`VAT`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <SelectVAT
+                                                        className="select-control"
+                                                        isClearable
+                                                        value={field.value}
+                                                        onChange={val => {
+                                                          field.onChange(
+                                                            val?.value === '' ||
+                                                              typeof val?.value ===
+                                                                'undefined' ||
+                                                              val?.value ===
+                                                                undefined
+                                                              ? ''
+                                                              : val?.value
+                                                          )
+                                                        }}
+                                                      />
+                                                    )}
+                                                  />
+                                                </div>
+                                              </div>
+                                              {isOpen && (
+                                                <>
+                                                  <div>
+                                                    <div className="font-number">
+                                                      Thuế tiêu thụ đặc biệt
+                                                    </div>
+                                                    <div className="mt-1">
+                                                      <Controller
+                                                        name={`Qty`}
+                                                        control={control}
+                                                        render={({
+                                                          field: {
+                                                            ref,
+                                                            ...field
+                                                          },
+                                                          fieldState
+                                                        }) => (
+                                                          <div className="relative">
+                                                            <InputNumber
+                                                              thousandSeparator={
+                                                                true
+                                                              }
+                                                              value={
+                                                                field.value
+                                                              }
+                                                              placeholder="Nhập giá trị"
+                                                              onValueChange={val =>
+                                                                field.onChange(
+                                                                  typeof val?.floatValue !==
+                                                                    'undefined'
+                                                                    ? val.floatValue
+                                                                    : ''
+                                                                )
+                                                              }
+                                                              isAllowed={({
+                                                                floatValue,
+                                                                value
+                                                              }) =>
+                                                                floatValue <=
+                                                                  100 ||
+                                                                value === ''
+                                                              }
+                                                            />
+                                                            {field.value !==
+                                                              '' && (
+                                                              <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
+                                                                %
+                                                              </div>
+                                                            )}
+                                                          </div>
+                                                        )}
+                                                      />
+                                                    </div>
+                                                  </div>
+                                                  <div className="col-span-2">
+                                                    <div className="font-number">
+                                                      Tên khác dùng khi xuất hóa
+                                                      đơn VAT
+                                                    </div>
+                                                    <div className="mt-1">
+                                                      <Controller
+                                                        name={`TitleSEO`}
+                                                        control={control}
+                                                        render={({
+                                                          field: {
+                                                            ref,
+                                                            ...field
+                                                          },
+                                                          fieldState
+                                                        }) => (
+                                                          <Input
+                                                            placeholder="Nhập tên xuất hoá đơn"
+                                                            value={field.value}
+                                                            errorMessageForce={
+                                                              fieldState?.invalid
+                                                            }
+                                                            //errorMessage={fieldState?.error?.message}
+                                                            {...field}
+                                                            onChange={e => {
+                                                              field.onChange(
+                                                                e.target.value
+                                                              )
+                                                            }}
+                                                          />
+                                                        )}
+                                                      />
+                                                    </div>
+                                                  </div>
+                                                </>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </Disclosure>
+
+                                    <Disclosure initialState={true}>
+                                      {({ isOpen, toggle }) => (
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                          <div>
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex items-center gap-2">
+                                                <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-pink-50 text-pink-700">
+                                                  <CreditCardIcon className="w-[22px]" />
+                                                </div>
+                                                <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                                  Thông tin thẻ
+                                                </div>
+                                              </div>
+                                              <div
+                                                className={clsx(
+                                                  'relative flex items-center justify-center w-10 h-10 border border-[#e5e5e5] rounded-full cursor-pointer hover:bg-gray-100 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                                                  isOpen && 'bg-gray-50'
+                                                )}
+                                                onClick={toggle}
+                                              >
+                                                <ChevronDownIcon
+                                                  className={clsx(
+                                                    'absolute w-5 top-2.5 transform transition-transform duration-200',
+                                                    isOpen ? 'rotate-180' : ''
+                                                  )}
+                                                />
+                                              </div>
+                                            </div>
+                                            {isOpen && (
+                                              <div className="mt-4">
+                                                {Combo?.length > 1 && (
+                                                  <div className="mb-4 col-span-2 flex py-3 px-4 gap-3 border rounded-lg bg-infolight border-[#c7d2fe] text-info text-sm">
+                                                    <div className="pt-1.5">
+                                                      <svg
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        strokeWidth="1.5"
+                                                        stroke="currentColor"
+                                                        aria-hidden="true"
+                                                        data-slot="icon"
+                                                        className="w-6"
+                                                      >
+                                                        <path
+                                                          strokeLinecap="round"
+                                                          strokeLinejoin="round"
+                                                          d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+                                                        />
+                                                      </svg>
+                                                    </div>
+
+                                                    <div className="font-number text-[14px] flex-1 pr-4">
+                                                      Vui lòng nhập giá buổi
+                                                      trong combo để hệ thống
+                                                      tính toán chính xác doanh
+                                                      số dịch vụ - Giá thực tế
+                                                      từng buổi trong combo sau
+                                                      khi đã giảm so với mua lẻ.
+                                                    </div>
+                                                  </div>
+                                                )}
+                                                <div>
+                                                  <RenderCombos
+                                                    fieldsCombos={fieldsCombos}
+                                                    removeCombos={removeCombos}
+                                                    addMoreItemsToComboPrompt="Bạn muốn chọn thêm sảm phẩm, thẻ tiền vào combo ?"
+                                                  />
+                                                  <div className="mt-5">
+                                                    <button
+                                                      className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
+                                                      type="button"
+                                                      onClick={() => {
+                                                        appendCombos({
+                                                          Id: '',
+                                                          baohanh: {
+                                                            bh: false,
+                                                            luong_bh: '',
+                                                            tg_bh: '-1',
+                                                            slg_bh_toi_da: '-1',
+                                                            tinh_han_bh:
+                                                              'ngay_kich_hoat',
+                                                            unlimit: []
+                                                          },
+                                                          isService: 0,
+                                                          qty: '',
+                                                          price: '',
+                                                          isAddfee: false
+                                                        })
+                                                      }}
+                                                    >
+                                                      <PlusCircleIcon className="w-5" />
+                                                      <span className="pl-1.5">
+                                                        Thêm mới mặt hàng
+                                                      </span>
+                                                    </button>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
+                                    </Disclosure>
+
+                                    <Disclosure
+                                      initialState={
+                                        initialServicesID?.data?.BonusSale2 >
+                                          0 ||
+                                        initialServicesID?.data?.KpiType > 0 ||
+                                        initialServicesID?.data?.TIP > 0
+                                      }
+                                    >
+                                      {({ isOpen, toggle }) => (
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                          <div className="flex items-center justify-between mb-4">
+                                            <div className="flex items-center gap-2">
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50 text-amber-600">
+                                                <CurrencyDollarIcon className="w-[22px]" />
+                                              </div>
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                                {GlobalConfig?.Admin
+                                                  ?.hoa_hong_tu_van ||
+                                                  'Hoa hồng tư vấn'}
+                                              </div>
+                                            </div>
+                                            <div
+                                              className={clsx(
+                                                'relative flex items-center justify-center w-10 h-10 border border-[#e5e5e5] rounded-full cursor-pointer hover:bg-gray-100 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                                                isOpen && 'bg-gray-50'
+                                              )}
+                                              onClick={toggle}
+                                            >
+                                              <ChevronDownIcon
+                                                className={clsx(
+                                                  'absolute w-5 top-2.5 transform transition-transform duration-200',
+                                                  isOpen ? 'rotate-180' : ''
+                                                )}
+                                              />
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <div>
+                                              {BonusSaleJSON &&
+                                              BonusSaleJSON.length > 0 ? (
+                                                <div className="grid grid-cols-1 gap-4">
+                                                  {fieldsBonusSale &&
+                                                    fieldsBonusSale.map(
+                                                      (x, i) => (
+                                                        <div
+                                                          className="flex flex-col sm:items-center sm:flex-row"
+                                                          key={x.id}
+                                                        >
+                                                          <div className="font-medium sm:w-[250px]">
+                                                            {x.Level}
+                                                          </div>
+                                                          <Controller
+                                                            name={`BonusSaleJSON[${i}].Salary`}
+                                                            control={control}
+                                                            render={({
+                                                              field: {
+                                                                ref,
+                                                                ...field
+                                                              },
+                                                              fieldState
+                                                            }) => (
+                                                              <div className="relative flex-1 mt-1 sm:mt-0">
+                                                                <InputNumber
+                                                                  thousandSeparator={
+                                                                    true
+                                                                  }
+                                                                  value={
+                                                                    field.value
+                                                                  }
+                                                                  placeholder="Nhập giá trị"
+                                                                  onValueChange={val =>
+                                                                    field.onChange(
+                                                                      typeof val?.floatValue !==
+                                                                        'undefined'
+                                                                        ? val.floatValue
+                                                                        : ''
+                                                                    )
+                                                                  }
+                                                                />
+                                                                {field.value && (
+                                                                  <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-base pointer-events-none text-muted2">
+                                                                    {Number(
+                                                                      field.value
+                                                                    ) > 100
+                                                                      ? '₫'
+                                                                      : '%'}
+                                                                  </div>
+                                                                )}
+                                                              </div>
+                                                            )}
+                                                          />
+                                                        </div>
+                                                      )
+                                                    )}
+                                                </div>
+                                              ) : (
+                                                <div>
+                                                  <Controller
+                                                    name={`BonusSale`}
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <div className="relative">
+                                                        <InputNumber
+                                                          thousandSeparator={
+                                                            true
+                                                          }
+                                                          value={field.value}
+                                                          placeholder="Nhập giá trị"
+                                                          onValueChange={val =>
+                                                            field.onChange(
+                                                              typeof val?.floatValue !==
+                                                                'undefined'
+                                                                ? val.floatValue
+                                                                : ''
+                                                            )
+                                                          }
+                                                        />
+                                                        {field.value && (
+                                                          <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-base pointer-events-none text-muted2">
+                                                            {Number(
+                                                              field.value
+                                                            ) > 100
+                                                              ? '₫'
+                                                              : '%'}
+                                                          </div>
+                                                        )}
+                                                      </div>
+                                                    )}
+                                                  />
+                                                </div>
+                                              )}
+                                            </div>
+                                            <div className="flex items-center justify-between mt-3">
+                                              <div className="pr-4 font-light text-muted2 font-number">
+                                                Cài đặt hoa hồng theo cấp bậc
+                                                nhân viên
+                                              </div>
+
+                                              <Switch
+                                                checked={
+                                                  BonusSaleJSON &&
+                                                  BonusSaleJSON.length > 0
+                                                }
+                                                onChange={e => {
+                                                  if (
+                                                    !LevelsSalary?.data
+                                                      ?.Levels ||
+                                                    LevelsSalary?.data
+                                                      ?.Levels === 0
+                                                  ) {
+                                                    toast.warning(
+                                                      'Vui lòng cài đặt cấp bậc nhân viên.'
+                                                    )
+                                                  } else {
+                                                    if (e) {
+                                                      setValue(
+                                                        'BonusSaleJSON',
+                                                        LevelsSalary?.data?.Levels.map(
+                                                          x => ({
+                                                            Level: x,
+                                                            Salary: ''
+                                                          })
+                                                        )
+                                                      )
+                                                      setValue('BonusSale', '')
+                                                    } else {
+                                                      setValue(
+                                                        'BonusSaleJSON',
+                                                        ''
+                                                      )
+                                                    }
+                                                  }
+                                                }}
+                                                className={clsx(
+                                                  'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                                                  BonusSaleJSON &&
+                                                    BonusSaleJSON.length > 0
+                                                    ? 'bg-primary'
+                                                    : 'bg-[#d3d3d3]'
+                                                )}
+                                              >
+                                                <span className="sr-only">
+                                                  Use setting
+                                                </span>
+                                                <span
+                                                  aria-hidden="true"
+                                                  className={clsx(
+                                                    'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                                                    BonusSaleJSON &&
+                                                      BonusSaleJSON.length > 0
+                                                      ? 'translate-x-5'
+                                                      : 'translate-x-0'
+                                                  )}
+                                                />
+                                              </Switch>
+                                            </div>
+                                          </div>
+                                          {isOpen && (
+                                            <div
+                                              className={clsx(
+                                                'grid gap-4 mt-4',
+                                                !GlobalConfig?.Admin
+                                                  ?.hoa_hong_tu_van_ktv_an
+                                                  ? 'grid-cols-1 sm:grid-cols-2'
+                                                  : 'grid-cols-1'
+                                              )}
+                                            >
+                                              {!GlobalConfig?.Admin
+                                                ?.hoa_hong_tu_van_ktv_an && (
+                                                <div>
+                                                  <div className="flex items-end font-number">
+                                                    <span>
+                                                      Hoa hồng tư vấn khách hàng
+                                                      mới
+                                                    </span>
+                                                    <Tooltip
+                                                      overlayClassName="text-white dark:text-dark-light z-[1004]"
+                                                      placement="top"
+                                                      trigger={['hover']}
+                                                      overlay={
+                                                        <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                                          Trường hợp KH mới -
+                                                          nhân viên tư vấn sẽ
+                                                          được % cao hơn bạn sẽ
+                                                          setup mức hoa hồng
+                                                          khách mới
+                                                        </div>
+                                                      }
+                                                      align={{
+                                                        offset: [9, 0]
+                                                      }}
+                                                    >
+                                                      <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                                    </Tooltip>
+                                                  </div>
+                                                  <div className="mt-1">
+                                                    <Controller
+                                                      name={`BonusSale2`}
+                                                      control={control}
+                                                      render={({
+                                                        field: {
+                                                          ref,
+                                                          ...field
+                                                        },
+                                                        fieldState
+                                                      }) => (
+                                                        <div className="relative">
                                                           <InputNumber
                                                             thousandSeparator={
                                                               true
@@ -1387,316 +1837,68 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                       )}
                                                     />
                                                   </div>
-                                                ))}
-                                            </div>
-                                          ) : (
-                                            <div>
-                                              <Controller
-                                                name={`BonusSale`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <div className="relative">
-                                                    <InputNumber
-                                                      thousandSeparator={true}
-                                                      value={field.value}
-                                                      placeholder="Nhập giá trị"
-                                                      onValueChange={val =>
-                                                        field.onChange(
-                                                          typeof val?.floatValue !==
-                                                            'undefined'
-                                                            ? val.floatValue
-                                                            : ''
-                                                        )
-                                                      }
-                                                    />
-                                                    {field.value && (
-                                                      <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-base pointer-events-none text-muted2">
-                                                        {Number(field.value) >
-                                                        100
-                                                          ? '₫'
-                                                          : '%'}
-                                                      </div>
-                                                    )}
-                                                  </div>
-                                                )}
-                                              />
-                                            </div>
-                                          )}
-                                        </div>
-                                        <div className="flex items-center justify-between mt-3">
-                                          <div className="pr-4 font-light text-muted2">
-                                            Chọn Switch để áp dụng hoa hồng khác
-                                            nhau cho từng cấp bậc
-                                          </div>
-
-                                          <Switch
-                                            checked={
-                                              BonusSaleJSON &&
-                                              BonusSaleJSON.length > 0
-                                            }
-                                            onChange={e => {
-                                              if (
-                                                !LevelsMaterials?.data
-                                                  ?.Levels ||
-                                                LevelsMaterials?.data
-                                                  ?.Levels === 0
-                                              ) {
-                                                toast.warning(
-                                                  'Vui lòng cài đặt cấp bậc nhân viên.'
-                                                )
-                                              } else {
-                                                if (e) {
-                                                  setValue(
-                                                    'BonusSaleJSON',
-                                                    LevelsMaterials?.data?.Levels.map(
-                                                      x => ({
-                                                        Level: x,
-                                                        Salary: ''
-                                                      })
-                                                    )
-                                                  )
-                                                  setValue('BonusSale', '')
-                                                } else {
-                                                  setValue('BonusSaleJSON', '')
-                                                }
-                                              }
-                                            }}
-                                            className={clsx(
-                                              'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
-                                              BonusSaleJSON &&
-                                                BonusSaleJSON.length > 0
-                                                ? 'bg-primary'
-                                                : 'bg-[#d3d3d3]'
-                                            )}
-                                          >
-                                            <span className="sr-only">
-                                              Use setting
-                                            </span>
-                                            <span
-                                              aria-hidden="true"
-                                              className={clsx(
-                                                'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
-                                                BonusSaleJSON &&
-                                                  BonusSaleJSON.length > 0
-                                                  ? 'translate-x-5'
-                                                  : 'translate-x-0'
-                                              )}
-                                            />
-                                          </Switch>
-                                        </div>
-                                      </div>
-                                      <div
-                                        className={clsx(
-                                          'grid gap-4',
-                                          !GlobalConfig?.Admin
-                                            ?.hoa_hong_tu_van_ktv_an
-                                            ? 'grid-cols-1 sm:grid-cols-2'
-                                            : 'grid-cols-1'
-                                        )}
-                                      >
-                                        {!GlobalConfig?.Admin
-                                          ?.hoa_hong_tu_van_ktv_an && (
-                                          <div>
-                                            <div className="flex items-end font-semibold">
-                                              <span>
-                                                Hoa hồng tư vấn khách hàng mới
-                                              </span>
-                                              <Tooltip
-                                                overlayClassName="text-white dark:text-dark-light"
-                                                placement="top"
-                                                trigger={['hover']}
-                                                overlay={
-                                                  <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                                    Trường hợp KH mới - nhân
-                                                    viên tư vấn sẽ được % cao
-                                                    hơn bạn sẽ setup mức hoa
-                                                    hồng khách mới
-                                                  </div>
-                                                }
-                                                align={{
-                                                  offset: [9, 0]
-                                                }}
-                                              >
-                                                <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                              </Tooltip>
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name={`BonusSale2`}
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <div className="relative">
-                                                    <InputNumber
-                                                      thousandSeparator={true}
-                                                      value={field.value}
-                                                      placeholder="Nhập giá trị"
-                                                      onValueChange={val =>
-                                                        field.onChange(
-                                                          typeof val?.floatValue !==
-                                                            'undefined'
-                                                            ? val.floatValue
-                                                            : ''
-                                                        )
-                                                      }
-                                                    />
-                                                    {field.value && (
-                                                      <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-base pointer-events-none text-muted2">
-                                                        {Number(field.value) >
-                                                        100
-                                                          ? '₫'
-                                                          : '%'}
-                                                      </div>
-                                                    )}
-                                                  </div>
-                                                )}
-                                              />
-                                            </div>
-                                          </div>
-                                        )}
-
-                                        <div>
-                                          <div className="flex items-end font-medium">
-                                            <span>Nhóm KPI</span>
-                                            <Tooltip
-                                              overlayClassName="text-white dark:text-dark-light"
-                                              placement="top"
-                                              trigger={['hover']}
-                                              overlay={
-                                                <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                                  Phân loại KPI cho NVL để sau
-                                                  tính tổng doanh thu theo nhóm
-                                                  để thưởng
                                                 </div>
-                                              }
-                                              align={{
-                                                offset: [9, 0]
-                                              }}
-                                            >
-                                              <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                            </Tooltip>
-                                          </div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name="KpiType"
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <SelectTypeGenerate
-                                                  isClearable
-                                                  value={field.value}
-                                                  onChange={val => {
-                                                    field.onChange(val)
-                                                  }}
-                                                  className="select-control"
-                                                  menuPortalTarget={
-                                                    document.body
-                                                  }
-                                                  menuPosition="fixed"
-                                                  styles={{
-                                                    menuPortal: base => ({
-                                                      ...base,
-                                                      zIndex: 9999
-                                                    })
-                                                  }}
-                                                />
                                               )}
-                                            />
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div className="pt-5 border-t mt-7 border-t-separator">
-                                      <div>
-                                        <div className="mb-4 last:mb-0">
-                                          <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                            Lương nhân viên
-                                          </div>
-                                          {Combo && Combo.length > 1 ? (
-                                            <div className="font-light text-muted2">
-                                              Do thẻ có {Combo.length} dịch vụ
-                                              nên lương ca dịch vụ sẽ tính theo
-                                              dịch vụ gốc được thực hiện.
-                                            </div>
-                                          ) : (
-                                            <div className="font-light text-muted2">
-                                              Lương ca dịch vụ được tính theo
-                                              cài đặt dịch vụ gốc, trường hợp
-                                              Thẻ liệu trình có mức lương Tour
-                                              thì
-                                              <span
-                                                className="pl-1 font-medium cursor-pointer text-primary"
-                                                onClick={() =>
-                                                  setIsSalary(!isSalary)
-                                                }
-                                              >
-                                                setup tại đây.
-                                              </span>
-                                            </div>
-                                          )}
-                                        </div>
-                                        {isSalary && (
-                                          <div className="mb-4 last:mb-0">
-                                            <div>
-                                              {_USERLEVEL &&
-                                              _USERLEVEL.length > 0 ? (
-                                                <div className="grid grid-cols-1 gap-4">
-                                                  {fieldsUserLevel &&
-                                                    fieldsUserLevel.map(
-                                                      (x, i) => (
-                                                        <div
-                                                          className="flex flex-col sm:items-center sm:flex-row"
-                                                          key={x.id}
-                                                        >
-                                                          <div className="font-medium sm:w-[250px]">
-                                                            {x.LevelName}
-                                                          </div>
-                                                          <Controller
-                                                            name={`_USERLEVEL[${i}].Salary`}
-                                                            control={control}
-                                                            render={({
-                                                              field: {
-                                                                ref,
-                                                                ...field
-                                                              },
-                                                              fieldState
-                                                            }) => (
-                                                              <div className="relative flex-1 mt-1 sm:mt-0">
-                                                                <InputNumber
-                                                                  thousandSeparator={
-                                                                    true
-                                                                  }
-                                                                  value={
-                                                                    field.value
-                                                                  }
-                                                                  placeholder="Nhập lương"
-                                                                  onValueChange={val =>
-                                                                    field.onChange(
-                                                                      typeof val?.floatValue !==
-                                                                        'undefined'
-                                                                        ? val.floatValue
-                                                                        : ''
-                                                                    )
-                                                                  }
-                                                                />
-                                                              </div>
-                                                            )}
-                                                          />
-                                                        </div>
-                                                      )
-                                                    )}
+
+                                              <div>
+                                                <div className="flex items-end font-number">
+                                                  <span>Nhóm KPI</span>
+                                                  <Tooltip
+                                                    overlayClassName="text-white dark:text-dark-light z-[1004]"
+                                                    placement="top"
+                                                    trigger={['hover']}
+                                                    overlay={
+                                                      <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                                        Phân loại KPI cho NVL để
+                                                        sau tính tổng doanh thu
+                                                        theo nhóm để thưởng
+                                                      </div>
+                                                    }
+                                                    align={{
+                                                      offset: [9, 0]
+                                                    }}
+                                                  >
+                                                    <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                                  </Tooltip>
                                                 </div>
-                                              ) : (
-                                                <div>
+                                                <div className="mt-1">
                                                   <Controller
-                                                    name={`Bonus`}
+                                                    name="KpiType"
+                                                    control={control}
+                                                    render={({
+                                                      field: { ref, ...field },
+                                                      fieldState
+                                                    }) => (
+                                                      <SelectTypeGenerate
+                                                        isClearable
+                                                        value={field.value}
+                                                        onChange={val => {
+                                                          field.onChange(val)
+                                                        }}
+                                                        className="select-control"
+                                                        menuPortalTarget={
+                                                          document.body
+                                                        }
+                                                        menuPosition="fixed"
+                                                        styles={{
+                                                          menuPortal: base => ({
+                                                            ...base,
+                                                            zIndex: 9999
+                                                          })
+                                                        }}
+                                                      />
+                                                    )}
+                                                  />
+                                                </div>
+                                              </div>
+
+                                              <div className="col-span-2">
+                                                <div className="font-number">
+                                                  TIP
+                                                </div>
+                                                <div className="mt-1">
+                                                  <Controller
+                                                    name={`TIP`}
                                                     control={control}
                                                     render={({
                                                       field: { ref, ...field },
@@ -1708,7 +1910,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                             true
                                                           }
                                                           value={field.value}
-                                                          placeholder="Nhập lương"
+                                                          placeholder="Nhập TIP"
                                                           onValueChange={val =>
                                                             field.onChange(
                                                               typeof val?.floatValue !==
@@ -1718,595 +1920,904 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                             )
                                                           }
                                                         />
+                                                        {field.value !== '' && (
+                                                          <div className="absolute top-0 flex items-center h-full text-xs text-gray-600 pointer-events-none right-4">
+                                                            {field.value > 100
+                                                              ? 'VNĐ'
+                                                              : '%'}
+                                                          </div>
+                                                        )}
                                                       </div>
                                                     )}
                                                   />
                                                 </div>
-                                              )}
-                                            </div>
-                                            <div className="flex items-center justify-between mt-3">
-                                              <div className="pr-4 font-light text-muted2">
-                                                Chọn Switch để cài đặt lương
-                                                khác nhau cho từng cấp bậc
                                               </div>
-
-                                              <Switch
-                                                checked={
-                                                  _USERLEVEL &&
-                                                  _USERLEVEL.length > 0
-                                                }
-                                                onChange={e => {
-                                                  if (
-                                                    !LevelsMaterials?.data
-                                                      ?.Levels ||
-                                                    LevelsMaterials?.data
-                                                      ?.Levels?.length === 0
-                                                  ) {
-                                                    toast.warning(
-                                                      'Vui lòng cài đặt cấp bậc nhân viên.'
-                                                    )
-                                                  } else {
-                                                    if (e) {
-                                                      setValue(
-                                                        '_USERLEVEL',
-                                                        LevelsMaterials?.data?.Levels?.map(
-                                                          x => ({
-                                                            LevelName: x,
-                                                            Salary: '',
-                                                            ProdID:
-                                                              initialValues?.ID ||
-                                                              0,
-                                                            UserID: 0
-                                                          })
-                                                        )
-                                                      )
-                                                      setValue('Bonus', '')
-                                                    } else {
-                                                      setValue('_USERLEVEL', '')
-                                                    }
-                                                  }
-                                                }}
-                                                className={clsx(
-                                                  'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
-                                                  _USERLEVEL &&
-                                                    _USERLEVEL.length > 0
-                                                    ? 'bg-primary'
-                                                    : 'bg-[#d3d3d3]'
-                                                )}
-                                              >
-                                                <span className="sr-only">
-                                                  Use setting
-                                                </span>
-                                                <span
-                                                  aria-hidden="true"
-                                                  className={clsx(
-                                                    'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
-                                                    _USERLEVEL &&
-                                                      _USERLEVEL.length > 0
-                                                      ? 'translate-x-5'
-                                                      : 'translate-x-0'
-                                                  )}
-                                                />
-                                              </Switch>
                                             </div>
-                                            {GlobalConfig?.Admin
-                                              ?.extrasalary && (
-                                              <div className="mt-4">
-                                                <div className="font-medium">
-                                                  ExtraTour
+                                          )}
+                                        </div>
+                                      )}
+                                    </Disclosure>
+                                    {(() => {
+                                      let hasCombo = false
+                                      let newCombos =
+                                        Combo && Combo.filter(x => x.Id)
+                                      if (
+                                        !initialValues?.ID &&
+                                        newCombos &&
+                                        newCombos.length > 1
+                                      ) {
+                                        hasCombo = true
+                                      }
+
+                                      return hasCombo ? (
+                                        <></>
+                                      ) : (
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] relative">
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-infolight text-info">
+                                                <BanknotesIcon className="w-[22px]" />
+                                              </div>
+                                              <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                                Lương nhân viên
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          <div className="mt-4">
+                                            {(!initialServicesID?.data?.ID &&
+                                              !rootChangeId) ||
+                                            isSalary ||
+                                            initialServicesID?.data?.Bonus >
+                                              0 ||
+                                            initialServicesID?.data
+                                              ?.BonusExtra > 0 ||
+                                            (LevelsSalary?.data?.ul &&
+                                              LevelsSalary?.data?.ul.length >
+                                                0) ? (
+                                              <></>
+                                            ) : (
+                                              <div
+                                                div
+                                                className="flex items-center py-3 px-4 gap-3 border rounded-lg bg-infolight border-[#c7d2fe] text-info text-sm"
+                                              >
+                                                <div
+                                                  className={clsx(
+                                                    Combo && Combo.length > 1
+                                                      ? ''
+                                                      : 'pt-1.5'
+                                                  )}
+                                                >
+                                                  <InformationCircleIcon className="w-6" />
                                                 </div>
-                                                <div className="mt-1">
-                                                  <Controller
-                                                    name={`BonusExtra`}
-                                                    control={control}
-                                                    render={({
-                                                      field: { ref, ...field },
-                                                      fieldState
-                                                    }) => (
-                                                      <div className="relative">
-                                                        <InputNumber
-                                                          thousandSeparator={
-                                                            true
-                                                          }
-                                                          value={field.value}
-                                                          placeholder="Nhập ExtraTour"
-                                                          onValueChange={val => {
-                                                            field.onChange(
-                                                              typeof val?.floatValue !==
-                                                                'undefined'
-                                                                ? val.floatValue
-                                                                : ''
+                                                <div className="font-number text-[14px] flex-1 pr-4">
+                                                  {Combo && Combo.length > 1 ? (
+                                                    <div>
+                                                      Do thẻ có {Combo.length}{' '}
+                                                      dịch vụ nên lương ca dịch
+                                                      vụ sẽ tính theo dịch vụ
+                                                      gốc được thực hiện.
+                                                    </div>
+                                                  ) : (
+                                                    <div>
+                                                      Lương ca dịch vụ được tính
+                                                      theo cài đặt của dịch vụ
+                                                      gốc. Trường hợp Thẻ dịch
+                                                      vụ có cấu hình lương Tour
+                                                      riêng, vui lòng chọn mục{' '}
+                                                      <b>Cài đặt riêng</b>.
+                                                    </div>
+                                                  )}
+                                                </div>
+                                                {Combo && Combo.length > 1 ? (
+                                                  <></>
+                                                ) : (
+                                                  <>
+                                                    <div className="flex items-center">
+                                                      <div
+                                                        className="text-sm font-semibold bg-white cursor-pointer border border-[#c7d2fe] text-primary shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg text-center py-2.5 px-3.5 hover:bg-infolight transition-all"
+                                                        onClick={() => {
+                                                          setIsSalary(!isSalary)
+                                                        }}
+                                                      >
+                                                        Cài đặt riêng
+                                                      </div>
+                                                    </div>
+                                                  </>
+                                                )}
+                                              </div>
+                                            )}
+
+                                            {isSalary ? (
+                                              <div className="mt-4">
+                                                <div>
+                                                  {_USERLEVEL &&
+                                                  _USERLEVEL.length > 0 ? (
+                                                    <div className="grid grid-cols-1 gap-4">
+                                                      {fieldsUserLevel &&
+                                                        fieldsUserLevel.map(
+                                                          (x, i) => (
+                                                            <div
+                                                              className="flex flex-col sm:items-center sm:flex-row"
+                                                              key={x.id}
+                                                            >
+                                                              <div className="font-medium sm:w-[250px] font-number">
+                                                                {x.LevelName}
+                                                              </div>
+                                                              <Controller
+                                                                name={`_USERLEVEL[${i}].Salary`}
+                                                                control={
+                                                                  control
+                                                                }
+                                                                render={({
+                                                                  field: {
+                                                                    ref,
+                                                                    ...field
+                                                                  },
+                                                                  fieldState
+                                                                }) => (
+                                                                  <div className="relative flex-1 mt-1 sm:mt-0">
+                                                                    <InputNumber
+                                                                      thousandSeparator={
+                                                                        true
+                                                                      }
+                                                                      value={
+                                                                        field.value
+                                                                      }
+                                                                      placeholder="Nhập lương"
+                                                                      onValueChange={val =>
+                                                                        field.onChange(
+                                                                          typeof val?.floatValue !==
+                                                                            'undefined'
+                                                                            ? val.floatValue
+                                                                            : ''
+                                                                        )
+                                                                      }
+                                                                    />
+                                                                  </div>
+                                                                )}
+                                                              />
+                                                            </div>
+                                                          )
+                                                        )}
+                                                    </div>
+                                                  ) : (
+                                                    <div>
+                                                      <Controller
+                                                        name={`Bonus`}
+                                                        control={control}
+                                                        render={({
+                                                          field: {
+                                                            ref,
+                                                            ...field
+                                                          },
+                                                          fieldState
+                                                        }) => (
+                                                          <div className="relative">
+                                                            <InputNumber
+                                                              thousandSeparator={
+                                                                true
+                                                              }
+                                                              value={
+                                                                field.value
+                                                              }
+                                                              placeholder="Nhập lương"
+                                                              onValueChange={val =>
+                                                                field.onChange(
+                                                                  typeof val?.floatValue !==
+                                                                    'undefined'
+                                                                    ? val.floatValue
+                                                                    : ''
+                                                                )
+                                                              }
+                                                            />
+                                                          </div>
+                                                        )}
+                                                      />
+                                                    </div>
+                                                  )}
+                                                </div>
+                                                <div className="flex items-center justify-between mt-3">
+                                                  <div className="pr-4 font-light text-muted2 font-number">
+                                                    Cài đặt lương theo cấp bậc
+                                                    nhân viên
+                                                  </div>
+
+                                                  <Switch
+                                                    checked={
+                                                      _USERLEVEL &&
+                                                      _USERLEVEL.length > 0
+                                                    }
+                                                    onChange={e => {
+                                                      if (
+                                                        !LevelsSalary?.data
+                                                          ?.Levels ||
+                                                        LevelsSalary?.data
+                                                          ?.Levels?.length === 0
+                                                      ) {
+                                                        toast.warning(
+                                                          'Vui lòng cài đặt cấp bậc nhân viên.'
+                                                        )
+                                                      } else {
+                                                        if (e) {
+                                                          setValue(
+                                                            '_USERLEVEL',
+                                                            LevelsSalary?.data?.Levels?.map(
+                                                              x => ({
+                                                                LevelName: x,
+                                                                Salary: '',
+                                                                ProdID:
+                                                                  initialValues?.ID ||
+                                                                  0,
+                                                                UserID: 0
+                                                              })
                                                             )
-                                                          }}
-                                                        />
-                                                        <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
-                                                          {field.value > 100
-                                                            ? 'VNĐ'
-                                                            : '%'}
+                                                          )
+                                                          setValue('Bonus', '')
+                                                        } else {
+                                                          setValue(
+                                                            '_USERLEVEL',
+                                                            ''
+                                                          )
+                                                        }
+                                                      }
+                                                    }}
+                                                    className={clsx(
+                                                      'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                                                      _USERLEVEL &&
+                                                        _USERLEVEL.length > 0
+                                                        ? 'bg-primary'
+                                                        : 'bg-[#d3d3d3]'
+                                                    )}
+                                                  >
+                                                    <span className="sr-only">
+                                                      Use setting
+                                                    </span>
+                                                    <span
+                                                      aria-hidden="true"
+                                                      className={clsx(
+                                                        'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                                                        _USERLEVEL &&
+                                                          _USERLEVEL.length > 0
+                                                          ? 'translate-x-5'
+                                                          : 'translate-x-0'
+                                                      )}
+                                                    />
+                                                  </Switch>
+                                                </div>
+                                                {GlobalConfig?.Admin
+                                                  ?.extrasalary && (
+                                                  <div className="mt-4">
+                                                    <div className="font-number">
+                                                      ExtraTour
+                                                    </div>
+                                                    <div className="mt-1">
+                                                      <Controller
+                                                        name={`BonusExtra`}
+                                                        control={control}
+                                                        render={({
+                                                          field: {
+                                                            ref,
+                                                            ...field
+                                                          },
+                                                          fieldState
+                                                        }) => (
+                                                          <div className="relative">
+                                                            <InputNumber
+                                                              thousandSeparator={
+                                                                true
+                                                              }
+                                                              value={
+                                                                field.value
+                                                              }
+                                                              placeholder="Nhập ExtraTour"
+                                                              onValueChange={val => {
+                                                                field.onChange(
+                                                                  typeof val?.floatValue !==
+                                                                    'undefined'
+                                                                    ? val.floatValue
+                                                                    : ''
+                                                                )
+                                                              }}
+                                                            />
+                                                            <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
+                                                              {field.value > 100
+                                                                ? 'VNĐ'
+                                                                : '%'}
+                                                            </div>
+                                                          </div>
+                                                        )}
+                                                      />
+                                                    </div>
+                                                  </div>
+                                                )}
+                                              </div>
+                                            ) : (
+                                              <>
+                                                {rootChangeId ||
+                                                initialServicesID?.data?.ID ? (
+                                                  <div className="mt-4">
+                                                    <div>
+                                                      {Roots?.data?.ul &&
+                                                      Roots?.data?.ul.length >
+                                                        0 ? (
+                                                        <div className="grid grid-cols-1 gap-4">
+                                                          {Roots?.data?.ul.map(
+                                                            (x, i) => (
+                                                              <div
+                                                                className="flex flex-col sm:items-center sm:flex-row"
+                                                                key={i}
+                                                              >
+                                                                <div className="font-medium sm:w-[250px] font-number">
+                                                                  {x.LevelName}
+                                                                </div>
+                                                                <div className="relative flex-1 mt-1 sm:mt-0">
+                                                                  <InputNumber
+                                                                    disabled
+                                                                    readOnly
+                                                                    thousandSeparator={
+                                                                      true
+                                                                    }
+                                                                    value={
+                                                                      x.Salary ||
+                                                                      0
+                                                                    }
+                                                                    placeholder="Nhập lương"
+                                                                  />
+                                                                </div>
+                                                              </div>
+                                                            )
+                                                          )}
+                                                        </div>
+                                                      ) : (
+                                                        <div>
+                                                          <div className="relative">
+                                                            <InputNumber
+                                                              thousandSeparator={
+                                                                true
+                                                              }
+                                                              value={
+                                                                Roots?.data
+                                                                  ?.Bonus
+                                                              }
+                                                              placeholder="Nhập lương"
+                                                              disabled
+                                                              readOnly
+                                                            />
+                                                          </div>
+                                                        </div>
+                                                      )}
+                                                    </div>
+                                                    {GlobalConfig?.Admin
+                                                      ?.extrasalary && (
+                                                      <div className="mt-4">
+                                                        <div className="font-number">
+                                                          ExtraTour
+                                                        </div>
+                                                        <div className="mt-1">
+                                                          <div className="relative">
+                                                            <InputNumber
+                                                              thousandSeparator={
+                                                                true
+                                                              }
+                                                              value={
+                                                                Roots?.data
+                                                                  ?.BonusExtra
+                                                              }
+                                                              placeholder="Nhập ExtraTour"
+                                                              disabled
+                                                              readOnly
+                                                            />
+                                                            <div className="absolute top-0 flex items-center h-full text-base text-gray-600 pointer-events-none right-4 font-number">
+                                                              {Roots?.data
+                                                                ?.BonusExtra >
+                                                              100
+                                                                ? 'VNĐ'
+                                                                : '%'}
+                                                            </div>
+                                                          </div>
                                                         </div>
                                                       </div>
                                                     )}
-                                                  />
-                                                </div>
-                                              </div>
+                                                  </div>
+                                                ) : (
+                                                  <></>
+                                                )}
+                                              </>
                                             )}
                                           </div>
-                                        )}
+                                          {Roots?.isFetching ||
+                                          LevelsSalary?.isFetching ? (
+                                            <div className="absolute top-0 left-0 flex items-center justify-center w-full h-full rounded-xl bg-white/60">
+                                              <div role="status">
+                                                <svg
+                                                  aria-hidden="true"
+                                                  className="w-8 h-8 text-gray-200 animate-spin fill-primary"
+                                                  viewBox="0 0 100 101"
+                                                  fill="none"
+                                                  xmlns="http://www.w3.org/2000/svg"
+                                                >
+                                                  <path
+                                                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                                    fill="currentColor"
+                                                  />
+                                                  <path
+                                                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                                    fill="currentFill"
+                                                  />
+                                                </svg>
+                                                <span className="sr-only">
+                                                  Loading...
+                                                </span>
+                                              </div>
+                                            </div>
+                                          ) : (
+                                            <></>
+                                          )}
+                                        </div>
+                                      )
+                                    })()}
+
+                                    {isAdvance && (
+                                      <>
+                                        <div className="bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                          <div className="flex items-center gap-2">
+                                            <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-[#f5f4f4] text-[#222]">
+                                              <Cog6ToothIcon className="w-[22px]" />
+                                            </div>
+                                            <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                              Cài đặt khác
+                                            </div>
+                                          </div>
+                                          <div className="flex flex-col gap-4 mt-6">
+                                            <div>
+                                              <div className="font-number">
+                                                Điểm bán
+                                              </div>
+                                              <div className="mt-1">
+                                                <Controller
+                                                  name={`OnStocks`}
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <SelectStocks
+                                                      isClearable
+                                                      isMulti
+                                                      value={field.value}
+                                                      onChange={val => {
+                                                        if (val) {
+                                                          if (
+                                                            val.some(
+                                                              x =>
+                                                                x.value === '*'
+                                                            ) &&
+                                                            field?.value?.findIndex(
+                                                              x =>
+                                                                x.value === '*'
+                                                            ) === -1
+                                                          ) {
+                                                            field.onChange(
+                                                              val.filter(
+                                                                x =>
+                                                                  x.value ===
+                                                                  '*'
+                                                              )
+                                                            )
+                                                          } else if (
+                                                            val.some(
+                                                              x =>
+                                                                x.value === '-1'
+                                                            ) &&
+                                                            field?.value?.findIndex(
+                                                              x =>
+                                                                x.value === '-1'
+                                                            ) === -1
+                                                          ) {
+                                                            field.onChange(
+                                                              val.filter(
+                                                                x =>
+                                                                  x.value ===
+                                                                  '-1'
+                                                              )
+                                                            )
+                                                          } else {
+                                                            field.onChange(
+                                                              val
+                                                                ? val.filter(
+                                                                    x =>
+                                                                      x.value !==
+                                                                        '*' &&
+                                                                      x.value !==
+                                                                        '-1'
+                                                                  )
+                                                                : []
+                                                            )
+                                                          }
+                                                        } else {
+                                                          field.onChange(val)
+                                                        }
+                                                      }}
+                                                      className="select-control"
+                                                      menuPosition="fixed"
+                                                      styles={{
+                                                        menuPortal: base => ({
+                                                          ...base,
+                                                          zIndex: 9999
+                                                        })
+                                                      }}
+                                                      menuPortalTarget={
+                                                        document.body
+                                                      }
+                                                      allOption={[
+                                                        {
+                                                          label: 'Tất cả cơ sở',
+                                                          value: '*'
+                                                        },
+                                                        {
+                                                          label: '(Ẩn)',
+                                                          value: '-1'
+                                                        }
+                                                      ]}
+                                                    />
+                                                  )}
+                                                />
+                                              </div>
+                                            </div>
+                                            <div>
+                                              <div className="font-number">
+                                                Tính giá buổi dịch vụ
+                                              </div>
+                                              <div className="mt-1">
+                                                <Controller
+                                                  name={`OSCostMethod`}
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <Select
+                                                      menuPortalTarget={
+                                                        document.body
+                                                      }
+                                                      menuPosition="fixed"
+                                                      styles={{
+                                                        menuPortal: base => ({
+                                                          ...base,
+                                                          zIndex: 9999
+                                                        })
+                                                      }}
+                                                      onChange={val => {
+                                                        field.onChange(
+                                                          val?.value || ''
+                                                        )
+                                                      }}
+                                                      className="flex-1 select-control"
+                                                      value={OptionSsessionPrice.filter(
+                                                        x =>
+                                                          x.value ===
+                                                          field?.value
+                                                      )}
+                                                      classNamePrefix="select"
+                                                      options={
+                                                        OptionSsessionPrice ||
+                                                        []
+                                                      }
+                                                      placeholder="Chọn cách tính giá Cost"
+                                                      noOptionsMessage={() =>
+                                                        'Không có dữ liệu'
+                                                      }
+                                                    />
+                                                  )}
+                                                />
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </>
+                                    )}
+
+                                    <div
+                                      className="flex items-center font-medium cursor-pointer text-primary font-number"
+                                      onClick={() =>
+                                        setIsAdvance(prev => !prev)
+                                      }
+                                    >
+                                      {isAdvance
+                                        ? 'Thu gọn cài đặt nâng cao'
+                                        : 'Cài đặt nâng cao'}
+                                      <div className="pt-1">
+                                        <ChevronDownIcon
+                                          className={clsx(
+                                            'w-5 ml-1',
+                                            isAdvance && 'rotate-180'
+                                          )}
+                                        />
                                       </div>
                                     </div>
                                   </div>
                                 </Tab.Panel>
                               </>
                             )}
-                            <Tab.Panel>
-                              <div>
-                                <div className="mb-4">
-                                  <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                    Thông tin thẻ
-                                  </div>
-                                </div>
-                                {Combo?.length > 1 && (
-                                  <div className="mb-4 text-sm text-warning">
-                                    Vui lòng nhập giá buổi trong combo để hệ
-                                    thống tính toán chính xác doanh số dịch vụ -
-                                    Giá thực tế từng buổi trong combo sau khi đã
-                                    giảm so với mua lẻ.
-                                  </div>
-                                )}
-                                <div>
-                                  <RenderCombos
-                                    fieldsCombos={fieldsCombos}
-                                    removeCombos={removeCombos}
-                                  />
-                                  <div className="mt-6">
-                                    <button
-                                      className="h-10 items-center flex border border-[#d3d3d3] rounded-full px-4 text-sm"
-                                      type="button"
-                                      onClick={() => {
-                                        appendCombos({
-                                          Id: '',
-                                          baohanh: {
-                                            bh: false,
-                                            luong_bh: '',
-                                            tg_bh: '-1',
-                                            slg_bh_toi_da: '-1',
-                                            tinh_han_bh: 'ngay_kich_hoat',
-                                            unlimit: []
-                                          },
-                                          isService: 0,
-                                          qty: '',
-                                          price: '',
-                                          isAddfee: false
-                                        })
-                                      }}
-                                    >
-                                      <PlusCircleIcon className="w-5" />
-                                      <span className="pl-1.5">
-                                        Thêm mới Combo
-                                      </span>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            </Tab.Panel>
-                            <Tab.Panel>
-                              <div>
-                                <div className="mb-6">
-                                  <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                    Thông tin nâng cao
-                                  </div>
-                                  <div className="font-light text-muted2">
-                                    Thiết lập giá vốn, chi phí thực hiện dịch vụ
-                                    và cách tính giá bán theo từng buổi hoặc
-                                    liệu trình.
-                                  </div>
-                                </div>
-                                <div>
-                                  {/* <div className="mb-5 last:mb-0">
-                                    <div className="font-medium">
-                                      Cách tính / Giá Cost
-                                    </div>
-                                    <div
-                                      className={clsx(
-                                        'grid gap-4 mt-1',
-                                        CostBaseOption !== '1'
-                                          ? 'grid-cols-2'
-                                          : 'grid-cols-1'
-                                      )}
-                                    >
-                                      <div>
-                                        <Controller
-                                          name={`CostBaseOption`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <Select
-                                              menuPortalTarget={document.body}
-                                              menuPosition="fixed"
-                                              styles={{
-                                                menuPortal: base => ({
-                                                  ...base,
-                                                  zIndex: 9999
-                                                })
-                                              }}
-                                              onChange={val => {
-                                                field.onChange(val?.value || '')
-                                                if (val?.value === '1') {
-                                                  setValue('PriceBase', '')
-                                                }
-                                              }}
-                                              className="flex-1 select-control"
-                                              value={OptionsCost.filter(
-                                                x => x.value === field?.value
-                                              )}
-                                              classNamePrefix="select"
-                                              options={OptionsCost || []}
-                                              placeholder="Chọn cách tính giá Cost"
-                                              noOptionsMessage={() =>
-                                                'Không có dữ liệu'
-                                              }
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                      {CostBaseOption !== '1' && (
-                                        <div>
-                                          <Controller
-                                            name={`PriceBase`}
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <>
-                                                {id && DelApp?.hasRight ? (
-                                                  <Input
-                                                    placeholder="*********"
-                                                    value="************"
-                                                    readOnly
-                                                    disabled
-                                                  />
-                                                ) : (
-                                                  <InputNumber
-                                                    disabled={
-                                                      CostBaseOption === '1'
-                                                    }
-                                                    thousandSeparator={true}
-                                                    value={field.value}
-                                                    placeholder="Nhập giá Cost"
-                                                    onValueChange={val => {
-                                                      field.onChange(
-                                                        typeof val?.floatValue !==
-                                                          'undefined'
-                                                          ? val.floatValue
-                                                          : ''
-                                                      )
-                                                    }}
-                                                  />
-                                                )}
-                                              </>
-                                            )}
-                                          />
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div> */}
-                                  <div className="mb-5 last:mb-0">
-                                    <div className="font-medium">
-                                      Tính giá buổi dịch vụ
-                                    </div>
-                                    <div className="mt-1">
-                                      <Controller
-                                        name={`OSCostMethod`}
-                                        control={control}
-                                        render={({
-                                          field: { ref, ...field },
-                                          fieldState
-                                        }) => (
-                                          <Select
-                                            menuPortalTarget={document.body}
-                                            menuPosition="fixed"
-                                            styles={{
-                                              menuPortal: base => ({
-                                                ...base,
-                                                zIndex: 9999
-                                              })
-                                            }}
-                                            onChange={val => {
-                                              field.onChange(val?.value || '')
-                                            }}
-                                            className="flex-1 select-control"
-                                            value={OptionSsessionPrice.filter(
-                                              x => x.value === field?.value
-                                            )}
-                                            classNamePrefix="select"
-                                            options={OptionSsessionPrice || []}
-                                            placeholder="Chọn cách tính giá Cost"
-                                            noOptionsMessage={() =>
-                                              'Không có dữ liệu'
-                                            }
-                                          />
-                                        )}
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </Tab.Panel>
                             {ReadApp_type?.hasRight && (
                               <>
                                 <Tab.Panel>
-                                  <div className="mb-6">
-                                    <div className="mb-1 text-lg font-semibold sm:text-2xl">
-                                      Thông tin trên WEBSITE / APP
-                                    </div>
-                                    <div className="font-light text-muted2">
-                                      Cài đặt các thông tin hiển thị trên
-                                      Website, App, Zalo App
-                                    </div>
-                                  </div>
-                                  <div className="mb-6">
-                                    <div className="mb-4 last:mb-0">
-                                      <div className="font-medium">
-                                        Hình ảnh
+                                  <div className="flex flex-col gap-6 bg-white p-6 border rounded-xl border-[#e5e5e5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                                    <div className="flex items-center gap-2">
+                                      <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] flex items-center justify-center w-10 h-10 rounded-lg bg-primarylight text-primary">
+                                        <GlobeAltIcon className="w-[22px]" />
                                       </div>
-                                      <div className="grid grid-cols-3 gap-4 mt-1 sm:grid-cols-4">
-                                        {fieldsImage &&
-                                          fieldsImage.map((img, i) => (
-                                            <div
-                                              key={img.id}
-                                              className="relative top-0 left-0 w-full h-full bg-gray-100 dark:bg-graydark-100"
-                                            >
-                                              <a
-                                                className="flex items-center justify-center h-full overflow-hidden rounded"
-                                                href={toAbsolutePath(img.image)}
-                                                target="_blank"
-                                                rel="noopener"
+                                      <div className="shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] font-bold font-number bg-[#f5f4f4] h-10 rounded-lg px-4 flex items-center uppercase pt-[2px]">
+                                        Thông tin trên WEBSITE / APP
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="mb-4 last:mb-0">
+                                        <div className="font-number">
+                                          Hình ảnh
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-4 mt-1 sm:grid-cols-4">
+                                          {fieldsImage &&
+                                            fieldsImage.map((img, i) => (
+                                              <div
+                                                key={img.id}
+                                                className="relative top-0 left-0 w-full h-full bg-gray-100 dark:bg-graydark-100"
                                               >
-                                                <img
-                                                  onError={e => {
-                                                    if (
-                                                      e.target.src !==
-                                                      toAbsoluteUrl(
-                                                        '/assets/images/files/image-default.png'
-                                                      )
-                                                    ) {
-                                                      e.target.onerror = null
-                                                      e.target.src =
+                                                <a
+                                                  className="flex items-center justify-center h-full overflow-hidden rounded"
+                                                  href={toAbsolutePath(
+                                                    img.image
+                                                  )}
+                                                  target="_blank"
+                                                  rel="noopener"
+                                                >
+                                                  <img
+                                                    onError={e => {
+                                                      if (
+                                                        e.target.src !==
                                                         toAbsoluteUrl(
                                                           '/assets/images/files/image-default.png'
                                                         )
-                                                    }
-                                                  }}
-                                                  className="w-full"
-                                                  src={toAbsolutePath(
-                                                    img.image
-                                                  )}
-                                                  alt="Avatar"
-                                                />
-                                              </a>
-                                              <div
-                                                className="absolute z-10 flex items-center justify-center text-gray-700 transition bg-white rounded-full shadow-lg cursor-pointer dark:text-darkgray-800 dark:bg-graydark-200 h-7 w-7 -top-4 -right-4 hover:text-primary"
-                                                onClick={() => removeImage(i)}
-                                              >
-                                                <XMarkIcon className="w-4" />
+                                                      ) {
+                                                        e.target.onerror = null
+                                                        e.target.src =
+                                                          toAbsoluteUrl(
+                                                            '/assets/images/files/image-default.png'
+                                                          )
+                                                      }
+                                                    }}
+                                                    className="w-full"
+                                                    src={toAbsolutePath(
+                                                      img.image
+                                                    )}
+                                                    alt="Avatar"
+                                                  />
+                                                </a>
+                                                <div
+                                                  className="absolute z-10 flex items-center justify-center text-gray-700 transition bg-white rounded-full shadow-lg cursor-pointer dark:text-darkgray-800 dark:bg-graydark-200 h-7 w-7 -top-4 -right-4 hover:text-primary"
+                                                  onClick={() => removeImage(i)}
+                                                >
+                                                  <XMarkIcon className="w-4" />
+                                                </div>
                                               </div>
-                                            </div>
-                                          ))}
-                                        <UploadFile
-                                          className="aspect-square"
-                                          width="w-auto"
-                                          height="h-auto"
-                                          onChange={val => {
-                                            appendImage({ image: val })
-                                          }}
-                                        />
+                                            ))}
+                                          <UploadFile
+                                            className="aspect-square"
+                                            width="w-auto"
+                                            height="h-auto"
+                                            onChange={val => {
+                                              appendImage({ image: val })
+                                            }}
+                                          />
+                                        </div>
                                       </div>
-                                    </div>
-                                    <div className="mb-4 last:mb-0">
-                                      <div className="font-medium">
-                                        Trạng thái
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name="Status"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <SelectStatusGenerate
-                                              isMulti
-                                              isClearable
-                                              value={field.value}
-                                              onChange={val => {
-                                                field.onChange(
-                                                  val
-                                                    ? val
-                                                        .map(x => x.value)
-                                                        .toString()
-                                                    : ''
-                                                )
-                                              }}
-                                              className="select-control"
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div className="mb-4 last:mb-0">
-                                      <div className="font-medium">Mô tả</div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name="Desc"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <CkEditor5
-                                              value={field.value}
-                                              onChange={val =>
-                                                field.onChange(val)
-                                              }
-                                              placeholder="Nhập mô tả"
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div className="mb-5 last:mb-0">
-                                      <div className="font-medium">
-                                        Chi tiết
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name="Detail"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <CkEditor5
-                                              className="ck-content"
-                                              value={field.value}
-                                              onChange={val =>
-                                                field.onChange(val)
-                                              }
-                                              placeholder="Nhập chi tiết"
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div className="mb-8 last:mb-0">
-                                      <div className="font-medium">
-                                        Ngày làm mới
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          rules={{ required: true }}
-                                          name="RenewDate"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <InputDatePicker
-                                              placeholderText="Chọn thời gian"
-                                              autoComplete="off"
-                                              onChange={field.onChange}
-                                              selected={
-                                                field.value
-                                                  ? new Date(field.value)
-                                                  : null
-                                              }
-                                              {...field}
-                                              dateFormat="HH:mm dd/MM/yyyy"
-                                              showTimeSelect
-                                              errorMessageForce={
-                                                fieldState?.invalid
-                                              }
-                                              //timeFormat="HH:mm"
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="mb-4">
-                                    <div className="mb-1 text-lg font-semibold sm:text-lg">
-                                      Cài đặt bán
-                                    </div>
-                                  </div>
-                                  <div className="mb-6">
-                                    <div>
-                                      <div className="mb-5 last:mb-0">
-                                        <div>
+                                      <div className="mb-4 last:mb-0">
+                                        <div className="font-number">
+                                          Trạng thái
+                                        </div>
+                                        <div className="mt-1">
                                           <Controller
-                                            name={`IsPublic`}
+                                            name="Status"
                                             control={control}
                                             render={({
                                               field: { ref, ...field },
                                               fieldState
                                             }) => (
-                                              <label
-                                                htmlFor="#3"
-                                                className={clsx(
-                                                  'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
-                                                )}
-                                              >
-                                                <input
-                                                  className="absolute opacity-0"
-                                                  type="checkbox"
-                                                  id="#3"
-                                                  value={field.value}
-                                                  onChange={field.onChange}
-                                                  checked={field.value}
-                                                />
-                                                <span
-                                                  className={clsx(
-                                                    'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
-                                                  )}
-                                                  //style={styleChecked}
-                                                ></span>
-                                                <div className="pl-3">
-                                                  <div className="text-base font-medium">
-                                                    Hiển thị trên WEB/APP
-                                                  </div>
-                                                  <div className="text-[#727373] font-light text-[14px]">
-                                                    Bỏ tích này sản phẩm sẽ
-                                                    không được hiển thị.
-                                                  </div>
-                                                </div>
-                                              </label>
+                                              <SelectStatusGenerate
+                                                isMulti
+                                                isClearable
+                                                value={field.value}
+                                                onChange={val => {
+                                                  field.onChange(
+                                                    val
+                                                      ? val
+                                                          .map(x => x.value)
+                                                          .toString()
+                                                      : ''
+                                                  )
+                                                }}
+                                                className="select-control"
+                                              />
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                      <div className="mb-4 last:mb-0">
+                                        <div className="font-number">Mô tả</div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            name="Desc"
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <CkEditor5
+                                                value={field.value}
+                                                onChange={val =>
+                                                  field.onChange(val)
+                                                }
+                                                placeholder="Nhập mô tả"
+                                              />
                                             )}
                                           />
                                         </div>
                                       </div>
                                       <div className="mb-5 last:mb-0">
-                                        <div>
+                                        <div className="font-number">
+                                          Chi tiết
+                                        </div>
+                                        <div className="mt-1">
                                           <Controller
-                                            name={`IsDisplayPrice`}
+                                            name="Detail"
                                             control={control}
                                             render={({
                                               field: { ref, ...field },
                                               fieldState
                                             }) => (
-                                              <label
-                                                htmlFor="#4"
-                                                className={clsx(
-                                                  'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
-                                                )}
-                                              >
-                                                <input
-                                                  className="absolute opacity-0"
-                                                  type="checkbox"
-                                                  id="#4"
-                                                  value={field.value}
-                                                  onChange={field.onChange}
-                                                  checked={field.value}
-                                                />
-                                                <span
-                                                  className={clsx(
-                                                    'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
-                                                  )}
-                                                  //style={styleChecked}
-                                                ></span>
-                                                <div className="pl-3">
-                                                  <div className="text-base font-medium">
-                                                    Hiển thị giá trên WEB/APP
-                                                  </div>
-                                                  <div className="text-[#727373] font-light text-[14px]">
-                                                    Bỏ tích này sản phẩm sẽ hiện
-                                                    thị giá liên hệ.
-                                                  </div>
-                                                </div>
-                                              </label>
+                                              <CkEditor5
+                                                className="ck-content"
+                                                value={field.value}
+                                                onChange={val =>
+                                                  field.onChange(val)
+                                                }
+                                                placeholder="Nhập chi tiết"
+                                              />
                                             )}
                                           />
+                                        </div>
+                                      </div>
+                                      <div className="mb-8 last:mb-0">
+                                        <div className="font-number">
+                                          Ngày làm mới
+                                        </div>
+                                        <div className="mt-1">
+                                          <Controller
+                                            rules={{ required: true }}
+                                            name="RenewDate"
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <InputDatePicker
+                                                placeholderText="Chọn thời gian"
+                                                autoComplete="off"
+                                                onChange={field.onChange}
+                                                selected={
+                                                  field.value
+                                                    ? new Date(field.value)
+                                                    : null
+                                                }
+                                                {...field}
+                                                dateFormat="HH:mm dd/MM/yyyy"
+                                                showTimeSelect
+                                                errorMessageForce={
+                                                  fieldState?.invalid
+                                                }
+                                                //timeFormat="HH:mm"
+                                              />
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <div className="font-number">
+                                      <div className="mb-4">
+                                        <div className="mb-1 text-lg font-semibold uppercase sm:text-lg">
+                                          Cài đặt bán
+                                        </div>
+                                      </div>
+                                      <div className="mb-6">
+                                        <div>
+                                          <div className="mb-5 last:mb-0">
+                                            <div>
+                                              <Controller
+                                                name={`IsPublic`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <label
+                                                    htmlFor="#3"
+                                                    className={clsx(
+                                                      'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                                    )}
+                                                  >
+                                                    <input
+                                                      className="absolute opacity-0"
+                                                      type="checkbox"
+                                                      id="#3"
+                                                      value={field.value}
+                                                      onChange={field.onChange}
+                                                      checked={field.value}
+                                                    />
+                                                    <span
+                                                      className={clsx(
+                                                        'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                      )}
+                                                      //style={styleChecked}
+                                                    ></span>
+                                                    <div className="pl-3">
+                                                      <div className="text-base font-medium">
+                                                        Hiển thị trên WEB/APP
+                                                      </div>
+                                                      <div className="text-[#727373] font-light text-[14px]">
+                                                        Bỏ tích này sản phẩm sẽ
+                                                        không được hiển thị.
+                                                      </div>
+                                                    </div>
+                                                  </label>
+                                                )}
+                                              />
+                                            </div>
+                                          </div>
+                                          <div className="mb-5 last:mb-0">
+                                            <div>
+                                              <Controller
+                                                name={`IsDisplayPrice`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <label
+                                                    htmlFor="#4"
+                                                    className={clsx(
+                                                      'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                                    )}
+                                                  >
+                                                    <input
+                                                      className="absolute opacity-0"
+                                                      type="checkbox"
+                                                      id="#4"
+                                                      value={field.value}
+                                                      onChange={field.onChange}
+                                                      checked={field.value}
+                                                    />
+                                                    <span
+                                                      className={clsx(
+                                                        'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                      )}
+                                                      //style={styleChecked}
+                                                    ></span>
+                                                    <div className="pl-3">
+                                                      <div className="text-base font-medium">
+                                                        Hiển thị giá trên
+                                                        WEB/APP
+                                                      </div>
+                                                      <div className="text-[#727373] font-light text-[14px]">
+                                                        Bỏ tích này sản phẩm sẽ
+                                                        hiện thị giá liên hệ.
+                                                      </div>
+                                                    </div>
+                                                  </label>
+                                                )}
+                                              />
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>

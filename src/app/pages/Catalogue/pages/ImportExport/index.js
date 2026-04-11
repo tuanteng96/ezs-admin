@@ -445,8 +445,8 @@ function ImportExport(props) {
             let Response = [Head]
             let newRows = []
 
-            for (let [index, item] of data.data.entries()) {
-              for (let [i, prod] of item.Items.entries()) {
+            for (let item of data?.data || []) {
+              for (let prod of item?.Items || []) {
                 let Title = ''
                 if (item.Target > 0) {
                   Title = `Đến cơ sở ${item?.TargetTitle}`

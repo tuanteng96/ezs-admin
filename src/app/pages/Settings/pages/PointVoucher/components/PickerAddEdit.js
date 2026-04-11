@@ -55,7 +55,7 @@ function PickerAddEdit({ children, data }) {
 
   const queryClient = useQueryClient()
 
-  const { control, handleSubmit, reset, watch } = useForm({
+  const { control, handleSubmit, reset } = useForm({
     defaultValues: {
       ID: 0,
       Title: '',

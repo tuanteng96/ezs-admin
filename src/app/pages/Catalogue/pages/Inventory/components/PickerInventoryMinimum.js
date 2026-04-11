@@ -134,8 +134,8 @@ function PickerInventoryMinimum({ children }) {
     [getRowKey, submitMinQty]
   )
 
-  const columns = useMemo(
-    () => [
+  const columns = useMemo(() => {
+    return [
       {
         key: 'TypeText',
         title: 'Hình ảnh',
@@ -217,18 +217,18 @@ function PickerInventoryMinimum({ children }) {
               onBlur={() => flushSubmit(rowData)}
               allowNegative={false}
             />
-            {/* {pendingMap[getRowKey(rowData)] && (
-              <div className="mt-1 text-xs text-gray-500">
+            {pendingMap[getRowKey(rowData)] && (
+              <div className="hidden mt-1 text-xs text-gray-500">
                 Đang thực hiện...
               </div>
-            )} */}
+            )}
           </div>
         ),
         sortable: false
       }
-    ],
-    [flushSubmit, getRowKey]
-  )
+    ]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flushSubmit, getRowKey])
 
   return (
     <>

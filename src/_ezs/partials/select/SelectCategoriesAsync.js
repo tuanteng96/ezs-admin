@@ -19,54 +19,76 @@ const getNameType = type => {
   }
 }
 
-function SelectCategoriesAsync({ Type, allOptions = false, ...props }) {
+function SelectCategoriesAsync({
+  Type = 'DV,SP,NVL,TT,NH',
+  allOptions = false,
+  isNested = true,
+  options = [],
+  ...props
+}) {
   async function loadOptions(search, loadedOptions, { page }) {
     const { data } = await ProdsAPI.getListCategory()
     let TypeSplit = Type.split(',')
     let result = []
+
     if (data) {
-      if (TypeSplit.length === 1) {
-        let res = data[Type.toUpperCase()] || []
-        res.forEach((x, i) => {
-          if (i !== 0) {
-            result.push({
-              ...x,
-              label: x.Title,
-              value: x.ID
-            })
-          }
-        })
-      } else {
-        for (let types of TypeSplit) {
-          let obj = {
-            label: getNameType(types.toUpperCase()),
-            options: []
-          }
-          if (data[types.toUpperCase()]) {
-            if (allOptions) {
-              data[types.toUpperCase()].forEach((x, i) => {
-                obj.options.push({
-                  ...x,
-                  label:
-                    i === 0
-                      ? 'Tất cả ' + getNameType(types.toUpperCase())
-                      : x.Title,
-                  value: x.ID
-                })
+      if (isNested) {
+        if (TypeSplit.length === 1) {
+          let res = data[Type.toUpperCase()] || []
+          res.forEach((x, i) => {
+            if (i !== 0) {
+              result.push({
+                ...x,
+                label: x.Title,
+                value: x.ID
               })
-            } else {
-              data[types.toUpperCase()].forEach((x, i) => {
-                if (i !== 0) {
+            }
+          })
+        } else {
+          for (let types of TypeSplit) {
+            let obj = {
+              label: getNameType(types.toUpperCase()),
+              options: []
+            }
+            if (data[types.toUpperCase()]) {
+              if (allOptions) {
+                data[types.toUpperCase()].forEach((x, i) => {
                   obj.options.push({
                     ...x,
-                    label: x.Title,
+                    label:
+                      i === 0
+                        ? 'Tất cả ' + getNameType(types.toUpperCase())
+                        : x.Title,
                     value: x.ID
                   })
-                }
+                })
+              } else {
+                data[types.toUpperCase()].forEach((x, i) => {
+                  if (i !== 0) {
+                    obj.options.push({
+                      ...x,
+                      label: x.Title,
+                      value: x.ID
+                    })
+                  }
+                })
+              }
+            }
+            result.push(obj)
+          }
+        }
+      } else {
+        result = options
+        for (const property in data) {
+          if (TypeSplit.includes(property)) {
+            if (data[property] && data[property].length > 0) {
+              result.push({
+                ...data[property][0],
+                label: data[property][0].Title,
+                value: data[property][0].ID
               })
             }
           }
-          result.push(obj)
         }
       }
     }

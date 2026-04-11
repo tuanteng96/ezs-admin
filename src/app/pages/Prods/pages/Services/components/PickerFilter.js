@@ -4,8 +4,14 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
-import { SelectCategoriesAsync, SelectPublicGenerate, SelectStatusGenerate, SelectStocks } from 'src/_ezs/partials/select'
+import {
+  SelectCategoriesAsync,
+  SelectPublicGenerate,
+  SelectStatusGenerate,
+  SelectStocks
+} from 'src/_ezs/partials/select'
 import Select from 'react-select'
+import { Input } from 'src/_ezs/partials/forms'
 
 const OptionsStatus = [
   {
@@ -32,7 +38,8 @@ function PickerFilter({ children, initialValues, onChange }) {
       typeid: '',
       display: '',
       Status: '',
-      byPublic: ''
+      byPublic: '',
+      keyValue: ''
     }
   })
 
@@ -44,7 +51,8 @@ function PickerFilter({ children, initialValues, onChange }) {
         typeid: initialValues?.typeid || '',
         display: initialValues?.display || '',
         Status: initialValues?.Status || '',
-        byPublic: initialValues?.byPublic || ''
+        byPublic: initialValues?.byPublic || '',
+        keyValue: initialValues?.keyValue || ''
       })
     } else {
       reset()
@@ -105,7 +113,23 @@ function PickerFilter({ children, initialValues, onChange }) {
                 </div>
                 <div className="p-5 overflow-auto grow">
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Trạng thái kinh doanh</div>
+                    <div className="font-medium">Từ khoá</div>
+                    <div className="mt-1">
+                      <Controller
+                        name="keyValue"
+                        control={control}
+                        render={({ field: { ref, ...field }, fieldState }) => (
+                          <Input
+                            placeholder="Nhập từ khoá"
+                            value={field.value}
+                            {...field}
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-4 last:mb-0">
+                    <div className="font-medium">Trạng thái kinh doanh</div>
                     <div className="mt-1">
                       <Controller
                         name="display"
@@ -141,7 +165,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Cơ sở</div>
+                    <div className="font-medium">Cơ sở</div>
                     <div className="mt-1">
                       <Controller
                         name="byStock"
@@ -176,7 +200,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Nhóm dịch vụ</div>
+                    <div className="font-medium">Nhóm dịch vụ</div>
                     <div className="mt-1">
                       <Controller
                         name="typeid"
@@ -235,14 +259,14 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                 </div>
-                <div className="flex justify-between p-5 border-t border-separator dark:border-dark-separator">
-                  <Button
+                <div className="flex justify-end p-5 border-t border-separator dark:border-dark-separator">
+                  {/* <Button
                     type="button"
                     className="relative flex items-center px-4 transition border border-gray-300 rounded shadow-lg dark:border-gray-700 h-11 hover:border-info focus:outline-none focus:shadow-none text-info"
                     onClick={() => reset()}
                   >
                     Xóa bộ lọc
-                  </Button>
+                  </Button> */}
                   <div className="flex justify-end">
                     <Button
                       onClick={onHide}

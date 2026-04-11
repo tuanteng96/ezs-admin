@@ -1,4 +1,5 @@
 import http from 'src/_ezs/utils/http'
+import { formatObject } from '../utils/formatObject'
 
 const SettingsAPI = {
   getSalesKPI: body => http.post(`/api/v3/kpi2@get`, JSON.stringify(body)),
@@ -28,7 +29,23 @@ const SettingsAPI = {
       `/api/v3/common?cmd=UserSalaryConfigSave&mon=&userStockID=${StockID}&mon=${Mon}`
     ),
   saveSalarySettings: body =>
-    http.post(`/api/v3/common?cmd=UserSalaryConfigSave`, body)
+    http.post(`/api/v3/common?cmd=UserSalaryConfigSave`, body),
+  getMemberGroups: body =>
+    http.get(`/api/v3/membergroup?${formatObject.toQueryString(body)}`),
+  postMemberGroups: ({ params, body }) =>
+    http.post(
+      `/api/v3/membergroup?${formatObject.toQueryString(params)}`,
+      body
+    ),
+  getMemberConfigs: body =>
+    http.get(`/api/v3/memberconfig@get?${formatObject.toQueryString(body)}`),
+  saveMemberConfigs: ({ params, body }) =>
+    http.post(
+      `/api/v3/memberconfig@save?${formatObject.toQueryString(params)}`,
+      body
+    ),
+  deleteMemberConfigs: body =>
+    http.post(`/api/v3/memberconfig@delete`, JSON.stringify(body))
 }
 
 export default SettingsAPI

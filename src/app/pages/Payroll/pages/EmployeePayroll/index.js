@@ -208,13 +208,13 @@ function EmployeePayroll(props) {
     return t
   }
 
-  let getFee = z => {
-    return data?.SalaryServices
-      ? data?.SalaryServices?.filter(function (x) {
-          return x.ID !== z.ID && x.OrderServiceID === z.OrderServiceID
-        })
-      : []
-  }
+  // let getFee = z => {
+  //   return data?.SalaryServices
+  //     ? data?.SalaryServices?.filter(function (x) {
+  //         return x.ID !== z.ID && x.OrderServiceID === z.OrderServiceID
+  //       })
+  //     : []
+  // }
 
   let CA_DICH_VU = data?.SalaryServices
     ? data?.SalaryServices.filter(x => !x.OfAddFee)
@@ -1396,10 +1396,12 @@ function EmployeePayroll(props) {
                     <div className="border-l border-separator w-[250px] px-4 py-3 font-number flex items-center">
                       {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
                     </div>
-                    <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    <div className="border-l border-separator w-[250px] text-right px-4 flex items-end justify-center flex-col font-medium">
                       <div>{formatString.formatVND(item.Value)}</div>
                       {item?.TotalSubFeeSalary > 0 && (
-                        <div>{formatString.formatVND(sumFee(item))}</div>
+                        <div className="text-sm text-gray-900">
+                          (PP) {formatString.formatVND(sumFee(item))}
+                        </div>
                       )}
                       {/* Hiện danh sách phụ phí từ getFee */}
                     </div>

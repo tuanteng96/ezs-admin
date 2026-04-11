@@ -2,6 +2,7 @@ import { Menu, Transition } from '@headlessui/react'
 import {
   AdjustmentsVerticalIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   PencilIcon,
   TrashIcon
 } from '@heroicons/react/24/outline'
@@ -18,6 +19,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 import Swal from 'sweetalert2'
 import { PickerAddEdit, PickerFilter, PickerImport } from './components'
 import { PickerProvider } from 'src/_ezs/partials/picker'
+import { Link } from 'react-router-dom'
 
 function RewardPenalty(props) {
   const { CrStocks } = useAuth()
@@ -202,10 +204,29 @@ function RewardPenalty(props) {
     <div className="flex flex-col h-full px-8 pt-8 pb-5 mx-auto max-w-7xl">
       <div className="flex items-end justify-between mb-5">
         <div>
-          <div className="text-3xl font-bold dark:text-white">
-            Thưởng / Phạt
+          <nav className="flex mb-1.5" aria-label="Breadcrumb">
+            <ol className="inline-flex items-center space-x-1 md:space-x-2">
+              <li className="inline-flex items-center">
+                <Link
+                  to=""
+                  className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                >
+                  Cài đặt
+                </Link>
+              </li>
+              <li>
+                <div className="flex items-center">
+                  <ChevronRightIcon className="w-3.5 text-muted2" />
+                  <span className="ml-1 text-sm font-medium md:ml-2 dark:text-white">
+                    Thưởng / phạt
+                  </span>
+                </div>
+              </li>
+            </ol>
+          </nav>
+          <div className="text-3xl font-extrabold dark:text-white">
+            Quản lý thưởng / phạt
           </div>
-          <div className="mt-1.5">Thêm và quản lý thưởng / phạt</div>
         </div>
         <div className="flex gap-2.5 pb-1">
           <PickerImport>

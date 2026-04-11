@@ -3,7 +3,6 @@ import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import SettingsAPI from 'src/_ezs/api/settings.api'
-import { useAuth } from 'src/_ezs/core/Auth'
 import { toast } from 'react-toastify'
 import {
   ChevronLeftIcon,
@@ -15,8 +14,6 @@ import { PickerAddEdit } from './components'
 import Swal from 'sweetalert2'
 
 function PointVoucher(props) {
-  const { CrStocks } = useAuth()
-
   const { data, isLoading, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey: ['ListSettingsPointVoucher'],
     queryFn: async ({ pageParam = 1 }) => {

@@ -189,7 +189,7 @@ function OrderCommissionBonus(props) {
     }
   })
 
-  const { control, handleSubmit, setValue, reset, watch } = methods
+  const { control, handleSubmit, reset, watch } = methods
 
   const { fields: fieldsBounsSales } = useFieldArray({
     control,
@@ -199,20 +199,6 @@ function OrderCommissionBonus(props) {
   const { fields: fieldsBasic } = useFieldArray({
     control,
     name: 'Basic'
-  })
-
-  const {
-    fields: fieldsAdvanced,
-    append: appendAdvanced,
-    remove: removeAdvanced
-  } = useFieldArray({
-    control,
-    name: 'Advanced'
-  })
-
-  const { fields: fieldsPreviews } = useFieldArray({
-    control,
-    name: 'Previews'
   })
 
   let Order = useQuery({
@@ -328,13 +314,13 @@ function OrderCommissionBonus(props) {
 
   return (
     <FormProvider {...methods}>
-      <div className="flex gap-4 h-full">
+      <div className="flex h-full gap-4">
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="border-r w-[320px] border-separator bg-white p-4 h-full flex flex-col"
         >
           <div>Tạo hoa hồng doanh số</div>
-          <div className="grow overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scrollbar-thumb-rounded">
+          <div className="overflow-auto grow scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scrollbar-thumb-rounded">
             <Controller
               name="isDefault"
               control={control}
@@ -398,7 +384,7 @@ function OrderCommissionBonus(props) {
           <div>
             <Button
               type="button"
-              className="relative flex items-center justify-center w-full h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70 uppercase font-medium"
+              className="relative flex items-center justify-center w-full h-12 px-4 font-medium text-white uppercase transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
             >
               Thực hiện tạo
             </Button>

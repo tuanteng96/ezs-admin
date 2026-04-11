@@ -53,8 +53,7 @@ function SelectProdCode2({ Params, Key = '', textAll, autoChange, ...props }) {
     } else {
       if (allOptions.length === 1 && autoChange) {
         props.onChange(allOptions[0])
-      }
-      else {
+      } else {
         props.onChange(null)
       }
     }

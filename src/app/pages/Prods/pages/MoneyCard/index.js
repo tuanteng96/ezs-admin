@@ -1,12 +1,14 @@
 import {
   AdjustmentsVerticalIcon,
+  ChevronRightIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
-  PlusIcon
+  PlusIcon,
+  TrashIcon
 } from '@heroicons/react/24/outline'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import Tooltip from 'rc-tooltip'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { Button } from 'src/_ezs/partials/button'
@@ -24,65 +26,103 @@ import {
   PickerSettingsImages
 } from '../../components'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
-import clsx from 'clsx'
-import { NavLink, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
 import { PickerProvider } from 'src/_ezs/partials/picker'
+import Text from 'react-texty'
+
+let initials = {
+  prods: '',
+  pi: 1,
+  ps: 20,
+  typeid: '',
+  manu: '',
+  byStock: '',
+  is_service: 0,
+  is_fee: 0,
+  key: '',
+  display: '',
+  byPublic: '',
+  rightApp: '',
+  v: 2,
+  is_sale: 0,
+  ServiceOrFee: 3,
+  skip_display: 1,
+  keyValue: ''
+}
 
 function MoneyCardPage(props) {
   let { CateID, CateSubID } = useParams()
 
   const { ReadCate, ReadApp_type } = useRoles(['ReadCate', 'ReadApp_type'])
   let { MenuActive, SubActive } = useProds()
+
+  const skipDebouncedKeySyncRef = useRef(false)
+
   const [key, setKey] = useState('')
   const debouncedKey = useDebounce(key, 500)
 
   let [filters, setFilters] = useState({
-    prods: '',
-    pi: 1,
-    ps: 20,
-    typeid: SubActive || MenuActive,
-    manu: '',
-    byStock: '',
-    is_service: 0,
-    is_fee: 0,
-    key: '',
-    display: '',
-    byPublic: '',
-    rightApp: '',
-    v: 2,
-    is_sale: 0,
-    ServiceOrFee: 3,
-    skip_display: 1
+    ...initials,
+    typeid: SubActive || MenuActive
   })
 
+  const requestFilters = useMemo(() => {
+    const { keyValue, ...rest } = filters
+    return rest
+  }, [filters])
+
   useEffect(() => {
-    setFilters(prevState => ({
-      ...prevState,
-      key: debouncedKey
-    }))
+    if (skipDebouncedKeySyncRef.current) {
+      skipDebouncedKeySyncRef.current = false
+      return
+    }
+
+    setFilters(prevState => {
+      const isSameKey = prevState.key === debouncedKey
+      const hasKeyValue = Boolean(prevState.keyValue)
+
+      if (isSameKey && !hasKeyValue) return prevState
+
+      return {
+        ...prevState,
+        ...initials,
+        typeid: SubActive
+          ? filters?.typeid || SubActive || MenuActive
+          : MenuActive,
+        key: debouncedKey,
+        keyValue: '',
+        ...(isSameKey && hasKeyValue ? { timeStamp: new Date().getTime() } : {})
+      }
+    })
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedKey])
 
   useEffect(() => {
     setFilters(prevState => ({
       ...prevState,
-      typeid: SubActive || MenuActive
+      typeid: SubActive || MenuActive,
+      key: debouncedKey
     }))
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [SubActive, MenuActive])
 
   const { data, isLoading, isFetching, refetch, fetchNextPage } =
     useInfiniteQuery({
-      queryKey: ['ListProdsMoneyCard', { filters }],
+      queryKey: ['ListProdsMoneyCard', { filters: requestFilters }],
       queryFn: async ({ pageParam = 1 }) => {
         let rs = await ProdsAPI.get({
-          ...filters,
+          ...requestFilters,
           typeid:
-            typeof filters?.typeid === 'object'
-              ? filters?.typeid?.value
-              : filters?.typeid || CateSubID || CateID,
-          manu: filters?.manu?.value || '',
-          byStock: filters?.byStock || '',
-          skip_display: !filters.display ? '1' : '0',
+            typeof requestFilters?.typeid === 'object' &&
+            requestFilters?.typeid !== null
+              ? requestFilters?.typeid?.value
+              : requestFilters?.typeid || CateSubID || CateID,
+          manu: requestFilters?.manu?.value || '',
+          byStock: requestFilters?.byStock || '',
+          skip_display: !requestFilters.display ? '1' : '0',
           pi: pageParam
         })
 
@@ -142,28 +182,38 @@ function MoneyCardPage(props) {
         key: 'Title',
         title: 'Tên thẻ tiền',
         dataKey: 'Title',
-        width: 300,
+        width: 280,
         sortable: false,
+        className: '!font-number',
+        flexGrow: 1,
         cellRenderer: ({ rowData }) => (
           <div>
-            <div className="mb-1">{rowData.Title}</div>
-            <div className="text-sm text-muted2 font-number">#{rowData.ID}</div>
+            <div className="mb-1 font-semibold font-number">
+              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
+                {rowData.Title}
+              </Text>
+            </div>
+            <div className="flex gap-1.5 text-[13px]">
+              <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
+                #{rowData?.ID}
+                <div className="w-1 h-1 rounded-full bg-primary"></div>
+                {rowData?.DynamicID}
+              </div>
+              {rowData.OnStocks === '' && (
+                <div className="inline-flex items-center gap-2 px-2 rounded text-danger bg-dangerlight">
+                  Ngừng kinh doanh
+                </div>
+              )}
+            </div>
           </div>
         )
-      },
-      {
-        key: 'DynamicID',
-        title: 'Mã thẻ tiền',
-        dataKey: 'DynamicID',
-        width: 130,
-        sortable: false
       },
       {
         key: 'TypeName',
         title: 'Phân loại',
         dataKey: 'TypeName',
         width: 250,
-        cellRenderer: ({ rowData }) => <div>{rowData.TypeName}</div>,
+        className: '!font-number',
         sortable: false
       },
       {
@@ -172,25 +222,8 @@ function MoneyCardPage(props) {
         dataKey: 'PriceProduct',
         width: 180,
         cellRenderer: ({ rowData }) => (
-          <div className="font-medium font-number">
+          <div className="font-semibold font-number">
             {formatString.formatVND(rowData?.PriceProduct)}
-          </div>
-        ),
-        sortable: false
-      },
-      {
-        key: 'IsPublic',
-        title: 'Trạng thái',
-        dataKey: 'IsPublic',
-        width: 200,
-        cellRenderer: ({ rowData }) => (
-          <div
-            className={clsx(
-              'font-medium font-number',
-              rowData?.OnStocks === '' ? 'text-danger' : 'text-success'
-            )}
-          >
-            {rowData?.OnStocks === '' ? 'Ngừng kinh doanh' : 'Đang kinh doanh'}
           </div>
         ),
         sortable: false
@@ -214,34 +247,51 @@ function MoneyCardPage(props) {
                     //visible={true}
                     showArrow={false}
                     overlayClassName=""
-                    placement="top"
+                    placement="topRight"
                     trigger={['click']}
                     overlay={
-                      <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
+                      <div className="font-number border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2">
                         <div
-                          className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition cursor-pointer"
+                          className="group w-full font-medium text-sm flex items-center gap-2 px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer hover:text-primary"
                           onClick={() => {
                             pickers.open('edit')
                           }}
                         >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width={24}
+                            height={24}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                            aria-hidden="true"
+                          >
+                            <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                            <path d="m15 5 4 4" />
+                          </svg>
                           Chỉnh sửa thẻ tiền
                         </div>
 
                         <div
-                          className="w-full px-4 py-2.5 text-sm text-left hover:bg-[#f2f2f7] transition text-danger cursor-pointer"
+                          className="flex w-full gap-2 px-4 py-2.5 text-sm font-medium text-left transition cursor-pointer hover:bg-dangerlight text-danger"
                           onClick={() => {
                             onDelete(rowData)
                           }}
                         >
+                          <TrashIcon className="w-4" />
                           Xoá
                         </div>
                       </div>
                     }
                     align={{
-                      offset: [9, 0]
+                      offset: [0, 0]
                     }}
                   >
-                    <div className="flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]">
+                    <div className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-3.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
                       Chỉnh sửa
                       <svg
                         className="w-5 ml-1"
@@ -384,53 +434,30 @@ function MoneyCardPage(props) {
     <div className="flex flex-col h-full sm:px-10 sm:py-8 p-4 max-w-[1155px] mx-auto">
       <div className="flex items-end justify-between mb-5">
         <div>
-          <div className="text-3xl font-bold dark:text-white">
-            <span className="hidden md:block">Quản lý thẻ tiền</span>
-            <span className="md:hidden">Thẻ tiền</span>
-          </div>
-          <div className="mt-1.5">
-            {SubActive ? (
-              <nav className="flex" aria-label="Breadcrumb">
-                <ol className="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
-                  <li>
-                    <div className="flex items-center space-x-1.5">
-                      <NavLink
-                        to={'/prods/' + MenuActive.NameFr + `/${MenuActive.ID}`}
-                        className="inline-flex items-center text-sm font-medium text-body hover:text-fg-brand"
-                      >
-                        {MenuActive?.Title}
-                      </NavLink>
-                    </div>
-                  </li>
-                  <li aria-current="page">
-                    <div className="flex items-center space-x-1.5">
-                      <svg
-                        className="w-3.5 h-3.5 rtl:rotate-180 text-body"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width={24}
-                        height={24}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="m9 5 7 7-7 7"
-                        />
-                      </svg>
-                      <span className="inline-flex items-center text-sm font-medium text-body-subtle">
-                        {SubActive?.Title}
-                      </span>
-                    </div>
-                  </li>
-                </ol>
-              </nav>
-            ) : (
-              'Quản lý thêm mới, chỉnh sửa & xoá thẻ tiền'
-            )}
+          <nav className="flex mb-1" aria-label="Breadcrumb">
+            <ol className="inline-flex items-center space-x-1 md:space-x-2">
+              <li className="inline-flex items-center">
+                <Link
+                  to=""
+                  className="inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white"
+                >
+                  Danh mục
+                </Link>
+              </li>
+              <li>
+                <div className="flex items-center">
+                  <ChevronRightIcon className="w-3.5 text-muted2" />
+                  <span className="ml-1 text-sm font-medium md:ml-2 dark:text-white">
+                    Thẻ tiền
+                  </span>
+                </div>
+              </li>
+            </ol>
+          </nav>
+          <div className="text-3xl font-extrabold dark:text-white">
+            {SubActive?.Title
+              ? `Nhóm ${SubActive.Title}`
+              : 'Danh sách thẻ tiền'}
           </div>
         </div>
         <div className="flex pb-1 gap-2.5">
@@ -455,13 +482,13 @@ function MoneyCardPage(props) {
         </div>
       </div>
       <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-        <div className="flex w-full gap-2 md:gap-4 md:w-auto">
+        <div className="flex w-full gap-2 md:gap-3 md:w-auto">
           <div className="relative flex-1">
-            <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 md:w-10 text-muted2">
+            <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 text-muted2">
               <MagnifyingGlassIcon className="w-5" />
             </div>
             <input
-              className="border border-[#d3d3d3] h-11 md:h-9 rounded-full md:pl-10 pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[450px] xl:min-w-[450px]"
+              className="border border-[#d3d3d3] h-11 rounded-lg pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[450px] xl:min-w-[450px] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
               type="text"
               placeholder="Nhập tên thẻ tiền"
               value={key}
@@ -472,11 +499,11 @@ function MoneyCardPage(props) {
             {isFetching && (
               <div
                 role="status"
-                className="absolute top-0 right-0 flex items-center justify-center w-10 h-full"
+                className="absolute top-0 right-0 flex items-center justify-center h-full w-11"
               >
                 <svg
                   aria-hidden="true"
-                  className="w-5 text-gray-200 animate-spin fill-primary"
+                  className="w-6 text-gray-200 animate-spin fill-primary"
                   viewBox="0 0 100 101"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -496,9 +523,15 @@ function MoneyCardPage(props) {
           </div>
           <PickerFilter
             onChange={val => {
+              if (key !== '') {
+                skipDebouncedKeySyncRef.current = true
+              }
+              setKey('')
               setFilters(prevState => ({
                 ...prevState,
-                ...val
+                ...val,
+                key: val?.keyValue || '',
+                timeStamp: new Date().getTime()
               }))
             }}
             initialValues={filters}
@@ -507,7 +540,7 @@ function MoneyCardPage(props) {
               <button
                 type="button"
                 onClick={open}
-                className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                className="font-number flex items-center justify-center border border-[#d3d3d3] h-11 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4"
               >
                 <span className="hidden pr-2 text-sm font-medium md:block font-number">
                   Bộ lọc
@@ -548,7 +581,7 @@ function MoneyCardPage(props) {
                 <Tooltip
                   showArrow={false}
                   overlayClassName=""
-                  placement="bottom"
+                  placement="bottomRight"
                   trigger={['click']}
                   overlay={
                     <div className="rounded px-0 py-2 border-0 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
@@ -556,8 +589,28 @@ function MoneyCardPage(props) {
                         onClick={() => {
                           pickers.open('moneycard')
                         }}
-                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        className="group w-full text-[14px] flex items-center gap-3 px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width={24}
+                          height={24}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                          aria-hidden="true"
+                        >
+                          <rect width={7} height={7} x={3} y={3} rx={1} />
+                          <rect width={7} height={7} x={3} y={14} rx={1} />
+                          <path d="M14 4h7" />
+                          <path d="M14 9h7" />
+                          <path d="M14 15h7" />
+                          <path d="M14 20h7" />
+                        </svg>
                         Quản lý danh mục
                       </div>
                       <button
@@ -571,8 +624,26 @@ function MoneyCardPage(props) {
                             pickers.open('commission')
                           }
                         }}
-                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        className="group w-full text-[14px] flex items-center gap-3 px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width={24}
+                          height={24}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                          aria-hidden="true"
+                        >
+                          <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+                          <path d="m15 9-6 6" />
+                          <path d="M9 9h.01" />
+                          <path d="M15 15h.01" />
+                        </svg>
                         Quản lý hoa hồng
                       </button>
 
@@ -588,19 +659,43 @@ function MoneyCardPage(props) {
                             )
                           }
                         }}
-                        className="w-full text-[15px] flex items-center px-5 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                        className="group w-full text-[14px] flex items-center gap-3 px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                       >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width={24}
+                          height={24}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                          aria-hidden="true"
+                        >
+                          <rect
+                            width={18}
+                            height={18}
+                            x={3}
+                            y={3}
+                            rx={2}
+                            ry={2}
+                          />
+                          <circle cx={9} cy={9} r={2} />
+                          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                        </svg>
                         Cài đặt hình ảnh
                       </button>
                     </div>
                   }
                   align={{
-                    offset: [9, 0]
+                    offset: [0, 0]
                   }}
                 >
                   <button
                     type="button"
-                    className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                    className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
                   >
                     <span className="hidden pr-2 text-sm font-medium font-number sm:block">
                       Công cụ

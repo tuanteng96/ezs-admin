@@ -7,11 +7,37 @@ import ProdsAPI from 'src/_ezs/api/prods.api'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { AnimatePresence, m } from 'framer-motion'
 import Text from 'react-texty'
+import {
+  BeakerIcon,
+  CreditCardIcon,
+  CurrencyDollarIcon,
+  ShoppingBagIcon,
+  SparklesIcon
+} from '@heroicons/react/24/outline'
 
 const ProdsContext = createContext()
 
 const useProds = () => {
   return useContext(ProdsContext)
+}
+
+const getIcon = ID => {
+  if (ID === 794) {
+    return <ShoppingBagIcon className="w-5" />
+  }
+  if (ID === 795) {
+    return <SparklesIcon className="w-5" />
+  }
+  if (ID === 10106) {
+    return <CreditCardIcon className="w-5" />
+  }
+  if (ID === 890) {
+    return <CurrencyDollarIcon className="w-5" />
+  }
+  if (ID === 3298) {
+    return <BeakerIcon className="w-5" />
+  }
+  return <></>
 }
 
 function ProdsLayout() {
@@ -55,7 +81,8 @@ function ProdsLayout() {
                     label: o.Title,
                     value: o.ID
                   }))
-                : []
+                : [],
+              Icon: getIcon(x.ID)
             }))
         : []
     },
@@ -96,8 +123,8 @@ function ProdsLayout() {
   return (
     <ProdsContext.Provider value={{ MenuActive, SubActive, Prods: data }}>
       <div className="flex h-full">
-        <div className="relative h-full w-[210px] bg-white border-r border-[#eaeaea] flex flex-col">
-          <div className="px-4 pb-4 overflow-auto grow scrollbar-thin scrollbar-thumb-gray-300">
+        <div className="relative h-full w-[240px] bg-white border-r border-[#eaeaea] flex flex-col">
+          <div className="px-4 pr-4 overflow-auto grow scrollbar-thin scrollbar-thumb-gray-300">
             <div className="sticky top-0 -ml-0.5 pointer-events-none">
               {/* <div className="relative pt-4 bg-white pointer-events-auto">
                 <div className="border-primary border font-number uppercase px-4 py-2.5 font-bold rounded text-sm">
@@ -121,16 +148,17 @@ function ProdsLayout() {
                       let isParentActive =
                         expanded.findIndex(x => x === item.ID) > -1
                       return (
-                        <li className="mt-8 font-number first:mt-0" key={index}>
+                        <li className="mt-3 font-number first:mt-0" key={index}>
                           <NavLink
                             className={({ isActive }) =>
                               clsx(
-                                'flex items-center justify-between mb-8 text-sm font-semibold uppercase lg:mb-3 transition-all',
-                                isActive && 'text-primary'
+                                'flex items-center text-sm font-semibold uppercase transition-all relative gap-2 rounded px-2.5 py-2.5',
+                                isActive && 'text-primary bg-primarylight'
                               )
                             }
                             to={item.NameFr + `/${item.ID}`}
                           >
+                            <div>{item.Icon}</div>
                             {item.Title}
                             {/* <div
                               onClick={e => {
@@ -157,7 +185,8 @@ function ProdsLayout() {
                               item.children &&
                               item.children.length > 0 && (
                                 <m.ul
-                                  className="space-y-4 border-l border-l-[#f1f5f9] mb-10 mt-4"
+                                  className="mt-2 mb-4 space-y-1 relative after:absolute after:content-[''] after:top-0 after:left-5 after:w-[1px] after:h-full after:bg-[#f1f5f9] pl-6"
+                                  //className="space-y-px border-l border-l-[#f1f5f9] mb-4 mt-2"
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: 'auto', opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
@@ -172,9 +201,9 @@ function ProdsLayout() {
                                       <NavLink
                                         className={({ isActive }) =>
                                           clsx(
-                                            'block pl-4 -ml-px text-sm',
+                                            'block pl-2 -ml-px text-sm group',
                                             isActive
-                                              ? 'text-primary border-l border-primary font-semibold'
+                                              ? 'text-primary font-semibold'
                                               : 'text-[#334155]'
                                           )
                                         }
@@ -182,19 +211,29 @@ function ProdsLayout() {
                                           item.NameFr + `/${item.ID}/${sub.ID}`
                                         }
                                       >
-                                        <Text
-                                          tooltipMaxWidth={280}
-                                          style={{
-                                            display: 'block',
-                                            maxWidth: '100%',
-                                            overflow: 'hidden',
-                                            whiteSpace: 'nowrap',
-                                            textOverflow: 'ellipsis'
-                                          }}
-                                          placement="right"
-                                        >
-                                          {sub?.Title}
-                                        </Text>
+                                        {({ isActive }) => (
+                                          <div
+                                            className={clsx(
+                                              'px-2.5 py-2 rounded transition-colors duration-200 ease-out group-hover:bg-primarylight group-hover:text-primary',
+                                              isActive &&
+                                                'bg-primarylight text-primary'
+                                            )}
+                                          >
+                                            <Text
+                                              tooltipMaxWidth={280}
+                                              style={{
+                                                display: 'block',
+                                                maxWidth: '100%',
+                                                overflow: 'hidden',
+                                                whiteSpace: 'nowrap',
+                                                textOverflow: 'ellipsis'
+                                              }}
+                                              placement="top"
+                                            >
+                                              {sub?.Title}
+                                            </Text>
+                                          </div>
+                                        )}
                                       </NavLink>
                                     </li>
                                   ))}
@@ -272,7 +311,7 @@ function ProdsLayout() {
             </div>
           )}
         </div>
-        <div className="flex-1 h-full bg-white">
+        <div className="flex-1 h-full min-w-0 bg-white">
           <Outlet />
         </div>
       </div>

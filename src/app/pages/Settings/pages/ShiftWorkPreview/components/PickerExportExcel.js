@@ -4,7 +4,6 @@ import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
-import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { SelectStocks } from 'src/_ezs/partials/select'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
@@ -24,8 +23,6 @@ function PickerExportExcel({ children, Mon }) {
   const { CrStocks, Stocks, StockRights } = useAuth()
 
   const { GlobalConfig } = useLayout()
-
-  const { adminTools_byStock } = useRoles(['adminTools_byStock'])
 
   const [visible, setVisible] = useState(false)
   const [loading, setLoading] = useState(false)

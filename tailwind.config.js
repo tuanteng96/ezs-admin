@@ -69,6 +69,7 @@ module.exports = withMT({
       warning: '#FFA800',
       warninglight: '#fff8dd',
       info: '#8950FC',
+      infolight: '#f1f5ff',
       muted: '#A1A5B7',
       orange: '#f26353',
       muted2: '#878c93',

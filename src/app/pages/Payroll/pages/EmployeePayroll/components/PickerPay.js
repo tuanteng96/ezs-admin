@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { m } from 'framer-motion'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Controller, useForm } from 'react-hook-form'
@@ -39,6 +39,24 @@ function PickerPay({
       SalaryInput1: LUONG
     }
   })
+
+  useEffect(() => {
+    if (visible) {
+      reset({
+        cmd: 'salary',
+        userid: UserID,
+        mon: moment(Mon).format('MM/YYYY'),
+        pay_salary: '1',
+        methodid: '1',
+        desc: '',
+        SUM_ALL_PENDING_OR_NOPENDING: SUM_ALL_PENDING_OR_NOPENDING ? 1 : 0,
+        HOAN_UNG_NGAY: TON_TAM_UNG,
+        SalaryInput: LUONG,
+        SalaryInput1: LUONG
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible])
 
   const onHide = () => {
     setVisible(false)

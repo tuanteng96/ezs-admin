@@ -129,6 +129,12 @@
     border-top-color: #fff;
 }
 
+.rc-tooltip-dark.rc-tooltip-placement-top .rc-tooltip-arrow,
+.rc-tooltip-dark.rc-tooltip-placement-topLeft .rc-tooltip-arrow,
+.rc-tooltip-dark.rc-tooltip-placement-topRight .rc-tooltip-arrow {
+    border-top-color: #222;
+}
+
 .rc-tooltip-placement-top .rc-tooltip-arrow {
     left: 50%;
 }

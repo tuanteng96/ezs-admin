@@ -1,5 +1,5 @@
 import React, { lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import SuspensedView from 'src/app/routing/SuspensedView'
 
 const Campaigns = lazy(() => import('./pages/Campaigns'))
