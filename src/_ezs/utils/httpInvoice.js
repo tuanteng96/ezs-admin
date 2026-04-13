@@ -50,6 +50,24 @@ class HttpInvoice {
     this.instance.interceptors.response.use(
       async ({ data, config, ...response }) => {
         if (
+          data?.errorType === 'response' &&
+          data?.error &&
+          !data?.result?.errorCode
+        ) {
+          let errorResponse = data?.error ? JSON.parse(data.error) : null
+          if (
+            errorResponse?.errorCode === 'ValidationTokenCode' ||
+            errorResponse?.errorCode === 'UnAuthorize' ||
+            errorResponse?.errorCode === 'TokenExpiredCode'
+          ) {
+            data.result = {
+              ...(data?.result || {}),
+              ...errorResponse
+            }
+          }
+        }
+
+        if (
           (data?.result?.errorCode === 'ValidationTokenCode' ||
             data?.result?.errorCode === 'UnAuthorize' ||
             data?.result?.errorCode === 'TokenExpiredCode') &&
