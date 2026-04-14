@@ -91,6 +91,9 @@ function PickerWarehouseScale({ children, queryConfig }) {
         Qty: 0,
         cankho: 1
       }
+      if (!queryConfig.IsPublic) {
+        delete newQueryConfig['(filter)IsPublic']
+      }
       let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
       return data?.data
     },
