@@ -115,5 +115,9 @@ export const formatString = {
 
     // Nếu decimal rỗng (trường hợp như "10.") → thêm 0
     return intPart + '.' + (trimmedDecimal || '0')
+  },
+  roundNumber: (value, decimals = 0) => {
+    const factor = Math.pow(10, decimals)
+    return Math.round((value + Number.EPSILON) * factor) / factor
   }
 }

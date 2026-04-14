@@ -29,6 +29,7 @@ import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { useCatalogue } from 'src/app/pages/Catalogue/CatalogueLayout'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { PickerExportStocks } from './components'
+import { formatString } from 'src/_ezs/utils/formatString'
 
 function WareHouseExportStock(props) {
   const navigate = useNavigate()
@@ -129,7 +130,9 @@ function WareHouseExportStock(props) {
                   Other: x?.Desc || '',
                   convert: null,
                   Qty: x.Qty,
-                  ImportTotalPrice: x.Qty * x.ImportPrice
+                  ImportTotalPrice: formatString.roundNumber(
+                    x.Qty * x.ImportPrice
+                  )
                 }))
               : [
                   {
@@ -438,7 +441,9 @@ function WareHouseExportStock(props) {
                     const { ImportPrice } = watchForm.items[rowIndex]
                     setValue(
                       `items[${rowIndex}].ImportTotalPrice`,
-                      ImportPrice * (val.floatValue || 0)
+                      formatString.roundNumber(
+                        ImportPrice * (val.floatValue || 0)
+                      )
                     )
                     field.onChange(val.floatValue || '')
                     onUpdate()
@@ -562,7 +567,7 @@ function WareHouseExportStock(props) {
                     setValue(`items[${rowIndex}].ImportPrice`, newImportPrice)
                     setValue(
                       `items[${rowIndex}].ImportTotalPrice`,
-                      newImportPrice * (Qty || 0)
+                      formatString.roundNumber(newImportPrice * (Qty || 0))
                     )
                     onUpdate()
                   }}
@@ -597,7 +602,7 @@ function WareHouseExportStock(props) {
                   // )
                   setValue(
                     `items[${rowIndex}].ImportTotalPrice`,
-                    Qty * (val.floatValue || 0)
+                    formatString.roundNumber(Qty * (val.floatValue || 0))
                   )
                   field.onChange(val.floatValue || '')
                   onUpdate()
@@ -716,7 +721,8 @@ function WareHouseExportStock(props) {
 
   const onUpdate = () => {
     const total = watchForm?.items.reduce(
-      (n, { ImportPrice, Qty }) => n + ImportPrice * Qty,
+      (n, { ImportPrice, Qty }) =>
+        n + formatString.roundNumber(ImportPrice * Qty),
       0
     )
     const ToPay =
@@ -828,7 +834,9 @@ function WareHouseExportStock(props) {
                 ProdId: x.ProdID,
                 Other: x?.Desc || '',
                 Unit: x.StockUnit || '',
-                ImportTotalPrice: x.Qty * x.ImportPrice,
+                ImportTotalPrice: formatString.roundNumber(
+                  x.Qty * x.ImportPrice
+                ),
                 convert: null
               }))
               .filter(x => x.Qty > 0)

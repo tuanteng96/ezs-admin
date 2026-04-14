@@ -32,6 +32,7 @@ import Tooltip from 'rc-tooltip'
 import Swal from 'sweetalert2'
 import { useCatalogue } from 'src/app/pages/Catalogue/CatalogueLayout'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import { formatString } from 'src/_ezs/utils/formatString'
 
 function WareHouseExport(props) {
   const navigate = useNavigate()
@@ -129,7 +130,9 @@ function WareHouseExport(props) {
                   Other: x?.Desc || '',
                   convert: null,
                   Qty: x.Qty,
-                  ImportTotalPrice: x.Qty * x.ImportPrice
+                  ImportTotalPrice: formatString.roundNumber(
+                    x.Qty * x.ImportPrice
+                  )
                 }))
               : [
                   {
@@ -266,7 +269,7 @@ function WareHouseExport(props) {
                           )
                           setValue(
                             `items[${rowIndex}].ImportTotalPrice`,
-                            1 * val?.source?.PriceBase
+                            formatString.roundNumber(1 * val?.source?.PriceBase)
                           )
                           setValue(`items[${rowIndex}].Valid`, true)
                           onUpdate()
@@ -436,7 +439,9 @@ function WareHouseExport(props) {
                     const { ImportPrice } = watchForm.items[rowIndex]
                     setValue(
                       `items[${rowIndex}].ImportTotalPrice`,
-                      ImportPrice * (val.floatValue || 0)
+                      formatString.roundNumber(
+                        ImportPrice * (val.floatValue || 0)
+                      )
                     )
                     field.onChange(val.floatValue || '')
                     onUpdate()
@@ -561,7 +566,7 @@ function WareHouseExport(props) {
                     setValue(`items[${rowIndex}].ImportPrice`, newImportPrice)
                     setValue(
                       `items[${rowIndex}].ImportTotalPrice`,
-                      newImportPrice * (Qty || 0)
+                      formatString.roundNumber(newImportPrice * (Qty || 0))
                     )
                     onUpdate()
                   }}
@@ -596,7 +601,7 @@ function WareHouseExport(props) {
                   // )
                   setValue(
                     `items[${rowIndex}].ImportTotalPrice`,
-                    Qty * (val.floatValue || 0)
+                    formatString.roundNumber(Qty * (val.floatValue || 0))
                   )
                   field.onChange(val.floatValue || '')
                   onUpdate()
@@ -715,7 +720,8 @@ function WareHouseExport(props) {
 
   const onUpdate = () => {
     const total = watchForm?.items.reduce(
-      (n, { ImportPrice, Qty }) => n + ImportPrice * Qty,
+      (n, { ImportPrice, Qty }) =>
+        n + formatString.roundNumber(ImportPrice * Qty),
       0
     )
     const ToPay =
@@ -829,7 +835,9 @@ function WareHouseExport(props) {
                 ProdId: x.ProdID,
                 Other: x?.Desc || '',
                 Unit: x.StockUnit || '',
-                ImportTotalPrice: x.Qty * x.ImportPrice,
+                ImportTotalPrice: formatString.roundNumber(
+                  x.Qty * x.ImportPrice
+                ),
                 convert: null
               }))
               .filter(x => x.Qty > 0)
