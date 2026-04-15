@@ -35,7 +35,8 @@ function PrivateRoutes(props) {
     ReadApp_type,
     ReadCate,
     csluong_bangluong,
-    promotion_member
+    promotion_member,
+    promotion
   } = useRoles([
     'pos_mng',
     'notification',
@@ -43,7 +44,8 @@ function PrivateRoutes(props) {
     'ReadApp_type',
     'ReadCate',
     'csluong_bangluong',
-    'promotion_member'
+    'promotion_member',
+    'promotion'
   ])
 
   return (
@@ -148,7 +150,10 @@ function PrivateRoutes(props) {
         <Route path="banners/*" element={<BannersPage />} />
         <Route path="posts/*" element={<PostsPage />} />
         <Route path="catalogue/*" element={<CataloguePage />} />
-        <Route path="promotions/*" element={<PromotionsPage />} />
+        <Route element={<RoleAccess roles={promotion.hasRight} />}>
+          <Route path="promotions/*" element={<PromotionsPage />} />
+        </Route>
+
         <Route
           element={
             <RoleAccess roles={ReadCate?.hasRight || ReadApp_type?.hasRight} />
