@@ -1,5 +1,6 @@
 import { FloatingPortal } from '@floating-ui/react'
 import {
+  ArrowDownTrayIcon,
   ArrowUpTrayIcon,
   MagnifyingGlassIcon,
   XMarkIcon
@@ -655,7 +656,7 @@ function PickerWarehouseScale({ children, queryConfig }) {
                             </div>
                           )}
                         </div>
-                        <div className="bg-[#f3f3f3] px-4 flex items-center relative cursor-pointer rounded-r">
+                        <div className="bg-[#f3f3f3] px-4 flex items-center relative cursor-pointer">
                           <ArrowUpTrayIcon className="w-5 mr-2" />
                           Chọn files
                           <input
@@ -668,6 +669,13 @@ function PickerWarehouseScale({ children, queryConfig }) {
                             //disable={initialMutation.isLoading.toString()}
                           />
                         </div>
+                        <a
+                          href="/v2/file_mau_can_kho.xlsx"
+                          className="flex items-center justify-center rounded-r cursor-pointer bg-gray-50 w-11"
+                          download
+                        >
+                          <ArrowDownTrayIcon className="w-5 text-primary" />
+                        </a>
                       </div>
                     </div>
                     <Button
