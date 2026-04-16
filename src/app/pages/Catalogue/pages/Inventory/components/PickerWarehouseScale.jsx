@@ -671,10 +671,11 @@ function PickerWarehouseScale({ children, queryConfig }) {
                         </div>
                         <a
                           href="/v2/file_mau_can_kho.xlsx"
-                          className="flex items-center justify-center rounded-r cursor-pointer bg-gray-50 w-11"
+                          className="flex items-center justify-center gap-2 px-4 rounded-r cursor-pointer bg-gray-50 text-primary"
                           download
                         >
                           <ArrowDownTrayIcon className="w-5 text-primary" />
+                          Tải file mẫu
                         </a>
                       </div>
                     </div>
