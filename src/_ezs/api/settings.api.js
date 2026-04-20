@@ -45,7 +45,13 @@ const SettingsAPI = {
       body
     ),
   deleteMemberConfigs: body =>
-    http.post(`/api/v3/memberconfig@delete`, JSON.stringify(body))
+    http.post(`/api/v3/memberconfig@delete`, JSON.stringify(body)),
+  getMemberBookConfig: body =>
+    http.post(`/api/v3/MemberBookConfig@get`, JSON.stringify(body)),
+  addEditBookConfig: body =>
+    http.post(`/api/v3/MemberBookConfig@edit`, JSON.stringify(body)),
+  deleteMemberBookConfig: body =>
+    http.post(`/api/v3/MemberBookConfig@delete`, JSON.stringify(body))
 }
 
 export default SettingsAPI

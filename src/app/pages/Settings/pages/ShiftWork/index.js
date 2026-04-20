@@ -108,6 +108,50 @@ const EmployeeRow = memo(({ field, control, index, remove }) => {
   )
 })
 
+function getWorkRanges(works) {
+  const events = []
+
+  works.forEach(w => {
+    events.push({
+      time: moment(w.TimeFrom, 'HH:mm'),
+      delta: 1
+    })
+
+    events.push({
+      time: moment(w.TimeTo, 'HH:mm'),
+      delta: -1
+    })
+  })
+
+  // sort theo time
+  events.sort((a, b) => {
+    if (!a.time.isSame(b.time)) {
+      return a.time.diff(b.time)
+    }
+    return b.delta - a.delta // start trước end
+  })
+
+  let result = []
+  let current = 0
+
+  for (let i = 0; i < events.length - 1; i++) {
+    current += events[i].delta
+
+    const start = events[i].time
+    const end = events[i + 1].time
+
+    if (!start.isSame(end) && current > 0) {
+      result.push({
+        TimeFrom: start.format('HH:mm'),
+        TimeTo: end.format('HH:mm'),
+        MaxBook: current
+      })
+    }
+  }
+
+  return result
+}
+
 function ShiftWork(props) {
   const { CrStocks, auth } = useAuth()
   const { GlobalConfig } = useLayout()
@@ -311,6 +355,99 @@ function ShiftWork(props) {
     }
   })
 
+  const updateOnlineMutation = useMutation({
+    mutationFn: async body => {
+      const { data } = await SettingsAPI.getRoster({
+        pi: 1,
+        ps: 500,
+        filter: {
+          Status: '',
+          Mon: moment(filters.Mon).format('YYYY-MM'),
+          StockID: CrStocks?.ID
+        }
+      })
+      const { data: Configs } = await SettingsAPI.getMemberBookConfig({
+        pi: 1,
+        ps: 1000,
+        From: moment(filters.Mon).startOf('month').format('YYYY-MM-DD'),
+        StockID: CrStocks?.ID,
+        To: moment(filters.Mon).endOf('month').format('YYYY-MM-DD')
+      })
+
+      const Items = data?.items
+        ? data?.items
+            ?.reduce((acc, item) => {
+              item.Data.Users.forEach(user => {
+                user.Dates.forEach(d => {
+                  const found = acc.find(x => x.Date === d.Date)
+
+                  const userData = {
+                    ...user,
+                    UserID: user.UserID,
+                    UserName: user.UserName,
+                    WorkShiftType: d.WorkShiftType
+                  }
+
+                  if (found) {
+                    found.Users.push(userData)
+                  } else {
+                    acc.push({
+                      Date: d.Date,
+                      Users: [userData],
+                      StockID: item.StockID
+                    })
+                  }
+                })
+              })
+
+              return acc
+            }, [])
+            .map(day => ({
+              ...day,
+              Works: day?.Users?.flatMap(x => x?.WorkShiftType || []) || []
+            }))
+            .map(x => ({
+              ...x,
+              WorksMax: getWorkRanges(x?.Works || [])
+            }))
+        : []
+
+      let rsPush = []
+      let rsDeletes = Configs?.list ? Configs?.list.map(x => x.ID) : null
+
+      for (let date of Items) {
+        if (date?.WorksMax && date?.WorksMax.length > 0) {
+          for (let work of date?.WorksMax) {
+            rsPush.push({
+              CreateDate: date.Date,
+              ID: '',
+              StockID: date.StockID,
+              Config: {
+                MaxBook: work.MaxBook,
+                from: moment(
+                  `${date.Date} ${work.TimeFrom}`,
+                  'YYYY-MM-DD HH:mm'
+                ).format('YYYY-MM-DD HH:mm'),
+                to: moment(
+                  `${date.Date} ${work.TimeTo}`,
+                  'YYYY-MM-DD HH:mm'
+                ).format('YYYY-MM-DD HH:mm')
+              }
+            })
+          }
+        }
+      }
+
+      if (rsDeletes && rsDeletes.length > 0) {
+        await SettingsAPI.deleteMemberBookConfig({ delete: rsDeletes })
+      }
+
+      let rs = await SettingsAPI.addEditBookConfig({ arr: rsPush })
+
+      return rs
+    }
+  })
+
   const onSubmit = values => {
     let newValues = {
       ...values,
@@ -387,6 +524,33 @@ function ShiftWork(props) {
       window?.top?.toastr?.success('', 'Xoá thành công.', {
         timeOut: 800
       })
+    })
+  }
+
+  const onUpdateOnline = async () => {
+    Swal.fire({
+      customClass: {
+        confirmButton: 'bg-success'
+      },
+      title: 'Xác nhận đồng bộ ?',
+      html: `Bạn chắc chắn muốn đồng bộ kiểm soát đặt lịch ?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Thực hiện',
+      cancelButtonText: 'Đóng',
+      reverseButtons: true,
+      showLoaderOnConfirm: true,
+      preConfirm: async () => {
+        const data = await updateOnlineMutation.mutateAsync({})
+        return data
+      },
+      allowOutsideClick: () => !Swal.isLoading()
+    }).then(result => {
+      if (result.isConfirmed) {
+        window?.top?.toastr?.success('', 'Đồng bộ thành công.', {
+          timeOut: 800
+        })
+      }
     })
   }
 
@@ -479,7 +643,7 @@ function ShiftWork(props) {
         </div>
 
         <div className="flex items-end justify-between">
-          <div className="flex gap-4">
+          <div className="flex gap-2.5">
             <div className="relative">
               <InputDatePicker
                 placeholderText="Chọn tháng"
@@ -539,22 +703,34 @@ function ShiftWork(props) {
               )}
             />
             {data?.data?.ID && (
-              <Button
-                disabled={isLoading}
-                loading={isLoading}
-                type="button"
-                className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primary focus:outline-none focus:shadow-none disabled:opacity-70"
-                onClick={() => {
-                  window?.top?.RosterPreviewModal?.(
-                    moment(filters.Mon).format('MM-YYYY')
-                  )
-                }}
-              >
-                Preview
-              </Button>
+              <>
+                <Button
+                  disabled={isLoading}
+                  loading={isLoading}
+                  type="button"
+                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primary focus:outline-none focus:shadow-none disabled:opacity-70"
+                  onClick={() => {
+                    window?.top?.RosterPreviewModal?.(
+                      moment(filters.Mon).format('MM-YYYY')
+                    )
+                  }}
+                >
+                  Preview
+                </Button>
+                {data?.data?.Status && Number(data?.data?.Status) === 3 && (
+                  <Button
+                    disabled={updateOnlineMutation.isLoading}
+                    loading={updateOnlineMutation.isLoading}
+                    type="button"
+                    className="relative flex items-center h-12 px-4 text-white transition bg-gray-700 rounded shadow-lg hover:bg-gray-800 focus:outline-none focus:shadow-none disabled:opacity-70"
+                    onClick={onUpdateOnline}
+                  >
+                    Đồng bộ
+                  </Button>
+                )}
+              </>
             )}
           </div>
-
           <div className="flex gap-2.5">
             {(cong_ca?.hasRight || hasRoster
               ? cong_ca?.hasRight || hasRoster
