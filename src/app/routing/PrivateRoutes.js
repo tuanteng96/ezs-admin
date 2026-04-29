@@ -5,6 +5,7 @@ import SuspensedView from './SuspensedView'
 import { RoleAccess } from 'src/_ezs/layout/RoleAccess'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 
+const CashsPage = lazy(() => import('../pages/Cashs'))
 const CustomerBenefitsPage = lazy(() => import('../pages/CustomerBenefits'))
 const ProfilePage = lazy(() => import('../pages/Profile'))
 const DashboardPage = lazy(() => import('../pages/Dashboard'))
@@ -32,6 +33,7 @@ function PrivateRoutes(props) {
     pos_mng,
     notification,
     thu_chi,
+    tong_hop,
     ReadApp_type,
     ReadCate,
     csluong_bangluong,
@@ -41,6 +43,7 @@ function PrivateRoutes(props) {
     'pos_mng',
     'notification',
     'thu_chi',
+    'tong_hop',
     'ReadApp_type',
     'ReadCate',
     'csluong_bangluong',
@@ -150,6 +153,11 @@ function PrivateRoutes(props) {
         <Route path="banners/*" element={<BannersPage />} />
         <Route path="posts/*" element={<PostsPage />} />
         <Route path="catalogue/*" element={<CataloguePage />} />
+        <Route
+          element={<RoleAccess roles={thu_chi.hasRight || tong_hop.hasRight} />}
+        >
+          <Route path="cashs/*" element={<CashsPage />} />
+        </Route>
         <Route element={<RoleAccess roles={promotion.hasRight} />}>
           <Route path="promotions/*" element={<PromotionsPage />} />
         </Route>

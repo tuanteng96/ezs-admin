@@ -160,7 +160,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
   const [visible, setVisible] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
-  const [isSalary, setIsSalary] = useState(false)
+  const [isSalaryAuto, setIsSalaryAuto] = useState(false)
+  const [isSalaryManual, setIsSalaryManual] = useState(false)
+  const [isSalaryTouched, setIsSalaryTouched] = useState(false)
   const [isAdvance, setIsAdvance] = useState(false)
 
   let elRef = useRef()
@@ -182,6 +184,36 @@ function PickerCombosAddEdit({ children, initialValues }) {
   const { control, handleSubmit, reset, setValue, watch, setError } = methods
 
   let { BonusSaleJSON, Combo, _USERLEVEL, OptionsInDays } = watch()
+
+  const hasSalaryFromUserLevels = ul =>
+    ul && ul.length > 0 ? ul.some(item => Number(item?.Salary || 0) > 0) : false
+
+  const isSalary = isSalaryTouched ? isSalaryManual : isSalaryAuto
+
+  const applyAutoSalaryState = ({ force, ul, bonus, bonusExtra } = {}) => {
+    if (typeof force === 'boolean') {
+      setIsSalaryAuto(force)
+      return
+    }
+
+    const hasSalary =
+      hasSalaryFromUserLevels(ul) ||
+      Number(bonus || 0) > 0 ||
+      Number(bonusExtra || 0) > 0
+
+    setIsSalaryAuto(hasSalary)
+  }
+
+  const applyManualSalaryState = value => {
+    setIsSalaryTouched(true)
+    setIsSalaryManual(value)
+  }
+
+  const resetSalaryState = ({ auto = false } = {}) => {
+    setIsSalaryTouched(false)
+    setIsSalaryManual(false)
+    setIsSalaryAuto(auto)
+  }
 
   const comboWithRoot =
     Combo && Array.isArray(Combo) ? Combo.filter(x => x?.Id) : []
@@ -242,6 +274,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
 
   useEffect(() => {
     if (initialValues) {
+      resetSalaryState()
       setValue('id', initialValues?.ID || 0)
       setValue('Title', initialValues?.Title || '')
       setValue('DynamicID', initialValues?.DynamicID || '')
@@ -253,7 +286,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
       )
       setActiveStep(1)
     } else {
-      setIsSalary(true)
+      resetSalaryState({ auto: true })
       reset({
         ...defaultValues,
         Type: SubActive || '',
@@ -271,19 +304,19 @@ function PickerCombosAddEdit({ children, initialValues }) {
 
   useEffect(() => {
     if (!Combo || Combo.length === 0) {
-      if (initialValues?.ID) {
-        setIsSalary(false)
-      } else {
-        setIsSalary(true)
+      if (!initialValues?.ID) {
+        applyAutoSalaryState({ force: true })
       }
     }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [Combo, initialValues])
 
   const onHide = () => {
     setVisible(false)
 
     //Reset
-    setIsSalary(false)
+    resetSalaryState()
     setActiveStep(0)
     setSelectedIndex(0)
   }
@@ -489,16 +522,18 @@ function PickerCombosAddEdit({ children, initialValues }) {
             setValue('OptionsInDays', '-2')
           }
         }
-        if (data?.BonusExtra || data?.Bonus) {
-          setIsSalary(true)
-        }
+        applyAutoSalaryState({
+          ul: LevelsSalary?.data?.ul,
+          bonus: data?.Bonus,
+          bonusExtra: data?.BonusExtra
+        })
       }
     },
     enabled: Boolean(visible && initialValues?.ID)
   })
 
   const LevelsSalary = useQuery({
-    queryKey: ['LevelsSalary'],
+    queryKey: ['LevelsSalary', initialValues?.ID],
     queryFn: async () => {
       const { data } = await ProdsAPI.getLevelProdId(initialValues?.ID || 0)
       return {
@@ -507,6 +542,12 @@ function PickerCombosAddEdit({ children, initialValues }) {
       }
     },
     onSuccess: ({ ul }) => {
+      applyAutoSalaryState({
+        ul,
+        bonus: initialServicesID?.data?.Bonus,
+        bonusExtra: initialServicesID?.data?.BonusExtra
+      })
+
       if (initialValues?.ID && ul && ul.length > 0) {
         setValue('_USERLEVEL', ul)
       }
@@ -539,7 +580,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
     },
     onSuccess: () => {
       if (canLoadRootsChange) {
-        setIsSalary(false)
+        applyAutoSalaryState({ force: false })
       }
     },
     enabled: canLoadRoots
@@ -1972,9 +2013,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                               0 ||
                                             initialServicesID?.data
                                               ?.BonusExtra > 0 ||
-                                            (LevelsSalary?.data?.ul &&
-                                              LevelsSalary?.data?.ul.length >
-                                                0) ? (
+                                            hasSalaryFromUserLevels(
+                                              LevelsSalary?.data?.ul
+                                            ) ? (
                                               <></>
                                             ) : (
                                               <div
@@ -2017,7 +2058,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                       <div
                                                         className="text-sm font-semibold bg-white cursor-pointer border border-[#c7d2fe] text-primary shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg text-center py-2.5 px-3.5 hover:bg-infolight transition-all"
                                                         onClick={() => {
-                                                          setIsSalary(!isSalary)
+                                                          applyManualSalaryState(
+                                                            !isSalary
+                                                          )
                                                         }}
                                                       >
                                                         Cài đặt riêng

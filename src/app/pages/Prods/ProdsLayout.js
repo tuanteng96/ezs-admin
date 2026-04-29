@@ -126,11 +126,6 @@ function ProdsLayout() {
         <div className="relative h-full w-[240px] bg-white border-r border-[#eaeaea] flex flex-col">
           <div className="px-4 pr-4 overflow-auto grow scrollbar-thin scrollbar-thumb-gray-300">
             <div className="sticky top-0 -ml-0.5 pointer-events-none">
-              {/* <div className="relative pt-4 bg-white pointer-events-auto">
-                <div className="border-primary border font-number uppercase px-4 py-2.5 font-bold rounded text-sm">
-                  Danh mục
-                </div>
-              </div> */}
               <div
                 className="h-8 bg-gradient-to-b from-white to-transparent"
                 style={{
@@ -141,26 +136,25 @@ function ProdsLayout() {
             </div>
 
             <div className="mb-6 last:mb-0">
-              <div>
-                <ul>
-                  {data &&
-                    data.map((item, index) => {
-                      let isParentActive =
-                        expanded.findIndex(x => x === item.ID) > -1
-                      return (
-                        <li className="mt-3 font-number first:mt-0" key={index}>
-                          <NavLink
-                            className={({ isActive }) =>
-                              clsx(
-                                'flex items-center text-sm font-semibold uppercase transition-all relative gap-2 rounded px-2.5 py-2.5',
-                                isActive && 'text-primary bg-primarylight'
-                              )
-                            }
-                            to={item.NameFr + `/${item.ID}`}
-                          >
-                            <div>{item.Icon}</div>
-                            {item.Title}
-                            {/* <div
+              <ul>
+                {data &&
+                  data.map((item, index) => {
+                    let isParentActive =
+                      expanded.findIndex(x => x === item.ID) > -1
+                    return (
+                      <li className="mt-3 font-number first:mt-0" key={index}>
+                        <NavLink
+                          className={({ isActive }) =>
+                            clsx(
+                              'flex items-center text-sm font-semibold uppercase transition-all relative gap-2 rounded px-2.5 py-2.5',
+                              isActive && 'text-primary bg-primarylight'
+                            )
+                          }
+                          to={item.NameFr + `/${item.ID}`}
+                        >
+                          <div>{item.Icon}</div>
+                          {item.Title}
+                          {/* <div
                               onClick={e => {
                                 e.stopPropagation()
                                 e.preventDefault()
@@ -179,90 +173,69 @@ function ProdsLayout() {
                             >
                               <PlusIcon className="w-4" />
                             </div> */}
-                          </NavLink>
-                          <AnimatePresence initial={false}>
-                            {isParentActive &&
-                              item.children &&
-                              item.children.length > 0 && (
-                                <m.ul
-                                  className="mt-2 mb-4 space-y-1 relative after:absolute after:content-[''] after:top-0 after:left-5 after:w-[1px] after:h-full after:bg-[#f1f5f9] pl-6"
-                                  //className="space-y-px border-l border-l-[#f1f5f9] mb-4 mt-2"
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: 'auto', opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{
-                                    duration: 0.2,
-                                    ease: 'easeOut'
-                                  }}
-                                  style={{ overflow: 'hidden' }}
-                                >
-                                  {item.children.map((sub, i) => (
-                                    <li key={i}>
-                                      <NavLink
-                                        className={({ isActive }) =>
-                                          clsx(
-                                            'block pl-2 -ml-px text-sm group',
-                                            isActive
-                                              ? 'text-primary font-semibold'
-                                              : 'text-[#334155]'
-                                          )
-                                        }
-                                        to={
-                                          item.NameFr + `/${item.ID}/${sub.ID}`
-                                        }
-                                      >
-                                        {({ isActive }) => (
-                                          <div
-                                            className={clsx(
-                                              'px-2.5 py-2 rounded transition-colors duration-200 ease-out group-hover:bg-primarylight group-hover:text-primary',
-                                              isActive &&
-                                                'bg-primarylight text-primary'
-                                            )}
+                        </NavLink>
+                        <AnimatePresence initial={false}>
+                          {isParentActive &&
+                            item.children &&
+                            item.children.length > 0 && (
+                              <m.ul
+                                className="mt-2 mb-4 space-y-1 relative after:absolute after:content-[''] after:top-0 after:left-5 after:w-[1px] after:h-full after:bg-[#f1f5f9] pl-6"
+                                //className="space-y-px border-l border-l-[#f1f5f9] mb-4 mt-2"
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{
+                                  duration: 0.2,
+                                  ease: 'easeOut'
+                                }}
+                                style={{ overflow: 'hidden' }}
+                              >
+                                {item.children.map((sub, i) => (
+                                  <li key={i}>
+                                    <NavLink
+                                      className={({ isActive }) =>
+                                        clsx(
+                                          'block pl-2 -ml-px text-sm group',
+                                          isActive
+                                            ? 'text-primary font-semibold'
+                                            : 'text-[#334155]'
+                                        )
+                                      }
+                                      to={item.NameFr + `/${item.ID}/${sub.ID}`}
+                                    >
+                                      {({ isActive }) => (
+                                        <div
+                                          className={clsx(
+                                            'px-2.5 py-2 rounded transition-colors duration-200 ease-out group-hover:bg-primarylight group-hover:text-primary',
+                                            isActive &&
+                                              'bg-primarylight text-primary'
+                                          )}
+                                        >
+                                          <Text
+                                            tooltipMaxWidth={280}
+                                            style={{
+                                              display: 'block',
+                                              maxWidth: '100%',
+                                              overflow: 'hidden',
+                                              whiteSpace: 'nowrap',
+                                              textOverflow: 'ellipsis'
+                                            }}
+                                            placement="top"
                                           >
-                                            <Text
-                                              tooltipMaxWidth={280}
-                                              style={{
-                                                display: 'block',
-                                                maxWidth: '100%',
-                                                overflow: 'hidden',
-                                                whiteSpace: 'nowrap',
-                                                textOverflow: 'ellipsis'
-                                              }}
-                                              placement="top"
-                                            >
-                                              {sub?.Title}
-                                            </Text>
-                                          </div>
-                                        )}
-                                      </NavLink>
-                                    </li>
-                                  ))}
-                                </m.ul>
-                              )}
-                          </AnimatePresence>
-                        </li>
-                      )
-                    })}
-                </ul>
-              </div>
-              {/* <div className="flex flex-col gap-1">
-                {data &&
-                  data.map((item, index) => (
-                    <div key={index}>
-                      <NavLink
-                        className={({ isActive }) =>
-                          clsx(
-                            'block px-3.5 py-3 hover:bg-[#f6f6f6] text-[14px] rounded-lg transition-all',
-                            isActive && 'bg-primarylight text-primary'
-                          )
-                        }
-                        to={item.NameFr + `/${item.ID}`}
-                      >
-                        {item.Title}
-                      </NavLink>
-                    </div>
-                  ))}
-              </div> */}
+                                            {sub?.Title}
+                                          </Text>
+                                        </div>
+                                      )}
+                                    </NavLink>
+                                  </li>
+                                ))}
+                              </m.ul>
+                            )}
+                        </AnimatePresence>
+                      </li>
+                    )
+                  })}
+              </ul>
             </div>
           </div>
           {GlobalConfig?.Admin?.giao_dien_prod_cu && (

@@ -18,9 +18,9 @@ export function PickerProvider({ keys = [], children }) {
           mapRef.current.set(key, openFn)
         }
       },
-      open(key) {
+      open(key, value) {
         const fn = mapRef.current.get(key)
-        if (typeof fn === 'function') fn()
+        if (typeof fn === 'function') fn(value)
       }
     }
   }, [])

@@ -45,6 +45,8 @@ import { SelectClientGroup } from './SelectClientGroup'
 import { SelectCampaign } from './SelectCampaign'
 import { SelectPublicGenerate } from './SelectPublicGenerate'
 import { SelectUserParams } from './SelectUserParams'
+import { SelectClassifyCash } from './SelectClassifyCash'
+import { SelectBanksOptions } from './SelectBanksOptions'
 
 export {
   SelectDistrictsOtp,
@@ -93,5 +95,7 @@ export {
   SelectClientGroup,
   SelectCampaign,
   SelectPublicGenerate,
-  SelectUserParams
+  SelectUserParams,
+  SelectClassifyCash,
+  SelectBanksOptions
 }

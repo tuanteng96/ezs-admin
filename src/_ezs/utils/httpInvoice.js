@@ -49,11 +49,7 @@ class HttpInvoice {
     // Add response interceptor
     this.instance.interceptors.response.use(
       async ({ data, config, ...response }) => {
-        if (
-          data?.errorType === 'response' &&
-          data?.error &&
-          !data?.result?.errorCode
-        ) {
+        if (data?.error && !data?.result?.errorCode) {
           let errorResponse = data?.error ? JSON.parse(data.error) : null
           if (
             errorResponse?.errorCode === 'ValidationTokenCode' ||

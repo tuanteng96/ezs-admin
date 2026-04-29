@@ -4,6 +4,7 @@ import SuspensedView from 'src/app/routing/SuspensedView'
 
 const Campaigns = lazy(() => import('./pages/Campaigns'))
 const Vouchers = lazy(() => import('./pages/Vouchers'))
+const Minigames = lazy(() => import('./pages/Minigames'))
 
 function PromotionsPage(props) {
   return (
@@ -23,6 +24,14 @@ function PromotionsPage(props) {
           element={
             <SuspensedView>
               <Vouchers />
+            </SuspensedView>
+          }
+        />
+        <Route
+          path="minigames"
+          element={
+            <SuspensedView>
+              <Minigames />
             </SuspensedView>
           }
         />
