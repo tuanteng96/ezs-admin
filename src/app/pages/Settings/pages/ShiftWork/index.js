@@ -305,6 +305,14 @@ function ShiftWork(props) {
           })
           .sort((a, b) => a.PositionIndex - b.PositionIndex)
 
+        const seen = new Set()
+
+        newUser = newUser.filter(item => {
+          if (seen.has(item.UserID)) return false
+          seen.add(item.UserID)
+          return true
+        })
+
         reset({
           ...data,
           Data: {
