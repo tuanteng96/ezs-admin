@@ -51,7 +51,8 @@ function Inventory(props) {
     StockID: 'StockID' in queryParams ? queryParams.StockID : CrStocks?.ID,
     Key: queryParams.Key || '',
     NotDelv: queryParams.NotDelv || false,
-    IsPublic: queryParams.IsPublic && queryParams.IsPublic === '0' ? 0 : 1
+    IsPublic: queryParams.IsPublic && queryParams.IsPublic === '0' ? 0 : 1,
+    timeStamp: queryParams?.timeStamp
   }
 
   const { data, isLoading, isPreviousData, refetch } = useQuery({
@@ -62,7 +63,13 @@ function Inventory(props) {
         Pi: queryConfig.Pi,
         Ps: queryConfig.Ps,
         manus: queryConfig.manus,
-        to: queryConfig?.to,
+        to: queryConfig?.to
+          ? moment(queryConfig?.to, 'HH:mm DD/MM/YYYY')
+              .set({
+                second: moment().second()
+              })
+              .format('HH:mm:ss DD/MM/YYYY')
+          : null,
         '(filter)Only': queryConfig.Only,
         '(filter)RootTypeID': queryConfig.RootTypeID,
         '(filter)StockID': queryConfig.StockID,

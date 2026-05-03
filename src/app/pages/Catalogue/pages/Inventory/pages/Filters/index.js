@@ -83,7 +83,8 @@ function InventoryFilters(props) {
         manus: values.manus ? values.manus.toString() : '',
         to: values.to
           ? moment(values.to, 'HH:mm DD/MM/YYYY').format('HH:mm DD/MM/YYYY')
-          : null
+          : null,
+        timeStamp: new Date().getTime()
       }).toString()
     })
   }
