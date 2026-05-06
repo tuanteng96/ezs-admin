@@ -44,7 +44,7 @@ let defaultValues = {
 
 function PickerAddEdit({ children, data, initialValues }) {
   const { CrStocks } = useAuth()
-  const { TagCash, setActive } = useCashs()
+  const { TagCash, setActive, active } = useCashs()
   const { adminTools_byStock } = useRoles(['adminTools_byStock'])
 
   const [visible, setVisible] = useState(false)
@@ -105,7 +105,7 @@ function PickerAddEdit({ children, data, initialValues }) {
   const addEditMutation = useMutation({
     mutationFn: async body => {
       let rs = await CashAPI.addEditCashs(body)
-      if (initialValues?.ID) {
+      if (initialValues?.ID || active?.Type === 'ALL') {
         await queryClient.invalidateQueries({ queryKey: ['ListCashs'] })
       } else {
         setActive(TagCash[0])

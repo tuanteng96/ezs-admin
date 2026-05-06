@@ -331,7 +331,7 @@ function CashComponent(props) {
             <div
               className={clsx(
                 (rowData.MethodID <= 1 || rowData?.GroupCash) &&
-                  (SysTag?.Title?.includes('THU_')
+                  (SysTag?.Title?.includes('THU')
                     ? 'text-success'
                     : 'text-danger')
               )}
@@ -372,7 +372,7 @@ function CashComponent(props) {
             <div
               className={clsx(
                 (rowData.MethodID === 2 || rowData?.GroupEBank) &&
-                  (SysTag?.Title?.includes('THU_')
+                  (SysTag?.Title?.includes('THU')
                     ? 'text-success'
                     : 'text-danger')
               )}
@@ -413,7 +413,7 @@ function CashComponent(props) {
             <div
               className={clsx(
                 (rowData.MethodID === 3 || rowData?.GroupCardBank) &&
-                  (SysTag?.Title?.includes('THU_')
+                  (SysTag?.Title?.includes('THU')
                     ? 'text-success'
                     : 'text-danger')
               )}
@@ -574,6 +574,7 @@ function CashComponent(props) {
                 .flatMap(x => x.Options)
                 .find(x => x.ID === rowData?.SysTagID)?.label || ''
           }
+
           return SysTag
         }
       },
