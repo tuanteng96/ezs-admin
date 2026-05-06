@@ -93,8 +93,9 @@ let defaultValues = {
         tinh_han_bh: 'ngay_kich_hoat',
         unlimit: []
       },
-      addfee: '',
+      addfee: null,
       isService: 0,
+      isAddfee: false,
       qty: '',
       price: ''
     }
