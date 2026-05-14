@@ -1,7 +1,7 @@
-import React, { lazy, useEffect } from 'react'
+import React, { lazy, useEffect, useRef } from 'react'
 import { ProdsLayout } from './ProdsLayout'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import SuspensedView from 'src/app/routing/SuspensedView'
 
 const ProductsPage = lazy(() => import('./pages/Products'))
@@ -18,6 +18,29 @@ function ProdsPage(props) {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const { pathname } = useLocation()
+  const isFirstLoadRef = useRef(true)
+
+  const params = new URLSearchParams(window.top.location.search)
+
+  const page = params.get('page')
+
+  let defaultPath = ''
+
+  if (page) {
+    defaultPath = page
+  }
+
+  const redirectPath = defaultPath
+  const catalogueRedirectPath = redirectPath ? `/prods/${redirectPath}` : null
+
+  if (isFirstLoadRef.current && page && pathname !== catalogueRedirectPath) {
+    isFirstLoadRef.current = false
+    return <Navigate to={catalogueRedirectPath} replace />
+  }
+
+  isFirstLoadRef.current = false
 
   return (
     <Routes>

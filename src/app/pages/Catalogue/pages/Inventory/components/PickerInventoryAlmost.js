@@ -121,7 +121,7 @@ function PickerInventoryAlmost({ queryConfig }) {
   return (
     <>
       <div
-        className="mt-1.5 hidden sm:block cursor-pointer text-warning"
+        className="hidden mt-1 cursor-pointer font-number sm:block text-warning"
         onClick={() => setVisible(true)}
       >
         Cảnh báo sản phẩm tồn dưới quy định

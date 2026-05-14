@@ -1,11 +1,12 @@
 import {
   AdjustmentsVerticalIcon,
   ArrowPathIcon,
-  Bars3Icon
+  Bars3Icon,
+  XMarkIcon
 } from '@heroicons/react/24/outline'
 import { useQuery } from '@tanstack/react-query'
 import React, { useMemo, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { useAuth } from 'src/_ezs/core/Auth'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
@@ -14,10 +15,14 @@ import moment from 'moment'
 import { PickerFilter } from './components'
 import { Button } from 'src/_ezs/partials/button'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
+import { m } from 'framer-motion'
 
 function InventoryStocks(props) {
   const { auth } = useAuth()
   const { openMenu } = useCatalogue()
+
+  const navigate = useNavigate()
+  const { pathname, state } = useLocation()
 
   const [isExport, setIsExport] = useState(false)
   const [filters, setFilters] = useState({
@@ -27,6 +32,14 @@ function InventoryStocks(props) {
     Pi: 1,
     Ps: 20
   })
+
+  const close = () => {
+    navigate({
+      pathname:
+        state?.prevPathname || pathname.replace('/inventory-stocks', ''),
+      search: state?.prevSearch || ''
+    })
+  }
 
   const { data, isLoading, isPreviousData, refetch } = useQuery({
     queryKey: ['ListInventory', filters],
@@ -266,85 +279,109 @@ function InventoryStocks(props) {
   }
 
   return (
-    <div className="flex flex-col h-full p-4 mx-auto lg:px-8 lg:pt-8 lg:pb-5 max-w-7xl">
-      <div className="flex items-end justify-between mb-5">
-        <div>
-          <div className="text-xl font-bold sm:text-3xl dark:text-white">
-            Tồn kho theo cơ sở
-          </div>
-        </div>
-        <div className="flex gap-2.5 sm:pb-1">
-          <Button
-            type="button"
-            className="relative flex items-center justify-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
-            onClick={onExport}
-            loading={isExport}
-            disabled={isExport}
-          >
-            Xuất Excel
-          </Button>
-          <button
-            className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
-            onClick={refetch}
-          >
-            <ArrowPathIcon className="w-5 sm:w-6" />
-          </button>
-          <PickerFilter
-            initialValues={filters}
-            onChange={val =>
-              setFilters(prevState => ({
-                ...prevState,
-                ...val
-              }))
-            }
-          >
-            {({ open }) => (
-              <button
-                onClick={open}
-                type="button"
-                className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
-              >
-                <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
-              </button>
-            )}
-          </PickerFilter>
-          <button
-            className="relative flex items-center justify-center w-10 h-10 ml-2 text-white transition rounded shadow-lg sm:w-12 sm:h-12 bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70 xl:hidden"
-            onClick={openMenu}
-          >
-            <Bars3Icon className="w-6 sm:w-7" />
-          </button>
-        </div>
-      </div>
-      <ReactBaseTable
-        pagination
-        wrapClassName="grow"
-        rowKey="ID"
-        columns={columns}
-        data={data?.data || []}
-        rowHeight={80}
-        emptyRenderer={() =>
-          !isLoading && (
-            <div className="flex items-center justify-center h-full">
-              Không có dữ liệu.
-            </div>
-          )
-        }
-        isPreviousData={isPreviousData}
-        loading={isLoading || isPreviousData}
-        pageCount={data?.PCount}
-        pageOffset={filters.Pi}
-        pageSizes={filters.Ps}
-        onChange={({ pageIndex, pageSize }) => {
-          setFilters(prevSatte => ({
-            ...prevSatte,
-            Pi: pageIndex,
-            Ps: pageSize
-          }))
+    <>
+      <m.div
+        onClick={close}
+        className="fixed inset-0 bg-black/[.2] dark:bg-black/[.4] z-[1010]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      ></m.div>
+      <m.div
+        initial={{ x: '100%' }}
+        transition={{
+          transform: { ease: 'linear' }
         }}
-      />
-      <Outlet />
-    </div>
+        animate={{ x: '0' }}
+        className="fixed z-[1011] top-0 right-0 flex w-full h-full max-w-[80%] bg-white dark:bg-dark-aside"
+      >
+        <div className="flex flex-col w-full h-full p-4 mx-auto lg:px-8 lg:pt-8 lg:pb-5">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <div className="text-xl font-bold sm:text-3xl dark:text-white">
+                Tồn kho theo cơ sở
+              </div>
+            </div>
+            <div className="flex gap-2.5 sm:pb-1">
+              <Button
+                type="button"
+                className="relative flex items-center justify-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                onClick={onExport}
+                loading={isExport}
+                disabled={isExport}
+              >
+                Xuất Excel
+              </Button>
+              <button
+                className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
+                onClick={refetch}
+              >
+                <ArrowPathIcon className="w-5 sm:w-6" />
+              </button>
+              <PickerFilter
+                initialValues={filters}
+                onChange={val =>
+                  setFilters(prevState => ({
+                    ...prevState,
+                    ...val
+                  }))
+                }
+              >
+                {({ open }) => (
+                  <button
+                    onClick={open}
+                    type="button"
+                    className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
+                  >
+                    <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
+                  </button>
+                )}
+              </PickerFilter>
+              <button
+                className="relative flex items-center justify-center w-10 h-10 ml-2 text-white transition rounded shadow-lg sm:w-12 sm:h-12 bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70 xl:hidden"
+                onClick={openMenu}
+              >
+                <Bars3Icon className="w-6 sm:w-7" />
+              </button>
+              <div
+                className="flex items-center justify-center w-10 h-10 ml-2 transition cursor-pointer lg:w-12 lg:h-12 dark:text-graydark-800 hover:text-primary"
+                onClick={close}
+              >
+                <XMarkIcon className="w-7 lg:w-9" />
+              </div>
+            </div>
+          </div>
+          <ReactBaseTable
+            pagination
+            wrapClassName="grow"
+            rowKey="ID"
+            columns={columns}
+            data={data?.data || []}
+            rowHeight={80}
+            emptyRenderer={() =>
+              !isLoading && (
+                <div className="flex items-center justify-center h-full">
+                  Không có dữ liệu.
+                </div>
+              )
+            }
+            isPreviousData={isPreviousData}
+            loading={isLoading || isPreviousData}
+            pageCount={data?.PCount}
+            pageOffset={filters.Pi}
+            pageSizes={filters.Ps}
+            onChange={({ pageIndex, pageSize }) => {
+              setFilters(prevSatte => ({
+                ...prevSatte,
+                Pi: pageIndex,
+                Ps: pageSize
+              }))
+            }}
+          />
+          <Outlet />
+        </div>
+      </m.div>
+    </>
   )
 }
 

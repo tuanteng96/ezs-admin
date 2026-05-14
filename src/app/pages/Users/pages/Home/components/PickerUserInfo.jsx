@@ -76,21 +76,26 @@ function PickerUserInfo({ children, values }) {
       })}
       {visible && (
         <FloatingPortal root={document.body}>
-          <div className="fixed inset-0 flex items-center justify-center z-[1003]">
+          <div
+            className="fixed inset-0 flex items-center justify-center z-[1003]"
+            onClick={onHide}
+          >
             <m.div
               className="absolute inset-0 bg-black/[.2] dark:bg-black/[.4]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={onHide}
             ></m.div>
             <m.div
-              className="absolute flex flex-col justify-center h-full py-8 px-4 sm:px-0 w-[500px] max-w-full"
+              className="absolute flex flex-col justify-center h-full py-8 px-4 sm:px-0 w-[800px] max-w-full"
               initial={{ opacity: 0, top: '60%' }}
               animate={{ opacity: 1, top: 'auto' }}
               exit={{ opacity: 0, top: '60%' }}
             >
-              <div className="flex flex-col max-h-full bg-white rounded shadow-lg dark:bg-dark-aside">
+              <div
+                className="flex flex-col max-h-full bg-white rounded shadow-lg dark:bg-dark-aside"
+                onClick={e => e.stopPropagation()}
+              >
                 <div className="relative flex justify-between px-5 py-4 border-b border-separator dark:border-dark-separator">
                   <div className="text-2xl font-bold">Thông tin đăng nhập</div>
                   <div

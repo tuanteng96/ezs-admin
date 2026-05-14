@@ -69,6 +69,7 @@ function SelectBanksOptions({ ...props }) {
         debounceTimeout={500}
         loadOptions={loadOptions}
         defaultOptions={options}
+        reduceOptions={(_, loadedOptions) => loadedOptions}
         additional={{
           page: 1
         }}

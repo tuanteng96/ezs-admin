@@ -38,7 +38,7 @@ function Supplier(props) {
     Pi: queryParams.Pi || 1,
     Ps: queryParams.Ps || 15,
     StockID: queryParams.StockID || CrStocks?.ID,
-    Type: queryParams.Type || 'NCC'
+    Type: queryParams.Type || ''
   }
 
   const { data, isLoading, isPreviousData, refetch } = useQuery({
@@ -203,6 +203,30 @@ function Supplier(props) {
             >
               <Menu.Items className="z-[1001] absolute rounded px-0 py-2 border-0 w-[180px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
                 <div>
+                  <Menu.Item>
+                    <div
+                      className={clsx(
+                        'w-full text-[15px] flex items-center px-5 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white',
+                        queryConfig.Type === '' && 'text-primary bg-[#F4F6FA]'
+                      )}
+                      onClick={() =>
+                        navigate({
+                          pathname: pathname,
+                          search: createSearchParams(
+                            pickBy(
+                              {
+                                ...queryConfig,
+                                Type: ''
+                              },
+                              identity
+                            )
+                          ).toString()
+                        })
+                      }
+                    >
+                      Tất cả
+                    </div>
+                  </Menu.Item>
                   <Menu.Item>
                     <div
                       className={clsx(

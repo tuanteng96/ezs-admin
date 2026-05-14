@@ -715,16 +715,18 @@ function PickerAddEdit({ children, initialValues }) {
       }
     }
 
+    let newMaterials = {
+      ...values.Materials,
+      isCreateMaterials: values.isCreateMaterials,
+      PriceBase: values.PriceBase,
+      PriceProduct: values.PriceProduct
+    }
+    newMaterials.Title = values.Title
     addEditMutation.mutate(
       {
         bodyFormData,
         optionsFormData,
-        Materials: {
-          ...values.Materials,
-          isCreateMaterials: values.isCreateMaterials,
-          PriceBase: values.PriceBase,
-          PriceProduct: values.PriceProduct
-        }
+        Materials: newMaterials
       },
       {
         onSuccess: ({ data }) => {

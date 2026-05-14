@@ -181,6 +181,18 @@ function CashComponent(props) {
 
   const skipDebouncedKeySyncRef = useRef(false)
   const prevActiveTagIdsRef = useRef(activeTagIds)
+  const bankAccountRef = useRef(null)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.top.location.search)
+
+    const action = params.get('action')
+    if (action === 'banks' && bankAccountRef?.current) {
+      bankAccountRef?.current?.click?.()
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bankAccountRef?.current])
 
   const requestFilters = useMemo(() => {
     const { keyValue, ...rest } = filters
@@ -1164,6 +1176,7 @@ function CashComponent(props) {
             <PickerBankAccounts>
               {({ open }) => (
                 <button
+                  ref={bankAccountRef}
                   onClick={() => {
                     if (!tong_hop?.hasRight) {
                       return toast.error(

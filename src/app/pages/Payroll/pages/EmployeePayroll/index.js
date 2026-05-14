@@ -37,6 +37,7 @@ function EmployeePayroll(props) {
     Mon: new Date(),
     chamcongthang: 1
   })
+  let [skipStatus, setSkipStatus] = useState(false)
   let [isSwitch, setIsSwitch] = useState(true)
   let [isSwitchSales, setIsSwitchSales] = useState(true)
   let [isExcel, setIsExcel] = useState(false)
@@ -853,7 +854,35 @@ function EmployeePayroll(props) {
           />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="mb-px text-gray-700 font-number">Nhân viên</div>
+          <div className="flex items-center justify-between mb-px">
+            <div className="mb-px text-gray-700 font-number">Nhân viên</div>
+            <div
+              className="flex gap-1.5 text-sm text-gray-500 cursor-pointer font-light"
+              onClick={() => setSkipStatus(!skipStatus)}
+            >
+              Hiện nhân viên đã nghỉ
+              <Switch
+                checked={skipStatus}
+                onChange={e => {
+                  setSkipStatus(e)
+                }}
+                className={clsx(
+                  'relative inline-flex h-[17px] w-[32px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                  skipStatus ? 'bg-primary' : 'bg-[#d3d3d3]'
+                )}
+              >
+                <span className="sr-only">Use setting</span>
+                <span
+                  aria-hidden="true"
+                  className={clsx(
+                    'pointer-events-none inline-block h-[13px] w-[13px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                    skipStatus ? 'translate-x-[15px]' : 'translate-x-0'
+                  )}
+                />
+              </Switch>
+            </div>
+          </div>
+
           <Controller
             name="UserID"
             control={control}
@@ -865,10 +894,11 @@ function EmployeePayroll(props) {
                   cmd: 'user',
                   crstockid: StockID,
                   rightSegs: 'ketoan_hcns|ReadApp|csluong_bangluong',
-                  skipStatus: true,
+                  skipStatus: skipStatus, //skipStatus
                   own: 1,
                   _type: 'query'
                 }}
+                keyResolver={skipStatus}
                 placeholder="Chọn nhân viên"
                 value={field.value}
                 onChange={val => {

@@ -11,6 +11,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import ConfigAPI from 'src/_ezs/api/config'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { toast } from 'react-toastify'
+import Tooltip from 'rc-tooltip'
 
 function PickerBankAccounts({ children, initialValues, onChange }) {
   const [visible, setVisible] = useState(false)
@@ -123,18 +124,36 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
                 name={`ngan_hang[${actualIndex}].ngan_hang`}
                 control={control}
                 render={({ field: { ref, ...field }, fieldState }) => (
-                  <div>
-                    <SelectBanksOptions
-                      isDisabled={rowData.disabled}
-                      placeholder="Chọn ngân hàng"
-                      className="flex-1 select-control"
-                      isClearable
-                      value={field.value}
-                      onChange={(val, triggeredAction) => {
-                        field.onChange(val)
-                      }}
-                    />
-                  </div>
+                  <Tooltip
+                    placement="top"
+                    trigger={['hover']}
+                    overlayClassName="!z-[10000]"
+                    overlay={
+                      field.value ? (
+                        <div className="max-w-[420px] break-words bg-white shadow-lg p-4 font-number rounded">
+                          <div className="font-semibold">
+                            {field.value?.label || 'N/A'}
+                          </div>
+                        </div>
+                      ) : (
+                        <></>
+                      )
+                    }
+                    destroyTooltipOnHide
+                  >
+                    <div>
+                      <SelectBanksOptions
+                        isDisabled={rowData.disabled}
+                        placeholder="Chọn ngân hàng"
+                        className="flex-1 select-control"
+                        isClearable
+                        value={field.value}
+                        onChange={(val, triggeredAction) => {
+                          field.onChange(val)
+                        }}
+                      />
+                    </div>
+                  </Tooltip>
                 )}
               />
             </div>

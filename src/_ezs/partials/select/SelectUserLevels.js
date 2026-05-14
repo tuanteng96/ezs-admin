@@ -41,7 +41,7 @@ function SelectUserLevels({
 
   return (
     <div className={wrapClassName}>
-      <div className="font-semibold">{label}</div>
+      <div>{label}</div>
       <div className="mt-1">
         <Controller
           name={name}

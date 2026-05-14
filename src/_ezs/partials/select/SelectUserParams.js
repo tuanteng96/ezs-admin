@@ -2,7 +2,12 @@ import React from 'react'
 import UsersAPI from 'src/_ezs/api/users.api'
 import { AsyncPaginate } from 'react-select-async-paginate'
 
-const SelectUserParams = ({ params, StockID = '', ...props }) => {
+const SelectUserParams = ({
+  params,
+  StockID = '',
+  keyResolver = null,
+  ...props
+}) => {
   async function loadOptions(search, loadedOptions, { page }) {
     let { data } = await UsersAPI.listParams({
       key: search,
@@ -27,7 +32,7 @@ const SelectUserParams = ({ params, StockID = '', ...props }) => {
   return (
     <AsyncPaginate
       debounceTimeout={500}
-      key={StockID}
+      key={keyResolver || StockID}
       cacheUniqs={[StockID]}
       loadOptions={loadOptions}
       additional={{

@@ -4,7 +4,8 @@ import {
   NavLink,
   createSearchParams,
   useLocation,
-  useNavigate
+  useNavigate,
+  useOutletContext
 } from 'react-router-dom'
 import useEscape from 'src/_ezs/hooks/useEscape'
 import { m } from 'framer-motion'
@@ -20,6 +21,7 @@ import { Switch } from '@headlessui/react'
 import clsx from 'clsx'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import useQueryParams from 'src/_ezs/hooks/useQueryParams'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import moment from 'moment'
@@ -34,6 +36,8 @@ function InventoryFilters(props) {
   const { GlobalConfig } = useLayout()
   const { search, state, pathname } = useLocation()
   const navigate = useNavigate()
+  const { keyRef, setType, type } = useOutletContext()
+  const queryParams = useQueryParams()
 
   const { xuat_nhap_diem, xuat_nhap_ten_slg } = useRoles([
     'xuat_nhap_diem',
@@ -47,33 +51,39 @@ function InventoryFilters(props) {
     })
   )
 
+  const defaultValues = {
+    cmd: queryParams.cmd || 'prodinstock',
+    Pi: queryParams.Pi || 1,
+    Ps: queryParams.Ps || 15,
+    Only:
+      'Only' in queryParams
+        ? queryParams.Only === true || queryParams.Only === 'true'
+        : true,
+    RootTypeID: queryParams.RootTypeID ? queryParams.RootTypeID.split(',') : '',
+    manus: queryParams.manus ? queryParams.manus.split(',') : '',
+    StockID: 'StockID' in queryParams ? queryParams.StockID : CrStocks?.ID,
+    Key: state?.key ? '' : queryParams.Key || '',
+    NotDelv:
+      'NotDelv' in queryParams
+        ? queryParams.NotDelv === true || queryParams.NotDelv === 'true'
+        : false,
+    IsPublic: type
+      ? 1
+      : queryParams.IsPublic
+      ? queryParams.IsPublic === '1'
+      : true,
+    to: queryParams.to || ''
+  }
+
   const { control, handleSubmit } = useForm({
-    defaultValues: state?.queryConfig
-      ? {
-          ...state?.queryConfig,
-          RootTypeID: state?.queryConfig?.RootTypeID
-            ? state?.queryConfig?.RootTypeID.split(',')
-            : '',
-          manus: state?.queryConfig?.manus
-            ? state?.queryConfig?.manus.split(',')
-            : ''
-        }
-      : {
-          cmd: 'prodinstock',
-          Pi: 1,
-          Ps: 15,
-          Only: true,
-          RootTypeID: '',
-          manus: '',
-          StockID: CrStocks?.ID,
-          Key: '',
-          NotDelv: false,
-          IsPublic: true,
-          to: ''
-        }
+    defaultValues
   })
 
   const onSubmit = values => {
+    keyRef.current = null
+
+    setType(null)
+
     navigate({
       pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
       search: createSearchParams({
@@ -96,12 +106,25 @@ function InventoryFilters(props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        onClick={() =>
+          navigate({
+            pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
+            search: search
+          })
+        }
       ></m.div>
       <form
+        onClick={() =>
+          navigate({
+            pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
+            search: search
+          })
+        }
         onSubmit={handleSubmit(onSubmit)}
         className="fixed inset-0 flex items-center justify-center z-[1010]"
       >
         <m.div
+          onClick={e => e.stopPropagation()}
           className="absolute flex flex-col justify-center py-10 h-5/6 max-w-full w-[470px] px-4 sm:px-0"
           initial={{ opacity: 0, top: '60%' }}
           animate={{ opacity: 1, top: 'auto' }}

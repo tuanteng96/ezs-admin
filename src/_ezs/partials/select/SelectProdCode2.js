@@ -1,23 +1,59 @@
-import React, { useEffect, useState } from 'react'
+import React, { useRef } from 'react'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
 import AsyncSelect from 'react-select/async'
 
-function SelectProdCode2({ Params, Key = '', textAll, autoChange, ...props }) {
-  const [reloadToken, setReloadToken] = useState(0)
+const prodCodeRequestCache = new Map()
 
-  useEffect(() => {
-    setReloadToken(prev => prev + 1)
-  }, [Key])
+function SelectProdCode2({
+  Params,
+  Key = '',
+  textAll,
+  autoChange,
+  disableAutoChange,
+  onChange,
+  value,
+  ...props
+}) {
+  const keyStateRef = useRef({
+    key: Key,
+    blocked: false,
+    applied: false
+  })
+
+  if (keyStateRef.current.key !== Key) {
+    keyStateRef.current = {
+      key: Key,
+      blocked: false,
+      applied: false
+    }
+  }
 
   const loadOptions = async inputValue => {
     if (!Params || Object.keys(Params).length === 0) {
       return []
     }
 
-    const { data } = await WarehouseAPI.getListProdCode({
+    const requestKey = JSON.stringify({
       ...Params,
-      q: inputValue
+      q: inputValue || ''
     })
+
+    let request = prodCodeRequestCache.get(requestKey)
+
+    if (!request) {
+      request = WarehouseAPI.getListProdCode({
+        ...Params,
+        q: inputValue
+      }).finally(() => {
+        setTimeout(() => {
+          prodCodeRequestCache.delete(requestKey)
+        }, 300)
+      })
+
+      prodCodeRequestCache.set(requestKey, request)
+    }
+
+    const { data } = await request
 
     let options = [
       { label: 'Sản phẩm', groupid: 'SP', options: [] },
@@ -40,6 +76,13 @@ function SelectProdCode2({ Params, Key = '', textAll, autoChange, ...props }) {
     }
 
     const allOptions = options.flatMap(x => x.options)
+    const shouldAutoChange =
+      autoChange &&
+      !disableAutoChange &&
+      !value &&
+      !inputValue &&
+      !keyStateRef.current.blocked &&
+      !keyStateRef.current.applied
 
     if (textAll && allOptions.length > 1) {
       options.unshift({
@@ -47,14 +90,20 @@ function SelectProdCode2({ Params, Key = '', textAll, autoChange, ...props }) {
         value: -1,
         Items: allOptions
       })
-      if (autoChange) {
-        props.onChange(options[0])
+      if (shouldAutoChange) {
+        keyStateRef.current.applied = true
+        onChange?.(options[0], {
+          action: 'auto-change',
+          option: options[0]
+        })
       }
     } else {
-      if (allOptions.length === 1 && autoChange) {
-        props.onChange(allOptions[0])
-      } else {
-        props.onChange(null)
+      if (allOptions.length === 1 && shouldAutoChange) {
+        keyStateRef.current.applied = true
+        onChange?.(allOptions[0], {
+          action: 'auto-change',
+          option: allOptions[0]
+        })
       }
     }
     return options
@@ -63,15 +112,24 @@ function SelectProdCode2({ Params, Key = '', textAll, autoChange, ...props }) {
   return (
     <AsyncSelect
       debounceTimeout={400}
-      key={`${Key}-${reloadToken}`}
-      cacheOptions={false} // 🚫 tắt cache để luôn reload
+      key={Key}
+      cacheOptions
       defaultOptions={!!Params}
       isClearable
       loadOptions={loadOptions}
+      value={value}
       classNamePrefix="select"
       placeholder="Chọn sản phẩm, nvl"
       noOptionsMessage={() => 'Không có dữ liệu'}
       {...props}
+      onChange={(value, actionMeta) => {
+        if (actionMeta?.action === 'clear') {
+          keyStateRef.current.blocked = true
+          keyStateRef.current.applied = true
+        }
+
+        onChange?.(value, actionMeta)
+      }}
     />
   )
 }

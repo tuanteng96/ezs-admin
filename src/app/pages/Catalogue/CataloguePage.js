@@ -1,6 +1,6 @@
-import React, { lazy } from 'react'
+import React, { lazy, useRef } from 'react'
 import { CatalogueLayout } from './CatalogueLayout'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import SuspensedView from 'src/app/routing/SuspensedView'
 import { RoleAccess } from 'src/_ezs/layout/RoleAccess'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
@@ -51,8 +51,39 @@ function CataloguePage(props) {
     'xuat_nhap_diem',
     'xuat_nhap_ten_slg'
   ])
+  const { pathname } = useLocation()
+  const isFirstLoadRef = useRef(true)
+
+  const params = new URLSearchParams(window.top.location.search)
+
+  const page = params.get('page')
+  const action = params.get('action')
+
+  let defaultPath = ''
+
+  if (page) {
+    defaultPath = page
+  }
+
+  if (action) {
+    defaultPath = `${defaultPath}/${action}`
+  }
+
+  const redirectPath = defaultPath
+  const catalogueRedirectPath = redirectPath
+    ? `/catalogue/${redirectPath}`
+    : null
+
+  if (isFirstLoadRef.current && page && pathname !== catalogueRedirectPath) {
+    isFirstLoadRef.current = false
+    return <Navigate to={catalogueRedirectPath} replace />
+  }
+
+  isFirstLoadRef.current = false
+
   return (
     <Routes>
+      <Route index element={<Navigate to="products" replace />} />
       <Route
         element={
           <CatalogueLayout
@@ -85,7 +116,7 @@ function CataloguePage(props) {
           />
         }
       >
-        <Route index element={<Navigate to="products" />} />
+        <Route index element={<Navigate to="products" replace />} />
         <Route
           path="products"
           element={
@@ -176,11 +207,11 @@ function CataloguePage(props) {
                   to: '/catalogue/inventory',
                   name: 'Kho và hàng tồn'
                 },
-                {
-                  to: '/catalogue/inventory-stocks',
-                  name: 'Tồn kho theo cơ sở',
-                  hidden: !xuat_nhap_diem?.IsStocks
-                },
+                // {
+                //   to: '/catalogue/inventory-stocks',
+                //   name: 'Tồn kho theo cơ sở',
+                //   hidden: !xuat_nhap_diem?.IsStocks
+                // },
                 {
                   to: '/catalogue/import-export',
                   name: 'Đơn nhập xuất'
@@ -194,7 +225,7 @@ function CataloguePage(props) {
             />
           }
         >
-          <Route index element={<Navigate to="inventory" />} />
+          <Route index element={<Navigate to="inventory" replace />} />
           <Route
             path="inventory"
             element={
@@ -204,6 +235,14 @@ function CataloguePage(props) {
             }
           >
             <Route path="filters" element={<InventoryFilters />}></Route>
+            <Route
+              path="inventory-stocks"
+              element={
+                <SuspensedView>
+                  <InventoryStocks />
+                </SuspensedView>
+              }
+            ></Route>
           </Route>
           <Route
             path="inventory-stocks"

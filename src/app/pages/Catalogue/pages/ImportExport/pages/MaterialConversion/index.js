@@ -1,5 +1,6 @@
-import { ArrowRightIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import clsx from 'clsx'
 import { LayoutGroup, m } from 'framer-motion'
 import moment from 'moment'
 import React, { useMemo, useRef } from 'react'
@@ -20,127 +21,141 @@ import {
   SelectStocksWareHouse
 } from 'src/_ezs/partials/select'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
+import Tooltip from 'rc-tooltip'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
-const FormAddMaterial = ({ onSubmit: onSubmitAdd }) => {
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    reset,
-    watch,
-    formState: { isDirty, isValid }
-  } = useForm({
-    defaultValues: {
-      fromTitle: '',
-      toTitle: ''
-    }
-  })
+const buildProdCodeOption = item => ({
+  ...item,
+  label: `${item?.source?.OnStocks === '' ? '[Ngừng kinh doanh] ' : ''}[${
+    item?.source?.DynamicID || item?.id || ''
+  }] ${item?.text || item?.source?.Title || ''}`,
+  value: item?.source?.ID || item?.value || ''
+})
 
-  const onSubmit = values => {
-    onSubmitAdd(values, reset)
-  }
+// const FormAddMaterial = ({ onSubmit: onSubmitAdd }) => {
+//   const {
+//     control,
+//     handleSubmit,
+//     setValue,
+//     reset,
+//     watch,
+//     formState: { isDirty, isValid }
+//   } = useForm({
+//     defaultValues: {
+//       fromTitle: null,
+//       toTitle: null
+//     }
+//   })
+//   const fromTitle = useWatch({
+//     control,
+//     name: 'fromTitle'
+//   })
 
-  return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="px-4 pt-4 lg:px-6 lg:pt-6"
-    >
-      <div className="items-center md:flex">
-        <div className="flex-1">
-          <Controller
-            name="fromTitle"
-            control={control}
-            rules={{ required: true }}
-            render={({ field: { ref, ...field }, fieldState }) => (
-              <SelectProdCode
-                className="select-control"
-                Params={{
-                  cmd: 'prodcode',
-                  includeSource: 1,
-                  cate_name: 'san_pham,nvl',
-                  _type: 'query'
-                }}
-                menuPosition="fixed"
-                styles={{
-                  menuPortal: base => ({
-                    ...base,
-                    zIndex: 9999
-                  })
-                }}
-                menuPortalTarget={document.body}
-                isClearable
-                value={field.value}
-                onChange={(val, triggeredAction) => {
-                  if (triggeredAction?.action === 'clear') {
-                    setValue('toTitle', '')
-                  }
-                  field.onChange(val)
-                }}
-              />
-            )}
-          />
-        </div>
-        <div className="flex justify-center py-2 md:px-4 md:py-0 md:block">
-          <ArrowRightIcon className="w-6 rotate-90 md:rotate-0" />
-        </div>
-        <div className="flex-1">
-          <Controller
-            name="toTitle"
-            control={control}
-            rules={{ required: true }}
-            render={({ field: { ref, ...field }, fieldState }) => (
-              <SelectProdCode2
-                autoChange
-                textAll="Tất cả"
-                isDisabled={!watch().fromTitle}
-                Key={watch().fromTitle}
-                className="select-control"
-                Params={
-                  watch().fromTitle
-                    ? {
-                        cmd: 'prodcode',
-                        includeSource: 1,
-                        cate_name: 'san_pham,nvl',
-                        _type: 'query',
-                        //relUnit: watch().fromTitle?.source?.StockUnit,
-                        relUnitID: watch().fromTitle?.source?.ID,
-                        from: 'xuat_kho_lam_nvl'
-                      }
-                    : null
-                }
-                menuPosition="fixed"
-                styles={{
-                  menuPortal: base => ({
-                    ...base,
-                    zIndex: 9999
-                  })
-                }}
-                menuPortalTarget={document.body}
-                isClearable
-                value={field.value}
-                onChange={val => field.onChange(val)}
-              />
-            )}
-          />
-        </div>
-        <div className="mt-3 md:ml-4 md:mt-0">
-          <Button
-            type="submit"
-            className="relative flex items-center justify-center w-full h-12 px-4 text-white transition rounded shadow-lg md:w-auto bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
-            disabled={!isDirty || !isValid}
-          >
-            Thêm chuyển đổi
-          </Button>
-        </div>
-      </div>
-    </form>
-  )
-}
+//   const onSubmit = values => {
+//     onSubmitAdd(values, reset)
+//   }
+
+//   return (
+//     <form
+//       onSubmit={handleSubmit(onSubmit)}
+//       className="px-4 pt-4 lg:px-6 lg:pt-6"
+//     >
+//       <div className="items-center md:flex">
+//         <div className="flex-1">
+//           <Controller
+//             name="fromTitle"
+//             control={control}
+//             rules={{ required: true }}
+//             render={({ field: { ref, ...field }, fieldState }) => (
+//               <SelectProdCode
+//                 className="select-control"
+//                 Params={{
+//                   cmd: 'prodcode',
+//                   includeSource: 1,
+//                   cate_name: 'san_pham,nvl',
+//                   _type: 'query'
+//                 }}
+//                 menuPosition="fixed"
+//                 styles={{
+//                   menuPortal: base => ({
+//                     ...base,
+//                     zIndex: 9999
+//                   })
+//                 }}
+//                 menuPortalTarget={document.body}
+//                 isClearable
+//                 value={field.value}
+//                 onChange={(val, triggeredAction) => {
+//                   if (triggeredAction?.action === 'clear') {
+//                     setValue('toTitle', null)
+//                   }
+//                   field.onChange(val)
+//                 }}
+//               />
+//             )}
+//           />
+//         </div>
+//         <div className="flex justify-center py-2 md:px-4 md:py-0 md:block">
+//           <ArrowRightIcon className="w-6 rotate-90 md:rotate-0" />
+//         </div>
+//         <div className="flex-1">
+//           <Controller
+//             name="toTitle"
+//             control={control}
+//             rules={{ required: true }}
+//             render={({ field: { ref, ...field }, fieldState }) => (
+//               <SelectProdCode2
+//                 autoChange
+//                 textAll="Tất cả"
+//                 isDisabled={!fromTitle}
+//                 Key={fromTitle?.source?.ID || ''}
+//                 className="select-control"
+//                 Params={
+//                   fromTitle
+//                     ? {
+//                         cmd: 'prodcode',
+//                         includeSource: 1,
+//                         cate_name: 'san_pham,nvl',
+//                         _type: 'query',
+//                         relUnitID: fromTitle?.source?.ID,
+//                         from: 'xuat_kho_lam_nvl'
+//                       }
+//                     : null
+//                 }
+//                 menuPosition="fixed"
+//                 styles={{
+//                   menuPortal: base => ({
+//                     ...base,
+//                     zIndex: 9999
+//                   })
+//                 }}
+//                 menuPortalTarget={document.body}
+//                 isClearable
+//                 value={field.value}
+//                 onChange={val => field.onChange(val)}
+//               />
+//             )}
+//           />
+//         </div>
+//         <div className="mt-3 md:ml-4 md:mt-0">
+//           <Button
+//             type="submit"
+//             className="relative flex items-center justify-center w-full h-12 px-4 text-white transition rounded shadow-lg md:w-auto bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+//             disabled={!isDirty || !isValid}
+//           >
+//             Thêm chuyển đổi
+//           </Button>
+//         </div>
+//       </div>
+//     </form>
+//   )
+// }
 
 function MaterialConversion(props) {
   const navigate = useNavigate()
   const { pathname, state, search } = useLocation()
   const { CrStocks } = useAuth()
+  const { GlobalConfig } = useLayout()
   const queryClient = useQueryClient()
   const { xuat_nhap_diem, xuat_nhap_ten_slg, adminTools_byStock } = useRoles([
     'xuat_nhap_diem',
@@ -154,16 +169,30 @@ function MaterialConversion(props) {
     fileInput.current.click()
   }
 
-  const {
-    watch,
-    control,
-    handleSubmit,
-    setValue,
-    reset
-    //formState: { isDirty, isValid }
-  } = useForm({
+  const { watch, getValues, control, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
-      data: [],
+      data: [
+        {
+          fromBarcode: null,
+          fromCode: '',
+          fromPrice: '',
+          fromQty: '',
+          fromTitle: null,
+          fromUnit: '',
+          ratioText: '',
+          toBarcode: null,
+          toCode: '',
+          toPrice: '',
+          toQty: '',
+          toQtyInit: '',
+          toTitle: null,
+          toTitleChange: null,
+          toTitleAutoChangeLocked: false,
+          toUnit: '',
+          valid: true,
+          validCount: ''
+        }
+      ],
       stockid: CrStocks?.ID || 0,
       CreateDate: null
     }
@@ -171,10 +200,15 @@ function MaterialConversion(props) {
 
   let { data } = watch()
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: 'data'
   })
+
+  const tableData = useMemo(
+    () => (fields || []).map((field, index) => ({ ...field, __index: index })),
+    [fields]
+  )
 
   const columns = useMemo(
     () => [
@@ -190,13 +224,76 @@ function MaterialConversion(props) {
       },
       {
         key: 'fromTitle',
-        title: 'Chuyển đổi từ Sản phẩm/NVL',
+        title: 'Sản phẩm xuất',
         dataKey: 'fromTitle',
-        width: 280,
+        width: 350,
         sortable: false,
-        cellRenderer: ({ rowData }) => (
-          <div>
-            <div className="font-semibold">
+        cellRenderer: ({ rowData, rowIndex }) => {
+          const actualIndex = rowData.__index ?? rowIndex
+
+          return (
+            <div className="w-full">
+              <Controller
+                name={`data[${actualIndex}].fromTitle`}
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { ref, ...field }, fieldState }) => (
+                  <>
+                    <Tooltip
+                      placement="top"
+                      trigger={['hover']}
+                      overlayClassName="!z-[10000]"
+                      overlay={
+                        field.value ? (
+                          <div className="max-w-[420px] break-words bg-white shadow-lg p-4 font-number rounded">
+                            <div className="font-semibold">
+                              {field.value?.text}
+                            </div>
+                            <div className="text-sm text-muted2">
+                              {[
+                                field.value?.source?.DynamicID,
+                                field.value?.source?.StockUnit
+                              ].join(' - ')}
+                            </div>
+                          </div>
+                        ) : (
+                          <></>
+                        )
+                      }
+                      destroyTooltipOnHide
+                    >
+                      <div>
+                        <SelectProdCode
+                          className={clsx(
+                            'select-control',
+                            fieldState?.invalid && 'select-control-error'
+                          )}
+                          Params={{
+                            cmd: 'prodcode',
+                            includeSource: 1,
+                            cate_name: 'san_pham,nvl',
+                            _type: 'query'
+                          }}
+                          menuPosition="fixed"
+                          styles={{
+                            menuPortal: base => ({
+                              ...base,
+                              zIndex: 9999
+                            })
+                          }}
+                          menuPortalTarget={document.body}
+                          isClearable
+                          value={field.value}
+                          onChange={(val, triggeredAction) => {
+                            resetSplitGroup(actualIndex, val, 1)
+                          }}
+                        />
+                      </div>
+                    </Tooltip>
+                  </>
+                )}
+              />
+              {/* <div className="font-semibold">
               [{rowData.fromCode}] {rowData.fromTitle}
             </div>
             {rowData.fromUnit ? (
@@ -205,126 +302,262 @@ function MaterialConversion(props) {
               </div>
             ) : (
               <></>
-            )}
-          </div>
-        ),
+            )} */}
+            </div>
+          )
+        },
         rowSpan: ({ rowData }) => rowData?.rowSpan || 1
       },
       {
         key: 'fromQty',
         title: 'Số lượng',
         dataKey: 'fromQty',
-        width: 200,
-        cellRenderer: ({ rowData, rowIndex }) => (
-          <Controller
-            rules={{
-              required: true
-            }}
-            name={`data[${rowIndex}].fromQty`}
-            control={control}
-            render={({ field: { ref, ...field }, fieldState }) => (
-              <InputNumber
-                errorMessageForce={fieldState.invalid}
-                className="px-3 py-2.5"
-                placeholder="Nhập số lượng"
-                value={field.value}
-                onValueChange={val => {
-                  if (rowData?.timeStamp) {
-                    const sameTimeStampIndexes = fields
-                      .map((item, index) =>
-                        item.timeStamp === rowData.timeStamp ? index : -1
-                      )
-                      .filter(index => index !== -1)
-                    if (sameTimeStampIndexes?.length > 0) {
-                      for (let i of sameTimeStampIndexes) {
-                        setValue(`data[${i}].fromQty`, val?.floatValue || '')
-                        setValue(
-                          `data[${i}].toQty`,
-                          (val.floatValue || 0) * data[i].toQtyInit
+        width: 120,
+        cellRenderer: ({ rowData, rowIndex }) => {
+          const actualIndex = rowData.__index ?? rowIndex
+          return (
+            <Controller
+              rules={{
+                required: true
+              }}
+              name={`data[${actualIndex}].fromQty`}
+              control={control}
+              render={({ field: { ref, ...field }, fieldState }) => (
+                <InputNumber
+                  errorMessageForce={fieldState.invalid}
+                  className="px-3 py-2.5"
+                  placeholder="SL"
+                  value={field.value}
+                  onValueChange={val => {
+                    if (rowData?.timeStamp) {
+                      const sameTimeStampIndexes = fields
+                        .map((item, index) =>
+                          item.timeStamp === rowData.timeStamp ? index : -1
                         )
-                        setValue(
-                          `data[${i}].ratioText`,
-                          `${val.floatValue || 0}x${data[i].toQtyInit}`
-                        )
+                        .filter(index => index !== -1)
+                      if (sameTimeStampIndexes?.length > 0) {
+                        for (let i of sameTimeStampIndexes) {
+                          setValue(`data[${i}].fromQty`, val?.floatValue || '')
+                          setValue(
+                            `data[${i}].toQty`,
+                            (val.floatValue || 0) * data[i].toQtyInit
+                          )
+                          setValue(
+                            `data[${i}].ratioText`,
+                            `${val.floatValue || 0}x${data[i].toQtyInit}`
+                          )
+                        }
                       }
-                    }
-                  } else {
-                    field.onChange(val.floatValue || '')
+                    } else {
+                      field.onChange(val.floatValue || '')
 
-                    setValue(
-                      `data[${rowIndex}].toQty`,
-                      (val.floatValue || 0) * rowData.toQtyInit
-                    )
-                    setValue(
-                      `data[${rowIndex}].ratioText`,
-                      `${val.floatValue || 0}x${rowData.toQtyInit}`
-                    )
-                  }
-                }}
-                allowNegative={false}
-                isAllowed={inputObj => {
-                  const { floatValue } = inputObj
-                  if (floatValue < 0) return
-                  return true
-                }}
-              />
-            )}
-          />
-        ),
+                      setValue(
+                        `data[${rowIndex}].toQty`,
+                        (val.floatValue || 0) * rowData.toQtyInit
+                      )
+                      setValue(
+                        `data[${rowIndex}].ratioText`,
+                        `${val.floatValue || 0}x${rowData.toQtyInit}`
+                      )
+                    }
+                  }}
+                  allowNegative={false}
+                  isAllowed={inputObj => {
+                    const { floatValue } = inputObj
+                    if (floatValue < 0) return
+                    return true
+                  }}
+                />
+              )}
+            />
+          )
+        },
         sortable: false,
         rowSpan: ({ rowData }) => rowData?.rowSpan || 1
       },
       {
-        key: 'toTitle',
-        title: 'Đến Sản phẩm/NVL',
-        dataKey: 'toTitle',
-        width: 290,
+        key: 'toTitleChange',
+        title: 'Nguyên vật liệu tương ứng',
+        dataKey: 'toTitleChange',
+        width: !GlobalConfig?.Admin?.show_nvl_after_prodcode ? 0 : 350,
         sortable: false,
-        cellRenderer: ({ rowData }) => (
-          <div>
-            <div className="font-semibold">
-              [{rowData.toCode}] {rowData.toTitle}
+        cellRenderer: ({ rowData, rowIndex }) => {
+          const actualIndex = rowData.__index ?? rowIndex
+          return (
+            <div className="w-full">
+              <Controller
+                name={`data[${actualIndex}].toTitleChange`}
+                control={control}
+                rules={{ required: true }}
+                render={({ field: { ref, ...field }, fieldState }) => (
+                  <>
+                    <Tooltip
+                      placement="top"
+                      trigger={['hover']}
+                      overlayClassName="!z-[10000]"
+                      overlay={
+                        field.value &&
+                        field.value?.label !== 'Tất cả nguyên vật liệu' ? (
+                          <div className="max-w-[420px] break-words bg-white shadow-lg p-4 font-number rounded">
+                            <div className="font-semibold">
+                              {field.value?.text}
+                            </div>
+                            <div className="text-sm text-muted2">
+                              {[
+                                field.value?.source?.DynamicID,
+                                field.value?.source?.StockUnit
+                              ].join(' - ')}
+                            </div>
+                          </div>
+                        ) : (
+                          <></>
+                        )
+                      }
+                      destroyTooltipOnHide
+                    >
+                      <div>
+                        <SelectProdCode2
+                          autoChange
+                          disableAutoChange={
+                            !!data[actualIndex].toTitleAutoChangeLocked
+                          }
+                          textAll="Tất cả nguyên vật liệu"
+                          isDisabled={!data[actualIndex].fromTitle}
+                          Key={data[actualIndex].fromTitle?.source?.ID || ''}
+                          className={clsx(
+                            'select-control',
+                            fieldState?.invalid && 'select-control-error'
+                          )}
+                          Params={
+                            data[actualIndex].fromTitle
+                              ? {
+                                  cmd: 'prodcode',
+                                  includeSource: 1,
+                                  cate_name: 'san_pham,nvl',
+                                  _type: 'query',
+                                  //relUnit: watch().fromTitle?.source?.StockUnit,
+                                  relUnitID:
+                                    data[actualIndex].fromTitle?.source?.ID,
+                                  from: 'xuat_kho_lam_nvl'
+                                }
+                              : null
+                          }
+                          menuPosition="fixed"
+                          styles={{
+                            menuPortal: base => ({
+                              ...base,
+                              zIndex: 9999
+                            })
+                          }}
+                          menuPortalTarget={document.body}
+                          isClearable
+                          value={field.value}
+                          onChange={(val, actionMeta) => {
+                            onSplitItems(actualIndex, val, actionMeta)
+                          }}
+                        />
+                      </div>
+                    </Tooltip>
+                  </>
+                )}
+              />
+              {/* <div className="font-semibold">
+                [{rowData.toCode}] {rowData.toTitle}
+              </div>
+              {rowData.toUnit ? (
+                <div className="inline-block text-muted2">
+                  ({rowData.toUnit})
+                </div>
+              ) : (
+                <></>
+              )} */}
             </div>
-            {rowData.toUnit ? (
-              <div className="inline-block text-muted2">({rowData.toUnit})</div>
-            ) : (
-              <></>
-            )}
-          </div>
-        )
+          )
+        },
+        rowSpan: ({ rowData }) => rowData?.rowSpan || 1
       },
+      // {
+      //   key: 'toTitle',
+      //   title: 'Thông tin chuyển đổi',
+      //   dataKey: 'toTitle',
+      //   cellRenderer: ({ rowData, rowIndex }) => (
+      //     <Controller
+      //       name={`data[${rowIndex}].toTitle`}
+      //       control={control}
+      //       render={({ field: { ref, ...field }, fieldState }) => (
+      //         <div className="font-number">
+      //           {field?.value && (
+      //             <>
+      //               <div className="font-semibold">
+      //                 [{field?.value?.id}] {field?.value?.text}
+      //               </div>
+      //               <div className="text-muted2">
+      //                 {field?.value?.source?.StockUnit}
+      //               </div>
+      //             </>
+      //           )}
+      //         </div>
+      //       )}
+      //     />
+      //   ),
+      //   width: 300,
+      //   sortable: false
+      // },
       {
-        key: 'toQty',
-        title: 'SL sau chuyển đổi',
-        dataKey: 'toQty',
-        width: 180,
+        key: 'Info',
+        title: '',
+        dataKey: 'Info',
+        width: 300,
         sortable: false,
-        cellRenderer: ({ rowData, rowIndex }) => (
-          <Controller
-            name={`data[${rowIndex}].toQty`}
-            control={control}
-            render={({ field: { ref, ...field }, fieldState }) => (
-              <>{field.value}</>
-            )}
-          />
-        )
+        cellRenderer: ({ rowData, rowIndex }) => {
+          const actualIndex = rowData.__index ?? rowIndex
+          if (!data[actualIndex]?.toQty) return <></>
+          return (
+            <div className="font-number">
+              Kho Tiêu hao được + {data[actualIndex]?.toQty || 0}
+              {data[actualIndex]?.toTitle?.source?.StockUnit &&
+                ` (${data[actualIndex]?.toTitle?.source?.StockUnit})`}
+              {data[actualIndex]?.toTitle?.source?.Title &&
+                ` ${data[actualIndex]?.toTitle?.source?.Title}`}
+              {data[actualIndex]?.toTitle?.id &&
+                ` (${data[actualIndex]?.toTitle?.id})`}
+            </div>
+          )
+        },
+        flexGrow: !GlobalConfig?.Admin?.show_nvl_after_prodcode ? 1 : 0
       },
-      {
-        key: 'ratioText',
-        title: 'Tỉ lệ',
-        dataKey: 'ratioText',
-        cellRenderer: ({ rowData, rowIndex }) => (
-          <Controller
-            name={`data[${rowIndex}].ratioText`}
-            control={control}
-            render={({ field: { ref, ...field }, fieldState }) => (
-              <>{field.value}</>
-            )}
-          />
-        ),
-        width: 150,
-        sortable: false
-      },
+      // {
+      //   key: 'toQty',
+      //   title: 'SL sau chuyển đổi',
+      //   dataKey: 'toQty',
+      //   width: 180,
+      //   sortable: false,
+      //   cellRenderer: ({ rowData, rowIndex }) => (
+      //     <Controller
+      //       name={`data[${rowIndex}].toQty`}
+      //       control={control}
+      //       render={({ field: { ref, ...field }, fieldState }) => (
+      //         <>{field.value}</>
+      //       )}
+      //     />
+      //   )
+      // },
+      // {
+      //   key: 'ratioText',
+      //   title: 'Tỉ lệ',
+      //   dataKey: 'ratioText',
+      //   cellRenderer: ({ rowData, rowIndex }) => (
+      //     <Controller
+      //       name={`data[${rowIndex}].ratioText`}
+      //       control={control}
+      //       render={({ field: { ref, ...field }, fieldState }) => (
+      //         <>{field.value}</>
+      //       )}
+      //     />
+      //   ),
+      //   width: 150,
+      //   sortable: false
+      // },
       {
         key: '#',
         title: '#',
@@ -359,8 +592,171 @@ function MaterialConversion(props) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fields]
+    [data, fields, GlobalConfig?.admin?.hide_nvl_after_prodcode]
   )
+
+  const resetSplitGroup = (
+    index,
+    nextFromTitle,
+    nextFromQty = 1,
+    nextAutoChangeLocked = false
+  ) => {
+    const currentData = (getValues('data') || []).map(item => ({ ...item }))
+    const item = currentData[index]
+    let newData = [...currentData]
+
+    if (item?.timeStamp) {
+      const sameTimeStampIndexes = newData
+        .map((row, rowIndex) =>
+          row.timeStamp === item.timeStamp ? rowIndex : -1
+        )
+        .filter(rowIndex => rowIndex !== -1)
+
+      const rootIndex = sameTimeStampIndexes[0]
+
+      newData[rootIndex] = {
+        ...newData[rootIndex],
+        fromTitle: nextFromTitle || null,
+        fromQty: nextFromQty,
+        toTitle: null,
+        toTitleChange: null,
+        toTitleAutoChangeLocked: nextAutoChangeLocked,
+        toCode: '',
+        toUnit: '',
+        toQty: '',
+        toQtyInit: '',
+        ratioText: '',
+        rowSpan: 1,
+        timeStamp: null
+      }
+
+      if (sameTimeStampIndexes.length > 1) {
+        newData = newData.filter(
+          (_, rowIndex) =>
+            rowIndex === rootIndex || !sameTimeStampIndexes.includes(rowIndex)
+        )
+      }
+
+      replace(newData)
+      return
+    }
+
+    setValue(`data[${index}].fromTitle`, nextFromTitle || null)
+    setValue(`data[${index}].fromQty`, nextFromQty)
+    setValue(`data[${index}].toTitleAutoChangeLocked`, nextAutoChangeLocked)
+    setValue(`data[${index}].toTitleChange`, null)
+    setValue(`data[${index}].toTitle`, null)
+    setValue(`data[${index}].toCode`, '')
+    setValue(`data[${index}].toUnit`, '')
+    setValue(`data[${index}].toQty`, '')
+    setValue(`data[${index}].toQtyInit`, '')
+    setValue(`data[${index}].ratioText`, '')
+  }
+
+  const onSplitItems = (index, selectedOption, actionMeta) => {
+    const currentData = (getValues('data') || []).map(item => ({ ...item }))
+
+    if (!selectedOption) {
+      resetSplitGroup(
+        index,
+        currentData[index]?.fromTitle,
+        currentData[index]?.fromQty || 1,
+        true
+      )
+      return
+    }
+
+    const item = currentData[index]
+    if (!selectedOption || selectedOption.value !== -1 || item?.timeStamp) {
+      let newData = [...currentData]
+      let toItem = selectedOption
+      newData[index].toTitleAutoChangeLocked = actionMeta?.action === 'clear'
+      newData[index].toTitleChange = selectedOption
+      newData[index].toCode = toItem.id
+      newData[index].toUnit = toItem.source?.StockUnit
+      newData[index].toTitle = toItem
+      newData[index].toQty = Number(
+        JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+          x => Number(x.ProdID) === item.fromTitle?.source?.ID
+        )?.Qty || 0
+      )
+      newData[index].toQtyInit = Number(
+        JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+          x => Number(x.ProdID) === item.fromTitle?.source?.ID
+        )?.Qty || 0
+      )
+      newData[index].ratioText = `1x${newData[index].toQty}`
+
+      replace(newData)
+      return
+    }
+
+    const splitItems = selectedOption.Items || []
+
+    if (splitItems.length > 0) {
+      const timeStamp = new Date().getTime()
+      let newData = [...currentData]
+      splitItems.forEach((toItem, idx) => {
+        if (idx === 0) {
+          newData[index].rowSpan = splitItems.length
+          newData[index].timeStamp = timeStamp
+          newData[index].toTitleAutoChangeLocked = false
+          newData[index].toTitleChange = selectedOption
+          newData[index].toCode = toItem.id
+          newData[index].toUnit = toItem.source?.StockUnit
+          newData[index].toTitle = toItem
+          newData[index].toQty = Number(
+            JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+              x => Number(x.ProdID) === item.fromTitle?.source?.ID
+            )?.Qty || 0
+          )
+          newData[index].toQtyInit = Number(
+            JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+              x => Number(x.ProdID) === item.fromTitle?.source?.ID
+            )?.Qty || 0
+          )
+          newData[index].ratioText = `1x${newData[index].toQty}`
+        } else {
+          newData.splice(index + idx, 0, {
+            fromCode: item.fromCode,
+            fromUnit: item.fromUnit,
+            fromTitle: item.fromTitle,
+            fromQty: item.fromQty,
+            fromBarcode: item.fromBarcode,
+            fromPrice: item.fromPrice,
+            toTitleChange: selectedOption,
+            toTitleAutoChangeLocked: false,
+            toCode: toItem.id,
+            toUnit: toItem.source?.StockUnit,
+            toTitle: toItem,
+            toQty: Number(
+              JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+                x => Number(x.ProdID) === item.fromTitle?.source?.ID
+              )?.Qty || 0
+            ),
+            toQtyInit: Number(
+              JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+                x => Number(x.ProdID) === item.fromTitle?.source?.ID
+              )?.Qty || 0
+            ),
+            toBarcode: null,
+            toPrice: 0,
+            valid: true,
+            ratioText: `1x${Number(
+              JSON.parse(toItem.source?.Meta)?.otherUnit?.find(
+                x => Number(x.ProdID) === item.fromTitle?.source?.ID
+              )?.Qty || 0
+            )}`,
+            validCount: 3,
+            rowSpan: 1,
+            timeStamp
+          })
+        }
+      })
+
+      replace(newData)
+    }
+  }
 
   const rowRenderer = ({ rowData, rowIndex, cells, columns, isScrolling }) => {
     // if (isScrolling)
@@ -369,7 +765,7 @@ function MaterialConversion(props) {
     //       <div className="spinner spinner-primary w-40px"></div> Đang tải ...
     //     </div>
     //   )
-    const indexList = [0, 1, 2]
+    const indexList = [0, 1, 2, 3]
     for (let index of indexList) {
       const rowSpan =
         columns[index]?.rowSpan && columns[index].rowSpan({ rowData, rowIndex })
@@ -410,10 +806,16 @@ function MaterialConversion(props) {
       let { data } = await WarehouseAPI.getListProdCode(body)
 
       return data?.data && data?.data.length > 0
-        ? {
-            ...data?.data[0],
-            from: body.from
-          }
+        ? data?.data && data?.data.length > 1
+          ? {
+              label: 'Tất cả nguyên vật liệu',
+              from: body.from,
+              items: data?.data || []
+            }
+          : {
+              ...data?.data[0],
+              from: body.from
+            }
         : null
     }
   })
@@ -424,7 +826,13 @@ function MaterialConversion(props) {
     let indexCounter = 0
 
     for (let item of values.data || []) {
-      let newItem = { ...item }
+      let newItem = {
+        ...item,
+        fromTitle: item?.fromTitle?.source?.Title,
+        toTitle: item?.toTitle?.source?.Title
+      }
+
+      delete newItem['toTitleChange']
 
       if (item.timeStamp) {
         if (!timeStampMap.has(item.timeStamp)) {
@@ -437,7 +845,6 @@ function MaterialConversion(props) {
 
       result.push(newItem)
     }
-
     var bodyFormData = new FormData()
     bodyFormData.append('stockid', values.stockid)
     bodyFormData.append(
@@ -455,7 +862,7 @@ function MaterialConversion(props) {
     ConvertMutation.mutate(bodyFormData, {
       onSuccess: data => {
         reset()
-        toast.success('Chuyển đổi thành công.')
+        toast.success('Chuyển đổi xuất thành công.')
       }
     })
   }
@@ -486,43 +893,116 @@ function MaterialConversion(props) {
 
           try {
             const results = await Promise.all(requests)
-            if (results && results.length > 0) {
-              setValue(
-                'data',
-                results
-                  .filter(x => x)
-                  .map(val => {
-                    let obj = null
-                    let fromTitle = val?.from
-                    let toTitle = val
-                    let Meta = JSON.parse(toTitle.source?.Meta)
-                    let index = Meta?.otherUnit.findIndex(
-                      x => Number(x.ProdID) === fromTitle?.ProdID
-                    )
 
-                    if (index > -1) {
-                      obj = {
-                        fromCode: fromTitle?.ProdCode,
-                        fromUnit: fromTitle?.StockUnit,
-                        fromTitle: fromTitle?.ProdTitle,
-                        fromQty: fromTitle?.Qty || 1,
-                        fromBarcode: null,
-                        fromPrice: 0,
-                        toCode: toTitle.id,
-                        toUnit: toTitle.source?.StockUnit,
-                        toTitle: toTitle.text,
-                        toQty: Number(Meta?.otherUnit[index].Qty),
-                        toQtyInit: Number(Meta?.otherUnit[index].Qty),
-                        toBarcode: null,
-                        toPrice: 0,
-                        valid: true,
-                        ratioText: `1x${Meta?.otherUnit[index].Qty}`,
-                        validCount: 3
+            if (results && results.length > 0) {
+              let newValues = results
+                .map((val, i) => {
+                  if (val?.items && val?.items.length > 0) {
+                    let arr = val.items.map((item, idx) => {
+                      const timeStamp = new Date().getTime()
+
+                      let obj = null
+                      let fromTitle = val?.from
+                      let toTitle = item
+                      let Meta = JSON.parse(toTitle.source?.Meta)
+                      let index = Meta?.otherUnit.findIndex(
+                        x => Number(x.ProdID) === fromTitle?.ProdID
+                      )
+
+                      if (index > -1) {
+                        const fromOption = buildProdCodeOption({
+                          id: fromTitle?.ProdCode,
+                          text: fromTitle?.ProdTitle,
+                          source: {
+                            ID: fromTitle?.ProdID,
+                            Title: fromTitle?.ProdTitle,
+                            StockUnit: fromTitle?.StockUnit,
+                            DynamicID: fromTitle?.ProdCode,
+                            OnStocks: fromTitle?.OnStocks || 1
+                          }
+                        })
+
+                        const toOption = buildProdCodeOption(toTitle)
+
+                        obj = {
+                          timeStamp,
+                          rowSpan: idx === 0 ? val.items.length : 1,
+                          fromCode: fromTitle?.ProdCode,
+                          fromUnit: fromTitle?.StockUnit,
+                          fromTitle: fromOption,
+                          fromQty: fromTitle?.Qty || 1,
+                          fromBarcode: null,
+                          fromPrice: 0,
+                          toCode: toTitle.id,
+                          toUnit: toTitle.source?.StockUnit,
+                          toTitleChange: {
+                            label: 'Tất cả nguyên vật liệu',
+                            value: -1,
+                            from: val?.from,
+                            items: val?.items || []
+                          },
+                          toTitle: toOption,
+                          toQty: Number(Meta?.otherUnit[index].Qty),
+                          toQtyInit: Number(Meta?.otherUnit[index].Qty),
+                          toBarcode: null,
+                          toPrice: 0,
+                          valid: true,
+                          ratioText: `1x${Meta?.otherUnit[index].Qty}`,
+                          validCount: 3
+                        }
                       }
+                      return obj
+                    })
+                    return arr.filter(x => x)
+                  }
+
+                  let obj = null
+                  let fromTitle = val?.from
+                  let toTitle = val
+                  let Meta = JSON.parse(toTitle.source?.Meta)
+                  let index = Meta?.otherUnit.findIndex(
+                    x => Number(x.ProdID) === fromTitle?.ProdID
+                  )
+                  if (index > -1) {
+                    const fromOption = buildProdCodeOption({
+                      id: fromTitle?.ProdCode,
+                      text: fromTitle?.ProdTitle,
+                      source: {
+                        ID: fromTitle?.ProdID,
+                        Title: fromTitle?.ProdTitle,
+                        StockUnit: fromTitle?.StockUnit,
+                        DynamicID: fromTitle?.ProdCode,
+                        OnStocks: fromTitle?.OnStocks || 1
+                      }
+                    })
+
+                    const toOption = buildProdCodeOption(toTitle)
+
+                    obj = {
+                      fromCode: fromTitle?.ProdCode,
+                      fromUnit: fromTitle?.StockUnit,
+                      fromTitle: fromOption,
+                      fromQty: fromTitle?.Qty || 1,
+                      fromBarcode: null,
+                      fromPrice: 0,
+                      toCode: toTitle.id,
+                      toUnit: toTitle.source?.StockUnit,
+                      toTitleChange: toOption,
+                      toTitle: toOption,
+                      toQty: Number(Meta?.otherUnit[index].Qty),
+                      toQtyInit: Number(Meta?.otherUnit[index].Qty),
+                      toBarcode: null,
+                      toPrice: 0,
+                      valid: true,
+                      ratioText: `1x${Meta?.otherUnit[index].Qty}`,
+                      validCount: 3
                     }
-                    return obj
-                  })
-              )
+                  }
+                  return obj
+                })
+                .flatMap(x => (Array.isArray(x) ? x : [x]))
+                .filter(x => x)
+              replace(newValues)
             }
           } catch (error) {
             console.error('One or more API calls failed:', error)
@@ -530,6 +1010,62 @@ function MaterialConversion(props) {
         }
       }
     })
+  }
+
+  const footerRenderer = () => {
+    return (
+      <div className="h-full bg-[#fafbfc] flex px-4 justify-center items-center relative">
+        <div
+          className="transition-all duration-200 ease-out flex items-center h-10 gap-1 px-5 text-sm font-semibold border border-dashed rounded-full cursor-pointer border-primary text-primary font-number shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] hover:scale-[1.03] hover:bg-white"
+          onClick={() => {
+            append({
+              fromBarcode: null,
+              fromCode: '',
+              fromPrice: '',
+              fromQty: '',
+              fromTitle: null,
+              fromUnit: '',
+              ratioText: '',
+              toBarcode: null,
+              toCode: '',
+              toPrice: '',
+              toQty: '',
+              toQtyInit: '',
+              toTitle: null,
+              toTitleChange: null,
+              toTitleAutoChangeLocked: false,
+              toUnit: '',
+              valid: true,
+              validCount: ''
+            })
+          }}
+        >
+          <PlusIcon className="w-4" /> Thêm sản phẩm
+        </div>
+        {data && data.length > 0 && (
+          <div
+            className="absolute flex items-center h-10 gap-1 px-3 text-sm font-medium transition-all duration-200 ease-out rounded-lg cursor-pointer right-4 hover:bg-dangerlight text-danger font-number"
+            onClick={() => {
+              replace([])
+            }}
+          >
+            <svg
+              className="w-5"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10.879 3.545A3 3 0 0 1 13 2.667h6a3 3 0 0 1 3 3v1h5a1 1 0 1 1 0 2h-1v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-18H5a1 1 0 0 1 0-2h5v-1a3 3 0 0 1 .879-2.122M8 8.667v18h16v-18zm12-2h-8v-1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1zm-7 6a1 1 0 0 1 1 1v8a1 1 0 1 1-2 0v-8a1 1 0 0 1 1-1m5 1a1 1 0 1 1 2 0v8a1 1 0 1 1-2 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Xoá tất cả
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -598,7 +1134,7 @@ function MaterialConversion(props) {
                 <XMarkIcon className="w-7 lg:w-9" />
               </div>
             </div>
-            <FormAddMaterial
+            {/* <FormAddMaterial
               onSubmit={(values, resetAdd) => {
                 let { fromTitle, toTitle } = values
                 if (toTitle?.value === -1) {
@@ -662,7 +1198,7 @@ function MaterialConversion(props) {
                 }
                 resetAdd()
               }}
-            />
+            /> */}
             <form
               className="relative flex flex-col grow"
               onSubmit={handleSubmit(onSubmit)}
@@ -671,16 +1207,20 @@ function MaterialConversion(props) {
               }}
             >
               <ReactBaseTable
-                wrapClassName="p-4 lg:p-6 grow bg-white dark:bg-dark-app rounded"
+                fixed={Boolean(GlobalConfig?.Admin?.show_nvl_after_prodcode)}
+                wrapClassName={clsx(
+                  'grow p-5 BaseTable__body_radius BaseTable__body_noborder BaseTable__body_footer'
+                )}
+                //wrapClassName="p-4 lg:p-6 grow bg-white dark:bg-dark-app rounded"
                 rowKey="id"
                 columns={columns}
-                data={fields}
+                data={tableData}
                 // estimatedRowHeight={50}
                 // onEndReachedThreshold={1}
                 rowRenderer={rowRenderer}
-                overscanRowCount={50}
-                useIsScrolling
                 rowHeight={80}
+                footerRenderer={footerRenderer}
+                footerHeight={70}
               />
               <div className="flex px-4 py-4 border-t border-separator dark:border-dark-separator lg:px-6">
                 <div className="mr-3.5 flex-1 md:flex-auto flex gap-4">
@@ -747,7 +1287,9 @@ function MaterialConversion(props) {
                   type="submit"
                   className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
                 >
-                  <span className="hidden md:block">Thực hiện chuyển đổi</span>
+                  <span className="hidden md:block">
+                    Thực hiện xuất chuyển đổi
+                  </span>
                   <span className="md:hidden">Thực hiện</span>
                 </Button>
               </div>

@@ -2,10 +2,13 @@ import {
   AdjustmentsVerticalIcon,
   ArrowPathIcon,
   ArrowRightIcon,
-  Bars3Icon
+  ArrowsRightLeftIcon,
+  Bars3Icon,
+  MagnifyingGlassIcon,
+  QueueListIcon
 } from '@heroicons/react/24/outline'
-import { useQuery } from '@tanstack/react-query'
-import React, { useMemo } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   NavLink,
   Outlet,
@@ -29,6 +32,25 @@ import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { useCatalogue } from '../../CatalogueLayout'
 import moment from 'moment'
+import clsx from 'clsx'
+import useDebounce from 'src/_ezs/hooks/useDebounce'
+import Text from 'react-texty'
+import { formatArray } from 'src/_ezs/utils/formatArray'
+
+let initialQueryConfig = {
+  cmd: 'prodinstock',
+  Pi: 1,
+  Ps: 20,
+  to: moment().format('HH:mm DD/MM/YYYY'),
+  Only: true,
+  RootTypeID: '794',
+  manus: '',
+  StockID: '',
+  Key: '',
+  NotDelv: false,
+  IsPublic: 1
+  //timeStamp: null
+}
 
 function Inventory(props) {
   const { CrStocks } = useAuth()
@@ -40,10 +62,14 @@ function Inventory(props) {
 
   const { xuat_nhap_diem } = useRoles(['xuat_nhap_diem'])
 
+  const keyRef = useRef(null)
+  const [type, setType] = useState(null)
+
+  const queryKey = queryParams.Key || ''
+
   const queryConfig = {
-    cmd: 'prodinstock',
+    ...initialQueryConfig,
     Pi: queryParams.Pi || 1,
-    Ps: queryParams.Ps || 10,
     to: queryParams.to || moment().format('HH:mm DD/MM/YYYY'),
     Only: queryParams.Only || true,
     RootTypeID: 'RootTypeID' in queryParams ? queryParams.RootTypeID : '794',
@@ -52,15 +78,63 @@ function Inventory(props) {
     Key: queryParams.Key || '',
     NotDelv: queryParams.NotDelv || false,
     IsPublic: queryParams.IsPublic && queryParams.IsPublic === '0' ? 0 : 1,
-    timeStamp: queryParams?.timeStamp
+    timeStamp: queryParams?.timeStamp || ''
   }
 
-  const { data, isLoading, isPreviousData, refetch } = useQuery({
+  let [key, setKey] = useState(queryKey)
+
+  const debouncedKey = useDebounce(key, 500)
+
+  const updateQuery = updates => {
+    navigate({
+      pathname,
+      search: createSearchParams({
+        ...queryConfig,
+        ...updates
+      }).toString()
+    })
+  }
+
+  useEffect(() => {
+    setKey(queryKey)
+  }, [queryKey])
+
+  useEffect(() => {
+    if (keyRef.current === null) {
+      keyRef.current = ''
+      return
+    }
+
+    if (debouncedKey === queryKey) return
+
+    setType({
+      Title: 'Tất cả',
+      Value: '-1'
+    })
+
+    updateQuery({
+      Key: debouncedKey,
+      IsPublic: '0',
+      RootTypeID: '',
+      Pi: 1
+    })
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedKey, queryKey])
+
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    refetch,
+    isFetching,
+    isFetchingNextPage
+  } = useInfiniteQuery({
     queryKey: ['ListInventory', queryConfig],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 1 }) => {
       let newQueryConfig = {
         cmd: queryConfig.cmd,
-        Pi: queryConfig.Pi,
+        Pi: pageParam, //queryConfig.Pi,
         Ps: queryConfig.Ps,
         manus: queryConfig.manus,
         to: queryConfig?.to
@@ -71,20 +145,27 @@ function Inventory(props) {
               .format('HH:mm:ss DD/MM/YYYY')
           : null,
         '(filter)Only': queryConfig.Only,
-        '(filter)RootTypeID': queryConfig.RootTypeID,
+        '(filter)RootTypeID':
+          queryConfig.RootTypeID === '-1' ? '' : queryConfig.RootTypeID,
         '(filter)StockID': queryConfig.StockID,
         '(filter)key': queryConfig.Key,
         '(filter)NotDelv': queryConfig.NotDelv,
-        '(filter)IsPublic': queryConfig.IsPublic ? true : false
+        '(filter)IsPublic':
+          queryConfig.IsPublic && Number(queryConfig.IsPublic) === 1
+            ? true
+            : false
       }
       let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
-      return {
-        data: data?.data?.list || [],
-        PCount: data?.data?.PCount || 1
-      }
+      return data?.data ? { ...data?.data } : null
     },
-    keepPreviousData: true
+    getNextPageParam: lastPage =>
+      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1
   })
+
+  const Lists = useMemo(
+    () => formatArray.useInfiniteQuery(data?.pages, 'list'),
+    [data?.pages]
+  )
 
   const columns = useMemo(
     () => [
@@ -129,15 +210,29 @@ function Inventory(props) {
         dataKey: 'Title',
         width: 320,
         cellRenderer: ({ rowData }) => (
-          <div>
-            <div className="font-semibold">
-              {rowData?.OnStocks === '' ? '[Ngừng kinh doanh] ' : ''}{' '}
-              {rowData.Title}
+          <div className="w-full">
+            <div className="mb-1 font-semibold font-number">
+              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
+                {rowData.Title}
+              </Text>
             </div>
-            <div className="text-sm">{rowData.ProdCode}</div>
+            <div className="flex gap-1.5 text-[13px]">
+              <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
+                #{rowData?.ID}
+                <div className="w-1 h-1 rounded-full bg-primary"></div>
+                {rowData?.ProdCode}
+              </div>
+              {rowData.OnStocks === '' && (
+                <div className="inline-flex items-center gap-2 px-2 rounded text-danger bg-dangerlight">
+                  Ngừng kinh doanh
+                </div>
+              )}
+            </div>
           </div>
         ),
-        sortable: false
+        sortable: false,
+        className: '!font-number',
+        flexGrow: 1
       },
       {
         key: 'Unit',
@@ -145,7 +240,8 @@ function Inventory(props) {
         dataKey: 'Unit',
         width: 120,
         cellRenderer: ({ rowData }) => <div>{rowData.Unit}</div>,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'Qty',
@@ -153,7 +249,8 @@ function Inventory(props) {
         dataKey: 'Qty',
         width: 120,
         cellRenderer: ({ rowData }) => <div>{rowData.Qty}</div>,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'RealQty',
@@ -162,7 +259,8 @@ function Inventory(props) {
         width: 120,
         cellRenderer: ({ rowData }) => <div>{rowData.RealQty}</div>,
         sortable: false,
-        hidden: GlobalConfig?.Admin?.khong_co_kho
+        hidden: GlobalConfig?.Admin?.khong_co_kho,
+        className: '!font-number'
       },
       {
         key: 'PriceBase',
@@ -173,7 +271,8 @@ function Inventory(props) {
           <div>{formatString.formatVND(rowData?.PriceBase)}</div>
         ),
         sortable: false,
-        hidden: !xuat_nhap_diem?.hasRight
+        hidden: !xuat_nhap_diem?.hasRight,
+        className: '!font-number'
       },
       {
         key: 'PriceBase*Qty',
@@ -184,7 +283,8 @@ function Inventory(props) {
           <div>{formatString.formatVND(rowData?.PriceBase * rowData?.Qty)}</div>
         ),
         sortable: false,
-        hidden: !xuat_nhap_diem?.hasRight
+        hidden: !xuat_nhap_diem?.hasRight,
+        className: '!font-number'
       },
       {
         key: 'Action',
@@ -202,7 +302,7 @@ function Inventory(props) {
               <div className="flex justify-center w-full">
                 <button
                   type="button"
-                  className="bg-primary hover:bg-primaryhv text-white mx-[2px] text-sm cursor-pointer p-2.5 transition rounded-full"
+                  className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
                   onClick={open}
                 >
                   <ArrowRightIcon className="w-5" />
@@ -230,38 +330,12 @@ function Inventory(props) {
           <PickerInventoryAlmost queryConfig={queryConfig} />
         </div>
         <div className="flex sm:pb-1">
-          {queryConfig?.StockID && !hasWarehouse && (
-            <PickerWarehouseScale queryConfig={queryConfig}>
-              {({ open }) => (
-                <button
-                  onClick={open}
-                  className="flex items-center justify-center h-10 px-4 mr-2 text-white border rounded sm:h-12 bg-success border-success hover hover:bg-successhv"
-                >
-                  Cân Kho
-                </button>
-              )}
-            </PickerWarehouseScale>
-          )}
-
           <button
             className="flex items-center justify-center w-10 h-10 mr-2 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
             onClick={refetch}
           >
             <ArrowPathIcon className="w-5 sm:w-6" />
           </button>
-          <NavLink
-            className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
-            to={{
-              pathname: 'filters',
-              search: search
-            }}
-            state={{
-              prevFrom: pathname,
-              queryConfig
-            }}
-          >
-            <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
-          </NavLink>
           <button
             className="relative flex items-center justify-center w-10 h-10 ml-2 text-white transition rounded shadow-lg sm:w-12 sm:h-12 bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70 xl:hidden"
             onClick={openMenu}
@@ -270,13 +344,156 @@ function Inventory(props) {
           </button>
         </div>
       </div>
+      <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
+        <div className="flex w-full gap-2 md:gap-3 md:w-auto">
+          <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+            {[
+              {
+                Title: 'Tất cả',
+                Value: '-1'
+              },
+              {
+                Title: 'Sản phẩm',
+                Value: '794'
+              },
+              {
+                Title: 'Nguyên vật liệu',
+                Value: '3298'
+              }
+            ].map((x, i) => (
+              <button
+                className={clsx(
+                  'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all',
+                  type?.Value === x.Value &&
+                    'border-primary bg-primary text-white border-r-primary'
+                )}
+                type="button"
+                key={i}
+                onClick={() => {
+                  setType(x)
+                  keyRef.current = null
+                  updateQuery({
+                    Key: '',
+                    RootTypeID: x.Value,
+                    IsPublic: '0',
+                    Pi: 1
+                  })
+                }}
+              >
+                {x.Title}
+              </button>
+            ))}
+          </div>
+          <div className="relative flex-1">
+            <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 text-muted2">
+              <MagnifyingGlassIcon className="w-5" />
+            </div>
+            <input
+              className="border border-[#d3d3d3] h-11 rounded-lg pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[250px] xl:min-w-[250px] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+              type="text"
+              placeholder="Nhập từ khoá ..."
+              value={keyRef.current ? key : ''}
+              onChange={e => {
+                keyRef.current = e.target.value
+                setKey(e.target.value)
+              }}
+            />
+            {isFetching && (
+              <div
+                role="status"
+                className="absolute top-0 right-0 flex items-center justify-center h-full w-11"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="w-6 text-gray-200 animate-spin fill-primary"
+                  viewBox="0 0 100 101"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                    fill="currentFill"
+                  />
+                </svg>
+                <span className="sr-only">Loading...</span>
+              </div>
+            )}
+          </div>
+
+          <NavLink
+            to={{
+              pathname: 'filters',
+              search: search
+            }}
+            state={{
+              prevFrom: pathname,
+              queryConfig,
+              key: keyRef?.current
+            }}
+            className="font-number flex items-center justify-center border border-[#d3d3d3] h-11 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-2.5"
+          >
+            <AdjustmentsVerticalIcon className="w-5" />
+          </NavLink>
+        </div>
+        <div className="flex items-center gap-2.5">
+          {queryConfig?.StockID && !hasWarehouse && (
+            <PickerWarehouseScale
+              queryConfig={
+                queryConfig
+                  ? {
+                      ...queryConfig,
+                      RootTypeID:
+                        queryConfig.RootTypeID === '-1'
+                          ? ''
+                          : queryConfig.RootTypeID
+                    }
+                  : null
+              }
+            >
+              {({ open }) => (
+                <button
+                  onClick={open}
+                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+                >
+                  <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                    Cân kho
+                  </span>
+                  <ArrowsRightLeftIcon className="w-5" />
+                </button>
+              )}
+            </PickerWarehouseScale>
+          )}
+          {xuat_nhap_diem?.IsStocks && (
+            <NavLink
+              to={{
+                pathname: 'inventory-stocks',
+                search
+              }}
+              state={{
+                prevPathname: pathname,
+                prevSearch: search
+              }}
+              className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+            >
+              <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                Tồn theo cơ sở
+              </span>
+              <QueueListIcon className="w-5" />
+            </NavLink>
+          )}
+        </div>
+      </div>
       <ReactBaseTable
-        pagination
-        wrapClassName="grow"
+        //pagination
+        fixed={false}
+        wrapClassName="grow basetable-no-border"
         rowKey="ID"
         columns={columns}
-        data={data?.data || []}
-        //estimatedRowHeight={96}
+        data={Lists || []}
         rowHeight={96}
         emptyRenderer={() =>
           !isLoading && (
@@ -285,28 +502,26 @@ function Inventory(props) {
             </div>
           )
         }
-        isPreviousData={isPreviousData}
-        loading={isLoading || isPreviousData}
-        pageCount={data?.PCount}
-        pageOffset={Number(queryConfig.Pi)}
-        pageSizes={Number(queryConfig.Ps)}
-        onChange={({ pageIndex, pageSize }) => {
-          navigate({
-            pathname: pathname,
-            search: createSearchParams({
-              ...queryConfig,
-              Pi: pageIndex,
-              Ps: pageSize
-            }).toString()
-          })
-        }}
-        // rowEventHandlers={{
-        //   onClick: ({ rowKey, ...a }) => {
-        //     console.log(a)
-        //   }
+        loading={isLoading || isFetchingNextPage}
+        onEndReachedThreshold={1}
+        onEndReached={fetchNextPage}
+        // isPreviousData={isPreviousData}
+        // loading={isLoading || isPreviousData}
+        // pageCount={data?.PCount}
+        // pageOffset={Number(queryConfig.Pi)}
+        // pageSizes={Number(queryConfig.Ps)}
+        // onChange={({ pageIndex, pageSize }) => {
+        //   navigate({
+        //     pathname: pathname,
+        //     search: createSearchParams({
+        //       ...queryConfig,
+        //       Pi: pageIndex,
+        //       Ps: pageSize
+        //     }).toString()
+        //   })
         // }}
       />
-      <Outlet />
+      <Outlet context={{ keyRef, setType, type }} />
     </div>
   )
 }

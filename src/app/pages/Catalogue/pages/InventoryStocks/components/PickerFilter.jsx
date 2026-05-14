@@ -54,7 +54,7 @@ function PickerFilter({ children, initialValues, onChange }) {
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmitWithoutPropagation}
-            className="fixed inset-0 flex items-center justify-center z-[1003]"
+            className="fixed inset-0 flex items-center justify-center z-[1013]"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()

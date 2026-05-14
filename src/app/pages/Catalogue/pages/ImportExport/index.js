@@ -6,10 +6,9 @@ import {
   EllipsisHorizontalIcon,
   PlusIcon
 } from '@heroicons/react/24/outline'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { identity, pickBy } from 'lodash-es'
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import moment from 'moment'
-import React from 'react'
+import React, { useState } from 'react'
 import { Fragment } from 'react'
 import { useMemo } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -26,6 +25,24 @@ import Swal from 'sweetalert2'
 import { useCatalogue } from '../../CatalogueLayout'
 import clsx from 'clsx'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
+import { formatArray } from 'src/_ezs/utils/formatArray'
+
+let initialQueryConfig = {
+  cmd: 'getie',
+  Pi: 1,
+  Ps: 20,
+  StockID: '',
+  Private: 0,
+  Type: '',
+  PayStatus: '',
+  UserID: '',
+  ReceiverID: '',
+  Key: '',
+  SupplierID: '',
+  ProdID: '',
+  From: '',
+  To: ''
+}
 
 function ImportExport(props) {
   const { CrStocks, auth } = useAuth()
@@ -38,10 +55,11 @@ function ImportExport(props) {
     'adminTools_byStock'
   ])
 
+  const [type, setType] = useState('N,X')
+
   const queryConfig = {
-    cmd: 'getie',
+    ...initialQueryConfig,
     Pi: queryParams.Pi || 1,
-    Ps: queryParams.Ps || 15,
     StockID: 'StockID' in queryParams ? queryParams.StockID : CrStocks?.ID,
     Private: queryParams.Private || 0,
     Type: queryParams.Type || '',
@@ -62,35 +80,49 @@ function ImportExport(props) {
     To: queryParams.To ? moment(queryParams.To, 'YYYY-MM-DD').toDate() : ''
   }
 
-  const { data, isLoading, isPreviousData, refetch } = useQuery({
-    queryKey: ['ListImportExport', queryConfig],
-    queryFn: async () => {
-      let newQueryConfig = {
-        cmd: 'getie',
-        Pi: queryConfig.Pi,
-        Ps: queryConfig.Ps,
-        '(filter)key': queryConfig.Key,
-        '(filter)StockID': queryConfig.StockID,
-        '(filter)Private': queryConfig.Private,
-        '(filter)Type': queryConfig.Type || 'N,X',
-        '(filter)PayStatus': queryConfig.PayStatus || '0',
-        '(filter)UserID': queryConfig.UserID,
-        '(filter)ReceiverID': queryConfig.ReceiverID,
-        '(filter)SupplierID': queryConfig.SupplierID,
-        ProdID: queryConfig.ProdID ? queryConfig.ProdID.value : '',
-        From: queryConfig.From
-          ? moment(queryConfig.From).format('YYYY-MM-DD')
-          : '',
-        To: queryConfig.To ? moment(queryConfig.To).format('YYYY-MM-DD') : ''
-      }
-      let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
-      return {
-        data: data?.data?.list || [],
-        PCount: data?.data?.PCount || 1
-      }
-    },
-    keepPreviousData: true
-  })
+  const updateQuery = updates => {
+    navigate({
+      pathname,
+      search: createSearchParams({
+        ...queryConfig,
+        ...updates
+      }).toString()
+    })
+  }
+
+  const { data, isLoading, fetchNextPage, refetch, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ['ListImportExport', queryConfig],
+      queryFn: async ({ pageParam = 1 }) => {
+        let newQueryConfig = {
+          cmd: 'getie',
+          Pi: pageParam,
+          Ps: queryConfig.Ps,
+          '(filter)key': queryConfig.Key,
+          '(filter)StockID': queryConfig.StockID,
+          '(filter)Private': queryConfig.Private,
+          '(filter)Type': queryConfig.Type || 'N,X',
+          '(filter)PayStatus': queryConfig.PayStatus || '0',
+          '(filter)UserID': queryConfig.UserID,
+          '(filter)ReceiverID': queryConfig.ReceiverID,
+          '(filter)SupplierID': queryConfig.SupplierID,
+          ProdID: queryConfig.ProdID ? queryConfig.ProdID.value : '',
+          From: queryConfig.From
+            ? moment(queryConfig.From).format('YYYY-MM-DD')
+            : '',
+          To: queryConfig.To ? moment(queryConfig.To).format('YYYY-MM-DD') : ''
+        }
+        let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
+        return data?.data ? { ...data?.data } : null
+      },
+      getNextPageParam: lastPage =>
+        lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1
+    })
+
+  const Lists = useMemo(
+    () => formatArray.useInfiniteQuery(data?.pages, 'list'),
+    [data?.pages]
+  )
 
   const deleteMutation = useMutation({
     mutationFn: body => WarehouseAPI.deleteImportExport(body)
@@ -180,7 +212,8 @@ function ImportExport(props) {
             </div>
           </div>
         ),
-        frozen: window.top.innerWidth > 993 ? 'left' : false
+        frozen: window.top.innerWidth > 993 ? 'left' : false,
+        className: '!font-number'
       },
       {
         key: 'CreateDate',
@@ -189,7 +222,8 @@ function ImportExport(props) {
         width: 200,
         cellRenderer: ({ rowData }) =>
           moment(rowData.CreateDate).format('HH:mm DD-MM-YYYY'),
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'ToPay',
@@ -200,7 +234,8 @@ function ImportExport(props) {
           <div>{formatString.formatVND(rowData?.ToPay)}</div>
         ),
         sortable: false,
-        hidden: !xuat_nhap_diem.hasRight
+        hidden: !xuat_nhap_diem.hasRight,
+        className: '!font-number'
       },
       {
         key: 'Payed',
@@ -211,7 +246,8 @@ function ImportExport(props) {
           <div>{formatString.formatVNDPositive(rowData?.Payed)}</div>
         ),
         sortable: false,
-        hidden: !xuat_nhap_diem.hasRight
+        hidden: !xuat_nhap_diem.hasRight,
+        className: '!font-number'
       },
       {
         key: 'ToPay-Payed',
@@ -224,7 +260,8 @@ function ImportExport(props) {
           </div>
         ),
         sortable: false,
-        hidden: !xuat_nhap_diem.hasRight
+        hidden: !xuat_nhap_diem.hasRight,
+        className: '!font-number'
       },
       {
         key: 'Type',
@@ -232,7 +269,8 @@ function ImportExport(props) {
         dataKey: 'Type',
         width: 270,
         cellRenderer: ({ rowData }) => getTypeName(rowData),
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'SourceTitle',
@@ -242,7 +280,8 @@ function ImportExport(props) {
         cellRenderer: ({ rowData }) => {
           return rowData.SourceTitle
         },
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'SourceFromTo',
@@ -267,7 +306,8 @@ function ImportExport(props) {
           }
           return Title
         },
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'SupplierText',
@@ -275,7 +315,8 @@ function ImportExport(props) {
         dataKey: 'SupplierText',
         width: 200,
         cellRenderer: ({ rowData }) => rowData.SupplierText,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'PriceBase',
@@ -283,14 +324,16 @@ function ImportExport(props) {
         dataKey: 'PriceBase',
         width: 200,
         cellRenderer: ({ rowData }) => rowData?.UserName,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'Other',
         title: 'Ghi chú',
         dataKey: 'Other',
         width: 200,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'Action',
@@ -592,20 +635,6 @@ function ImportExport(props) {
           </div>
         </div>
         <div className="flex sm:pb-1">
-          <NavLink
-            className="flex items-center justify-center text-gray-900 bg-light border rounded border-light w-10 h-10 sm:h-12 sm:w-12 dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary mr-1 sm:mr-2.5"
-            to={{
-              pathname: 'filters',
-              search: search
-            }}
-            state={{
-              prevFrom: pathname,
-              queryConfig
-            }}
-          >
-            <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
-          </NavLink>
-
           <Menu as="div" className="relative">
             <div>
               <Menu.Button className="relative flex items-center justify-center w-10 h-10 text-white transition rounded shadow-lg sm:w-12 sm:h-12 md:w-auto md:px-4 bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70">
@@ -713,13 +742,79 @@ function ImportExport(props) {
           </button>
         </div>
       </div>
+      <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
+        <div className="flex w-full gap-2 md:gap-3 md:w-auto">
+          <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+            {[
+              {
+                Title: 'Đơn nhập - xuất',
+                Value: 'N,X'
+              },
+              {
+                Title: 'Đơn xuất kho làm nguyên liệu',
+                Value: 'NVL'
+              }
+            ].map((x, i) => (
+              <button
+                className={clsx(
+                  'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all',
+                  type === x.Value &&
+                    'border-primary bg-primary text-white border-r-primary'
+                )}
+                type="button"
+                key={i}
+                onClick={() => {
+                  setType(x.Value)
+
+                  if (x.Value === '-1' || x.Value === 'N,X') {
+                    updateQuery({
+                      ...initialQueryConfig,
+                      StockID: queryConfig.StockID,
+                      Key: '',
+                      Type: '',
+                      Private: 0,
+                      Pi: 1
+                    })
+                  }
+                  if (x.Value === 'NVL') {
+                    updateQuery({
+                      ...initialQueryConfig,
+                      StockID: queryConfig.StockID,
+                      Key: '',
+                      Type: '',
+                      Private: 1,
+                      Pi: 1
+                    })
+                  }
+                }}
+              >
+                {x.Title}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <NavLink
+            to={{
+              pathname: 'filters',
+              search: search
+            }}
+            state={{
+              prevFrom: pathname,
+              queryConfig
+            }}
+            className="font-number flex items-center justify-center border border-[#d3d3d3] h-11 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-2.5"
+          >
+            <AdjustmentsVerticalIcon className="w-5" />
+          </NavLink>
+        </div>
+      </div>
       <ReactBaseTable
-        pagination
-        wrapClassName="grow"
+        //pagination
+        wrapClassName="grow basetable-no-border"
         rowKey="ID"
         columns={columns}
-        data={data?.data || []}
-        //estimatedRowHeight={96}
+        data={Lists || []}
         rowHeight={96}
         emptyRenderer={() =>
           !isLoading && (
@@ -728,37 +823,40 @@ function ImportExport(props) {
             </div>
           )
         }
-        isPreviousData={isPreviousData}
-        loading={isLoading || isPreviousData}
-        pageCount={data?.PCount}
-        pageOffset={Number(queryConfig.Pi)}
-        pageSizes={Number(queryConfig.Ps)}
-        onChange={({ pageIndex, pageSize }) => {
-          navigate({
-            pathname: pathname,
-            search: createSearchParams(
-              pickBy(
-                {
-                  ...queryConfig,
-                  Pi: pageIndex,
-                  Ps: pageSize,
-                  From: queryConfig.From
-                    ? moment(queryConfig.From).format('YYYY-MM-DD')
-                    : '',
-                  To: queryConfig.To
-                    ? moment(queryConfig.To).format('YYYY-MM-DD')
-                    : ''
-                },
-                identity
-              )
-            ).toString()
-          })
-        }}
+        loading={isLoading || isFetchingNextPage}
+        onEndReachedThreshold={1}
+        onEndReached={fetchNextPage}
+        // isPreviousData={isPreviousData}
+        // loading={isLoading || isPreviousData}
+        // pageCount={data?.PCount}
+        // pageOffset={Number(queryConfig.Pi)}
+        // pageSizes={Number(queryConfig.Ps)}
+        // onChange={({ pageIndex, pageSize }) => {
+        //   navigate({
+        //     pathname: pathname,
+        //     search: createSearchParams(
+        //       pickBy(
+        //         {
+        //           ...queryConfig,
+        //           Pi: pageIndex,
+        //           Ps: pageSize,
+        //           From: queryConfig.From
+        //             ? moment(queryConfig.From).format('YYYY-MM-DD')
+        //             : '',
+        //           To: queryConfig.To
+        //             ? moment(queryConfig.To).format('YYYY-MM-DD')
+        //             : ''
+        //         },
+        //         identity
+        //       )
+        //     ).toString()
+        //   })
+        // }}
         // rowClassName={({ rowData }) =>
         //   rowData.Type === 'X' && '!bg-dangerlight'
         // }
       />
-      <Outlet />
+      <Outlet context={{ type, setType }} />
     </div>
   )
 }

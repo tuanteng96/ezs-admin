@@ -324,8 +324,8 @@ function RenderCombos({
                     <Controller
                       name={`Combo[${i}].Id`}
                       control={control}
-                      render={({ field: { ref, ...field }, fieldState }) =>
-                        !item?.isOptions ? (
+                      render={({ field: { ref, ...field }, fieldState }) => (
+                        <>
                           <SelectProdsCombos
                             isAdvanced={isOpen}
                             className={clsx(
@@ -371,64 +371,115 @@ function RenderCombos({
                             }}
                             placeholder="Nhập tên mặt hàng"
                           />
-                        ) : (
-                          <SelectOriginalService
-                            className={clsx(
-                              'select-control',
-                              fieldState.invalid && 'select-control-error'
-                            )}
-                            isClearable
-                            value={field.value}
-                            onChange={val => {
-                              if (fieldState.invalid) {
-                                clearErrors(`Combo[${i}].Id`)
-                              }
-                              field.onChange(val)
-                              if (val) {
-                                setValue(`Combo[${i}].qty`, 1)
-                                if (val?.IsService) {
-                                  setValue(`Combo[${i}].isService`, 1)
-                                } else {
-                                  setValue(`Combo[${i}].baohanh`, {
-                                    bh: false,
-                                    luong_bh: '',
-                                    tg_bh: '-1',
-                                    slg_bh_toi_da: '-1',
-                                    tinh_han_bh: 'ngay_kich_hoat',
-                                    unlimit: []
-                                  })
-                                }
-                              } else {
-                                setValue(`Combo[${i}].qty`, '')
-                                setValue(`Combo[${i}].price`, '')
-                                setValue(`Combo[${i}].isService`, 0)
-                                setValue(`Combo[${i}].isAddfee`, false)
-                                setValue(`Combo[${i}].addfee`, null)
-                                setValue(`Combo[${i}].baohanh`, {
-                                  bh: false,
-                                  luong_bh: '',
-                                  tg_bh: '-1',
-                                  slg_bh_toi_da: '-1',
-                                  tinh_han_bh: 'ngay_kich_hoat',
-                                  unlimit: []
-                                })
-                              }
-                              if (activeType && i === 0) {
-                                setValue(
-                                  'Type',
-                                  val
-                                    ? {
-                                        label: val?.TypeTitle,
-                                        value: val?.Type
-                                      }
-                                    : ''
-                                )
-                              }
-                            }}
-                            placeholder="Nhập tên mặt hàng"
-                          />
-                        )
-                      }
+                          {/* {!item?.isOptions ? (
+                            <>
+                              <SelectProdsCombos
+                                isAdvanced={isOpen}
+                                className={clsx(
+                                  'select-control',
+                                  fieldState.invalid && 'select-control-error'
+                                )}
+                                isClearable
+                                value={field.value}
+                                onChange={val => {
+                                  if (fieldState.invalid) {
+                                    clearErrors(`Combo[${i}].Id`)
+                                  }
+                                  field.onChange(val)
+                                  if (val) {
+                                    setValue(`Combo[${i}].qty`, 1)
+                                    if (val?.IsService) {
+                                      setValue(`Combo[${i}].isService`, 1)
+                                    } else {
+                                      setValue(`Combo[${i}].baohanh`, {
+                                        bh: false,
+                                        luong_bh: '',
+                                        tg_bh: '-1',
+                                        slg_bh_toi_da: '-1',
+                                        tinh_han_bh: 'ngay_kich_hoat',
+                                        unlimit: []
+                                      })
+                                    }
+                                  } else {
+                                    setValue(`Combo[${i}].qty`, '')
+                                    setValue(`Combo[${i}].price`, '')
+                                    setValue(`Combo[${i}].isService`, 0)
+                                    setValue(`Combo[${i}].isAddfee`, false)
+                                    setValue(`Combo[${i}].addfee`, null)
+                                    setValue(`Combo[${i}].baohanh`, {
+                                      bh: false,
+                                      luong_bh: '',
+                                      tg_bh: '-1',
+                                      slg_bh_toi_da: '-1',
+                                      tinh_han_bh: 'ngay_kich_hoat',
+                                      unlimit: []
+                                    })
+                                  }
+                                }}
+                                placeholder="Nhập tên mặt hàng"
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <SelectOriginalService
+                                className={clsx(
+                                  'select-control',
+                                  fieldState.invalid && 'select-control-error'
+                                )}
+                                isClearable
+                                value={field.value}
+                                onChange={val => {
+                                  if (fieldState.invalid) {
+                                    clearErrors(`Combo[${i}].Id`)
+                                  }
+                                  field.onChange(val)
+                                  if (val) {
+                                    setValue(`Combo[${i}].qty`, 1)
+                                    if (val?.IsService) {
+                                      setValue(`Combo[${i}].isService`, 1)
+                                    } else {
+                                      setValue(`Combo[${i}].baohanh`, {
+                                        bh: false,
+                                        luong_bh: '',
+                                        tg_bh: '-1',
+                                        slg_bh_toi_da: '-1',
+                                        tinh_han_bh: 'ngay_kich_hoat',
+                                        unlimit: []
+                                      })
+                                    }
+                                  } else {
+                                    setValue(`Combo[${i}].qty`, '')
+                                    setValue(`Combo[${i}].price`, '')
+                                    setValue(`Combo[${i}].isService`, 0)
+                                    setValue(`Combo[${i}].isAddfee`, false)
+                                    setValue(`Combo[${i}].addfee`, null)
+                                    setValue(`Combo[${i}].baohanh`, {
+                                      bh: false,
+                                      luong_bh: '',
+                                      tg_bh: '-1',
+                                      slg_bh_toi_da: '-1',
+                                      tinh_han_bh: 'ngay_kich_hoat',
+                                      unlimit: []
+                                    })
+                                  }
+                                  if (activeType && i === 0) {
+                                    setValue(
+                                      'Type',
+                                      val
+                                        ? {
+                                            label: val?.TypeTitle,
+                                            value: val?.Type
+                                          }
+                                        : ''
+                                    )
+                                  }
+                                }}
+                                placeholder="Nhập tên mặt hàng"
+                              />
+                            </>
+                          )} */}
+                        </>
+                      )}
                     />
                   </div>
                   <div className="w-[120px]">
@@ -456,9 +507,11 @@ function RenderCombos({
                               return true
                             }}
                           />
-                          <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
-                            Buổi
-                          </div>
+                          {Combo && Combo[i]?.isService === 1 && (
+                            <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
+                              Buổi
+                            </div>
+                          )}
                         </div>
                       )}
                     />
@@ -783,6 +836,7 @@ function RenderCombos({
                                     }}
                                     disabled={field.value === '-1'}
                                   />
+
                                   <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">
                                     Buổi
                                   </div>

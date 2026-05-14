@@ -124,7 +124,7 @@ function PickerAddEdit({ children, initialValues, Type }) {
   const updateMutation = useMutation({
     mutationFn: async body => {
       let data = await UsersAPI.addEditCashs(body)
-      await queryClient.invalidateQueries({ queryKey: ['RewardPenalty'] })
+      await queryClient.invalidateQueries({ queryKey: ['ListRewardPenalty'] })
       return data
     }
   })

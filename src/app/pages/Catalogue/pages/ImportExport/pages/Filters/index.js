@@ -4,7 +4,8 @@ import {
   NavLink,
   createSearchParams,
   useLocation,
-  useNavigate
+  useNavigate,
+  useOutletContext
 } from 'react-router-dom'
 import useEscape from 'src/_ezs/hooks/useEscape'
 import { m } from 'framer-motion'
@@ -55,6 +56,7 @@ const ListPayStatus = [
 function InventoryFilters(props) {
   const { search, state, pathname } = useLocation()
   const navigate = useNavigate()
+  const { setType } = useOutletContext()
 
   const { xuat_nhap_diem, xuat_nhap_ten_slg } = useRoles([
     'xuat_nhap_diem',
@@ -69,10 +71,15 @@ function InventoryFilters(props) {
   )
 
   const { control, handleSubmit } = useForm({
-    defaultValues: { ...state?.queryConfig }
+    defaultValues: {
+      ...state?.queryConfig,
+      Key: state?.key ? '' : state?.queryConfig?.Key || ''
+    }
   })
 
   const onSubmit = values => {
+    setType(null)
+
     navigate({
       pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
       search: createSearchParams({
@@ -93,8 +100,20 @@ function InventoryFilters(props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        onClick={() =>
+          navigate({
+            pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
+            search: search
+          })
+        }
       ></m.div>
       <form
+        onClick={() =>
+          navigate({
+            pathname: state?.prevFrom || pathname.replaceAll('/filters', ''),
+            search: search
+          })
+        }
         onSubmit={handleSubmit(onSubmit)}
         className="fixed inset-0 flex items-center justify-center z-[1010]"
       >
@@ -103,6 +122,7 @@ function InventoryFilters(props) {
           initial={{ opacity: 0, top: '60%' }}
           animate={{ opacity: 1, top: 'auto' }}
           exit={{ opacity: 0, top: '60%' }}
+          onClick={e => e.stopPropagation()}
         >
           <div className="flex flex-col h-full bg-white rounded shadow-lg dark:bg-dark-aside">
             <div className="relative flex justify-between px-5 py-4 border-b border-separator dark:border-dark-separator">
