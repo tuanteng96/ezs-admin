@@ -891,6 +891,7 @@ function ServicesPage(props) {
                                   (
                                   <span className="font-semibold">
                                     {formatString.formatVND(item.Bonus)}
+                                    {item.Bonus <= 100 ? '%' : ''}
                                   </span>
                                   )
                                 </span>
