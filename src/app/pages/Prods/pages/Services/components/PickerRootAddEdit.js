@@ -142,7 +142,8 @@ function PickerRootAddEdit({
       },
       RenewDate: new Date(),
       BonusExtra: '',
-      Status: ''
+      Status: '',
+      TourSalaryRatio: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -304,6 +305,11 @@ function PickerRootAddEdit({
         setValue('ServiceMinutes', data?.ServiceMinutes || '')
         setValue('BonusExtra', data?.BonusExtra || '')
         setValue('Bonus', data?.Bonus || '')
+
+        setValue(
+          'TourSalaryRatio',
+          data?.TourSalaryRatio !== '' ? data?.TourSalaryRatio : ''
+        )
 
         setValue('CostBaseOption', data?.CostBaseOption?.toString() || '0')
         setValue('PhacDo', data?.PhacDo)
@@ -1225,6 +1231,37 @@ function PickerRootAddEdit({
                                         />
                                       </div>
                                     )}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="font-number">
+                                    Hệ số dịch vụ
+                                  </div>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name={`TourSalaryRatio`}
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <div className="relative">
+                                          <InputNumber
+                                            thousandSeparator={false}
+                                            value={field.value}
+                                            placeholder="Nhập hệ số"
+                                            onValueChange={val =>
+                                              field.onChange(
+                                                typeof val?.floatValue !==
+                                                  'undefined'
+                                                  ? val.floatValue
+                                                  : ''
+                                              )
+                                            }
+                                          />
+                                        </div>
+                                      )}
+                                    />
                                   </div>
                                 </div>
                                 <div className="flex flex-col gap-4">

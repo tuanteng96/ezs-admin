@@ -1423,8 +1423,11 @@ function EmployeePayroll(props) {
                         {item.IsPending && <div>Chưa duyệt</div>}
                       </div>
                     </div>
-                    <div className="border-l border-separator w-[250px] px-4 py-3 font-number flex items-center">
+                    <div className="border-l border-separator w-[200px] px-4 py-3 font-number flex items-center">
                       {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
+                    </div>
+                    <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center">
+                      {item.TourSalaryRatio}
                     </div>
                     <div className="border-l border-separator w-[250px] text-right px-4 flex items-end justify-center flex-col font-medium">
                       <div>{formatString.formatVND(item.Value)}</div>
@@ -1438,8 +1441,14 @@ function EmployeePayroll(props) {
                   </div>
                 ))}
                 <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
-                  <div className="px-4 py-3 font-medium text-gray-800 uppercase">
+                  <div className="flex-1 px-4 py-3 font-medium text-gray-800 uppercase">
                     Tổng
+                  </div>
+                  <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center font-semibold">
+                    {CA_DICH_VU &&
+                      CA_DICH_VU.reduce((accumulator, currentItem) => {
+                        return accumulator + (currentItem?.TourSalaryRatio || 0)
+                      }, 0)}
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
                     {formatString.formatVND(

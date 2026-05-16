@@ -210,7 +210,8 @@ let defaultValues = {
     IsNail: false,
     PhacDo: false,
     IsRootPublic: true,
-    SaleDecs: ''
+    SaleDecs: '',
+    TourSalaryRatio: ''
   }
 }
 
@@ -2724,7 +2725,37 @@ function PickerAddEdit({ children, initialValues }) {
                                             />
                                           </div>
                                         </div>
-
+                                        <div>
+                                          <div className="font-number">
+                                            Hệ số dịch vụ
+                                          </div>
+                                          <div className="mt-1">
+                                            <Controller
+                                              name={`Roots.TourSalaryRatio`}
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <div className="relative">
+                                                  <InputNumber
+                                                    thousandSeparator={false}
+                                                    value={field.value}
+                                                    placeholder="Nhập hệ số"
+                                                    onValueChange={val =>
+                                                      field.onChange(
+                                                        typeof val?.floatValue !==
+                                                          'undefined'
+                                                          ? val.floatValue
+                                                          : ''
+                                                      )
+                                                    }
+                                                  />
+                                                </div>
+                                              )}
+                                            />
+                                          </div>
+                                        </div>
                                         <div>
                                           <div className="mb-5 last:mb-0">
                                             <div className="font-number">
