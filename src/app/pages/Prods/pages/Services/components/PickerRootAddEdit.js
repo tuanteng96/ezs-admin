@@ -1511,7 +1511,7 @@ function PickerRootAddEdit({
                                   )}
                                 </div>
                                 <div className="mt-4 font-number">
-                                  {!GlobalConfig?.Admin?.isRootNail && (
+                                  {GlobalConfig?.Admin?.isRootNail && (
                                     <div className="mb-5 last:mb-0">
                                       <div>
                                         <Controller
