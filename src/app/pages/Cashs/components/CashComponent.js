@@ -286,11 +286,10 @@ function CashComponent(props) {
         Pi: pageParam,
         Ps: requestFilters.ps
       })
-
       return data?.data ? { ...data?.data } : null
     },
     getNextPageParam: lastPage =>
-      lastPage.pi === lastPage.pCount ? undefined : lastPage.pi + 1
+      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1
   })
 
   const Lists = useMemo(
