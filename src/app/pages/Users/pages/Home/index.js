@@ -539,7 +539,7 @@ function Home(props) {
                     <MagnifyingGlassIcon className="w-5" />
                   </div>
                   <input
-                    className="border border-[#d3d3d3] h-11 md:h-9 rounded-full md:pl-10 pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[350px] md:min-w-[350px] lg:max-w-[450px] lg:min-w-[450px]"
+                    className="border border-[#d3d3d3] h-11 rounded-lg pl-11 text-[14px] focus:border-primary transiton-all w-full md:max-w-[250px] md:min-w-[250px] xl:max-w-[450px] xl:min-w-[450px] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
                     type="text"
                     placeholder="Nhập tên nhân viên"
                     value={filters.Key}
@@ -588,7 +588,7 @@ function Home(props) {
                     <button
                       type="button"
                       onClick={open}
-                      className="flex items-center justify-center border border-[#d3d3d3] h-11 md:h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                      className="font-number flex items-center justify-center border border-[#d3d3d3] h-11 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4"
                     >
                       <span className="hidden pr-2 text-sm font-medium md:block font-number">
                         Bộ lọc
@@ -605,7 +605,7 @@ function Home(props) {
                       '/admin/?mdl20=user&act20=right2')
                   }
                   type="button"
-                  className="flex items-center justify-center border border-[#d3d3d3] h-9 rounded-full bg-white hover:bg-[#f5f5f5] transiton-all px-4"
+                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
                 >
                   <span className="hidden pr-2 text-sm font-medium md:block font-number">
                     Phân quyền

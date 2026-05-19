@@ -482,7 +482,7 @@ function ProductsPage(props) {
         </div>
       </div>
       <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-        <div className="flex w-full gap-2 md:gap-3 md:w-auto">
+        <div className="flex w-full gap-3 md:gap-4 md:w-auto">
           <div className="relative flex-1">
             <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 text-muted2">
               <MagnifyingGlassIcon className="w-5" />
