@@ -1262,6 +1262,10 @@ function PickerAddEdit({ children, initialValues }) {
                                                         field.onChange(
                                                           val?.value || ''
                                                         )
+                                                        setValue(
+                                                          'InDays',
+                                                          val?.value || ''
+                                                        )
                                                       }}
                                                       className="flex-1 select-control"
                                                       value={OptionsExpiry.filter(
