@@ -6,6 +6,7 @@ import {
   ArrowSmallLeftIcon,
   BanknotesIcon,
   ChevronDownIcon,
+  CursorArrowRaysIcon,
   EyeIcon,
   EyeSlashIcon,
   FingerPrintIcon,
@@ -76,6 +77,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
   const [suggestLoading, setSuggestLoading] = useState(false)
   const [isEditPwd, setIsEditPwd] = useState(false)
   const [isShowPwd, setIsShowPwd] = useState(true)
+  const [isSoNgayTooltipVisible, setIsSoNgayTooltipVisible] = useState(false)
 
   const { CrStocks } = useAuth()
   const { GlobalConfig } = useLayout()
@@ -1057,6 +1059,47 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                       </div>
                                     </div>
                                     <div>
+                                      <div className="flex items-end">
+                                        <span>Phụ cấp ngày (Ăn trưa)</span>
+                                        <Tooltip
+                                          overlayClassName="text-white dark:text-dark-light !z-[1012]"
+                                          placement="top"
+                                          trigger={['hover']}
+                                          overlay={
+                                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                              Tính theo số ngày chấm công
+                                            </div>
+                                          }
+                                          align={{
+                                            offset: [9, 0]
+                                          }}
+                                        >
+                                          <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                        </Tooltip>
+                                      </div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name={`TRO_CAP_NGAY`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <InputNumber
+                                              thousandSeparator={true}
+                                              value={field.value}
+                                              placeholder="Nhập số tiền"
+                                              onValueChange={val =>
+                                                field.onChange(
+                                                  val.floatValue || ''
+                                                )
+                                              }
+                                            />
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="col-span-2">
                                       <div className="flex justify-between">
                                         <Controller
                                           name={`LOAI_TINH_LUONG`}
@@ -1099,122 +1142,182 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                             field: { ref, ...field },
                                             fieldState
                                           }) => (
-                                            <InputNumber
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập số ngày"
-                                              onValueChange={val =>
-                                                field.onChange(
-                                                  val.floatValue || ''
-                                                )
+                                            <Tooltip
+                                              overlayClassName="text-white dark:text-dark-light !z-[1012]"
+                                              placement="right"
+                                              trigger={[]}
+                                              visible={isSoNgayTooltipVisible}
+                                              overlay={
+                                                <div className="font-number bg-white dark:bg-dark-light rounded-xl shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px]">
+                                                  <div className="w-full">
+                                                    <div className="px-3 py-3.5 text-sm font-semibold text-center text-black uppercase border-b border-gray-200">
+                                                      Hướng dẫn cách nhập
+                                                    </div>
+                                                    <div className="p-3 space-y-2.5">
+                                                      {/* KHỐI 1: CHẾ ĐỘ NGÀY CÔNG CỐ ĐỊNH */}
+                                                      <div className="relative bg-[#fcfdff] border border-[#dbeafe] border-l-0 rounded-lg pr-3.5 pl-4 py-2.5">
+                                                        <div className="absolute top-0 left-[1px] w-[3px] h-full rounded-l-xl bg-primary" />
+                                                        <div className="flex items-center space-x-1.5 mb-1">
+                                                          <span className="flex items-center justify-center w-4 h-4 rounded-full bg-primary text-white text-[12px] font-bold shrink-0">
+                                                            1
+                                                          </span>
+                                                          <h2 className="text-sm font-semibold text-primary">
+                                                            Ngày công / tháng cố
+                                                            định
+                                                          </h2>
+                                                        </div>
+                                                        <div className="leading-relaxed text-slate-700">
+                                                          <p className="text-[13px]">
+                                                            Dù tháng có{' '}
+                                                            <span className="font-semibold text-primary">
+                                                              28 ngày
+                                                            </span>{' '}
+                                                            hay{' '}
+                                                            <span className="font-semibold text-primary">
+                                                              31 ngày
+                                                            </span>
+                                                            , nhân sự vẫn phải
+                                                            đi làm đủ{' '}
+                                                            <span className="px-1 py-px font-semibold rounded text-primary bg-primarylight">
+                                                              27 công
+                                                            </span>
+                                                            .
+                                                          </p>
+                                                        </div>
+                                                      </div>
+                                                      {/* KHỐI 2: CHẾ ĐỘ NGÀY NGHỈ / THÁNG CỐ ĐỊNH */}
+                                                      <div className="relative bg-[#fdfffe] border border-[#d1fae5] border-l-0 rounded-lg pr-2.5 pl-3 py-1.5">
+                                                        <div className="absolute top-0 left-[1px] w-[3px] h-full rounded-l-xl bg-[#30b981]" />
+                                                        <div className="flex items-center space-x-1.5 mb-1">
+                                                          <span className="flex items-center justify-center w-4 h-4 rounded-full bg-[#30b981] text-white text-[12px] font-bold shrink-0">
+                                                            2
+                                                          </span>
+                                                          <h2 className="font-semibold text-[#30b981] text-sm">
+                                                            Ngày nghỉ / tháng cố
+                                                            định
+                                                          </h2>
+                                                        </div>
+                                                        <div className="space-y-1 leading-relaxed text-slate-700">
+                                                          <p className="text-[13px]">
+                                                            Số ngày nghỉ cố
+                                                            định:{' '}
+                                                            <span className="font-semibold text-[#30b981]">
+                                                              3 ngày / tháng
+                                                            </span>
+                                                          </p>
+                                                          <ul className="space-y-0.5 pl-3 list-disc text-slate-600 text-[13px]">
+                                                            <li>
+                                                              Tháng{' '}
+                                                              <span className="font-medium text-slate-800">
+                                                                31 ngày
+                                                              </span>
+                                                              : Đi làm{' '}
+                                                              <span className="font-semibold text-[#30b981]">
+                                                                28 ngày
+                                                              </span>
+                                                              .
+                                                            </li>
+                                                            <li>
+                                                              Tháng{' '}
+                                                              <span className="font-medium text-slate-800">
+                                                                28 ngày
+                                                              </span>
+                                                              : Đi làm{' '}
+                                                              <span className="font-semibold text-[#30b981]">
+                                                                25 ngày
+                                                              </span>
+                                                              .
+                                                            </li>
+                                                          </ul>
+                                                        </div>
+                                                      </div>
+                                                      {/* KHỐI ĐỒ HỌA HOẠT HỌA: MÔ PHỎNG ICON CHUYỂN ĐỔI (Vừa khít với độ rộng của thẻ) */}
+                                                      <div className="p-2 border rounded-lg bg-[#f8fafc] border-[#ebeff4]">
+                                                        {/* Mô phỏng thực tế widget nhập liệu - Chiều rộng tự động co giãn theo thẻ ngoài */}
+                                                        <div className="relative w-full p-2 bg-white border rounded-lg shadow-sm border-[#ebeff4]">
+                                                          {/* Phần Tiêu đề + Icon xoay chiều */}
+                                                          <div className="flex items-center justify-between mb-1.5 relative z-10">
+                                                            <div className="relative h-5 overflow-hidden w-[80%]">
+                                                              {/* Label Chế độ 1 */}
+                                                              <span className="absolute top-0 left-0 text-sm transition-all duration-300 anim-mode-1 text-slate-800 whitespace-nowrap">
+                                                                Ngày công cố
+                                                                định / tháng
+                                                              </span>
+                                                              {/* Label Chế độ 2 */}
+                                                              <span className="absolute top-0 left-0 text-sm transition-all duration-300 anim-mode-2 text-slate-800 whitespace-nowrap">
+                                                                Ngày nghỉ cố
+                                                                định / tháng
+                                                              </span>
+                                                            </div>
+                                                            {/* Nút Xoay Chiều hoạt họa */}
+                                                            <div className="relative">
+                                                              <ArrowPathIcon className="anim-swap-icon w-3.5 h-3.5 text-slate-600 cursor-pointer" />
+                                                              {/* Vòng sóng lan tỏa (Ripple) */}
+                                                              <span className="absolute z-10 w-5 h-5 -translate-x-1/2 -translate-y-1/2 border border-indigo-500 rounded-full pointer-events-none anim-ripple top-1/2 left-1/2 bg-indigo-500/10" />
+                                                              {/* Ngón tay trỏ hoạt họa */}
+                                                              <div className="absolute z-20 flex flex-col items-center pointer-events-none -right-1 anim-pointer -bottom-1">
+                                                                <CursorArrowRaysIcon className="w-6 text-primary filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]" />
+                                                              </div>
+                                                            </div>
+                                                          </div>
+                                                          {/* Phần Input hiển thị số thay đổi hoạt họa */}
+                                                          <div className="relative border border-[#ebeff4] rounded px-2 py-2.5 bg-[#f8fafc] text-slate-800 font-semibold text-sm h-9 flex items-center overflow-hidden">
+                                                            <span className="absolute transition-all duration-300 anim-mode-1">
+                                                              28
+                                                            </span>
+                                                            <span className="absolute transition-all duration-300 anim-mode-2">
+                                                              3
+                                                            </span>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                  </div>
+                                                </div>
                                               }
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <div className="flex items-end">
-                                        <span>Phụ cấp tháng</span>
-                                        <Tooltip
-                                          overlayClassName="text-white dark:text-dark-light !z-[1012]"
-                                          placement="top"
-                                          trigger={['hover']}
-                                          overlay={
-                                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                              Không phụ thuộc vào ngày chấm công
-                                            </div>
-                                          }
-                                          align={{
-                                            offset: [9, 0]
-                                          }}
-                                        >
-                                          <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                        </Tooltip>
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name={`PHU_CAP`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <InputNumber
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập số tiền"
-                                              onValueChange={val =>
-                                                field.onChange(
-                                                  val.floatValue || ''
-                                                )
-                                              }
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <div className="flex items-end">
-                                        <span>Phụ cấp ngày (Ăn trưa)</span>
-                                        <Tooltip
-                                          overlayClassName="text-white dark:text-dark-light !z-[1012]"
-                                          placement="top"
-                                          trigger={['hover']}
-                                          overlay={
-                                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                              Tính theo số ngày chấm công
-                                            </div>
-                                          }
-                                          align={{
-                                            offset: [9, 0]
-                                          }}
-                                        >
-                                          <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                        </Tooltip>
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name={`TRO_CAP_NGAY`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <InputNumber
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập số tiền"
-                                              onValueChange={val =>
-                                                field.onChange(
-                                                  val.floatValue || ''
-                                                )
-                                              }
-                                            />
+                                              align={{
+                                                offset: [9, 0]
+                                              }}
+                                            >
+                                              <InputNumber
+                                                thousandSeparator={true}
+                                                value={field.value}
+                                                placeholder="Nhập số ngày"
+                                                onFocus={() =>
+                                                  setIsSoNgayTooltipVisible(
+                                                    true
+                                                  )
+                                                }
+                                                onBlur={() =>
+                                                  setIsSoNgayTooltipVisible(
+                                                    false
+                                                  )
+                                                }
+                                                onValueChange={val =>
+                                                  field.onChange(
+                                                    val.floatValue || ''
+                                                  )
+                                                }
+                                              />
+                                            </Tooltip>
                                           )}
                                         />
                                       </div>
                                     </div>
                                   </div>
                                   {isOpen && (
-                                    <div className="grid grid-cols-1 gap-4 mt-4 md:grid-cols-2 ">
-                                      <div>
-                                        <div className="flex items-end mb-1">
-                                          <span>Giữ lương hàng tháng</span>
+                                    <>
+                                      <div className="mt-4">
+                                        <div className="flex items-end">
+                                          <span>Phụ cấp tháng</span>
                                           <Tooltip
                                             overlayClassName="text-white dark:text-dark-light !z-[1012]"
                                             placement="top"
                                             trigger={['hover']}
                                             overlay={
                                               <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                                Trường hợp nhân viên bị cam kết
-                                                làm 12 tháng thì bạn có thể cài
-                                                đặt giữ lương theo số tiền cố
-                                                định hàng tháng hoặc theo %
-                                                lương thu nhập trong 1 khoảng
-                                                thời gian 6 tháng, 1 năm. Lương
-                                                sẽ được giữ lại và thanh toán
-                                                cho nhân viên khi đủ thời gian
+                                                Không phụ thuộc vào ngày chấm
+                                                công
                                               </div>
                                             }
                                             align={{
@@ -1224,60 +1327,112 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                             <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
                                           </Tooltip>
                                         </div>
-                                        <Controller
-                                          name={`GIU_LUONG`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <div className="relative">
+                                        <div className="mt-1">
+                                          <Controller
+                                            name={`PHU_CAP`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
                                               <InputNumber
                                                 thousandSeparator={true}
                                                 value={field.value}
-                                                placeholder="Nhập số tiền giữ lương"
+                                                placeholder="Nhập số tiền"
                                                 onValueChange={val =>
                                                   field.onChange(
                                                     val.floatValue || ''
                                                   )
                                                 }
                                               />
-                                              {field.value !== '' && (
-                                                <div className="absolute top-0 right-0 flex items-center justify-center w-10 h-12 pointer-events-none font-number">
-                                                  {field.value > 100
-                                                    ? 'đ'
-                                                    : '%'}
-                                                </div>
-                                              )}
-                                            </div>
-                                          )}
-                                        />
-                                      </div>
-                                      <div>
-                                        <div className="mb-1">
-                                          Số tháng giữ lương
+                                            )}
+                                          />
                                         </div>
-                                        <Controller
-                                          name={`SO_THANG_GIU_LUONG`}
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <InputNumber
-                                              thousandSeparator={true}
-                                              value={field.value}
-                                              placeholder="Nhập số tháng"
-                                              onValueChange={val =>
-                                                field.onChange(
-                                                  val.floatValue || ''
-                                                )
-                                              }
-                                            />
-                                          )}
-                                        />
                                       </div>
-                                    </div>
+
+                                      <div className="grid grid-cols-1 gap-4 mt-4 md:grid-cols-2 ">
+                                        <div>
+                                          <div className="flex items-end mb-1">
+                                            <span>Giữ lương hàng tháng</span>
+                                            <Tooltip
+                                              overlayClassName="text-white dark:text-dark-light !z-[1012]"
+                                              placement="top"
+                                              trigger={['hover']}
+                                              overlay={
+                                                <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                                  Trường hợp nhân viên bị cam
+                                                  kết làm 12 tháng thì bạn có
+                                                  thể cài đặt giữ lương theo số
+                                                  tiền cố định hàng tháng hoặc
+                                                  theo % lương thu nhập trong 1
+                                                  khoảng thời gian 6 tháng, 1
+                                                  năm. Lương sẽ được giữ lại và
+                                                  thanh toán cho nhân viên khi
+                                                  đủ thời gian
+                                                </div>
+                                              }
+                                              align={{
+                                                offset: [9, 0]
+                                              }}
+                                            >
+                                              <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                            </Tooltip>
+                                          </div>
+                                          <Controller
+                                            name={`GIU_LUONG`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <div className="relative">
+                                                <InputNumber
+                                                  thousandSeparator={true}
+                                                  value={field.value}
+                                                  placeholder="Nhập số tiền giữ lương"
+                                                  onValueChange={val =>
+                                                    field.onChange(
+                                                      val.floatValue || ''
+                                                    )
+                                                  }
+                                                />
+                                                {field.value !== '' && (
+                                                  <div className="absolute top-0 right-0 flex items-center justify-center w-10 h-12 pointer-events-none font-number">
+                                                    {field.value > 100
+                                                      ? 'đ'
+                                                      : '%'}
+                                                  </div>
+                                                )}
+                                              </div>
+                                            )}
+                                          />
+                                        </div>
+                                        <div>
+                                          <div className="mb-1">
+                                            Số tháng giữ lương
+                                          </div>
+                                          <Controller
+                                            name={`SO_THANG_GIU_LUONG`}
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <InputNumber
+                                                thousandSeparator={true}
+                                                value={field.value}
+                                                placeholder="Nhập số tháng"
+                                                onValueChange={val =>
+                                                  field.onChange(
+                                                    val.floatValue || ''
+                                                  )
+                                                }
+                                              />
+                                            )}
+                                          />
+                                        </div>
+                                      </div>
+                                    </>
                                   )}
                                 </div>
                               </div>

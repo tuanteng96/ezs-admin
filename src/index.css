@@ -199,7 +199,192 @@ body .react-viewer-list>li>img {
     @apply rounded-b-lg
 }
 
-.BaseTable__body_noborder .BaseTable__header-cell, 
+.BaseTable__body_noborder .BaseTable__header-cell,
 .BaseTable__body_noborder .BaseTable__row-cell {
     @apply border-r-0
+}
+
+@keyframes show-mode-1 {
+
+    0%,
+    40% {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    46%,
+    90% {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-5px);
+    }
+
+    96%,
+    100% {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+/* 2. Hiệu ứng đổi tiêu đề và giá trị tương ứng với Chế độ 2 (Ngày nghỉ) */
+@keyframes show-mode-2 {
+
+    0%,
+    40% {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(5px);
+    }
+
+    46%,
+    90% {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    96%,
+    100% {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(5px);
+    }
+}
+
+/* 3. Xoay icon chuyển đổi khi click */
+@keyframes rotate-swap-icon {
+
+    0%,
+    38% {
+        transform: rotate(0deg);
+    }
+
+    46%,
+    88% {
+        transform: rotate(180deg);
+    }
+
+    96%,
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 4. Ngón tay chỉ vào bấm nút xoay (Đã tối ưu tọa độ cho kích thước tay lớn) */
+@keyframes pointer-click {
+
+    0%,
+    15% {
+        transform: scale(1.1) translate(25px, 25px);
+        opacity: 0;
+    }
+
+    24% {
+        opacity: 1;
+    }
+
+    34%,
+    38% {
+        transform: scale(0.85) translate(0px, 0px);
+        opacity: 1;
+    }
+
+    /* Chạm bấm lần 1 */
+    44% {
+        transform: scale(1.1) translate(0px, 0px);
+        opacity: 0;
+    }
+
+    50%,
+    65% {
+        transform: scale(1.1) translate(25px, 25px);
+        opacity: 0;
+    }
+
+    74% {
+        opacity: 1;
+    }
+
+    84%,
+    88% {
+        transform: scale(0.85) translate(0px, 0px);
+        opacity: 1;
+    }
+
+    /* Chạm bấm lần 2 */
+    94% {
+        transform: scale(1.1) translate(0px, 0px);
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* 5. Hiệu ứng vòng sóng lan tỏa (Ripple Effect) khi click */
+@keyframes ripple-effect {
+
+    0%,
+    33% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    34% {
+        transform: scale(0.2);
+        opacity: 0.8;
+    }
+
+    38%,
+    44% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+
+    45%,
+    83% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    84% {
+        transform: scale(0.2);
+        opacity: 0.8;
+    }
+
+    88%,
+    94% {
+        transform: scale(1.8);
+        opacity: 0;
+    }
+
+    95%,
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* Áp dụng class animation */
+.anim-mode-1 {
+    animation: show-mode-1 6s infinite ease-in-out;
+}
+
+.anim-mode-2 {
+    animation: show-mode-2 6s infinite ease-in-out;
+}
+
+.anim-swap-icon {
+    animation: rotate-swap-icon 6s infinite cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.anim-pointer {
+    animation: pointer-click 6s infinite ease-in-out;
+}
+
+.anim-ripple {
+    animation: ripple-effect 6s infinite cubic-bezier(0.1, 0.8, 0.3, 1);
 }

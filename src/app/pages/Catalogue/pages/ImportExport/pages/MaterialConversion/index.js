@@ -824,7 +824,7 @@ function MaterialConversion(props) {
     let result = []
     let timeStampMap = new Map()
     let indexCounter = 0
-    
+
     for (let item of values.data || []) {
       let newItem = {
         ...item,

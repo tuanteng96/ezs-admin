@@ -368,6 +368,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
       let newCombo = data?.data?.list?.[0]?.Combo
         ? JSON.parse(data?.data?.list?.[0]?.Combo)
         : null
+
       if (newCombo) {
         let Ids = []
         for (let cb of newCombo) {
