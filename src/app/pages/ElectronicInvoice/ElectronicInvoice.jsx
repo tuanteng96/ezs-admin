@@ -307,7 +307,7 @@ function ElectronicInvoice(props) {
                 cus_tax_code: '',
                 cus_address: bill?.SenderAddress || '',
                 cus_phone:
-                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00')
                     ? ''
                     : bill.SenderPhone,
                 cus_email: '',
@@ -393,7 +393,7 @@ function ElectronicInvoice(props) {
                 cus_tax_code: '',
                 cus_address: bill?.SenderAddress || '',
                 cus_phone:
-                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00')
                     ? ''
                     : bill.SenderPhone,
                 cus_email: '',
@@ -798,7 +798,7 @@ function ElectronicInvoice(props) {
               BuyerAddress: item?.SenderAddress || '',
               BuyerCode: '',
               BuyerPhoneNumber:
-                item.SenderPhone && item.SenderPhone.startsWith('00000')
+                item.SenderPhone && item.SenderPhone.startsWith('00')
                   ? ''
                   : item.SenderPhone,
               BuyerEmail: '',
@@ -1008,7 +1008,7 @@ function ElectronicInvoice(props) {
             moment().format('DD/MM/YYYY'),
             GlobalConfig?.Admin?.hddt?.SenderName || bill.SenderName, // Tên KH
             bill?.SenderAddress || '', //Địa chỉ
-            bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+            bill.SenderPhone && bill.SenderPhone.startsWith('00')
               ? ''
               : bill.SenderPhone, // Số điện thoại
             'VND',
@@ -1052,7 +1052,7 @@ function ElectronicInvoice(props) {
               bill?.InvoiceInfo?.CompanyName,
               bill?.InvoiceInfo?.CompanyTaxCode,
               bill?.InvoiceInfo?.CompanyAddress,
-              bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+              bill.SenderPhone && bill.SenderPhone.startsWith('00')
                 ? ''
                 : bill.SenderPhone,
               'VND',
@@ -1310,7 +1310,7 @@ function ElectronicInvoice(props) {
                 DChi: item?.SenderAddress || '',
                 MKHang: '',
                 SDThoai:
-                  item.SenderPhone && item.SenderPhone.startsWith('00000')
+                  item.SenderPhone && item.SenderPhone.startsWith('00')
                     ? ''
                     : item.SenderPhone,
                 DCTDTu: '',
@@ -1663,7 +1663,7 @@ function ElectronicInvoice(props) {
                 cus_tax_code: '',
                 cus_address: bill?.SenderAddress || '',
                 cus_phone:
-                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00')
                     ? ''
                     : bill.SenderPhone,
                 cus_email: '',
@@ -1749,7 +1749,7 @@ function ElectronicInvoice(props) {
                 cus_tax_code: '',
                 cus_address: bill?.SenderAddress || '',
                 cus_phone:
-                  bill.SenderPhone && bill.SenderPhone.startsWith('00000')
+                  bill.SenderPhone && bill.SenderPhone.startsWith('00')
                     ? ''
                     : bill.SenderPhone,
                 cus_email: '',
