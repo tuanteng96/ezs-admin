@@ -143,7 +143,8 @@ function PickerRootAddEdit({
       RenewDate: new Date(),
       BonusExtra: '',
       Status: '',
-      TourSalaryRatio: ''
+      TourSalaryRatio: '',
+      PriceTranfer: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -316,6 +317,8 @@ function PickerRootAddEdit({
         setValue('Status', data?.Status?.toString() || '')
 
         setValue('SaleDecs', data?.SaleDecs || '')
+
+        setValue('PriceTranfer', data?.PriceTranfer || '')
 
         if (data?.ProcessBookDay) {
           const re = /^\d+-\d+:\d+(;\d+-\d+:\d+)*$/
@@ -1510,6 +1513,41 @@ function PickerRootAddEdit({
                                     </div>
                                   )}
                                 </div>
+                                {GlobalConfig?.Admin?.chuyennhuong_khacdiem ? (
+                                  <div>
+                                    <div className="font-number">
+                                      Phí chuyển nhượng
+                                    </div>
+                                    <div className="mt-1">
+                                      <Controller
+                                        name={`PriceTranfer`}
+                                        control={control}
+                                        render={({
+                                          field: { ref, ...field },
+                                          fieldState
+                                        }) => (
+                                          <div className="relative">
+                                            <InputNumber
+                                              thousandSeparator={true}
+                                              value={field.value}
+                                              placeholder="Nhập phí chuyển nhượng"
+                                              onValueChange={val =>
+                                                field.onChange(
+                                                  typeof val?.floatValue !==
+                                                    'undefined'
+                                                    ? val.floatValue
+                                                    : ''
+                                                )
+                                              }
+                                            />
+                                          </div>
+                                        )}
+                                      />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <></>
+                                )}
                                 <div className="mt-4 font-number">
                                   {GlobalConfig?.Admin?.isRootNail && (
                                     <div className="mb-5 last:mb-0">

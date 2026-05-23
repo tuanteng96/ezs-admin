@@ -184,7 +184,8 @@ let defaultValues = {
   RenewDate: new Date(),
   Qty: '',
   TitleSEO: '',
-  Status: ''
+  Status: '',
+  IsPartner: false
 }
 
 function PickerAddEdit({ children, initialValues }) {
@@ -479,6 +480,8 @@ function PickerAddEdit({ children, initialValues }) {
 
         setValue('Qty', data?.Qty)
         setValue('TitleSEO', data?.TitleSEO || '')
+
+        setValue('IsPartner', data?.IsPartner)
 
         setValue('PriceBase', data?.PriceBase || '')
         setValue('PriceProduct', data?.PriceProduct || '')
@@ -2211,7 +2214,7 @@ function PickerAddEdit({ children, initialValues }) {
                                               Sale
                                             </div>
                                           </div>
-                                          <div>
+                                          <div className="flex flex-col gap-4">
                                             <div className="flex items-center gap-3">
                                               <Controller
                                                 name={`IsCourse`}
@@ -2255,7 +2258,7 @@ function PickerAddEdit({ children, initialValues }) {
                                               </div>
                                             </div>
                                             {IsCourse && (
-                                              <div className="grid grid-cols-1 gap-4 mt-6 mb-4 sm:grid-cols-2">
+                                              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                 <div className="col-span-2 flex py-3 px-4 gap-3 border rounded-lg bg-infolight border-[#c7d2fe] text-info text-sm">
                                                   <div className="pt-1.5">
                                                     <InformationCircleIcon className="w-6" />
@@ -2344,6 +2347,51 @@ function PickerAddEdit({ children, initialValues }) {
                                               </div>
                                             )}
                                           </div>
+                                          {GlobalConfig?.Admin
+                                            ?.chuyennhuong_khacdiem ? (
+                                            <div className="flex items-center gap-3">
+                                              <Controller
+                                                name={`IsPartner`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <Switch
+                                                    checked={field.value}
+                                                    onChange={e => {
+                                                      field.onChange(e)
+                                                    }}
+                                                    className={clsx(
+                                                      'relative inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
+                                                      field.value
+                                                        ? 'bg-primary'
+                                                        : 'bg-[#d3d3d3]'
+                                                    )}
+                                                  >
+                                                    <span className="sr-only">
+                                                      Use setting
+                                                    </span>
+                                                    <span
+                                                      aria-hidden="true"
+                                                      className={clsx(
+                                                        'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
+                                                        field.value
+                                                          ? 'translate-x-5'
+                                                          : 'translate-x-0'
+                                                      )}
+                                                    />
+                                                  </Switch>
+                                                )}
+                                              />
+
+                                              <div className="font-number">
+                                                Bật để áp dụng sản phẩm ký gửi.
+                                              </div>
+                                            </div>
+                                          ) : (
+                                            <></>
+                                          )}
                                         </div>
                                       </div>
                                     </div>
