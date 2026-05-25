@@ -34,6 +34,7 @@ import PickerViewsOrder from './PickerViewsOrder'
 import PickerViewsCashs from './PickerViewsCashs'
 import PickerViewsCashsWallet from './PickerViewsCashsWallet'
 import PickerViewsCashsIE from './PickerViewsCashsIE'
+import Text from 'react-texty'
 
 let initials = {
   key: '',
@@ -451,7 +452,9 @@ function CashComponent(props) {
         cellRenderer: ({ rowData }) => {
           return (
             <div className="w-full">
-              <div>{rowData.Desc}</div>
+              <div>
+                <Text tooltipMaxWidth={280}>{rowData?.Desc}</Text>
+              </div>
               {rowData.Source === 'OrderEnt' && rowData?.SourceID > 0 && (
                 <div
                   className="w-full mt-px cursor-pointer text-primary"

@@ -382,10 +382,15 @@ function ShiftWork(props) {
         To: moment(filters.Mon).endOf('month').format('YYYY-MM-DD')
       })
 
+      const { data: UsersRs } = await UsersAPI.listService({
+        StockID: CrStocks?.ID
+      })
       const Items = data?.items
         ? data?.items
             ?.reduce((acc, item) => {
-              item.Data.Users.forEach(user => {
+              item.Data?.Users?.filter(
+                x => UsersRs?.data.findIndex(k => k.id === x.UserID) > -1
+              ).forEach(user => {
                 user.Dates.forEach(d => {
                   const found = acc.find(x => x.Date === d.Date)
 
