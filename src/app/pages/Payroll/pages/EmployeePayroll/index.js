@@ -1378,89 +1378,108 @@ function EmployeePayroll(props) {
                 Lương dịch vụ ({CA_DICH_VU.length})
               </div>
               <div>
-                {CA_DICH_VU.map((item, index) => (
-                  <div
-                    className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                    key={index}
-                  >
-                    <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                      <div>
-                        <div className="flex gap-1.5">
-                          {item.ProdTitle}
-                          <Tooltip
-                            showArrow={false}
-                            overlayClassName=""
-                            placement="top"
-                            trigger={['hover']}
-                            overlay={
-                              <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
-                                <div>#{item.ID}</div>
-                                <div>
-                                  {item.ConvertTitle ||
-                                    item.Root2Title ||
-                                    item.RootTitle}
-                                </div>
+                {(() => {
+                  let TotalTourSalaryRatio = (CA_DICH_VU || []).reduce(
+                    (accumulator, currentItem) => {
+                      return (
+                        accumulator + Number(currentItem?.TourSalaryRatio || 0)
+                      )
+                    },
+                    0
+                  )
+                  return (
+                    <>
+                      {CA_DICH_VU.map((item, index) => (
+                        <div
+                          className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
+                          key={index}
+                        >
+                          <div className="flex-1 min-w-0 px-4 py-3 font-number">
+                            <div>
+                              <div className="flex gap-1.5">
+                                {item.ProdTitle}
+                                <Tooltip
+                                  showArrow={false}
+                                  overlayClassName=""
+                                  placement="top"
+                                  trigger={['hover']}
+                                  overlay={
+                                    <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
+                                      <div>#{item.ID}</div>
+                                      <div>
+                                        {item.ConvertTitle ||
+                                          item.Root2Title ||
+                                          item.RootTitle}
+                                      </div>
+                                    </div>
+                                  }
+                                  align={{
+                                    offset: [9, 0]
+                                  }}
+                                >
+                                  <div className="cursor-pointer">
+                                    <InformationCircleIcon className="w-5 text-warning" />
+                                  </div>
+                                </Tooltip>
                               </div>
-                            }
-                            align={{
-                              offset: [9, 0]
-                            }}
-                          >
-                            <div className="cursor-pointer">
-                              <InformationCircleIcon className="w-5 text-warning" />
                             </div>
-                          </Tooltip>
+                            <div className="mt-1 italic">
+                              {item.Member && (
+                                <div className="text-gray-700">
+                                  {item.Member.FullName}/
+                                  {item.Member.MobilePhone}
+                                  /Buổi dv:
+                                  {item.OrderServiceID}
+                                </div>
+                              )}
+                              {item.IsPending && <div>Chưa duyệt</div>}
+                            </div>
+                          </div>
+                          <div className="border-l border-separator w-[200px] px-4 py-3 font-number flex items-center">
+                            {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
+                          </div>
+                          {TotalTourSalaryRatio > 0 && (
+                            <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center">
+                              {item.TourSalaryRatio || ''}
+                            </div>
+                          )}
+                          <div className="border-l border-separator w-[250px] text-right px-4 flex items-end justify-center flex-col font-medium">
+                            <div>{formatString.formatVND(item.Value)}</div>
+                            {item?.TotalSubFeeSalary > 0 && (
+                              <div className="text-sm text-gray-900">
+                                (PP) {formatString.formatVND(sumFee(item))}
+                              </div>
+                            )}
+                            {/* Hiện danh sách phụ phí từ getFee */}
+                          </div>
                         </div>
-                      </div>
-                      <div className="mt-1 italic">
-                        {item.Member && (
-                          <div className="text-gray-700">
-                            {item.Member.FullName}/{item.Member.MobilePhone}
-                            /Buổi dv:
-                            {item.OrderServiceID}
+                      ))}
+                      <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
+                        <div className="flex-1 px-4 py-3 font-medium text-gray-800 uppercase">
+                          Tổng
+                        </div>
+                        {TotalTourSalaryRatio > 0 && (
+                          <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center font-semibold">
+                            {TotalTourSalaryRatio}
                           </div>
                         )}
-                        {item.IsPending && <div>Chưa duyệt</div>}
-                      </div>
-                    </div>
-                    <div className="border-l border-separator w-[200px] px-4 py-3 font-number flex items-center">
-                      {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
-                    </div>
-                    <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center">
-                      {item.TourSalaryRatio}
-                    </div>
-                    <div className="border-l border-separator w-[250px] text-right px-4 flex items-end justify-center flex-col font-medium">
-                      <div>{formatString.formatVND(item.Value)}</div>
-                      {item?.TotalSubFeeSalary > 0 && (
-                        <div className="text-sm text-gray-900">
-                          (PP) {formatString.formatVND(sumFee(item))}
+
+                        <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
+                          {formatString.formatVND(
+                            formatArray.sumTotalKey(
+                              data?.SalaryServices?.filter(z => {
+                                return (
+                                  SUM_ALL_PENDING_OR_NOPENDING || !z.IsPending
+                                )
+                              }),
+                              'Value'
+                            )
+                          )}
                         </div>
-                      )}
-                      {/* Hiện danh sách phụ phí từ getFee */}
-                    </div>
-                  </div>
-                ))}
-                <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
-                  <div className="flex-1 px-4 py-3 font-medium text-gray-800 uppercase">
-                    Tổng
-                  </div>
-                  <div className="border-l border-separator w-[100px] px-4 py-3 font-number flex items-center justify-center font-semibold">
-                    {CA_DICH_VU &&
-                      CA_DICH_VU.reduce((accumulator, currentItem) => {
-                        return accumulator + (currentItem?.TourSalaryRatio || 0)
-                      }, 0)}
-                  </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
-                    {formatString.formatVND(
-                      formatArray.sumTotalKey(
-                        data?.SalaryServices?.filter(z => {
-                          return SUM_ALL_PENDING_OR_NOPENDING || !z.IsPending
-                        }),
-                        'Value'
-                      )
-                    )}
-                  </div>
-                </div>
+                      </div>
+                    </>
+                  )
+                })()}
               </div>
             </div>
             {/* <></> */}

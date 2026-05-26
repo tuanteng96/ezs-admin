@@ -8,7 +8,8 @@ import vi from 'date-fns/locale/vi'
 import {
   CalendarDaysIcon,
   ExclamationTriangleIcon,
-  PlusIcon
+  PlusIcon,
+  TrashIcon
 } from '@heroicons/react/24/outline'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import SettingsAPI from 'src/_ezs/api/settings.api'
@@ -519,14 +520,14 @@ function ShiftWork(props) {
         confirmButton: '!bg-danger'
       },
       title: 'Bạn chắc chắn muốn xoá',
-      html: `Dữ liệu cài đặt ca tháng ${moment(filters.Mon).format(
-        'MM-YYYY'
-      )} sẽ bị xoá vĩnh viễn ? Hành động này không thể được hoàn tác.`,
+      html: `Bạn muốn xóa toàn bộ cài đặt lịch làm việc ${moment(
+        filters.Mon
+      ).format('MM-YYYY')} ? Hành động này không thể được hoàn tác.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Thực hiện xóa',
       cancelButtonText: 'Đóng',
-      reverseButtons: true,
+      reverseButtons: false,
       showLoaderOnConfirm: true,
       preConfirm: async () => {
         const data = await deleteMutation.mutateAsync(dataPost)
@@ -578,6 +579,32 @@ function ShiftWork(props) {
         className="flex flex-col h-full gap-5 px-5 pt-5 pb-5 mx-auto"
         autoComplete="off"
       >
+        <div className="flex">
+          <div className="relative">
+            <InputDatePicker
+              placeholderText="Chọn tháng"
+              autoComplete="off"
+              onChange={e => {
+                window?.top?.setModalTitle &&
+                  window?.top?.setModalTitle(
+                    `Cài đặt lịch làm việc tháng ${moment(e).format('MM/YYYY')}`
+                  )
+                setFilters(prevState => ({
+                  ...prevState,
+                  Mon: e
+                }))
+              }}
+              selected={filters.Mon}
+              showMonthYearPicker
+              showFourColumnMonthYearPicker
+              dateFormat="MM/yyyy"
+              locale="vi"
+            />
+            <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-gray-600 pointer-events-none">
+              <CalendarDaysIcon className="w-6" />
+            </div>
+          </div>
+        </div>
         <div
           className="overflow-x-auto border border-[#eee] relative grow"
           ref={containerRef}
@@ -657,26 +684,36 @@ function ShiftWork(props) {
 
         <div className="flex items-end justify-between">
           <div className="flex gap-2.5">
-            <div className="relative">
-              <InputDatePicker
-                placeholderText="Chọn tháng"
-                autoComplete="off"
-                onChange={e => {
-                  setFilters(prevState => ({
-                    ...prevState,
-                    Mon: e
-                  }))
-                }}
-                selected={filters.Mon}
-                showMonthYearPicker
-                showFourColumnMonthYearPicker
-                dateFormat="MM/yyyy"
-                locale="vi"
-              />
-              <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-gray-600 pointer-events-none">
-                <CalendarDaysIcon className="w-6" />
-              </div>
-            </div>
+            {data?.data?.ID && (
+              <>
+                <Button
+                  disabled={isLoading}
+                  loading={isLoading}
+                  type="button"
+                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primary focus:outline-none focus:shadow-none disabled:opacity-70"
+                  onClick={() => {
+                    window?.top?.RosterPreviewModal?.(
+                      moment(filters.Mon).format('MM-YYYY')
+                    )
+                  }}
+                >
+                  Lịch dự kiến & chấm công thực tế
+                </Button>
+                {data?.data?.Status && Number(data?.data?.Status) === 3 && (
+                  <Button
+                    disabled={updateOnlineMutation.isLoading}
+                    loading={updateOnlineMutation.isLoading}
+                    type="button"
+                    className="relative flex items-center h-12 px-4 text-white transition bg-gray-700 rounded shadow-lg hover:bg-gray-800 focus:outline-none focus:shadow-none disabled:opacity-70"
+                    onClick={onUpdateOnline}
+                  >
+                    Đồng bộ đặt lịch online
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
+          <div className="flex gap-2.5">
             <Controller
               name="Status"
               control={control}
@@ -688,7 +725,7 @@ function ShiftWork(props) {
                     Number(data?.data?.Status || 1) !== 1
                   }
                   isClearable={false}
-                  className="select-control min-w-[300px]"
+                  className="select-control min-w-[220px]"
                   onChange={val => field.onChange(val?.value)}
                   value={
                     field.value
@@ -715,36 +752,6 @@ function ShiftWork(props) {
                 />
               )}
             />
-            {data?.data?.ID && (
-              <>
-                <Button
-                  disabled={isLoading}
-                  loading={isLoading}
-                  type="button"
-                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primary focus:outline-none focus:shadow-none disabled:opacity-70"
-                  onClick={() => {
-                    window?.top?.RosterPreviewModal?.(
-                      moment(filters.Mon).format('MM-YYYY')
-                    )
-                  }}
-                >
-                  Preview
-                </Button>
-                {data?.data?.Status && Number(data?.data?.Status) === 3 && (
-                  <Button
-                    disabled={updateOnlineMutation.isLoading}
-                    loading={updateOnlineMutation.isLoading}
-                    type="button"
-                    className="relative flex items-center h-12 px-4 text-white transition bg-gray-700 rounded shadow-lg hover:bg-gray-800 focus:outline-none focus:shadow-none disabled:opacity-70"
-                    onClick={onUpdateOnline}
-                  >
-                    Đồng bộ
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-          <div className="flex gap-2.5">
             {(cong_ca?.hasRight || hasRoster
               ? cong_ca?.hasRight || hasRoster
               : Number(data?.data?.Status || 1) === 1) && (
@@ -763,9 +770,9 @@ function ShiftWork(props) {
                     disabled={deleteMutation.isLoading || isLoading}
                     loading={deleteMutation.isLoading || isLoading}
                     type="button"
-                    className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-danger hover:bg-dangerhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    className="relative flex items-center w-12 h-12 text-white transition rounded shadow-lg bg-danger hover:bg-dangerhv focus:outline-none focus:shadow-none disabled:opacity-70"
                   >
-                    Xoá cài đặt tháng {moment(filters.Mon).format('MM-YYYY')}
+                    <TrashIcon className="w-6" />
                   </Button>
                 ) : (
                   <></>

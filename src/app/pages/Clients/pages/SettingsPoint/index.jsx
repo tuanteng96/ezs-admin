@@ -9,9 +9,11 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { InputNumber } from 'src/_ezs/partials/forms'
 import { toast } from 'react-toastify'
 import { ChevronLeftIcon } from '@heroicons/react/24/outline'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 function SettingsPoint(props) {
   const { CrStocks } = useAuth()
+  const { GlobalConfig } = useLayout()
 
   const { control, handleSubmit, setValue } = useForm({
     defaultValues: {
@@ -53,11 +55,12 @@ function SettingsPoint(props) {
       },
       {
         ID: '-1',
-        Title: 'Chung',
+        Title: 'Khách không có nhóm phân loại',
         Value: 0,
         Point: 0
       }
     ]
+
     if (!ConfigsPoint.isLoading && data) {
       if (ConfigsPoint.data) {
         let rs = JSON.parse(ConfigsPoint.data)
@@ -66,18 +69,21 @@ function SettingsPoint(props) {
         for (let gr of data) {
           let index = newRs.findIndex(x => x.ID === gr.ID)
           if (index > -1) {
-            newRs[index]['Title'] = gr.Title
+            newRs[index]['Title'] = `Nhóm ${gr.Title}`
           } else {
-            newRs.push({ ...gr, Value: 0, Point: 0 })
+            newRs.push({ ...gr, Value: 0, Point: 0, Title: `Nhóm ${gr.Title}` })
           }
         }
 
-        for (let gr of newRs) {
+        for (let [i, gr] of newRs.entries()) {
           if (gr.ID !== '-1' && gr.ID !== '-2') {
             let index = data.findIndex(x => String(x.ID) === String(gr.ID))
             if (index === -1) {
               newRs = newRs.filter(x => String(x.ID) !== String(gr.ID))
             }
+          }
+          if (gr.ID === '-1') {
+            newRs[i].Title = 'Khách không có nhóm phân loại'
           }
         }
 
@@ -103,6 +109,9 @@ function SettingsPoint(props) {
         if (isUpdate) {
           UpdateConfig(newRs)
         }
+        if (!GlobalConfig?.Admin?.quy_doi_diem_thuong) {
+          newRs = newRs.filter(x => x.ID !== '-2')
+        }
 
         setValue(
           'ConfigsPoint',
@@ -121,8 +130,18 @@ function SettingsPoint(props) {
         )
       } else {
         let newConfigsPoint = ConfigsPointDefault.concat(
-          data ? data.map(x => ({ ...x, Value: 0, Point: 0 })) : []
+          data
+            ? data.map(x => ({
+                ...x,
+                Value: 0,
+                Point: 0,
+                Title: `Nhóm ${x.Title}`
+              }))
+            : []
         )
+        if (!GlobalConfig?.Admin?.quy_doi_diem_thuong) {
+          newConfigsPoint = newConfigsPoint.filter(x => x.ID !== '-2')
+        }
         setValue('ConfigsPoint', newConfigsPoint)
       }
     }
@@ -132,11 +151,16 @@ function SettingsPoint(props) {
     mutationFn: body => ConfigAPI.saveName(body)
   })
 
-  const onSubmit = ({ ConfigsPoint }) => {
+  const onSubmit = values => {
+    let newConfigsPoint = values.ConfigsPoint.map(x => {
+      let newObj = { ...x, Title: x.Title.replace(/^Nhóm\s*/i, '') }
+      return newObj
+    })
+
     saveMutation.mutate(
       {
         name: 'tichdiemconfig',
-        body: JSON.stringify(ConfigsPoint)
+        body: JSON.stringify(newConfigsPoint)
       },
       {
         onSuccess: () => {
@@ -147,9 +171,13 @@ function SettingsPoint(props) {
   }
 
   const UpdateConfig = dataPost => {
+    let newPost = dataPost.map(x => ({
+      ...x,
+      Title: x.Title.replace(/^Nhóm\s*/i, '')
+    }))
     saveMutation.mutate({
       name: 'tichdiemconfig',
-      body: JSON.stringify(dataPost)
+      body: JSON.stringify(newPost)
     })
   }
 
@@ -252,7 +280,13 @@ function SettingsPoint(props) {
           )
         }
         loading={isLoading || ConfigsPoint.isLoading}
-        frozenData={fields && fields.length > 0 ? [fields[0]] : []}
+        frozenData={
+          fields &&
+          fields.length > 0 &&
+          GlobalConfig?.Admin?.quy_doi_diem_thuong
+            ? [fields[0]]
+            : []
+        }
       />
       <div className="flex justify-end mt-5">
         <Button
