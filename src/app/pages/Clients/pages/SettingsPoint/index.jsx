@@ -8,7 +8,6 @@ import ConfigAPI from 'src/_ezs/api/config'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { InputNumber } from 'src/_ezs/partials/forms'
 import { toast } from 'react-toastify'
-import { ChevronLeftIcon } from '@heroicons/react/24/outline'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 function SettingsPoint(props) {
@@ -247,18 +246,30 @@ function SettingsPoint(props) {
       autoComplete="off"
       className="flex flex-col h-full p-4 mx-auto lg:px-8 lg:pt-8 lg:pb-5 max-w-7xl"
     >
-      <div className="flex items-center mb-5">
-        <div
-          onClick={() => {
-            window.top.location.href = '/admin/?mdl25=memberconfig'
-          }}
-          className="flex items-center cursor-pointer"
-        >
-          <div className="w-10">
-            <ChevronLeftIcon className="w-8" />
-          </div>
-          <div className="text-xl font-bold sm:text-3xl dark:text-white">
-            Cài đặt tích điểm
+      <div className="flex items-end justify-between mb-5">
+        <div className="text-xl font-bold sm:text-3xl dark:text-white">
+          Cài đặt tích điểm
+        </div>
+        <div>
+          <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
+            <button
+              onClick={() =>
+                (window.top.location.href = '/admin/?v2=clients/settings-point')
+              }
+              type="button"
+              className="px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
+            >
+              Cài đặt tích điểm
+            </button>
+            <button
+              onClick={() =>
+                (window.top.location.href = '/admin/?v2=settings/point-voucher')
+              }
+              type="button"
+              className="px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+            >
+              Cài đặt đổi thưởng
+            </button>
           </div>
         </div>
       </div>

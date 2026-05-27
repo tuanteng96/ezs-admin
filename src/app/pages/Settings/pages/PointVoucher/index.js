@@ -4,11 +4,7 @@ import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import SettingsAPI from 'src/_ezs/api/settings.api'
 import { toast } from 'react-toastify'
-import {
-  ChevronLeftIcon,
-  PencilIcon,
-  TrashIcon
-} from '@heroicons/react/24/outline'
+import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { PickerAddEdit } from './components'
 import Swal from 'sweetalert2'
@@ -154,30 +150,47 @@ function PointVoucher(props) {
   return (
     <div className="flex flex-col h-full p-4 mx-auto lg:px-8 lg:pt-8 lg:pb-5 max-w-7xl">
       <div className="flex items-center justify-between mb-5">
-        <div
-          onClick={() => {
-            window.top.location.href = '/admin/?mdl25=memberconfig'
-          }}
-          className="flex items-center cursor-pointer"
-        >
-          <div className="w-10">
-            <ChevronLeftIcon className="w-8" />
-          </div>
-          <div className="text-xl font-bold sm:text-3xl dark:text-white">
-            Cài đặt đổi thưởng
-          </div>
+        <div className="text-xl font-bold sm:text-3xl dark:text-white">
+          Cài đặt đổi thưởng
         </div>
-        <PickerAddEdit>
-          {({ open }) => (
-            <Button
-              onClick={open}
-              type="button"
-              className="relative flex items-center h-12 px-4 mr-2 font-medium text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
-            >
-              Thêm mới
-            </Button>
-          )}
-        </PickerAddEdit>
+        <div className="flex gap-4">
+          <div>
+            <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
+              <button
+                onClick={() =>
+                  (window.top.location.href =
+                    '/admin/?v2=clients/settings-point')
+                }
+                type="button"
+                className="px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+              >
+                Cài đặt tích điểm
+              </button>
+              <button
+                onClick={() =>
+                  (window.top.location.href =
+                    '/admin/?v2=settings/point-voucher')
+                }
+                type="button"
+                className="px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
+              >
+                Cài đặt đổi thưởng
+              </button>
+            </div>
+          </div>
+
+          <PickerAddEdit>
+            {({ open }) => (
+              <Button
+                onClick={open}
+                type="button"
+                className="relative flex items-center h-12 px-4 mr-2 font-medium text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+              >
+                Thêm mới
+              </Button>
+            )}
+          </PickerAddEdit>
+        </div>
       </div>
       <ReactBaseTable
         wrapClassName="grow"
