@@ -157,6 +157,10 @@ function ShiftWork(props) {
   const { CrStocks, auth } = useAuth()
   const { GlobalConfig } = useLayout()
   const containerRef = useRef(null)
+  const isFirstLoadRef = useRef(true)
+
+  const params = new URLSearchParams(window.top.location.search)
+  const event = params.get('event')
 
   let [filters, setFilters] = useState({
     Mon: moment().toDate()
@@ -321,6 +325,17 @@ function ShiftWork(props) {
             Users: newUser
           }
         })
+
+        if (
+          data?.Status === 3 &&
+          event === 'roster' &&
+          data?.Mon === moment().format('YYYY-MM')
+        ) {
+          isFirstLoadRef.current = false
+          window?.top?.RosterPreviewModal?.(
+            moment(filters.Mon).format('MM-YYYY')
+          )
+        }
       } else {
         reset({
           ID: 0,

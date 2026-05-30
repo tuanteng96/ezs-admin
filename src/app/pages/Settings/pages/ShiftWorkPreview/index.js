@@ -2,7 +2,7 @@ import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import moment from 'moment'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useParams } from 'react-router'
 import SettingsAPI from 'src/_ezs/api/settings.api'
 import UsersAPI from 'src/_ezs/api/users.api'
@@ -38,6 +38,27 @@ function ShiftWorkPreview(props) {
   const { CrStocks, Stocks } = useAuth()
   const { GlobalConfig } = useLayout()
   let { month } = useParams()
+
+  useEffect(() => {
+    try {
+      const url = new URL(window.parent.location.href)
+
+      if (url.searchParams.get('event') === 'roster') {
+        url.searchParams.delete('event')
+
+        window.parent.history.replaceState(
+          {},
+          '',
+          url.pathname +
+            (url.searchParams.toString()
+              ? `?${url.searchParams.toString()}`
+              : '')
+        )
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }, [])
 
   const { isLoading, data, isFetching } = useQuery({
     queryKey: ['ShiftWorkPreview', { month, CrStocks, GlobalConfig }],

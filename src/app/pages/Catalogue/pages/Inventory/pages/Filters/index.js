@@ -74,7 +74,6 @@ function InventoryFilters(props) {
       : true,
     to: queryParams.to || ''
   }
-
   const { control, handleSubmit } = useForm({
     defaultValues
   })
@@ -93,7 +92,7 @@ function InventoryFilters(props) {
         manus: values.manus ? values.manus.toString() : '',
         to: values.to
           ? moment(values.to, 'HH:mm DD/MM/YYYY').format('HH:mm DD/MM/YYYY')
-          : null,
+          : '',
         timeStamp: new Date().getTime()
       }).toString()
     })
