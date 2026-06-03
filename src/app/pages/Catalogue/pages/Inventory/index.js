@@ -63,7 +63,13 @@ function Inventory(props) {
   const { xuat_nhap_diem } = useRoles(['xuat_nhap_diem'])
 
   const keyRef = useRef(null)
+  const warehouseScaleRef = useRef(null)
   const [type, setType] = useState(null)
+
+  const isFirstLoadRef = useRef(true)
+
+  const params = new URLSearchParams(window.top.location.search)
+  const event = params.get('event')
 
   const queryKey = queryParams.Key || ''
 
@@ -94,6 +100,18 @@ function Inventory(props) {
       }).toString()
     })
   }
+
+  useEffect(() => {
+    if (!isFirstLoadRef.current) {
+      return
+    }
+
+    if (event === 'can-kho') {
+      isFirstLoadRef.current = false
+      warehouseScaleRef.current?.open?.()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event])
 
   useEffect(() => {
     setKey(queryKey)
@@ -442,6 +460,7 @@ function Inventory(props) {
         <div className="flex items-center gap-2.5">
           {queryConfig?.StockID && !hasWarehouse && (
             <PickerWarehouseScale
+              ref={warehouseScaleRef}
               queryConfig={
                 queryConfig
                   ? {

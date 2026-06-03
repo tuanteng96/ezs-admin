@@ -13,7 +13,14 @@ import {
 import clsx from 'clsx'
 import { AnimatePresence, m } from 'framer-motion'
 import moment from 'moment'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -43,7 +50,10 @@ const ConvertViToEn = (str, toUpperCase = false) => {
   return toUpperCase ? str.toUpperCase() : str
 }
 
-function PickerWarehouseScale({ children, queryConfig }) {
+const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
+  { children, queryConfig },
+  ref
+) {
   const [visible, setVisible] = useState(false)
   const [key, setKey] = useState(queryConfig?.Key || '')
   const [ClientData, setClientData] = useState([])
@@ -107,6 +117,15 @@ function PickerWarehouseScale({ children, queryConfig }) {
   })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      open: () => setVisible(true),
+      close: () => setVisible(false)
+    }),
+    []
+  )
 
   useEffect(() => {
     if (visible) {
@@ -554,6 +573,23 @@ function PickerWarehouseScale({ children, queryConfig }) {
     })
   }
 
+  const onHide = () => {
+    setVisible(false)
+
+    const url = new URL(window.parent.location.href)
+
+    if (url.searchParams.get('event') === 'can-kho') {
+      url.searchParams.delete('event')
+
+      window.parent.history.replaceState(
+        {},
+        '',
+        url.pathname +
+          (url.searchParams.toString() ? `?${url.searchParams.toString()}` : '')
+      )
+    }
+  }
+
   return (
     <>
       {children({
@@ -568,7 +604,7 @@ function PickerWarehouseScale({ children, queryConfig }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="absolute w-full h-full top-0 left bg-black/[.2] dark:bg-black/[.4]"
-                onClick={() => setVisible(false)}
+                onClick={onHide}
               ></m.div>
               <m.div
                 className="absolute top-0 right-0 z-10 flex w-full h-full max-w-[80%] bg-white dark:bg-dark-aside"
@@ -591,7 +627,7 @@ function PickerWarehouseScale({ children, queryConfig }) {
                     </div>
                     <div
                       className="flex items-center justify-center w-10 h-10 transition cursor-pointer lg:w-12 lg:h-12 dark:text-graydark-800 hover:text-primary"
-                      onClick={() => setVisible(false)}
+                      onClick={onHide}
                     >
                       <XMarkIcon className="w-7 lg:w-9" />
                     </div>
@@ -703,6 +739,6 @@ function PickerWarehouseScale({ children, queryConfig }) {
       </AnimatePresence>
     </>
   )
-}
+})
 
 export default PickerWarehouseScale
