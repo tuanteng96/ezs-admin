@@ -191,12 +191,12 @@ function FreesPage(props) {
           <div>
             <div className="mb-1 font-semibold font-number">
               <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                {rowData.Title}
+                {rowData.Title_1}
               </Text>
             </div>
             <div className="flex gap-1.5 text-[13px]">
               <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
-                #{rowData?.ID}
+                #{rowData?.ID_1}
                 <div className="w-1 h-1 rounded-full bg-primary"></div>
                 {rowData?.DynamicID_1}
               </div>
