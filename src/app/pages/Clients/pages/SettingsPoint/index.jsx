@@ -152,7 +152,11 @@ function SettingsPoint(props) {
 
   const onSubmit = values => {
     let newConfigsPoint = values.ConfigsPoint.map(x => {
-      let newObj = { ...x, Title: x.Title.replace(/^Nhóm\s*/i, '') }
+      let newObj = {
+        ...x,
+        Title: x.Title ? x.Title.replace(/^Nhóm\s*/i, '') : x.Title,
+        Desc: x.Desc === 'undefined' ? '' : x.Desc
+      }
       return newObj
     })
 
