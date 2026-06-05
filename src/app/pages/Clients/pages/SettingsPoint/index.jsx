@@ -199,10 +199,10 @@ function SettingsPoint(props) {
         dataKey: 'Value',
         width: 350,
         sortable: false,
-        cellRenderer: ({ rowIndex }) => (
+        cellRenderer: ({ rowData }) => (
           <div className="w-full">
             <Controller
-              name={`ConfigsPoint[${rowIndex + 1}].Value`}
+              name={`ConfigsPoint[${rowData.__formIndex}].Value`}
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <InputNumber
@@ -222,10 +222,10 @@ function SettingsPoint(props) {
         dataKey: 'Point',
         width: 350,
         sortable: false,
-        cellRenderer: ({ rowIndex }) => (
+        cellRenderer: ({ rowData }) => (
           <div className="w-full">
             <Controller
-              name={`ConfigsPoint[${rowIndex + 1}].Point`}
+              name={`ConfigsPoint[${rowData.__formIndex}].Point`}
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <InputNumber
@@ -243,6 +243,35 @@ function SettingsPoint(props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
+  const tableData = useMemo(
+    () =>
+      fields
+        ? fields
+            .map((field, index) => ({
+              ...field,
+              __formIndex: index
+            }))
+            .filter(field => field.ID !== '-2')
+        : [],
+    [fields]
+  )
+
+  const frozenData = useMemo(() => {
+    if (
+      !fields ||
+      fields.length === 0 ||
+      !GlobalConfig?.Admin?.quy_doi_diem_thuong
+    ) {
+      return []
+    }
+
+    return fields
+      .map((field, index) => ({
+        ...field,
+        __formIndex: index
+      }))
+      .filter(field => field.ID === '-2')
+  }, [fields, GlobalConfig?.Admin?.quy_doi_diem_thuong])
 
   return (
     <form
@@ -281,7 +310,7 @@ function SettingsPoint(props) {
         wrapClassName="grow"
         rowKey="id"
         columns={columns || []}
-        data={fields ? fields.filter(field => field.ID !== '-2') : []}
+        data={tableData}
         rowHeight={80}
         rowClassName={({ rowIndex }) => {
           return rowIndex === -1 && '!bg-dangerlight'
@@ -295,13 +324,7 @@ function SettingsPoint(props) {
           )
         }
         loading={isLoading || ConfigsPoint.isLoading}
-        frozenData={
-          fields &&
-          fields.length > 0 &&
-          GlobalConfig?.Admin?.quy_doi_diem_thuong
-            ? [fields[0]]
-            : []
-        }
+        frozenData={frozenData}
       />
       <div className="flex justify-end mt-5">
         <Button
