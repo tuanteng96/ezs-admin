@@ -62,7 +62,7 @@ function PickerCashFlow({ children }) {
   })
 
   const { isLoading, isFetching, refetch } = useQuery({
-    queryKey: ['PickerBankAccounts', { visible }],
+    queryKey: ['CashFlow', { visible }],
     queryFn: async () => {
       const data = await ConfigAPI.getName(
         'CashCustomType:CHI_THUONG,CashCustomType:THU_PHAT'

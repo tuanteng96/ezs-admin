@@ -11,6 +11,7 @@ import { SelectPaymentMethods } from 'src/_ezs/partials/select'
 import { formatString } from 'src/_ezs/utils/formatString'
 import moment from 'moment'
 import UsersAPI from 'src/_ezs/api/users.api'
+import { useAuth } from 'src/_ezs/core/Auth'
 
 function PickerPay({
   children,
@@ -22,6 +23,8 @@ function PickerPay({
   SUM_ALL_PENDING_OR_NOPENDING
 }) {
   const queryClient = useQueryClient()
+
+  const { CrStocks } = useAuth()
 
   const [visible, setVisible] = useState(false)
 
@@ -36,7 +39,8 @@ function PickerPay({
       SUM_ALL_PENDING_OR_NOPENDING: SUM_ALL_PENDING_OR_NOPENDING ? 1 : 0,
       HOAN_UNG_NGAY: TON_TAM_UNG,
       SalaryInput: LUONG,
-      SalaryInput1: LUONG
+      SalaryInput1: LUONG,
+      stockid: CrStocks?.ID
     }
   })
 
@@ -52,7 +56,8 @@ function PickerPay({
         SUM_ALL_PENDING_OR_NOPENDING: SUM_ALL_PENDING_OR_NOPENDING ? 1 : 0,
         HOAN_UNG_NGAY: TON_TAM_UNG,
         SalaryInput: LUONG,
-        SalaryInput1: LUONG
+        SalaryInput1: LUONG,
+        stockid: CrStocks?.ID
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
