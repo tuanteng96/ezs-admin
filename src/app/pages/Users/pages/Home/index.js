@@ -11,11 +11,7 @@ import React, { useMemo, useState } from 'react'
 import UsersAPI from 'src/_ezs/api/users.api'
 import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
-import {
-  PickerFilter,
-  PickerUserAddEdit,
-  PickerUserInfo
-} from './components'
+import { PickerFilter, PickerUserAddEdit, PickerUserInfo } from './components'
 import Swal from 'sweetalert2'
 import { toast } from 'react-toastify'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -180,7 +176,7 @@ function Home(props) {
             </div>
           </div>
         ),
-        width: 370,
+        width: 300,
         sortable: false
       },
       {
@@ -248,7 +244,7 @@ function Home(props) {
               : null}
           </div>
         ),
-        width: 300,
+        width: 250,
         sortable: false
       },
       {
@@ -264,7 +260,7 @@ function Home(props) {
             {!rowData?.Disabled ? 'Hoạt động' : 'Đã nghỉ'}
           </div>
         ),
-        width: 180,
+        width: 150,
         sortable: false
       },
       // {
