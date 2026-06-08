@@ -357,7 +357,7 @@ function Home(props) {
               >
                 <div
                   className={clsx(
-                    'flex items-center justify-center transition rounded-3xl cursor-pointer border-[#d3d3d3] border px-3.5 py-1.5 text-[14px] font-medium hover:bg-[#f5f5f5]',
+                    'flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-3.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                     auth?.User?.ID !== 1 &&
                       rowData?.ID === 1 &&
                       'bg-gray-200 opacity-40 pointer-events-none'
