@@ -148,11 +148,22 @@ function ElectronicInvoice(props) {
         moment(x.Date, 'YYYY-MM-DD').format('DD-MM-YYYY') === CDate
     )
     if (index === -1) return null
-    return (
-      RefIds[index].NewInvoiceID ||
-      (RefIds[index].InvoiceIDs[0].Status !== 'done' &&
-        RefIds[index].InvoiceIDs[0].InvoiceID)
-    )
+
+    let InvoiceID = RefIds[index].NewInvoiceID
+
+    if (!InvoiceID && RefIds[index].InvoiceIDs.length > 0) {
+      if (RefIds[index].InvoiceIDs[0]?.InvoiceID) {
+        const invoice = RefIds[index].InvoiceIDs[0]?.InvoiceID
+
+        if (invoice) {
+          const arr = invoice.split(';')
+
+          InvoiceID = arr.length > 1 ? arr[2] : invoice
+        }
+      }
+    }
+
+    return InvoiceID || ''
   }
 
   const updateInvoiceWithRetry = async (updatePost, maxRetry = 3) => {

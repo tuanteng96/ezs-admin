@@ -99,14 +99,15 @@ function CategoriesAdd(props) {
           key: ''
         }
       })
+
       return data && data?.list?.length > 0 ? data?.list : null
     },
     onSuccess: data => {
       if (!data) {
-        navigate({
-          pathname: path,
-          search: search
-        })
+        // navigate({
+        //   pathname: path,
+        //   search: search
+        // })
       } else {
         let checkCr = data => {
           data.forEach(item => {
