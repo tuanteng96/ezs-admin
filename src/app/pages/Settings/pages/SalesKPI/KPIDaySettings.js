@@ -14,7 +14,7 @@ const RenderItems = ({ indexStock }) => {
   const { control, watch } = useFormContext()
   const { fields, remove, insert, update } = useFieldArray({
     control,
-    name: `KPIDayList[${indexStock}].Children`
+    name: `KPIDayListDs[${indexStock}].Children`
   })
 
   const watchForm = watch()
@@ -37,7 +37,7 @@ const RenderItems = ({ indexStock }) => {
         cellRenderer: ({ rowIndex }) => (
           <div className="w-full">
             <Controller
-              name={`KPIDayList[${indexStock}].Children[${rowIndex}].FromValue`}
+              name={`KPIDayListDs[${indexStock}].Children[${rowIndex}].FromValue`}
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <InputNumber
@@ -66,7 +66,7 @@ const RenderItems = ({ indexStock }) => {
         cellRenderer: ({ rowIndex }) => (
           <div className="w-full">
             <Controller
-              name={`KPIDayList[${indexStock}].Children[${rowIndex}].ToValue`}
+              name={`KPIDayListDs[${indexStock}].Children[${rowIndex}].ToValue`}
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <InputNumber
@@ -95,7 +95,7 @@ const RenderItems = ({ indexStock }) => {
         cellRenderer: ({ rowIndex }) => (
           <div className="w-full">
             <Controller
-              name={`KPIDayList[${indexStock}].Children[${rowIndex}].Value`}
+              name={`KPIDayListDs[${indexStock}].Children[${rowIndex}].Value`}
               control={control}
               render={({ field: { ref, ...field }, fieldState }) => (
                 <InputNumber
@@ -144,22 +144,22 @@ const RenderItems = ({ indexStock }) => {
               )}
               disabled={
                 fields && fields.length === 1
-                  ? !watchForm.KPIDayList[indexStock].Children[rowIndex]
+                  ? !watchForm.KPIDayListDs[indexStock].Children[rowIndex]
                       .FromValue &&
-                    !watchForm.KPIDayList[indexStock].Children[rowIndex]
+                    !watchForm.KPIDayListDs[indexStock].Children[rowIndex]
                       .ToValue &&
-                    !watchForm.KPIDayList[indexStock].Children[rowIndex].Value
+                    !watchForm.KPIDayListDs[indexStock].Children[rowIndex].Value
                   : false
               }
               onClick={() => {
                 if (
                   fields &&
                   fields.length === 1 &&
-                  (watchForm.KPIDayList[indexStock].Children[rowIndex]
+                  (watchForm.KPIDayListDs[indexStock].Children[rowIndex]
                     .FromValue ||
-                    watchForm.KPIDayList[indexStock].Children[rowIndex]
+                    watchForm.KPIDayListDs[indexStock].Children[rowIndex]
                       .ToValue ||
-                    watchForm.KPIDayList[indexStock].Children[rowIndex].Value)
+                    watchForm.KPIDayListDs[indexStock].Children[rowIndex].Value)
                 ) {
                   update(rowIndex, {
                     FromValue: '',
@@ -204,12 +204,12 @@ const RenderItems = ({ indexStock }) => {
   )
 }
 
-function KPIDaySettings() {
+function KPIDayDsSettings() {
   const { control } = useFormContext()
 
   const { fields } = useFieldArray({
     control,
-    name: 'KPIDayList'
+    name: 'KPIDayListDs'
   })
 
   return (
@@ -250,4 +250,4 @@ function KPIDaySettings() {
   )
 }
 
-export default KPIDaySettings
+export default KPIDayDsSettings

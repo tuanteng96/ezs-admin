@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+import React, { Fragment, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {
+  CheckIcon,
   ChevronDoubleDownIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
@@ -15,7 +17,7 @@ import {
 } from 'react-hook-form'
 import { SelectUserAdmin } from 'src/_ezs/partials/select'
 import { Button } from 'src/_ezs/partials/button'
-import { Disclosure, Popover, Switch } from '@headlessui/react'
+import { Disclosure, Listbox, Popover, Transition } from '@headlessui/react'
 import clsx from 'clsx'
 import { UserKPI } from './components/UserKPI/UserKPI'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -29,6 +31,22 @@ import ConfigAPI from 'src/_ezs/api/config'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import PickerSettingsKPI from './components/PickerSettingsKPI'
+import KPIDayDsSettings from './KPIDaySettings'
+
+const Options = [
+  {
+    label: 'KPI Doanh số',
+    value: 'MON'
+  },
+  {
+    label: 'KPI Doanh số ngày',
+    value: 'DAY'
+  },
+  {
+    label: 'KPI Doanh số Tháng - Theo hoa hồng',
+    value: 'DAYDS'
+  }
+]
 
 const getStockName = (Stocks, StockID) => {
   if (!StockID) return ''
@@ -46,7 +64,7 @@ function SalesKPI(props) {
   const [filters, setFilters] = useState()
   const { pathname } = useLocation()
 
-  let [KPIDay, setKPIDay] = useState(false)
+  let [KPIDay, setKPIDay] = useState('MON')
 
   const methods = useForm({
     defaultValues: {
@@ -65,11 +83,13 @@ function SalesKPI(props) {
         //   ]
         // }
       ],
-      KPIDayList: []
+      KPIDayList: [],
+      KPIDayListDs: []
     }
   })
 
   const { control, handleSubmit, setValue, watch } = methods
+
   const { fields, remove, insert } = useFieldArray({
     control,
     name: 'updateList'
@@ -211,11 +231,102 @@ function SalesKPI(props) {
     }
   })
 
+  const ConfigsKPIDayDs = useQuery({
+    queryKey: ['ListConfigKPIDayDs'],
+    queryFn: async () => {
+      let { data } = await ConfigAPI.getName('kpi_doanhso_hoahong')
+      return data?.data && data?.data.length > 0 ? data?.data[0].Value : null
+    },
+    onSuccess: data => {
+      if (data) {
+        let newData = JSON.parse(data)
+        let newResult = []
+
+        for (let sk of Stocks) {
+          let index = newData.findIndex(x => x.ID === sk?.ID)
+          if (index > -1) {
+            newData[index].Title = sk.Title
+          } else {
+            newData.push({
+              ID: sk.ID,
+              Title: sk.Title,
+              Children: [
+                {
+                  FromValue: '',
+                  ToValue: '',
+                  Value: ''
+                }
+              ]
+            })
+          }
+        }
+
+        for (let sk of newData) {
+          if (sk.ID === '-1') {
+            newResult.push(sk)
+          } else {
+            let index = Stocks.findIndex(x => x.ID === sk?.ID)
+            if (index > -1) {
+              newResult.push(sk)
+            }
+          }
+        }
+
+        setValue(
+          'KPIDayListDs',
+          newResult.map(item => ({
+            ...item,
+            Children:
+              item.Children && item.Children.length > 0
+                ? item.Children
+                : [
+                    {
+                      FromValue: '',
+                      ToValue: '',
+                      Value: ''
+                    }
+                  ]
+          }))
+        )
+      } else {
+        let newConfig = [
+          {
+            ID: '-1',
+            Title: 'Tất cả cơ sở (Cấu hình chung)',
+            Children: [
+              {
+                FromValue: '',
+                ToValue: '',
+                Value: ''
+              }
+            ]
+          }
+        ]
+
+        for (let stock of Stocks) {
+          newConfig.push({
+            ID: stock?.ID,
+            Title: stock.Title,
+            Children: [
+              {
+                FromValue: '',
+                ToValue: '',
+                Value: ''
+              }
+            ]
+          })
+        }
+
+        setValue('KPIDayListDs', newConfig)
+      }
+    }
+  })
+
   const updateKPIMutation = useMutation({
     mutationFn: async ({ KPIMon, KPIDay }) => {
       let rsMon = await SettingsAPI.updateSalesKPI(KPIMon)
-      await refetch()
       let rsDay = null
+
       if (GlobalConfig?.Admin?.kpi_ngay) {
         rsDay = await ConfigAPI.saveName({
           name: 'kpi_ngay',
@@ -224,7 +335,15 @@ function SalesKPI(props) {
         await ConfigsKPIDay.refetch()
       }
 
-      return { rsMon, rsDay }
+      let rsDayDs = await ConfigAPI.saveName({
+        name: 'kpi_doanhso_hoahong',
+        body: JSON.stringify(KPIDay)
+      })
+      await ConfigsKPIDay.refetch()
+
+      await refetch()
+
+      return { rsMon, rsDay, rsDayDs }
     }
   })
 
@@ -259,6 +378,14 @@ function SalesKPI(props) {
                 x => x.FromValue !== '' || x.ToValue !== '' || x.Value !== ''
               )
             : []
+        })),
+        KPIDayDs: values.KPIDayList.map(item => ({
+          ...item,
+          Children: item.Children
+            ? item.Children.filter(
+                x => x.FromValue !== '' || x.ToValue !== '' || x.Value !== ''
+              )
+            : []
         }))
       },
       {
@@ -280,7 +407,7 @@ function SalesKPI(props) {
             onSubmit={handleSubmit(onSubmit)}
             className={clsx('max-w-screen-xl py-8 m-auto 2xl:max-w-screen-2xl')}
           >
-            <div className="flex items-end justify-between mb-8">
+            <div className="flex items-end justify-between w-full mb-8">
               <div>
                 <nav className="flex mb-3" aria-label="Breadcrumb">
                   <ol className="inline-flex items-center space-x-1 md:space-x-2">
@@ -296,35 +423,71 @@ function SalesKPI(props) {
                       <div className="flex items-center">
                         <ChevronRightIcon className="w-3.5 text-muted2" />
                         <span className="ml-1 text-sm font-medium md:ml-2 dark:text-white">
-                          KPI Doanh số {KPIDay ? 'ngày' : 'tháng'}
+                          {Options?.find(x => x.value === KPIDay)?.label}
                         </span>
                       </div>
                     </li>
                   </ol>
                 </nav>
-                <div className="text-3xl font-extrabold dark:text-white">
-                  KPI Doanh số {KPIDay ? 'ngày' : 'tháng'}
-                  {GlobalConfig?.Admin?.kpi_ngay && (
-                    <Switch
-                      checked={KPIDay}
-                      onChange={e => {
-                        setKPIDay(e)
+                <div>
+                  <div>
+                    <Listbox
+                      value={KPIDay}
+                      onChange={val => {
+                        setKPIDay(val)
                       }}
-                      className={clsx(
-                        'relative ml-4 inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75',
-                        KPIDay ? 'bg-primary' : 'bg-[#d3d3d3]'
-                      )}
                     >
-                      <span className="sr-only">Use setting</span>
-                      <span
-                        aria-hidden="true"
-                        className={clsx(
-                          'pointer-events-none inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg ring-0 top-0 transition duration-200 ease-in-out',
-                          KPIDay ? 'translate-x-5' : 'translate-x-0'
-                        )}
-                      />
-                    </Switch>
-                  )}
+                      <div className="relative h-full">
+                        <div className="flex items-center justify-center h-full">
+                          <Listbox.Button
+                            type="button"
+                            className="flex items-center justify-center gap-2 text-3xl font-extrabold cursor-pointer dark:text-white"
+                          >
+                            {Options?.find(x => x.value === KPIDay)?.label}
+                            <div className="mt-2">
+                              <ChevronDownIcon className="relative w-6" />
+                            </div>
+                          </Listbox.Button>
+                        </div>
+                        <Transition
+                          as={Fragment}
+                          leave="transition ease-in duration-100"
+                          leaveFrom="opacity-100"
+                          leaveTo="opacity-0"
+                        >
+                          <Listbox.Options className="w-[300px] z-[1001] rounded px-0 py-2 border-0 bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow absolute left-0 max-h-[300px] overflow-auto">
+                            {Options.filter(x =>
+                              GlobalConfig?.Admin?.kpi_ngay
+                                ? x
+                                : x.value !== 'DAY'
+                            ).map((item, index) => (
+                              <Listbox.Option key={index} value={item.value}>
+                                {({ selected }) => (
+                                  <div
+                                    className={clsx(
+                                      'flex items-center px-5 py-3 text-sm hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-dark-gray font-medium',
+                                      selected
+                                        ? 'bg-[#F4F6FA] text-primary dark:text-primary dark:bg-dark-light'
+                                        : 'text-site-color'
+                                    )}
+                                  >
+                                    <div className="flex-1 truncate">
+                                      {item?.label}
+                                    </div>
+                                    {selected && (
+                                      <div className="flex justify-end w-8">
+                                        <CheckIcon className="w-4 text-current" />
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </Listbox.Option>
+                            ))}
+                          </Listbox.Options>
+                        </Transition>
+                      </div>
+                    </Listbox>
+                  </div>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -371,7 +534,7 @@ function SalesKPI(props) {
                 >
                   Phân loại KPI
                 </Link>
-                {!KPIDay && (
+                {KPIDay === 'MON' && (
                   <Button
                     type="button"
                     className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-success hover:bg-success focus:outline-none focus:shadow-none disabled:opacity-70"
@@ -406,7 +569,7 @@ function SalesKPI(props) {
                 </Button>
               </div>
             </div>
-            {!KPIDay && (
+            {KPIDay === 'MON' && (
               <>
                 {isLoading && (
                   <div>
@@ -553,7 +716,13 @@ function SalesKPI(props) {
                 )}
               </>
             )}
-            {KPIDay && <KPIDaySettings isLoading={ConfigsKPIDay?.isLoading} />}
+            {KPIDay === 'DAY' && (
+              <KPIDaySettings isLoading={ConfigsKPIDay?.isLoading} />
+            )}
+
+            {KPIDay === 'DAYDS' && (
+              <KPIDayDsSettings isLoading={ConfigsKPIDayDs?.isLoading} />
+            )}
           </form>
         </FormProvider>
       </div>
