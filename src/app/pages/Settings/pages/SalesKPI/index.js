@@ -31,7 +31,7 @@ import ConfigAPI from 'src/_ezs/api/config'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import PickerSettingsKPI from './components/PickerSettingsKPI'
-import KPIDayDsSettings from './KPIDaySettings'
+import KPIDayDsSettings from './KPIDayDsSettings'
 
 const Options = [
   {
@@ -323,7 +323,7 @@ function SalesKPI(props) {
   })
 
   const updateKPIMutation = useMutation({
-    mutationFn: async ({ KPIMon, KPIDay }) => {
+    mutationFn: async ({ KPIMon, KPIDay, KPIDayDs }) => {
       let rsMon = await SettingsAPI.updateSalesKPI(KPIMon)
       let rsDay = null
 
@@ -337,7 +337,7 @@ function SalesKPI(props) {
 
       let rsDayDs = await ConfigAPI.saveName({
         name: 'kpi_doanhso_hoahong',
-        body: JSON.stringify(KPIDay)
+        body: JSON.stringify(KPIDayDs)
       })
       await ConfigsKPIDay.refetch()
 
@@ -379,7 +379,7 @@ function SalesKPI(props) {
               )
             : []
         })),
-        KPIDayDs: values.KPIDayList.map(item => ({
+        KPIDayDs: values.KPIDayListDs.map(item => ({
           ...item,
           Children: item.Children
             ? item.Children.filter(
@@ -455,7 +455,7 @@ function SalesKPI(props) {
                           leaveFrom="opacity-100"
                           leaveTo="opacity-0"
                         >
-                          <Listbox.Options className="w-[300px] z-[1001] rounded px-0 py-2 border-0 bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow absolute left-0 max-h-[300px] overflow-auto">
+                          <Listbox.Options className="w-[350px] z-[1001] rounded px-0 py-2 border-0 bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow absolute left-0 max-h-[300px] overflow-auto">
                             {Options.filter(x =>
                               GlobalConfig?.Admin?.kpi_ngay
                                 ? x
