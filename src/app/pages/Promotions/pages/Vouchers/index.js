@@ -148,9 +148,15 @@ function Vouchers(props) {
               <div className="text-[13px]">
                 AFF
                 <span className="pl-1 font-number">
-                  {rowData.MetaPerc > 100
-                    ? `${formatString.formatVND(rowData.MetaPerc)}`
-                    : `${rowData.MetaPerc}%`}
+                  {rowData.MetaPerc < 0 ? (
+                    <>Tích điểm</>
+                  ) : (
+                    <>
+                      {rowData.MetaPerc > 100
+                        ? `${formatString.formatVND(rowData.MetaPerc)}`
+                        : `${rowData.MetaPerc}%`}
+                    </>
+                  )}
                 </span>
               </div>
             ) : (
