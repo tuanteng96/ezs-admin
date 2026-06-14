@@ -119,5 +119,13 @@ export const formatString = {
   roundNumber: (value, decimals = 0) => {
     const factor = Math.pow(10, decimals)
     return Math.round((value + Number.EPSILON) * factor) / factor
+  },
+  removeVietnameseTones: str => {
+    return str
+      ?.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
   }
 }

@@ -164,7 +164,8 @@ function ServicesPage(props) {
               manu: requestFilters?.manu?.value || '',
               byStock: requestFilters?.byStock || '',
               skip_display: !requestFilters.display ? '1' : '0',
-              pi: pageParam
+              pi: pageParam,
+              key: ''
             })
           )
 
@@ -180,13 +181,29 @@ function ServicesPage(props) {
               let index = newLists.findIndex(x => x.ID === item.id)
               if (index > -1)
                 newLists[index]['Items'] = item.items
-                  ? item.items.map(x => ({
-                      ...x
-                    }))
+                  ? item.items
+                      .map(x => ({
+                        ...x
+                      }))
+                      .sort((x, y) => {
+                        const xMatch = formatString
+                          .removeVietnameseTones(x.Title)
+                          .includes(
+                            formatString.removeVietnameseTones(filters.key)
+                          )
+                        const yMatch = formatString
+                          .removeVietnameseTones(y.Title)
+                          .includes(
+                            formatString.removeVietnameseTones(filters.key)
+                          )
+                        return Number(yMatch) - Number(xMatch)
+                      })
                   : null
             }
           }
         }
+        console.log(newLists)
+
         return {
           ...rs?.data?.data,
           list: newLists

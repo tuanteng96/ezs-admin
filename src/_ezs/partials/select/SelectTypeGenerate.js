@@ -5,11 +5,13 @@ const SelectTypeGenerate = ({
   value,
   Total = 10,
   allOption = [],
+  appendOption = [],
+  label = 'Loại',
   ...props
 }) => {
   const [data] = useState(
     Array.from({ length: Total }, (_, i) => ({
-      label: 'Loại ' + (i + 1),
+      label: `${label} ${i + 1}`,
       value: i + 1
     }))
   )
@@ -19,7 +21,7 @@ const SelectTypeGenerate = ({
       <Select
         value={value}
         classNamePrefix="select"
-        options={[...allOption, ...data]}
+        options={[...allOption, ...data, ...appendOption]}
         placeholder="Chọn loại"
         noOptionsMessage={() => 'Không có dữ liệu'}
         {...props}
