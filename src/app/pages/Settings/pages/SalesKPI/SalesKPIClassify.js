@@ -120,7 +120,7 @@ function SalesKPIClassify() {
   const [filters, setFilters] = useState({
     pi: 1,
     ps: 20,
-    hascombo: 0,
+    hascombo: 1,
     key: '',
     types: '',
     display: 1,
