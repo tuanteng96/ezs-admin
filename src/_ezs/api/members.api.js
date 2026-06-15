@@ -81,7 +81,10 @@ const MembersAPI = {
   getClientGroup: (Key = '') =>
     http.get(`/api/gl/select2?cmd=group_member&q=${Key}&_type=query`),
   getCampaignsList: (Key = '') =>
-    http.get(`/api/gl/select2?cmd=vouchercampaign&q=${Key}&_type=query`)
+    http.get(`/api/gl/select2?cmd=vouchercampaign&q=${Key}&_type=query`),
+  getClientsManage: data => {
+    return http.post(`/api/v6/pos26@members`, JSON.stringify(data))
+  }
 }
 
 export default MembersAPI

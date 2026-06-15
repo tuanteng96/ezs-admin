@@ -409,7 +409,7 @@ function SalesKPI(props) {
           >
             <div className="flex items-end justify-between w-full mb-8">
               <div>
-                <nav className="flex mb-3" aria-label="Breadcrumb">
+                <nav className="flex mb-2" aria-label="Breadcrumb">
                   <ol className="inline-flex items-center space-x-1 md:space-x-2">
                     <li className="inline-flex items-center">
                       <Link

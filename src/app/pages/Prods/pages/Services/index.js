@@ -181,23 +181,23 @@ function ServicesPage(props) {
               let index = newLists.findIndex(x => x.ID === item.id)
               if (index > -1)
                 newLists[index]['Items'] = item.items
-                  ? item.items
-                      .map(x => ({
-                        ...x
-                      }))
-                      .sort((x, y) => {
-                        const xMatch = formatString
-                          .removeVietnameseTones(x.Title)
-                          .includes(
-                            formatString.removeVietnameseTones(filters.key)
-                          )
-                        const yMatch = formatString
-                          .removeVietnameseTones(y.Title)
-                          .includes(
-                            formatString.removeVietnameseTones(filters.key)
-                          )
-                        return Number(yMatch) - Number(xMatch)
-                      })
+                  ? (() => {
+                      const keyword = formatString.removeVietnameseTones(
+                        filters.key || ''
+                      )
+
+                      const items = item.items.map(x => ({ ...x }))
+
+                      const matchedItems = items.filter(x =>
+                        formatString
+                          .removeVietnameseTones(x.Title || '')
+                          .includes(keyword)
+                      )
+
+                      return keyword && matchedItems.length > 0
+                        ? matchedItems
+                        : items
+                    })()
                   : null
             }
           }

@@ -34,7 +34,7 @@ function PayrollPage(props) {
       <div className="max-w-screen-xl py-8 m-auto 2xl:max-w-screen-2xl">
         <div className="flex items-end justify-between mb-8">
           <div>
-            <nav className="flex mb-3" aria-label="Breadcrumb">
+            <nav className="flex mb-2" aria-label="Breadcrumb">
               <ol className="inline-flex items-center space-x-1 md:space-x-2">
                 <li className="inline-flex items-center">
                   <Link
