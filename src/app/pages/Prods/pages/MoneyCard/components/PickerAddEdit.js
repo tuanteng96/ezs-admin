@@ -453,7 +453,9 @@ function PickerAddEdit({ children, initialValues }) {
         prods: values?.MoneyInfo?.limit?.prods
           ? values?.MoneyInfo?.limit?.prods.map(x => x.value).toString()
           : ''
-      }
+      },
+      prodValue: values?.MoneyInfo?.prodValue || 0,
+      serviceValue: values?.MoneyInfo?.serviceValue || 0
     }
 
     delete MoneyInfo['isSpendingLimits']
