@@ -42,7 +42,7 @@ let initials = {
   is_service: 0,
   is_fee: 0,
   key: '',
-  display: '',
+  display: '1',
   byPublic: '',
   rightApp: '',
   v: 2,
@@ -92,6 +92,7 @@ function FreesPage(props) {
           : MenuActive,
         key: debouncedKey,
         keyValue: '',
+        display: debouncedKey ? '' : initials.display,
         ...(isSameKey && hasKeyValue ? { timeStamp: new Date().getTime() } : {})
       }
     })
