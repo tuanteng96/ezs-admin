@@ -792,6 +792,14 @@ function ElectronicInvoice(props) {
                 })) || [])
             ].filter(x => x.AmountWithoutVATOC)
 
+            let PaymentMethodName = [
+              item.Items.some(x => x.TM > 0) && 'TM',
+              item.Items.some(x => x.CK > 0) && 'CK',
+              item.Items.some(x => x.QT > 0) && 'QT'
+            ]
+              .filter(Boolean)
+              .join('/')
+
             let obj = {
               RefID: getRefID({
                 ID: item.ID,
@@ -803,7 +811,7 @@ function ElectronicInvoice(props) {
               CurrencyCode: 'VND',
               ExchangeRate: 1.0,
               IsTaxReduction43: TaxRateInfo.some(x => x.VATRateName === '8%'),
-              PaymentMethodName: 'TM/CK',
+              PaymentMethodName,
               BuyerLegalName: '',
               BuyerTaxCode: '',
               BuyerAddress: item?.SenderAddress || '',

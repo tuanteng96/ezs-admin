@@ -331,7 +331,12 @@ function PickerAddEdit({ children, initialValues }) {
       }
     },
     onSuccess: ({ ul }) => {
-      if (initialValues?.ID && ul && ul.length > 0) {
+      if (
+        initialValues?.ID &&
+        ul &&
+        ul.length > 0 &&
+        ul.some(x => x.Salary > 0)
+      ) {
         setValue('_USERLEVEL', ul)
       } else {
         setValue('_USERLEVEL', [])

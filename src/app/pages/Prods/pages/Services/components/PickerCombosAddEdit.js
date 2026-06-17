@@ -549,7 +549,12 @@ function PickerCombosAddEdit({ children, initialValues }) {
         bonusExtra: initialServicesID?.data?.BonusExtra
       })
 
-      if (initialValues?.ID && ul && ul.length > 0) {
+      if (
+        initialValues?.ID &&
+        ul &&
+        ul.length > 0 &&
+        ul.some(x => x.Salary > 0)
+      ) {
         setValue('_USERLEVEL', ul)
       }
     },
