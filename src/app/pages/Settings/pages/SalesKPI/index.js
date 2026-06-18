@@ -32,6 +32,8 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import PickerSettingsKPI from './components/PickerSettingsKPI'
 import KPIDayDsSettings from './KPIDayDsSettings'
+import KPIAdvanced from './KPIAdvanced'
+import { PickerKPIAdvanced } from './components'
 
 const Options = [
   {
@@ -45,6 +47,10 @@ const Options = [
   {
     label: 'KPI Doanh số Tháng - Theo hoa hồng',
     value: 'DAYDS'
+  },
+  {
+    label: 'KPI nâng cao',
+    value: 'ADV'
   }
 ]
 
@@ -401,11 +407,19 @@ function SalesKPI(props) {
 
   return (
     <>
-      <div className={clsx('w-full bg-white dark:bg-dark-app min-h-full px-4')}>
+      <div
+        className={clsx(
+          'w-full bg-white dark:bg-dark-app px-4',
+          KPIDay === 'ADV' ? 'h-full' : 'min-h-full'
+        )}
+      >
         <FormProvider {...methods}>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className={clsx('max-w-screen-xl py-8 m-auto 2xl:max-w-screen-2xl')}
+            className={clsx(
+              'max-w-screen-xl py-8 m-auto 2xl:max-w-screen-2xl',
+              KPIDay === 'ADV' && 'flex flex-col h-full'
+            )}
           >
             <div className="flex items-end justify-between w-full mb-8">
               <div>
@@ -491,40 +505,45 @@ function SalesKPI(props) {
                 </div>
               </div>
               <div className="flex gap-2">
-                <div className="flex">
-                  <Popover className="relative">
-                    <Popover.Button className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-white border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary">
-                      <MagnifyingGlassIcon className="w-6" />
-                    </Popover.Button>
+                {KPIDay !== 'ADV' && (
+                  <>
+                    <div className="flex">
+                      <Popover className="relative">
+                        <Popover.Button className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-white border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary">
+                          <MagnifyingGlassIcon className="w-6" />
+                        </Popover.Button>
 
-                    <Popover.Panel className="absolute z-10 p-4 bg-white shadow-lg">
-                      <div>
-                        <Select
-                          className="w-64 select-control"
-                          classNamePrefix="select"
-                          isLoading={false}
-                          isClearable
-                          isSearchable
-                          placeholder="Lọc theo cơ sở"
-                          options={kpi_doanhso.StockRoles}
-                          value={filters}
-                          onChange={val => setFilters(val)}
-                        />
-                      </div>
-                    </Popover.Panel>
-                  </Popover>
-                </div>
-                <PickerSettingsKPI>
-                  {({ open }) => (
-                    <button
-                      type="button"
-                      className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-gray-100 border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary"
-                      onClick={open}
-                    >
-                      <Cog6ToothIcon className="w-6" />
-                    </button>
-                  )}
-                </PickerSettingsKPI>
+                        <Popover.Panel className="absolute z-10 p-4 bg-white shadow-lg">
+                          <div>
+                            <Select
+                              className="w-64 select-control"
+                              classNamePrefix="select"
+                              isLoading={false}
+                              isClearable
+                              isSearchable
+                              placeholder="Lọc theo cơ sở"
+                              options={kpi_doanhso.StockRoles}
+                              value={filters}
+                              onChange={val => setFilters(val)}
+                            />
+                          </div>
+                        </Popover.Panel>
+                      </Popover>
+                    </div>
+                    <PickerSettingsKPI>
+                      {({ open }) => (
+                        <button
+                          type="button"
+                          className="flex items-center justify-center w-12 h-12 font-semibold text-gray-900 transition bg-gray-100 border rounded border-light dark:bg-transparent dark:border-dark-separator dark:text-graydark-800 hover:text-primary dark:hover:text-primary"
+                          onClick={open}
+                        >
+                          <Cog6ToothIcon className="w-6" />
+                        </button>
+                      )}
+                    </PickerSettingsKPI>
+                  </>
+                )}
+
                 <Link
                   to="classify"
                   state={{
@@ -534,39 +553,58 @@ function SalesKPI(props) {
                 >
                   Phân loại KPI
                 </Link>
-                {KPIDay === 'MON' && (
-                  <Button
-                    type="button"
-                    className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-success hover:bg-success focus:outline-none focus:shadow-none disabled:opacity-70"
-                    onClick={() =>
-                      insert(0, {
-                        UserID: '',
-                        Configs: [
-                          {
-                            StockID: '',
-                            UserIDs: [],
-                            Threshold1: '',
-                            Threshold2: '',
-                            ProdTypes: [{ value: -1, label: 'Tất cả' }],
-                            BonusList: ''
-                          }
-                        ]
-                      })
-                    }
-                  >
-                    Thêm mới
-                  </Button>
-                )}
 
-                <Button
-                  hideText={updateKPIMutation.isLoading}
-                  type="sumbit"
-                  className="relative flex items-center w-32 h-12 px-4 font-medium text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
-                  loading={updateKPIMutation.isLoading}
-                  disabled={updateKPIMutation.isLoading}
-                >
-                  Lưu thay đổi
-                </Button>
+                {KPIDay !== 'ADV' && (
+                  <>
+                    {KPIDay === 'MON' && (
+                      <Button
+                        type="button"
+                        className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-success hover:bg-success focus:outline-none focus:shadow-none disabled:opacity-70"
+                        onClick={() =>
+                          insert(0, {
+                            UserID: '',
+                            Configs: [
+                              {
+                                StockID: '',
+                                UserIDs: [],
+                                Threshold1: '',
+                                Threshold2: '',
+                                ProdTypes: [{ value: -1, label: 'Tất cả' }],
+                                BonusList: ''
+                              }
+                            ]
+                          })
+                        }
+                      >
+                        Thêm mới
+                      </Button>
+                    )}
+                    <Button
+                      hideText={updateKPIMutation.isLoading}
+                      type="sumbit"
+                      className="relative flex items-center w-32 h-12 px-4 font-medium text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                      loading={updateKPIMutation.isLoading}
+                      disabled={updateKPIMutation.isLoading}
+                    >
+                      Lưu thay đổi
+                    </Button>
+                  </>
+                )}
+                {KPIDay === 'ADV' && (
+                  <PickerKPIAdvanced>
+                    {({ open }) => (
+                      <Button
+                        onClick={() => {
+                          open()
+                        }}
+                        type="button"
+                        className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                      >
+                        Thêm mới cấu hình
+                      </Button>
+                    )}
+                  </PickerKPIAdvanced>
+                )}
               </div>
             </div>
             {KPIDay === 'MON' && (
@@ -723,6 +761,7 @@ function SalesKPI(props) {
             {KPIDay === 'DAYDS' && (
               <KPIDayDsSettings isLoading={ConfigsKPIDayDs?.isLoading} />
             )}
+            {KPIDay === 'ADV' && <KPIAdvanced />}
           </form>
         </FormProvider>
       </div>

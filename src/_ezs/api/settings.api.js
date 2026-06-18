@@ -51,7 +51,12 @@ const SettingsAPI = {
   addEditBookConfig: body =>
     http.post(`/api/v3/MemberBookConfig@edit`, JSON.stringify(body)),
   deleteMemberBookConfig: body =>
-    http.post(`/api/v3/MemberBookConfig@delete`, JSON.stringify(body))
+    http.post(`/api/v3/MemberBookConfig@delete`, JSON.stringify(body)),
+  addEditKPIAdvanced: body =>
+    http.post(`/api/v5/Kpi27@edit`, JSON.stringify(body)),
+  getKPIAdvanced: body => http.post(`/api/v5/kpi27@get`, JSON.stringify(body)),
+  deleteKPIAdvanced: body =>
+    http.post(`/api/v5/kpi27@delete`, JSON.stringify(body))
 }
 
 export default SettingsAPI
