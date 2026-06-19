@@ -462,7 +462,15 @@ function ClientsHome(props) {
     newValues['StockIDs'] = values.StockIDs
       ? values.StockIDs.map(x => x.value).toString()
       : ''
-    newValues['CreateDate'] = [values.CreateDateFrom, values.CreateDateTo]
+
+    newValues['CreateDate'] = [
+      values.CreateDateFrom
+        ? moment(values.CreateDateFrom).format('DD/MM/YYYY')
+        : null,
+      values.CreateDateTo
+        ? moment(values.CreateDateTo).format('DD/MM/YYYY')
+        : null
+    ]
       .filter(x => x)
       .toString()
     newValues['GroupIDs'] = values?.GroupIDs
@@ -733,52 +741,46 @@ function ClientsHome(props) {
                           setValue('CreateDateFrom', '')
                           setValue('CreateDateTo', '')
                         } else if (val?.value === 'today') {
-                          setValue(
-                            'CreateDateFrom',
-                            moment().format('DD/MM/YYYY')
-                          )
-                          setValue(
-                            'CreateDateTo',
-                            moment().format('DD/MM/YYYY')
-                          )
+                          setValue('CreateDateFrom', moment().toDate())
+                          setValue('CreateDateTo', moment().toDate())
                         } else if (val?.value === 'yesterday') {
                           setValue(
                             'CreateDateFrom',
-                            moment().subtract(1, 'days').format('DD/MM/YYYY')
+                            moment().subtract(1, 'days').toDate()
                           )
                           setValue(
                             'CreateDateTo',
-                            moment().subtract(1, 'days').format('DD/MM/YYYY')
+                            moment().subtract(1, 'days').toDate()
                           )
                         } else if (val?.value === 'this_week') {
                           setValue(
                             'CreateDateFrom',
-                            moment().startOf('isoWeek').format('DD/MM/YYYY')
+                            moment().startOf('isoWeek').toDate()
                           )
 
                           setValue(
                             'CreateDateTo',
-                            moment().endOf('isoWeek').format('DD/MM/YYYY')
+                            moment().endOf('isoWeek').toDate()
                           )
                         } else if (val?.value === 'this_month') {
                           setValue(
                             'CreateDateFrom',
-                            moment().startOf('month').format('DD/MM/YYYY')
+                            moment().startOf('month').toDate()
                           )
 
                           setValue(
                             'CreateDateTo',
-                            moment().endOf('month').format('DD/MM/YYYY')
+                            moment().endOf('month').toDate()
                           )
                         } else if (val?.value === 'this_year') {
                           setValue(
                             'CreateDateFrom',
-                            moment().startOf('year').format('DD/MM/YYYY')
+                            moment().startOf('year').toDate()
                           )
 
                           setValue(
                             'CreateDateTo',
-                            moment().endOf('year').format('DD/MM/YYYY')
+                            moment().endOf('year').toDate()
                           )
                         } else {
                           setValue('CreateDateFrom', '')

@@ -452,8 +452,36 @@ function ImportExport(props) {
     [search, auth]
   )
 
-  const onExport = () => {
-    if (!data.data) return
+  const onExport = async () => {
+    let TotalPages = data?.pages?.[0]?.Total || 0
+
+    if (!TotalPages) {
+      window?.top?.toastr?.error('', 'Không có dữ liệu xuất Excel.', {
+        timeOut: 800
+      })
+      return
+    }
+
+    let newQueryConfig = {
+      cmd: 'getie',
+      Pi: 1,
+      Ps: TotalPages,
+      '(filter)key': queryConfig.Key,
+      '(filter)StockID': queryConfig.StockID,
+      '(filter)Private': queryConfig.Private,
+      '(filter)Type': queryConfig.Type || 'N,X',
+      '(filter)PayStatus': queryConfig.PayStatus || '0',
+      '(filter)UserID': queryConfig.UserID,
+      '(filter)ReceiverID': queryConfig.ReceiverID,
+      '(filter)SupplierID': queryConfig.SupplierID,
+      ProdID: queryConfig.ProdID ? queryConfig.ProdID.value : '',
+      From: queryConfig.From
+        ? moment(queryConfig.From).format('YYYY-MM-DD')
+        : '',
+      To: queryConfig.To ? moment(queryConfig.To).format('YYYY-MM-DD') : ''
+    }
+
+    let rs = await WarehouseAPI.getListInventory(newQueryConfig)
 
     window?.top?.loading &&
       window?.top?.loading('Đang thực hiện ...', () => {
@@ -488,7 +516,7 @@ function ImportExport(props) {
             let Response = [Head]
             let newRows = []
 
-            for (let item of data?.data || []) {
+            for (let item of rs?.data?.data?.list || []) {
               for (let prod of item?.Items || []) {
                 let Title = ''
                 if (item.Target > 0) {
