@@ -583,9 +583,13 @@ function PickerAddEdit({ children, initialValues }) {
 
       let { data: RootId } = await ProdsAPI.addEdit(bodyFormDataRoot)
       if (RootId?.data?.ID) {
+        let ContextJSON = RootId?.data?.ContextJSON
+          ? JSON.parse(RootId?.data?.ContextJSON)
+          : null
         Item.Combo = Item.Combo.map(x => ({
           ...x,
-          Id: RootId?.data?.ID
+          Id: RootId?.data?.ID,
+          IsNail: ContextJSON?.IsNail || false
         }))
 
         var bodyFormData = new FormData()
