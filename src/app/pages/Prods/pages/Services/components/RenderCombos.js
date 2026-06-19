@@ -338,7 +338,19 @@ function RenderCombos({
                               if (fieldState.invalid) {
                                 clearErrors(`Combo[${i}].Id`)
                               }
+                              let ContextJSON = val?.ContextJSON
+                                ? JSON.parse(val?.ContextJSON)
+                                : null
+
                               field.onChange(val)
+
+                              setValue(
+                                `Combo[${i}].IsNail`,
+                                val?.IsService && ContextJSON?.IsNail
+                                  ? true
+                                  : false
+                              )
+
                               if (val) {
                                 setValue(`Combo[${i}].qty`, 1)
                                 if (val?.IsService) {
@@ -501,11 +513,11 @@ function RenderCombos({
                               )
                             }}
                             allowNegative={false}
-                            isAllowed={inputObj => {
-                              const { floatValue } = inputObj
-                              if (floatValue < 0) return
-                              return true
-                            }}
+                            // isAllowed={inputObj => {
+                            //   const { floatValue } = inputObj
+                            //   if (floatValue < 0) return
+                            //   return true
+                            // }}
                           />
                           {Combo && Combo[i]?.isService === 1 && (
                             <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-xs pointer-events-none text-muted2">

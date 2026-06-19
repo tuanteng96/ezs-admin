@@ -796,7 +796,7 @@ function ElectronicInvoice(props) {
               item.Items.some(x => x.TM > 0) && 'TM',
               item.Items.some(x => x.CK > 0) && 'CK',
               item.Items.some(x => x.QT > 0) && 'QT'
-            ]
+            ].filter(Boolean)
             if (PaymentMethodName.length === 1) {
               PaymentMethodName = PaymentMethodName.map(x => {
                 let name = ''
@@ -812,8 +812,8 @@ function ElectronicInvoice(props) {
                 return name
               })
             }
-            
-            PaymentMethodName = PaymentMethodName.filter(Boolean).join('/')
+
+            PaymentMethodName = PaymentMethodName.join('/')
 
             let obj = {
               RefID: getRefID({

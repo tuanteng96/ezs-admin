@@ -1124,6 +1124,9 @@ function ServicesPage(props) {
                                   >
                                     <div className="w-[52px] flex items-center relative">
                                       {(() => {
+                                        let ContextJSON = item.ContextJSON
+                                          ? JSON.parse(item.ContextJSON)
+                                          : null
                                         let Combo = rowData.Combo
                                           ? JSON.parse(rowData.Combo)
                                           : []
@@ -1140,6 +1143,34 @@ function ServicesPage(props) {
                                             </div>
                                           )
                                         }
+
+                                        if (ContextJSON?.IsNail && Qty === 0) {
+                                          return (
+                                            <div className="border border-[#e5e7eb] font-number flex items-center justify-center font-semibold rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] w-12 h-12">
+                                              <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="#ec4899"
+                                                strokeWidth={1}
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                className="w-9 svg-element"
+                                              >
+                                                {/* Outline ngón tay */}
+                                                <path d="M8 22V10c0-2.5 1.8-4 4-4s4 1.5 4 4v12" />
+                                                {/* Móng dáng tròn thanh thoát */}
+                                                <path d="M10 8c0-1.8.8-2.5 2-2.5s2 .7 2 2.5v5c0 1.1-.9 2-2 2s-2-.9-2-2V8z" />
+                                                {/* Đường nếp nhăn khớp tay nhẹ nhàng */}
+                                                <path
+                                                  d="M10 18c1-.5 3-.5 4 0"
+                                                  strokeDasharray="2 2"
+                                                />
+                                              </svg>
+                                            </div>
+                                          )
+                                        }
+
                                         return (
                                           <div className="border border-[#e5e7eb] font-number flex items-center justify-center font-semibold rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] w-12 h-12">
                                             {Qty}B
