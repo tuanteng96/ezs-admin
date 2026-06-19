@@ -797,8 +797,23 @@ function ElectronicInvoice(props) {
               item.Items.some(x => x.CK > 0) && 'CK',
               item.Items.some(x => x.QT > 0) && 'QT'
             ]
-              .filter(Boolean)
-              .join('/')
+            if (PaymentMethodName.length === 1) {
+              PaymentMethodName = PaymentMethodName.map(x => {
+                let name = ''
+                if (x === 'TM') {
+                  name = 'Tiền mặt'
+                }
+                if (x === 'CK') {
+                  name = 'Chuyển khoản'
+                }
+                if (x === 'QT') {
+                  name = 'Quẹt thẻ'
+                }
+                return name
+              })
+            }
+            
+            PaymentMethodName = PaymentMethodName.filter(Boolean).join('/')
 
             let obj = {
               RefID: getRefID({
