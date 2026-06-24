@@ -27,6 +27,7 @@ import { ImageLazy } from 'src/_ezs/partials/images'
 import { formatString } from 'src/_ezs/utils/formatString'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
 import moment from 'moment'
+import { useRoles } from 'src/_ezs/hooks/useRoles'
 
 const DateOptions = [
   {
@@ -153,7 +154,9 @@ function getShortName(name = '') {
 }
 
 function ClientsHome(props) {
-  let { auth, CrStocks } = useAuth()
+  let { CrStocks } = useAuth()
+
+  const { pos_mng } = useRoles(['pos_mng'])
 
   let [filters, setFilters] = useState({
     Pi: 1,
@@ -161,7 +164,7 @@ function ClientsHome(props) {
 
     Key: '',
     CreateDate: '', // "31/12/20202,31/12/2026"
-    StockIDs: [CrStocks], //"1,2,3"
+    StockIDs: CrStocks?.ID, //"1,2,3"
     GroupIDs: '', //1,2,3
     BirthDate: '', // string:  truyền 1 ngày 01 hoặc truyền ngày/tháng 12/03 hoặc đầy đủ 12/03/2026
 
@@ -288,25 +291,25 @@ function ClientsHome(props) {
           </div>
         )
       },
-      {
-        key: 'TypeName',
-        title: 'Địa chỉ',
-        dataKey: 'TypeName',
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div>
-              {rowData?.HomeAddress && (
-                <div className="italic text-gray-600">
-                  {rowData?.HomeAddress}
-                </div>
-              )}
-            </div>
-          )
-        },
-        width: 250,
-        className: '!font-number',
-        sortable: false
-      },
+      // {
+      //   key: 'TypeName',
+      //   title: 'Địa chỉ',
+      //   dataKey: 'TypeName',
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div>
+      //         {rowData?.HomeAddress && (
+      //           <div className="italic text-gray-600">
+      //             {rowData?.HomeAddress}
+      //           </div>
+      //         )}
+      //       </div>
+      //     )
+      //   },
+      //   width: 250,
+      //   className: '!font-number',
+      //   sortable: false
+      // },
       {
         key: 'ByStockJSON',
         title: 'Cơ sở',
@@ -344,7 +347,7 @@ function ClientsHome(props) {
         key: 'nap_vi',
         title: 'Ví',
         dataKey: 'nap_vi',
-        width: 180,
+        width: 150,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -359,7 +362,7 @@ function ClientsHome(props) {
         key: 'the_tien_kha_dung',
         title: 'Thẻ tiền',
         dataKey: 'the_tien_kha_dung',
-        width: 180,
+        width: 150,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -374,7 +377,7 @@ function ClientsHome(props) {
         key: 'points',
         title: 'Tích điểm',
         dataKey: 'points',
-        width: 180,
+        width: 150,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -389,7 +392,7 @@ function ClientsHome(props) {
         key: 'no',
         title: 'Nợ',
         dataKey: 'no',
-        width: 180,
+        width: 150,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -404,7 +407,7 @@ function ClientsHome(props) {
         key: 'da_chi_tieu',
         title: 'Đã chi tiêu',
         dataKey: 'da_chi_tieu',
-        width: 180,
+        width: 150,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -424,15 +427,8 @@ function ClientsHome(props) {
             <div
               className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
               onClick={() => {
-                const url = new URL(window.top.location.href)
-
-                if (url.hash.startsWith('#mp:')) {
-                  url.hash = `mp:${rowData?.ID}`
-                } else {
-                  url.hash = `mp:${rowData?.ID}`
-                }
-
-                window.top.history.replaceState({}, '', url.toString())
+                window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.ID}`
+                //window?.top?.GoMember?.(rowData?.ID)
               }}
             >
               <ArrowRightIcon className="w-5" />
@@ -459,9 +455,14 @@ function ClientsHome(props) {
     }
 
     newValues['Key'] = values.Key || ''
-    newValues['StockIDs'] = values.StockIDs
-      ? values.StockIDs.map(x => x.value).toString()
-      : ''
+
+    if (values.StockIDs && values.StockIDs.length > 0) {
+      newValues['StockIDs'] = values.StockIDs
+        ? values.StockIDs.map(x => x.value).toString()
+        : ''
+    } else {
+      newValues['StockIDs'] = pos_mng.StockRoles.map(x => x.ID).toString()
+    }
 
     newValues['CreateDate'] = [
       values.CreateDateFrom
@@ -481,21 +482,21 @@ function ClientsHome(props) {
         newValues['BirthDate'] = values?.BirthDateDD
       }
       if (values?.BirthDateDD && values?.BirthDateMM) {
-        newValues['BirthDate'] = `${values?.BirthDateDD / values?.BirthDateMM}`
+        newValues['BirthDate'] = `${values?.BirthDateDD}/${values?.BirthDateMM}`
       }
       if (values?.BirthDateDD && values?.BirthDateMM && values?.BirthDateYYYY) {
-        newValues['BirthDate'] = `${
-          values?.BirthDateDD / values?.BirthDateMM / values?.BirthDateYYYY
-        }`
+        newValues[
+          'BirthDate'
+        ] = `${values?.BirthDateDD}/${values?.BirthDateMM}/${values?.BirthDateYYYY}`
       }
       if (
         !values?.BirthDateDD &&
         values?.BirthDateMM &&
         values?.BirthDateYYYY
       ) {
-        newValues['BirthDate'] = `${
-          values?.BirthDateMM / values?.BirthDateYYYY
-        }`
+        newValues[
+          'BirthDate'
+        ] = `${values?.BirthDateMM}/${values?.BirthDateYYYY}`
       }
     } else {
       newValues['BirthDate'] = values?.BirthDate?.value
@@ -548,9 +549,14 @@ function ClientsHome(props) {
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] h-full py-5"
       >
-        <div className="border-b border-[#e2e8f0] flex gap-1.5 pb-4 text-primary px-5">
-          <FunnelIcon className="w-5" />
-          <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
+        <div className="border-b border-[#e2e8f0] flex items-end gap-1.5 pb-4 px-5 justify-between">
+          <div className="flex  text-primary gap-1.5">
+            <FunnelIcon className="w-5" />
+            <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
+          </div>
+          <div className="text-sm font-medium text-gray-600 font-number">
+            {data?.pages?.[0]?.Total} kết quả
+          </div>
         </div>
         <div className="p-5 overflow-auto grow">
           <div className="flex flex-col gap-4">
@@ -587,12 +593,12 @@ function ClientsHome(props) {
                     isMulti
                     isClearable={false}
                     StockRoles={
-                      auth?.Stocks
-                        ? auth?.Stocks.map(x => ({
+                      pos_mng?.StockRoles
+                        ? pos_mng?.StockRoles.map(x => ({
                             ...x,
-                            label: x.ID === 778 ? 'Tất cả cơ sở' : x.Title,
+                            label: x.Title,
                             value: x.ID
-                          })).filter(x => x.value !== 778)
+                          }))
                         : []
                     }
                     value={field.value}

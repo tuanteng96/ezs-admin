@@ -16,7 +16,7 @@ export const formatArray = {
     let response = null
     let findNameItem = tree => {
       let result = null
-      if (tree.name === name) {
+      if (tree.name === name || tree?.name_and_group === name) {
         return tree
       }
 

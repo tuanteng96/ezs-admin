@@ -124,7 +124,8 @@ function SalesKPIClassify() {
     key: '',
     types: '',
     display: 1,
-    KpiType: ''
+    KpiType: '',
+    skip_serviceroot: 1
   })
   const { pathname, state, search } = useLocation()
   const navigate = useNavigate()
@@ -134,7 +135,7 @@ function SalesKPIClassify() {
   const { data, fetchNextPage, isLoading } = useInfiniteQuery({
     queryKey: ['ListProd24', debouncedKey],
     queryFn: async ({ pageParam = 1 }) => {
-      const { data } = await ProdsAPI.getListProd24({
+      const { data } = await ProdsAPI.getListProd26({
         ...filters,
         KpiType: filters?.KpiType ? filters?.KpiType?.value : '',
         pi: pageParam

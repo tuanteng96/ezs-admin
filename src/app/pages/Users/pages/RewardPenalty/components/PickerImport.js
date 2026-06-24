@@ -96,7 +96,8 @@ function PickerImport({ children }) {
           if (i !== 0) {
             newRow.push({
               UserID: item[0],
-              Value: item[3] !== '' ? Number(item[3]) : 0
+              CustomType: item[3] !== '' ? item[3] : '',
+              Value: item[4] !== '' ? Number(item[4]) : 0
             })
           }
         }
@@ -114,7 +115,7 @@ function PickerImport({ children }) {
 
           let item = newRow[i]
 
-          let { UserID, Value } = item
+          let { UserID, Value, CustomType } = item
 
           let obj = {
             ID: 0,
@@ -128,7 +129,8 @@ function PickerImport({ children }) {
             ReceiverUserID: UserID,
             CreateDate: body.CreateDate
               ? moment(body.CreateDate).format('DD/MM/YYYY HH:mm')
-              : moment().format('DD/MM/YYYY HH:mm')
+              : moment().format('DD/MM/YYYY HH:mm'),
+            CustomType
           }
 
           const bodyFormData = new FormData()
@@ -153,7 +155,7 @@ function PickerImport({ children }) {
         total: 0
       })
 
-      await queryClient.invalidateQueries({ queryKey: ['RewardPenalty'] })
+      await queryClient.invalidateQueries({ queryKey: ['ListRewardPenalty'] })
       return { errs: itemErrs }
     }
   })

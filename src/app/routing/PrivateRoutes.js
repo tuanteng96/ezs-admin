@@ -76,6 +76,7 @@ function PrivateRoutes(props) {
             </SuspensedView>
           }
         />
+
         <Route element={<RoleAccess roles={pos_mng.hasRight} />}>
           <Route
             path="management/*"

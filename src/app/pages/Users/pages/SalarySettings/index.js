@@ -92,6 +92,10 @@ function SalarySettings(props) {
               TRO_CAP_NGAY: 0,
               PHU_CAP_CHUYEN_CAN: 0,
               DK_PHU_CAP_CHUYEN_CAN: 0,
+              BAC: '',
+              CHI_TIEU_THAO_TAC: '',
+              CHI_TIEU_THANG: '',
+              LUONG_DONG_BH: '',
               PHU_CAP_TIEN_AN: 0,
               LUONG_NOP_BHXH: 0,
               GIAM_TRU_GIA_CANH: 0,
@@ -324,6 +328,23 @@ function SalarySettings(props) {
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Giảm trừ gia cảnh
+                            </th>
+                          </>
+                        )}
+
+                        {GlobalConfig?.Admin?.queen_chinhsachluongchitiet && (
+                          <>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Bậc
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Chỉ tiêu thao tác
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Chỉ tiêu tháng
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Lương đóng bảo hiểm
                             </th>
                           </>
                         )}
@@ -711,6 +732,7 @@ function SalarySettings(props) {
                                 )}
                               />
                             </td>
+
                             {GlobalConfig?.Admin?.chinhsachluongchitiet && (
                               <>
                                 <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
@@ -841,6 +863,127 @@ function SalarySettings(props) {
                                         thousandSeparator={true}
                                         value={field.value}
                                         placeholder="Nhập số tiền"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                              </>
+                            )}
+                            {GlobalConfig?.Admin
+                              ?.queen_chinhsachluongchitiet && (
+                              <>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.BAC`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập bậc"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.CHI_TIEU_THAO_TAC`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập chỉ tiêu"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.CHI_TIEU_THANG`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập chỉ tiêu tháng"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[220px] min-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.LUONG_DONG_BH`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập lương đóng BH"
                                         onValueChange={val =>
                                           field.onChange(
                                             typeof val.floatValue ===

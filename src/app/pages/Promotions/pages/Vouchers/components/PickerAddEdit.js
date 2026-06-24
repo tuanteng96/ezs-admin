@@ -16,7 +16,7 @@ import clsx from 'clsx'
 import {
   SelectCategoriesAsync,
   SelectClientGroup,
-  SelectProds
+  SelectProdSelect2
 } from 'src/_ezs/partials/select'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
@@ -1350,11 +1350,17 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             field: { ref, ...field },
                                             fieldState
                                           }) => (
-                                            <SelectProds
+                                            <SelectProdSelect2
+                                              removes={[-1]}
                                               isMulti
+                                              Params={{
+                                                cmd: 'prod',
+                                                ignore_rootsv: 1,
+                                                cate_name:
+                                                  'san_pham,dich_vu,phu_phi,nvl,the_tien',
+                                                _type: 'query'
+                                              }}
                                               className="select-control"
-                                              isDynamicID={false}
-                                              cates=""
                                               menuPosition="fixed"
                                               styles={{
                                                 menuPortal: base => ({
@@ -1365,9 +1371,11 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                               menuPortalTarget={document.body}
                                               isClearable
                                               value={field.value}
-                                              onChange={val => {
-                                                field.onChange(val)
-                                              }}
+                                              onChange={field.onChange}
+                                              placeholder="Chọn mặt hàng"
+                                              noOptionsMessage={() =>
+                                                'Chưa có mặt hàng.'
+                                              }
                                             />
                                           )}
                                         />

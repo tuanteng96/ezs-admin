@@ -14,6 +14,8 @@ const MembersAPI = {
         StockID || 0
       }&__MemberMoney=0&__MyNoti=0&__AllNoti=0&__Birth=0&__MBirth=0&__Cate=false&__HasOrderService=0&__MemberGroups=false&__StaffID=0&__StockID=0&__Source=&__Tags=&__HasCheckInOrder=${Type}`
     ),
+  memberBirthday: ({ StockID, force }) =>
+    http.get(`/api/v3/MBirth@get?stockid=${StockID}${force ? '&force=1' : ''}`),
   memberList: ({ StockID, Key, Type }) =>
     http.get(
       `/services/preview.aspx?cmd=search_member&key=${
@@ -84,6 +86,9 @@ const MembersAPI = {
     http.get(`/api/gl/select2?cmd=vouchercampaign&q=${Key}&_type=query`),
   getClientsManage: data => {
     return http.post(`/api/v6/pos26@members`, JSON.stringify(data))
+  },
+  getOrdersManage: data => {
+    return http.post(`/api/v6/pos26@orders`, JSON.stringify(data))
   }
 }
 

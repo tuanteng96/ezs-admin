@@ -3,6 +3,7 @@ import {
   AdjustmentsVerticalIcon,
   ChevronDownIcon,
   ChevronRightIcon,
+  Cog6ToothIcon,
   PencilIcon,
   TrashIcon
 } from '@heroicons/react/24/outline'
@@ -17,7 +18,12 @@ import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatString } from 'src/_ezs/utils/formatString'
 import Swal from 'sweetalert2'
-import { PickerAddEdit, PickerFilter, PickerImport } from './components'
+import {
+  PickerAddEdit,
+  PickerFilter,
+  PickerImport,
+  PickerRewardPenaltyType
+} from './components'
 import { PickerProvider } from 'src/_ezs/partials/picker'
 import { Link } from 'react-router-dom'
 
@@ -30,6 +36,8 @@ function RewardPenalty(props) {
     to: '',
     UserID: '',
     ReceiverUserID: '',
+    CustomType: '',
+    tag: '',
     Pi: 1,
     Ps: 20
   })
@@ -41,13 +49,16 @@ function RewardPenalty(props) {
         cmd: 'get',
         '(filter)Dir': 0,
         '(filter)InOut': '',
-        '(filter)tag': '2043,2051',
+        '(filter)tag': filters.tag || '2043,2051',
         '(filter)StockID': filters?.StockID || '',
         '(filter)from': filters?.from
           ? moment(filters.from).format('DD/MM/YYYY')
           : '',
         '(filter)to': filters?.to
           ? moment(filters.to).format('DD/MM/YYYY')
+          : '',
+        '(filter)CustomType': filters?.CustomType
+          ? filters.CustomType.map(x => x.value).toString()
           : '',
         '(filter)UserID': filters?.UserID?.value || '',
         '(filter)ReceiverUserID': filters?.ReceiverUserID?.value || '',
@@ -138,6 +149,14 @@ function RewardPenalty(props) {
         sortable: false,
         cellRenderer: ({ rowData }) =>
           moment(rowData?.CreateDate).format('HH:mm DD/MM/YYYY'),
+        className: '!font-number'
+      },
+      {
+        key: 'CustomType',
+        title: 'Phân loại',
+        dataKey: 'CustomType',
+        width: 250,
+        sortable: false,
         className: '!font-number'
       },
       {
@@ -276,6 +295,28 @@ function RewardPenalty(props) {
               </Button>
             )}
           </PickerFilter>
+          <PickerRewardPenaltyType>
+            {({ open }) => (
+              <button
+                onClick={() => {
+                  // if (!tong_hop?.hasRight) {
+                  //   return toast.error(
+                  //     'Bạn không có quyền thực hiện chức năng này.'
+                  //   )
+                  // }
+
+                  open()
+                }}
+                type="button"
+                className="flex items-center justify-center border border-[#d3d3d3] h-12 rounded bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+              >
+                <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                  Phân loại
+                </span>
+                <Cog6ToothIcon className="w-5" />
+              </button>
+            )}
+          </PickerRewardPenaltyType>
 
           <PickerProvider keys={['reward', 'penalty']}>
             {pickers => (

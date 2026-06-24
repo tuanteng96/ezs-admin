@@ -72,7 +72,7 @@ const SelectMembers = ({
               zIndex: 9999
             })
           }}
-          placeholder="Chọn nhóm khách hàng"
+          placeholder="Chọn khách hàng"
           {...props}
         />
         {errorMessage && errorMessageForce && (

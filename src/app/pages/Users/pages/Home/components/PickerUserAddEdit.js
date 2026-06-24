@@ -63,6 +63,29 @@ const OptionsContract = [
   }
 ]
 
+const OptionsContract2 = [
+  {
+    value: 'Kỹ thuật viên',
+    label: 'Kỹ thuật viên'
+  },
+  {
+    value: 'Lễ tân',
+    label: 'Lễ tân'
+  },
+  {
+    value: 'Chủ quán',
+    label: 'Chủ quán'
+  },
+  {
+    value: 'Cửa hàng trưởng',
+    label: 'Cửa hàng trưởng'
+  },
+  {
+    value: 'Bảo vệ',
+    label: 'Bảo vệ'
+  }
+]
+
 const schemaAddEdit = yup
   .object({
     fn: yup.string().required('Vui lòng nhập tên'),
@@ -660,7 +683,6 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                   )}
                                 </>
                               )}
-
                               {GlobalConfig?.Admin?.chinhsachluongchitiet && (
                                 <>
                                   <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2">
@@ -726,9 +748,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                     </div>
                                   </div>
                                   <div className="mb-4 last:mb-0">
-                                    <div className="font-semibold">
-                                      Loại hợp đồng
-                                    </div>
+                                    <div>Loại hợp đồng</div>
                                     <div className="mt-1">
                                       <Controller
                                         name="Address"
@@ -748,7 +768,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                             }}
                                             classNamePrefix="select"
                                             options={OptionsContract}
-                                            placeholder="Chọn trạng thái"
+                                            placeholder="Chọn loại"
                                             noOptionsMessage={() =>
                                               'Không có dữ liệu'
                                             }
@@ -766,6 +786,47 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                     </div>
                                   </div>
                                 </>
+                              )}
+                              {GlobalConfig?.Admin
+                                ?.queen_chinhsachluongchitiet && (
+                                <div className="mb-4 last:mb-0">
+                                  <div>Loại hợp đồng</div>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name="Address"
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <Select
+                                          isClearable
+                                          value={OptionsContract2.filter(
+                                            x => field?.value === x?.value
+                                          )}
+                                          className="select-control"
+                                          onChange={val => {
+                                            field.onChange(val?.value || '')
+                                          }}
+                                          classNamePrefix="select"
+                                          options={OptionsContract2}
+                                          placeholder="Chọn loại"
+                                          noOptionsMessage={() =>
+                                            'Không có dữ liệu'
+                                          }
+                                          menuPosition="fixed"
+                                          styles={{
+                                            menuPortal: base => ({
+                                              ...base,
+                                              zIndex: 9999
+                                            })
+                                          }}
+                                          menuPortalTarget={document.body}
+                                        />
+                                      )}
+                                    />
+                                  </div>
+                                </div>
                               )}
 
                               {GlobalConfig?.Admin?.OTP_USER && (

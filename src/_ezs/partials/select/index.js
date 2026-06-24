@@ -47,6 +47,8 @@ import { SelectPublicGenerate } from './SelectPublicGenerate'
 import { SelectUserParams } from './SelectUserParams'
 import { SelectClassifyCash } from './SelectClassifyCash'
 import { SelectBanksOptions } from './SelectBanksOptions'
+import { SelectTagOrder } from './SelectTagOrder'
+import { SelectClassifyReward } from './SelectClassifyReward'
 
 export {
   SelectDistrictsOtp,
@@ -97,5 +99,7 @@ export {
   SelectPublicGenerate,
   SelectUserParams,
   SelectClassifyCash,
-  SelectBanksOptions
+  SelectBanksOptions,
+  SelectTagOrder,
+  SelectClassifyReward
 }

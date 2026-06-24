@@ -6,7 +6,7 @@ import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 // import { Input } from 'src/_ezs/partials/forms'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
-import { SelectUserAdmin } from 'src/_ezs/partials/select'
+import { SelectClassifyReward, SelectUserAdmin } from 'src/_ezs/partials/select'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { InputNumber, InputTextarea } from 'src/_ezs/partials/forms'
@@ -135,6 +135,9 @@ function PickerAddEdit({ children, initialValues, Type }) {
     newValues.ReceiverUserID = values?.ReceiverUserID?.value || ''
     newValues.StockID = values?.StockID || ''
     newValues.SysTagID = values?.SysTagID
+    newValues.CustomType = newValues.CustomType
+      ? newValues.CustomType.map(x => x.value).toString()
+      : ''
     if (values.CreateDate) {
       newValues.CreateDate = moment(values.CreateDate).format(
         'DD/MM/YYYY HH:mm'
@@ -261,6 +264,32 @@ function PickerAddEdit({ children, initialValues, Type }) {
                               }
                               errorMessageForce={fieldState?.invalid}
                               errorMessage={fieldState?.error?.message}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    <div className="mb-3.5 last:mb-0">
+                      <div className="mb-1 font-number">Phân loại</div>
+                      <div>
+                        <Controller
+                          name="CustomType"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <SelectClassifyReward
+                              isMulti
+                              isClearable
+                              Type={
+                                Type === 'reward'
+                                  ? 'phanloai_congtien'
+                                  : 'phanloai_trutien'
+                              }
+                              className="select-control"
+                              value={field.value}
+                              onChange={val => field.onChange(val)}
                             />
                           )}
                         />

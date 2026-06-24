@@ -6,8 +6,24 @@ import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 // import { Input } from 'src/_ezs/partials/forms'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
-import { SelectStocks, SelectUserAdmin } from 'src/_ezs/partials/select'
+import {
+  SelectClassifyReward,
+  SelectStocks,
+  SelectUserAdmin
+} from 'src/_ezs/partials/select'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import Select from 'react-select'
+
+const Options = [
+  {
+    label: 'Cộng tiền cho nhân viên',
+    value: 2051
+  },
+  {
+    label: 'Thu tiền từ nhân viên',
+    value: 2043
+  }
+]
 
 function PickerFilter({ children, initialValues, onChange }) {
   const [visible, setVisible] = useState(false)
@@ -18,7 +34,7 @@ function PickerFilter({ children, initialValues, onChange }) {
     setVisible(false)
   }
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       ...initialValues
     }
@@ -45,6 +61,8 @@ function PickerFilter({ children, initialValues, onChange }) {
     e.stopPropagation()
     handleSubmit(onSubmit)(e)
   }
+
+  let { tag } = watch()
 
   return (
     <>
@@ -88,7 +106,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                   </div>
                   <div className="p-5 overflow-auto grow">
                     <div className="mb-3.5">
-                      <div className="font-medium">Cơ sở</div>
+                      <div className="font-number">Cơ sở</div>
                       <div className="mt-1">
                         <Controller
                           name="StockID"
@@ -118,7 +136,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                     <div className="mb-3.5 last:mb-0 grid grid-cols-2 gap-4">
                       <div>
-                        <div className="font-medium">Từ ngày</div>
+                        <div className="font-number">Từ ngày</div>
                         <div className="mt-1">
                           <Controller
                             name="from"
@@ -147,7 +165,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         </div>
                       </div>
                       <div>
-                        <div className="font-medium">Đến ngày</div>
+                        <div className="font-number">Đến ngày</div>
                         <div className="mt-1">
                           <Controller
                             name="to"
@@ -176,8 +194,65 @@ function PickerFilter({ children, initialValues, onChange }) {
                         </div>
                       </div>
                     </div>
+                    <div className="mb-3.5">
+                      <div className="font-number">Tags</div>
+                      <div className="mt-1">
+                        <Controller
+                          name="tag"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <Select
+                              isClearable
+                              className="select-control"
+                              classNamePrefix="select"
+                              menuPosition="fixed"
+                              styles={{
+                                menuPortal: base => ({
+                                  ...base,
+                                  zIndex: 9999
+                                })
+                              }}
+                              menuPortalTarget={document.body}
+                              options={Options}
+                              value={Options.find(x => x.value === field.value)}
+                              onChange={val => {
+                                field.onChange(val?.value || '')
+                                setValue('CustomType', '')
+                              }}
+                              placeholder="Chọn tags"
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    <div className="mb-4 last:mb-0">
+                      <div className="mb-1 font-number">Phân loại</div>
+                      <Controller
+                        name="CustomType"
+                        control={control}
+                        render={({ field: { ref, ...field }, fieldState }) => (
+                          <SelectClassifyReward
+                            isMulti
+                            isClearable
+                            Type={
+                              !tag
+                                ? 'phanloai_congtien,phanloai_trutien'
+                                : Number(tag) === 2051
+                                ? 'phanloai_congtien'
+                                : 'phanloai_trutien'
+                            }
+                            className="select-control"
+                            value={field.value}
+                            onChange={val => field.onChange(val)}
+                          />
+                        )}
+                      />
+                    </div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-medium">Người tạo</div>
+                      <div className="mb-1 font-number">Người tạo</div>
                       <Controller
                         name="UserID"
                         control={control}
@@ -201,7 +276,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                       />
                     </div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-medium">Người nhận</div>
+                      <div className="mb-1 font-number">Người nhận</div>
                       <Controller
                         name="ReceiverUserID"
                         control={control}

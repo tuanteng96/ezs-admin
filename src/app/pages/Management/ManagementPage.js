@@ -5,6 +5,9 @@ import SuspensedView from 'src/app/routing/SuspensedView'
 const ManagementClients = lazy(() => import('./pages/Clients'))
 const ClientsHome = lazy(() => import('./pages/Clients/pages/Home'))
 
+const ManagementOrders = lazy(() => import('./pages/Orders'))
+const OrdersHome = lazy(() => import('./pages/Orders/pages/Home'))
+
 function ManagementPage(props) {
   return (
     <Routes>
@@ -23,6 +26,23 @@ function ManagementPage(props) {
             element={
               <SuspensedView>
                 <ClientsHome />
+              </SuspensedView>
+            }
+          />
+        </Route>
+        <Route
+          path="orders"
+          element={
+            <SuspensedView>
+              <ManagementOrders />
+            </SuspensedView>
+          }
+        >
+          <Route
+            index
+            element={
+              <SuspensedView>
+                <OrdersHome />
               </SuspensedView>
             }
           />

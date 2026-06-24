@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useAuth } from '../core/Auth'
 import { formatArray } from '../utils/formatArray'
 
-let KeyChanges = ['ReadApp', 'pos_mng']
+//let KeyChanges = ['ReadApp', 'pos_mng']
 
 const hasRolesAuth = data => {
   let newHasRoles = []
@@ -13,14 +13,12 @@ const hasRolesAuth = data => {
       children: x.rights
         ? x.rights.map(r => ({
             ...r,
-            name: r.name, // + useId()
+            name:
+              r?.subs && r?.subs.length > 0 ? `${r.name}-${useId()}` : r.name, // + useId()
             children: r?.subs
               ? r?.subs.map(v => ({
                   ...v,
-                  name:
-                    KeyChanges.includes(v.name) && v?.name_and_group
-                      ? v?.name_and_group
-                      : v.name
+                  name: v.name
                 }))
               : null
           }))
