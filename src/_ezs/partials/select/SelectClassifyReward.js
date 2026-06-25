@@ -104,6 +104,8 @@ function SelectClassifyReward({ Type, ...props }) {
         debounceTimeout={500}
         loadOptions={loadOptions}
         defaultOptions={options}
+        cacheUniqs={[Type]}
+        reduceOptions={(_, loadedOptions) => loadedOptions}
         additional={{
           page: 1
         }}
