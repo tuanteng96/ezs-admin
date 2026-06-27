@@ -204,7 +204,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
 
       if (rowData?.MemberGroup) IsMemberAD = '2'
       if (rowData?.Campaign?.MemberIDs) IsMemberAD = '3'
-      console.log(rowData)
 
       let IsGroupAD = '1'
       if (rowData?.ForCates) IsGroupAD = '2'
@@ -235,8 +234,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
               value: rowData?.MemberGroup?.ID
             }
           : '',
-        isNMax: !rowData?.NMax ? '-1' : '1',
-        isMemberUseMax: !rowData?.MemberUseMax ? '-1' : '1',
+        isNMax: Number(rowData?.NMax < 0) ? '-1' : '1',
+        isMemberUseMax: Number(rowData?.MemberUseMax < 0) ? '-1' : '1',
         isDate:
           rowData?.DenyHour ||
           rowData?.DenyDay ||
