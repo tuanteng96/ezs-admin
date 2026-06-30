@@ -92,7 +92,7 @@ function Vouchers(props) {
     NUse: '1',
     ForMemberID: '',
     VoucherCampaignID: '',
-    key: '',
+    Key: '',
     ForMemberGroupID: ''
   })
 
@@ -104,7 +104,7 @@ function Vouchers(props) {
         '(filter)NUse': filters.NUse,
         '(filter)ForMemberID': filters.ForMemberID?.value || '',
         '(filter)VoucherCampaignID': filters.VoucherCampaignID?.value || '',
-        '(filter)key': filters.key,
+        '(filter)key': filters.Key,
         '(filter)ForMemberGroupID': filters.ForMemberGroupID?.value || '',
         Pi: filters.Pi,
         Ps: filters.Ps
@@ -557,7 +557,7 @@ function Vouchers(props) {
         '(filter)NUse': filters.NUse,
         '(filter)ForMemberID': filters.ForMemberID?.value || '',
         '(filter)VoucherCampaignID': filters.VoucherCampaignID?.value || '',
-        '(filter)key': filters.key,
+        '(filter)key': filters.Key,
         '(filter)ForMemberGroupID': filters.ForMemberGroupID?.value || '',
         Pi: filters.Pi,
         Ps: filters.Ps
