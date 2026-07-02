@@ -175,9 +175,11 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     control,
     handleSubmit,
     reset,
+    getValues,
     trigger,
     watch,
     clearErrors,
+    setError,
     setValue
   } = useForm({
     defaultValues,
@@ -209,6 +211,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       let IsGroupAD = '1'
       if (rowData?.ForCates) IsGroupAD = '2'
       if (rowData?.ForProds) IsGroupAD = '3'
+
       reset({
         ...rowData,
         SaveFor: '0',
@@ -425,6 +428,33 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     e.stopPropagation()
     handleSubmit(onSubmit)(e)
   }
+
+  const validateStepOne = async () => {
+    const isDiscountValid = await trigger(['Discount'], {
+      shouldFocus: true
+    })
+
+    if (!isDiscountValid) return false
+
+    if (getValues('IsMemberAD') === '3') {
+      const memberFieldName =
+        rowData?.ID && rowData?.Copy ? 'MemberIDs' : 'Campaign.MemberIDs'
+      const memberIDs = getValues(memberFieldName)
+
+      if (!memberIDs || memberIDs.length === 0) {
+        setError(memberFieldName, {
+          type: 'manual',
+          message: 'Vui lòng chọn khách hàng'
+        })
+        return false
+      }
+
+      clearErrors(memberFieldName)
+    }
+
+    return true
+  }
+
   const handleScroll = onScroll
 
   let {
@@ -539,9 +569,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                     type="button"
                     onClick={async () => {
                       if (stepCurrent === 1) {
-                        const isValid = await trigger(['Discount'], {
-                          shouldFocus: true
-                        })
+                        const isValid = await validateStepOne()
                         if (isValid) handleSubmit(onSubmit)()
                         return
                       }
@@ -1057,39 +1085,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                         <div className="font-semibold">Đối tượng áp dụng</div>
 
                         <div className="flex flex-col gap-5 mt-8">
-                          {/* {rowData?.ID && rowData?.Copy && (
-                            <div>
-                              <div>Khách hàng</div>
-                              <div className="mt-1">
-                                <Controller
-                                  name="MemberIDs"
-                                  control={control}
-                                  render={({
-                                    field: { ref, ...field },
-                                    fieldState
-                                  }) => (
-                                    <SelectMembers
-                                      isMulti
-                                      isClearable
-                                      value={field.value}
-                                      onChange={val => field.onChange(val)}
-                                      className="select-control"
-                                      menuPortalTarget={document.body}
-                                      menuPosition="fixed"
-                                      styles={{
-                                        menuPortal: base => ({
-                                          ...base,
-                                          zIndex: 9999
-                                        })
-                                      }}
-                                    />
-                                  )}
-                                />
-                              </div>
-                            </div>
-                          )} */}
-                          {/* !rowData?.Copy && !rowData?.MemberID */}
-
                           <div className="flex gap-4">
                             <div className="w-[170px]">Khách hàng áp dụng</div>
                             <div className="flex-1">
@@ -1117,6 +1112,10 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             )
 
                                             setValue('ForMemberGroupID', '')
+                                            clearErrors([
+                                              'MemberIDs',
+                                              'Campaign.MemberIDs'
+                                            ])
                                             setValue('Campaign.MemberIDs', '')
                                           }}
                                         >
@@ -1208,39 +1207,98 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                           <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
                                         </Tooltip>
                                       </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name="Campaign.MemberIDs"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <>
-                                              <SelectMembers
-                                                isDisabled={
-                                                  rowData?.ID && !rowData?.Copy
-                                                }
-                                                isMulti
-                                                isClearable
-                                                value={field.value}
-                                                onChange={val => {
-                                                  field.onChange(val)
-                                                }}
-                                                className="select-control"
-                                                menuPortalTarget={document.body}
-                                                menuPosition="fixed"
-                                                styles={{
-                                                  menuPortal: base => ({
-                                                    ...base,
-                                                    zIndex: 9999
-                                                  })
-                                                }}
-                                              />
-                                            </>
-                                          )}
-                                        />
-                                      </div>
+
+                                      {rowData?.ID && rowData?.Copy ? (
+                                        <>
+                                          <div className="mt-1">
+                                            <Controller
+                                              name="MemberIDs"
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <SelectMembers
+                                                  errorMessageForce={
+                                                    fieldState?.invalid
+                                                  }
+                                                  errorMessage={
+                                                    fieldState?.error?.message
+                                                  }
+                                                  isMulti
+                                                  isClearable
+                                                  value={field.value}
+                                                  onChange={val =>
+                                                    field.onChange(val)
+                                                  }
+                                                  className={clsx(
+                                                    'select-control',
+                                                    fieldState?.invalid &&
+                                                      'select-control-error'
+                                                  )}
+                                                  menuPortalTarget={
+                                                    document.body
+                                                  }
+                                                  menuPosition="fixed"
+                                                  styles={{
+                                                    menuPortal: base => ({
+                                                      ...base,
+                                                      zIndex: 9999
+                                                    })
+                                                  }}
+                                                />
+                                              )}
+                                            />
+                                          </div>
+                                        </>
+                                      ) : (
+                                        <div className="mt-1">
+                                          <Controller
+                                            name="Campaign.MemberIDs"
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field },
+                                              fieldState
+                                            }) => (
+                                              <>
+                                                <SelectMembers
+                                                  errorMessageForce={
+                                                    fieldState?.invalid
+                                                  }
+                                                  errorMessage={
+                                                    fieldState?.error?.message
+                                                  }
+                                                  isDisabled={
+                                                    rowData?.ID &&
+                                                    !rowData?.Copy
+                                                  }
+                                                  isMulti
+                                                  isClearable
+                                                  value={field.value}
+                                                  onChange={val => {
+                                                    field.onChange(val)
+                                                  }}
+                                                  className={clsx(
+                                                    'select-control',
+                                                    fieldState?.invalid &&
+                                                      'select-control-error'
+                                                  )}
+                                                  menuPortalTarget={
+                                                    document.body
+                                                  }
+                                                  menuPosition="fixed"
+                                                  styles={{
+                                                    menuPortal: base => ({
+                                                      ...base,
+                                                      zIndex: 9999
+                                                    })
+                                                  }}
+                                                />
+                                              </>
+                                            )}
+                                          />
+                                        </div>
+                                      )}
                                     </div>
                                   )}
                                 </div>
@@ -1523,9 +1581,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                       <div
                         className="flex items-center gap-1.5 text-primary cursor-pointer"
                         onClick={async () => {
-                          const isValid = await trigger(['Discount'], {
-                            shouldFocus: true
-                          })
+                          const isValid = await validateStepOne()
                           if (isValid) setStepCurrent(2)
                           if (bodyRef?.current) bodyRef.current.scrollTop = 0
                           return
