@@ -4,7 +4,6 @@ import { toAbsoluteUrl } from 'src/_ezs/utils/assetPath'
 import { AsyncPaginate } from 'react-select-async-paginate'
 
 const SelectMembers = ({
-  value,
   StockID = 0,
   errorMessage,
   errorMessageForce,

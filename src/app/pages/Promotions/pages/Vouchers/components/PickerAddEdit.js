@@ -204,12 +204,11 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       let IsMemberAD = '1'
 
       if (rowData?.MemberGroup) IsMemberAD = '2'
-      if (rowData?.Campaign?.MemberIDs) IsMemberAD = '3'
+      if (rowData?.Member) IsMemberAD = '3'
 
       let IsGroupAD = '1'
       if (rowData?.ForCates) IsGroupAD = '2'
       if (rowData?.ForProds) IsGroupAD = '3'
-
       reset({
         ...rowData,
         SaveFor: '0',
@@ -218,11 +217,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
         Campaign: {
           ...rowData.Campaign,
           ForceCase: String(rowData.Campaign?.ForceCase),
-          MemberIDs: rowData.Campaign?.MemberIDs
-            ? rowData.Campaign?.MemberIDs.split(',').map(x => ({
-                label: x,
-                value: x
-              }))
+          MemberIDs: rowData.Member
+            ? [
+                {
+                  ...rowData.Member,
+                  label: rowData.Member?.FullName,
+                  value: rowData.Member?.ID
+                }
+              ]
             : ''
         },
         ValueType: newValueType,
@@ -1082,140 +1084,145 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                               </div>
                             </div>
                           )} */}
-                          {!rowData?.Copy && !rowData?.MemberID ? (
-                            <div className="flex gap-4">
-                              <div className="w-[170px]">
-                                Khách hàng áp dụng
-                              </div>
-                              <div className="flex-1">
-                                <div className="grid grid-cols-3 gap-4">
-                                  <Controller
-                                    name="IsMemberAD"
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <>
-                                        {[
-                                          'Tất cả',
-                                          'Cho 1 nhóm',
-                                          'Chọn khách'
-                                        ].map((item, index) => (
-                                          <div
-                                            className="flex items-center gap-1.5 cursor-pointer"
-                                            key={index}
-                                            onClick={() => {
-                                              field.onChange(
-                                                (index + 1).toString()
-                                              )
-                                              setValue('ForMemberGroupID', '')
-                                              setValue('Campaign.MemberIDs', '')
-                                            }}
-                                          >
-                                            <div className="flex gap-2">
-                                              <div
+                          {/* !rowData?.Copy && !rowData?.MemberID */}
+
+                          <div className="flex gap-4">
+                            <div className="w-[170px]">Khách hàng áp dụng</div>
+                            <div className="flex-1">
+                              <div className="grid grid-cols-3 gap-4">
+                                <Controller
+                                  name="IsMemberAD"
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <>
+                                      {[
+                                        'Tất cả',
+                                        'Cho 1 nhóm',
+                                        'Chọn khách'
+                                      ].map((item, index) => (
+                                        <div
+                                          className="flex items-center gap-1.5 cursor-pointer"
+                                          key={index}
+                                          onClick={() => {
+                                            if (rowData?.ID) return
+                                            field.onChange(
+                                              (index + 1).toString()
+                                            )
+
+                                            setValue('ForMemberGroupID', '')
+                                            setValue('Campaign.MemberIDs', '')
+                                          }}
+                                        >
+                                          <div className="flex gap-2">
+                                            <div
+                                              className={clsx(
+                                                'w-[22px] h-[22px] border relative flex items-center justify-center rounded-full',
+                                                field.value ===
+                                                  (index + 1).toString()
+                                                  ? 'border-primary bg-primary'
+                                                  : 'border-[#d3d3d3]'
+                                              )}
+                                            >
+                                              <CheckIcon
                                                 className={clsx(
-                                                  'w-[22px] h-[22px] border relative flex items-center justify-center rounded-full',
+                                                  'w-4 text-white',
                                                   field.value ===
                                                     (index + 1).toString()
-                                                    ? 'border-primary bg-primary'
-                                                    : 'border-[#d3d3d3]'
+                                                    ? 'opacity-100'
+                                                    : 'opacity-0'
                                                 )}
-                                              >
-                                                <CheckIcon
-                                                  className={clsx(
-                                                    'w-4 text-white',
-                                                    field.value ===
-                                                      (index + 1).toString()
-                                                      ? 'opacity-100'
-                                                      : 'opacity-0'
-                                                  )}
-                                                />
-                                              </div>
-                                            </div>
-                                            <div className="flex-1 font-number text-[15px]">
-                                              {item}
+                                              />
                                             </div>
                                           </div>
-                                        ))}
-                                      </>
-                                    )}
-                                  />
-                                </div>
-                                {IsMemberAD !== '1' && (
-                                  <div className="flex flex-col gap-4 p-4 mt-4 bg-gray-100 rounded-lg">
-                                    {IsMemberAD === '2' && (
-                                      <div>
-                                        <div className="font-number">
-                                          Nhóm khách hàng
+                                          <div className="flex-1 font-number text-[15px]">
+                                            {item}
+                                          </div>
                                         </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name="ForMemberGroupID"
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <SelectClientGroup
-                                                className="select-control"
-                                                menuPosition="fixed"
-                                                styles={{
-                                                  menuPortal: base => ({
-                                                    ...base,
-                                                    zIndex: 9999
-                                                  })
-                                                }}
-                                                menuPortalTarget={document.body}
-                                                isClearable
-                                                value={field.value}
-                                                onChange={field.onChange}
-                                              />
-                                            )}
-                                          />
-                                        </div>
+                                      ))}
+                                    </>
+                                  )}
+                                />
+                              </div>
+                              {IsMemberAD !== '1' && (
+                                <div className="flex flex-col gap-4 p-4 mt-4 bg-gray-100 rounded-lg">
+                                  {IsMemberAD === '2' && (
+                                    <div>
+                                      <div className="font-number">
+                                        Nhóm khách hàng
                                       </div>
-                                    )}
-                                    {IsMemberAD === '3' && (
-                                      <div>
-                                        <div className="flex justify-between">
-                                          <span className="font-number">
-                                            Khách hàng
-                                          </span>
-                                          <Tooltip
-                                            overlayClassName="text-white dark:text-dark-light"
-                                            placement="top"
-                                            trigger={['hover']}
-                                            overlay={
-                                              <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                                Mỗi khách hàng được cấp một mã
-                                                riêng, số mã tạo ra bằng số
-                                                khách hàng được chọn.
-                                              </div>
-                                            }
-                                            align={{
-                                              offset: [9, 0]
-                                            }}
-                                          >
-                                            <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                          </Tooltip>
-                                        </div>
-                                        <div className="mt-1">
-                                          <Controller
-                                            name="Campaign.MemberIDs"
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
+                                      <div className="mt-1">
+                                        <Controller
+                                          name="ForMemberGroupID"
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <SelectClientGroup
+                                              className="select-control"
+                                              menuPosition="fixed"
+                                              styles={{
+                                                menuPortal: base => ({
+                                                  ...base,
+                                                  zIndex: 9999
+                                                })
+                                              }}
+                                              menuPortalTarget={document.body}
+                                              isClearable
+                                              value={field.value}
+                                              onChange={field.onChange}
+                                            />
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                  )}
+                                  {IsMemberAD === '3' && (
+                                    <div>
+                                      <div className="flex justify-between">
+                                        <span className="font-number">
+                                          Khách hàng
+                                        </span>
+                                        <Tooltip
+                                          overlayClassName="text-white dark:text-dark-light"
+                                          placement="top"
+                                          trigger={['hover']}
+                                          overlay={
+                                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                              Mỗi khách hàng được cấp một mã
+                                              riêng, số mã tạo ra bằng số khách
+                                              hàng được chọn.
+                                            </div>
+                                          }
+                                          align={{
+                                            offset: [9, 0]
+                                          }}
+                                        >
+                                          <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                        </Tooltip>
+                                      </div>
+                                      <div className="mt-1">
+                                        <Controller
+                                          name="Campaign.MemberIDs"
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <>
                                               <SelectMembers
+                                                isDisabled={
+                                                  rowData?.ID && !rowData?.Copy
+                                                }
                                                 isMulti
                                                 isClearable
                                                 value={field.value}
-                                                onChange={val =>
+                                                onChange={val => {
                                                   field.onChange(val)
-                                                }
+                                                }}
                                                 className="select-control"
                                                 menuPortalTarget={document.body}
                                                 menuPosition="fixed"
@@ -1226,18 +1233,16 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                   })
                                                 }}
                                               />
-                                            )}
-                                          />
-                                        </div>
+                                            </>
+                                          )}
+                                        />
                                       </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
-                          ) : (
-                            <></>
-                          )}
+                          </div>
 
                           <div className="flex gap-4">
                             <div className="w-[170px]">SP/DV áp dụng</div>
