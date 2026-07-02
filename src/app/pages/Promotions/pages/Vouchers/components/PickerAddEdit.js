@@ -326,7 +326,11 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
         ...values.Campaign,
         MemberIDs: values.Campaign.MemberIDs
           ? values.Campaign.MemberIDs.map(x => x.value).toString()
-          : ''
+          : '',
+        ForceQty:
+          values.Campaign.MemberIDs && values.Campaign.MemberIDs?.length > 1
+            ? values.Campaign.MemberIDs.length
+            : values.Campaign.ForceQty
       },
       CreateDate: values.CreateDate
         ? moment(values.CreateDate).format('YYYY-MM-DD HH:mm')

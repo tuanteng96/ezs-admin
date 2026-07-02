@@ -54,14 +54,14 @@ const SelectProdsCombos = ({ isAdvanced, ...props }) => {
           }))
         : []
     } else {
-      const { data } = await ProdsAPI.originalServices({
-        key: search,
-        pi: page,
-        ps: 20
+      const { data } = await ProdsAPI.originalServices2({
+        key: search
       })
 
-      rs = data?.lst
-        ? data?.lst.map(x => ({ ...x, label: x.Title + ` (DV)`, value: x.ID }))
+      rs = data?.data
+        ? data?.data
+            .map(x => x.source)
+            .map(x => ({ ...x, label: x.Title + ` (DV)`, value: x.ID }))
         : []
     }
 

@@ -72,6 +72,10 @@ const ProdsAPI = {
     http.get(
       `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=${key}&stockid=`
     ),
+  originalServices2: ({ key = '' }) =>
+    http.get(
+      `/api/gl/select2?cmd=prod&combo=0&fee=0&ignore_all=1&srv=1&q=${key}&cate_name=dich_vu&includeSource=1`
+    ),
   updateImageProd: data =>
     http.post('/api/v3/file25@updates', JSON.stringify(data)),
   searchNamesProd: data =>
