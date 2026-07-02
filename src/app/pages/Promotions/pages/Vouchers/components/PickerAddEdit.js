@@ -148,7 +148,8 @@ const defaultValues = {
   isMemberUseMax: '-1',
   isDate: '-1',
   isOrderItemQtyMax: false,
-  isOrderQtyMax: false
+  isOrderQtyMax: false,
+  RequireMemberApp: false
 }
 
 function PickerAddEdit({ children, rowData, onOpen, onClose }) {
@@ -245,7 +246,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
             : '-1',
         isOrderItemQtyMax: rowData?.OrderItemQtyMax || false,
         isOrderQtyMax: rowData?.OrderQtyMax || false,
-        isOrderItemQtyMin: rowData?.OrderItemQtyMin || false
+        isOrderItemQtyMin: rowData?.OrderItemQtyMin || false,
+        RequireMemberApp: rowData?.RequireMemberApp === 1
       })
     } else {
       reset(defaultValues)
@@ -342,7 +344,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
         : '',
       EndDate: values.EndDate
         ? moment(values.EndDate).format('DD/MM/YYYY HH:mm')
-        : ''
+        : '',
+      RequireMemberApp: values.RequireMemberApp ? 1 : 0
     }
 
     for (let key of [
@@ -1726,6 +1729,42 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                               />
                             </div>
                           )}
+                        </div>
+                        <div>
+                          <Controller
+                            name="RequireMemberApp"
+                            control={control}
+                            render={({
+                              field: { ref, ...field },
+                              fieldState
+                            }) => (
+                              <div
+                                className="inline-flex items-center gap-3 cursor-pointer"
+                                onClick={() => field.onChange(!field.value)}
+                              >
+                                <div
+                                  className={clsx(
+                                    'w-6 h-6 border rounded relative flex items-center justify-center',
+                                    field.value
+                                      ? 'border-primary bg-primary'
+                                      : 'border-[#d3d3d3]'
+                                  )}
+                                >
+                                  <CheckIcon
+                                    className={clsx(
+                                      'w-5 text-white',
+                                      field.value ? 'opacity-100' : 'opacity-0'
+                                    )}
+                                  />
+                                </div>
+                                <div className="flex-1">
+                                  <div className="font-number">
+                                    Yêu cầu đăng nhập APP
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          />
                         </div>
                       </div>
                       <div>
