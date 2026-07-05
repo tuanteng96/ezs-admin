@@ -9,13 +9,16 @@ import {
   Routes,
   useLocation
 } from 'react-router-dom'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import SuspensedView from 'src/app/routing/SuspensedView'
 
 const EmployeePayroll = lazy(() => import('./pages/EmployeePayroll'))
+const EmployeePayroll2 = lazy(() => import('./pages/EmployeePayroll/index2.js'))
 const PayrollReports = lazy(() => import('./pages/PayrollReports'))
 const SalaryHold = lazy(() => import('./pages/SalaryHold'))
 
 function PayrollPage(props) {
+  const { GlobalConfig } = useLayout()
   let { pathname } = useLocation()
 
   let Title = 'Bảng lương nhân viên'
@@ -100,7 +103,11 @@ function PayrollPage(props) {
             path="employees"
             element={
               <SuspensedView>
-                <EmployeePayroll />
+                {GlobalConfig?.Admin?.queen_chinhsachluongchitiet ? (
+                  <EmployeePayroll2 />
+                ) : (
+                  <EmployeePayroll />
+                )}
               </SuspensedView>
             }
           />
