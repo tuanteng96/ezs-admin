@@ -666,6 +666,14 @@ function EmployeePayroll2(props) {
                     Chỉ tiêu thao tác
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {formatString.formatVND(data?.CHI_TIEU_THAO_TAC)}
+                  </div>
+                </div>
+                <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
+                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                    Hệ số TOUR
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatArray.sumTotalKey(
                       data?.SalaryServices,
                       'TourSalaryRatio'
@@ -676,16 +684,6 @@ function EmployeePayroll2(props) {
                           'TourSalaryRatio'
                         )}
                       </>
-                    )}
-                  </div>
-                </div>
-                <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
-                    Hệ số TOUR
-                  </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                    {formatString.formatVND(
-                      data?.TrackValue?.DI_SOM + data?.TrackValue?.VE_MUON
                     )}
                   </div>
                 </div>
