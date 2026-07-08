@@ -500,9 +500,12 @@ function PickerCombosAddEdit({ children, initialValues }) {
         )
 
         let BonusSaleJSON = data?.BonusSaleJSON
-          ? JSON.parse(data.BonusSaleJSON)
+          ? JSON.parse(data.BonusSaleJSON).filter(
+              item => Object.keys(item).length > 0
+            )
           : null
-        if (BonusSaleJSON) {
+
+        if (BonusSaleJSON && BonusSaleJSON.length > 0) {
           setValue('BonusSaleJSON', BonusSaleJSON)
         }
 
