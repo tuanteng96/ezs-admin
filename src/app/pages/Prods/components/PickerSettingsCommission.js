@@ -249,7 +249,9 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
         },
         {
           key: 'BonusSale2',
-          title: 'Hoa hồng tư vấn khách mới',
+          title:
+            GlobalConfig?.Admin?.hoa_hong_tu_van_khm ||
+            'Hoa hồng tư vấn khách mới',
           dataKey: 'BonusSale2',
           width: 250,
           sortable: false,
@@ -312,7 +314,7 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
         },
         {
           key: 'BonusSale',
-          title: 'Hoa hồng tư vấn',
+          title: GlobalConfig?.Admin?.hoa_hong_tu_van || 'Hoa hồng tư vấn',
           dataKey: 'BonusSale',
           width: 180,
           sortable: false,

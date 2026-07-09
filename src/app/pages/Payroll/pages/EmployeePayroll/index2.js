@@ -1064,99 +1064,15 @@ function EmployeePayroll2(props) {
               </div>
             </div>
             <div className="overflow-hidden bg-white rounded-lg shadow">
-              <div className="py-3 font-semibold text-center uppercase border-b border-separator text-warning">
-                % doanh số
-              </div>
-
               <div>
-                {data?.THUONG_HOA_HONG_DOANH_SO?.Value &&
-                data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList?.length > 0 ? (
-                  data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList.map(
-                    (item, index) => (
-                      <div
-                        className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                        key={index}
-                      >
-                        <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                          <div className="mb-1">
-                            Loại: {item?.Type === 0 ? 'Chung' : item?.Type}
-                            /Tổng: {formatString.formatVND(item?.TotalValue)}
-                          </div>
-                          <div className="italic text-gray-700">
-                            {formatString.formatVND(item?.From)} -{' '}
-                            {formatString.formatVND(item?.To)}/
-                            {item?.Bonus > 100
-                              ? formatString.formatVND(item?.Bonus)
-                              : item?.Bonus + '%'}
-                          </div>
-                        </div>
-                        <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                          {formatString.formatVND(item?.Value)}
-                        </div>
-                      </div>
-                    )
-                  )
-                ) : (
-                  <></>
-                )}
-
-                {data?.Kpi2Result?.Config &&
-                data?.Kpi2Result?.ItemList &&
-                data?.Kpi2Result?.ItemList.length > 0 ? (
-                  data?.Kpi2Result?.ItemList.map((item, index) => (
-                    <div
-                      className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                      key={index}
-                    >
-                      <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                        <div className="mb-1">{item?.Dieukien}</div>
-                        <div className="italic text-gray-700">
-                          {item?.CachTinh}
-                        </div>
-                      </div>
-                      <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                        {formatString.formatVND(item?.BonusValue)}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <></>
-                )}
-
-                {data?.KpiTourResult &&
-                  [data?.KpiTourResult].map((item, index) => (
-                    <div
-                      className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                      key={index}
-                    >
-                      <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                        <div className="mb-1">KPI Tour</div>
-                        <div className="italic text-gray-700">
-                          {item?.KpiTour?.Condts &&
-                            item?.KpiTour?.Condts.map((k, i) => (
-                              <span key={i}>
-                                {i === 0 ? '' : ','}
-                                {k.From} - {k.To}: {k.CalValue}
-                              </span>
-                            ))}
-                        </div>
-                      </div>
-                      <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                        {formatString.formatVND(item?.Value)}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-              <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
-                <div className="px-4 py-3 text-gray-800">Tổng % doanh số</div>
-                <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
-                  {formatString.formatVND(data?.PHAN_TRAM_DOANH_SO)}
+                <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
+                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                    % doanh số
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {formatString.formatVND(data?.PHAN_TRAM_DOANH_SO)}
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="overflow-hidden bg-white rounded-lg shadow">
-              <div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
                   <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
                     KPI 1

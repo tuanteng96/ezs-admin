@@ -66,6 +66,17 @@ const MaxOptions = [
   }
 ]
 
+const AffOptions = [
+  {
+    label: 'Mã dùng chung',
+    value: '1'
+  },
+  {
+    label: 'Mã dành cho một khách hàng',
+    value: '2'
+  }
+]
+
 const ApplyOptions = [
   {
     label: 'Áp dụng kèm chương trình ưu đãi',
@@ -83,6 +94,7 @@ const defaultValues = {
   ForProdSale: true,
   ForAll: true,
   MetaPerc: '',
+  MetaPercType: '1',
   OrderCount: 0,
   NUse: 0,
   Other: false,
@@ -120,6 +132,7 @@ const defaultValues = {
   IsOrderQtyMax: false,
   IsGroupAD: '1',
   IsMemberAD: '1',
+  SkipNewMember: false,
   Campaign: {
     notiCalendars: null,
     ID: 0,
@@ -212,7 +225,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       if (rowData?.ForCates) IsGroupAD = '2'
       if (rowData?.ForProds) IsGroupAD = '3'
 
-      reset({
+      let newValues = {
         ...rowData,
         SaveFor: '0',
         IsMemberAD,
@@ -252,8 +265,37 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
         isOrderItemQtyMax: rowData?.OrderItemQtyMax || false,
         isOrderQtyMax: rowData?.OrderQtyMax || false,
         isOrderItemQtyMin: rowData?.OrderItemQtyMin || false,
-        RequireMemberApp: rowData?.RequireMemberApp === 1
-      })
+        RequireMemberApp: rowData?.RequireMemberApp === 1,
+        SkipNewMember: rowData?.SkipNewMember === 1
+      }
+
+      if (newValues.MetaPerc) {
+        if (newValues?.MemberID > -1) {
+          newValues['MetaPercType'] = '2'
+          newValues['MemberIDs'] = {
+            ...newValues.Member,
+            label: newValues.Member?.FullName,
+            value: newValues.Member?.ID
+          }
+          newValues.Campaign['MemberIDs'] = {
+            ...newValues.Member,
+            label: newValues.Member?.FullName,
+            value: newValues.Member?.ID
+          }
+        } else {
+          newValues['MetaPercType'] = '1'
+          newValues['MemberIDs'] = {
+            value: -1,
+            label: -1
+          }
+          newValues.Campaign['MemberIDs'] = {
+            value: -1,
+            label: -1
+          }
+        }
+      }
+
+      reset(newValues)
     } else {
       reset(defaultValues)
     }
@@ -327,9 +369,10 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       ...values,
       Campaign: {
         ...values.Campaign,
-        MemberIDs: values.Campaign.MemberIDs
-          ? values.Campaign.MemberIDs.map(x => x.value).toString()
-          : '',
+        MemberIDs:
+          values.Campaign.MemberIDs && Array.isArray(values.Campaign.MemberIDs)
+            ? values.Campaign.MemberIDs.map(x => x.value).toString()
+            : '',
         ForceQty:
           values.Campaign.MemberIDs && values.Campaign.MemberIDs?.length > 1
             ? values.Campaign.MemberIDs.length
@@ -354,7 +397,21 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       EndDate: values.EndDate
         ? moment(values.EndDate).format('DD/MM/YYYY HH:mm')
         : '',
-      RequireMemberApp: values.RequireMemberApp ? 1 : 0
+      RequireMemberApp: values.RequireMemberApp ? 1 : 0,
+      SkipNewMember: values?.SkipNewMember ? 1 : 0
+    }
+
+    if (values.MetaPerc) {
+      if (values?.MetaPercType === '2') {
+        newValues.Campaign.MemberIDs = newValues?.MemberIDs?.value || ''
+        newValues.MemberIDs = newValues?.MemberIDs?.value || ''
+      } else {
+        newValues.Campaign.MemberIDs = '-1'
+      }
+    } else {
+      newValues.MemberIDs = values?.MemberIDs
+        ? values?.MemberIDs.map(x => x.value).toString()
+        : 0
     }
 
     for (let key of [
@@ -362,7 +419,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
       'isMemberUseMax',
       'isNMax',
       'isOrderItemQtyMax',
-      'isOrderQtyMax'
+      'isOrderQtyMax',
+      'MetaPercType'
     ]) {
       delete newValues[key]
     }
@@ -379,9 +437,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
 
     newValues = {
       ...newValues,
-      MemberIDs: values?.MemberIDs
-        ? values?.MemberIDs.map(x => x.value).toString()
-        : 0,
       add
     }
 
@@ -467,7 +522,9 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     IsMemberAD,
     IsGroupAD,
     Campaign,
-    ValueType
+    ValueType,
+    MetaPerc,
+    MetaPercType
   } = watch()
 
   return (
@@ -727,6 +784,102 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                 </div>
                               )}
                             />
+                          </div>
+                        </div>
+                        <div className="flex gap-4">
+                          <div className="w-[170px] pt-3">Giá trị hoa hồng</div>
+                          <div className="flex flex-col flex-1 gap-1.5">
+                            <Controller
+                              name="MetaPerc"
+                              control={control}
+                              render={({
+                                field: { ref, ...field },
+                                fieldState
+                              }) => (
+                                <InputNumber
+                                  thousandSeparator={true}
+                                  value={field.value}
+                                  placeholder="Nhập giá trị"
+                                  onValueChange={val => {
+                                    field.onChange(
+                                      typeof val.floatValue === 'undefined'
+                                        ? val.value
+                                        : val.floatValue
+                                    )
+                                  }}
+                                />
+                              )}
+                            />
+                            {MetaPerc ? (
+                              <>
+                                <Controller
+                                  name="MetaPercType"
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <div>
+                                      <Select
+                                        className="select-control"
+                                        classNamePrefix="select"
+                                        menuPosition="fixed"
+                                        styles={{
+                                          menuPortal: base => ({
+                                            ...base,
+                                            zIndex: 9999
+                                          })
+                                        }}
+                                        menuPortalTarget={document.body}
+                                        options={AffOptions}
+                                        value={AffOptions.find(
+                                          x => x.value === field.value
+                                        )}
+                                        onChange={val =>
+                                          field.onChange(val?.value || '')
+                                        }
+                                        placeholder="Chọn loại áp dụng"
+                                      />
+                                    </div>
+                                  )}
+                                />
+                                {MetaPercType === '2' && (
+                                  <Controller
+                                    name="MemberIDs"
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <SelectMembers
+                                        errorMessageForce={fieldState?.invalid}
+                                        errorMessage={
+                                          fieldState?.error?.message
+                                        }
+                                        isClearable
+                                        value={field.value}
+                                        onChange={val => field.onChange(val)}
+                                        className={clsx(
+                                          'select-control',
+                                          fieldState?.invalid &&
+                                            'select-control-error'
+                                        )}
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          menuPortal: base => ({
+                                            ...base,
+                                            zIndex: 9999
+                                          })
+                                        }}
+                                      />
+                                    )}
+                                  />
+                                )}
+                              </>
+                            ) : (
+                              <></>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
@@ -1085,226 +1238,226 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                         <div className="font-semibold">Đối tượng áp dụng</div>
 
                         <div className="flex flex-col gap-5 mt-8">
-                          <div className="flex gap-4">
-                            <div className="w-[170px]">Khách hàng áp dụng</div>
-                            <div className="flex-1">
-                              <div className="grid grid-cols-3 gap-4">
-                                <Controller
-                                  name="IsMemberAD"
-                                  control={control}
-                                  render={({
-                                    field: { ref, ...field },
-                                    fieldState
-                                  }) => (
-                                    <>
-                                      {[
-                                        'Tất cả',
-                                        'Cho 1 nhóm',
-                                        'Chọn khách'
-                                      ].map((item, index) => (
-                                        <div
-                                          className="flex items-center gap-1.5 cursor-pointer"
-                                          key={index}
-                                          onClick={() => {
-                                            if (rowData?.ID) return
-                                            field.onChange(
-                                              (index + 1).toString()
-                                            )
+                          {!MetaPerc && (
+                            <div className="flex gap-4">
+                              <div className="w-[170px]">
+                                Khách hàng áp dụng
+                              </div>
+                              <div className="flex-1">
+                                <div className="grid grid-cols-3 gap-4">
+                                  <Controller
+                                    name="IsMemberAD"
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <>
+                                        {[
+                                          'Tất cả',
+                                          'Cho 1 nhóm',
+                                          'Chọn khách'
+                                        ].map((item, index) => (
+                                          <div
+                                            className="flex items-center gap-1.5 cursor-pointer"
+                                            key={index}
+                                            onClick={() => {
+                                              if (rowData?.ID) return
+                                              field.onChange(
+                                                (index + 1).toString()
+                                              )
 
-                                            setValue('ForMemberGroupID', '')
-                                            clearErrors([
-                                              'MemberIDs',
-                                              'Campaign.MemberIDs'
-                                            ])
-                                            setValue('Campaign.MemberIDs', '')
-                                          }}
-                                        >
-                                          <div className="flex gap-2">
-                                            <div
-                                              className={clsx(
-                                                'w-[22px] h-[22px] border relative flex items-center justify-center rounded-full',
-                                                field.value ===
-                                                  (index + 1).toString()
-                                                  ? 'border-primary bg-primary'
-                                                  : 'border-[#d3d3d3]'
-                                              )}
-                                            >
-                                              <CheckIcon
+                                              setValue('ForMemberGroupID', '')
+                                              clearErrors([
+                                                'MemberIDs',
+                                                'Campaign.MemberIDs'
+                                              ])
+                                              setValue('Campaign.MemberIDs', '')
+                                            }}
+                                          >
+                                            <div className="flex gap-2">
+                                              <div
                                                 className={clsx(
-                                                  'w-4 text-white',
+                                                  'w-[22px] h-[22px] border relative flex items-center justify-center rounded-full',
                                                   field.value ===
                                                     (index + 1).toString()
-                                                    ? 'opacity-100'
-                                                    : 'opacity-0'
+                                                    ? 'border-primary bg-primary'
+                                                    : 'border-[#d3d3d3]'
                                                 )}
-                                              />
-                                            </div>
-                                          </div>
-                                          <div className="flex-1 font-number text-[15px]">
-                                            {item}
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </>
-                                  )}
-                                />
-                              </div>
-                              {IsMemberAD !== '1' && (
-                                <div className="flex flex-col gap-4 p-4 mt-4 bg-gray-100 rounded-lg">
-                                  {IsMemberAD === '2' && (
-                                    <div>
-                                      <div className="font-number">
-                                        Nhóm khách hàng
-                                      </div>
-                                      <div className="mt-1">
-                                        <Controller
-                                          name="ForMemberGroupID"
-                                          control={control}
-                                          render={({
-                                            field: { ref, ...field },
-                                            fieldState
-                                          }) => (
-                                            <SelectClientGroup
-                                              className="select-control"
-                                              menuPosition="fixed"
-                                              styles={{
-                                                menuPortal: base => ({
-                                                  ...base,
-                                                  zIndex: 9999
-                                                })
-                                              }}
-                                              menuPortalTarget={document.body}
-                                              isClearable
-                                              value={field.value}
-                                              onChange={field.onChange}
-                                            />
-                                          )}
-                                        />
-                                      </div>
-                                    </div>
-                                  )}
-                                  {IsMemberAD === '3' && (
-                                    <div>
-                                      <div className="flex justify-between">
-                                        <span className="font-number">
-                                          Khách hàng
-                                        </span>
-                                        <Tooltip
-                                          overlayClassName="text-white dark:text-dark-light"
-                                          placement="top"
-                                          trigger={['hover']}
-                                          overlay={
-                                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
-                                              Mỗi khách hàng được cấp một mã
-                                              riêng, số mã tạo ra bằng số khách
-                                              hàng được chọn.
-                                            </div>
-                                          }
-                                          align={{
-                                            offset: [9, 0]
-                                          }}
-                                        >
-                                          <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
-                                        </Tooltip>
-                                      </div>
-
-                                      {rowData?.ID && rowData?.Copy ? (
-                                        <>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name="MemberIDs"
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <SelectMembers
-                                                  errorMessageForce={
-                                                    fieldState?.invalid
-                                                  }
-                                                  errorMessage={
-                                                    fieldState?.error?.message
-                                                  }
-                                                  isMulti
-                                                  isClearable
-                                                  value={field.value}
-                                                  onChange={val =>
-                                                    field.onChange(val)
-                                                  }
+                                              >
+                                                <CheckIcon
                                                   className={clsx(
-                                                    'select-control',
-                                                    fieldState?.invalid &&
-                                                      'select-control-error'
+                                                    'w-4 text-white',
+                                                    field.value ===
+                                                      (index + 1).toString()
+                                                      ? 'opacity-100'
+                                                      : 'opacity-0'
                                                   )}
-                                                  menuPortalTarget={
-                                                    document.body
-                                                  }
-                                                  menuPosition="fixed"
-                                                  styles={{
-                                                    menuPortal: base => ({
-                                                      ...base,
-                                                      zIndex: 9999
-                                                    })
-                                                  }}
                                                 />
-                                              )}
-                                            />
+                                              </div>
+                                            </div>
+                                            <div className="flex-1 font-number text-[15px]">
+                                              {item}
+                                            </div>
                                           </div>
-                                        </>
-                                      ) : (
+                                        ))}
+                                      </>
+                                    )}
+                                  />
+                                </div>
+                                {IsMemberAD !== '1' && (
+                                  <div className="flex flex-col gap-4 p-4 mt-4 bg-gray-100 rounded-lg">
+                                    {IsMemberAD === '2' && (
+                                      <div>
+                                        <div className="font-number">
+                                          Nhóm khách hàng
+                                        </div>
                                         <div className="mt-1">
                                           <Controller
-                                            name="Campaign.MemberIDs"
+                                            name="ForMemberGroupID"
                                             control={control}
                                             render={({
                                               field: { ref, ...field },
                                               fieldState
                                             }) => (
-                                              <>
-                                                <SelectMembers
-                                                  errorMessageForce={
-                                                    fieldState?.invalid
-                                                  }
-                                                  errorMessage={
-                                                    fieldState?.error?.message
-                                                  }
-                                                  isDisabled={
-                                                    rowData?.ID &&
-                                                    !rowData?.Copy
-                                                  }
-                                                  isMulti
-                                                  isClearable
-                                                  value={field.value}
-                                                  onChange={val => {
-                                                    field.onChange(val)
-                                                  }}
-                                                  className={clsx(
-                                                    'select-control',
-                                                    fieldState?.invalid &&
-                                                      'select-control-error'
-                                                  )}
-                                                  menuPortalTarget={
-                                                    document.body
-                                                  }
-                                                  menuPosition="fixed"
-                                                  styles={{
-                                                    menuPortal: base => ({
-                                                      ...base,
-                                                      zIndex: 9999
-                                                    })
-                                                  }}
-                                                />
-                                              </>
+                                              <SelectClientGroup
+                                                className="select-control"
+                                                menuPosition="fixed"
+                                                styles={{
+                                                  menuPortal: base => ({
+                                                    ...base,
+                                                    zIndex: 9999
+                                                  })
+                                                }}
+                                                menuPortalTarget={document.body}
+                                                isClearable
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                              />
                                             )}
                                           />
                                         </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              )}
+                                      </div>
+                                    )}
+                                    {IsMemberAD === '3' && (
+                                      <div>
+                                        <div className="flex justify-between">
+                                          <span className="font-number">
+                                            Khách hàng
+                                          </span>
+                                          <Tooltip
+                                            overlayClassName="text-white dark:text-dark-light"
+                                            placement="top"
+                                            trigger={['hover']}
+                                            overlay={
+                                              <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+                                                Mỗi khách hàng được cấp một mã
+                                                riêng, số mã tạo ra bằng số
+                                                khách hàng được chọn.
+                                              </div>
+                                            }
+                                            align={{
+                                              offset: [9, 0]
+                                            }}
+                                          >
+                                            <QuestionMarkCircleIcon className="w-[22px] ml-1.5 text-warning cursor-pointer" />
+                                          </Tooltip>
+                                        </div>
+
+                                        {rowData?.ID && rowData?.Copy ? (
+                                          <>
+                                            <div className="mt-1">
+                                              <Controller
+                                                name="MemberIDs"
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <SelectMembers
+                                                    errorMessageForce={
+                                                      fieldState?.invalid
+                                                    }
+                                                    errorMessage={
+                                                      fieldState?.error?.message
+                                                    }
+                                                    isMulti
+                                                    isClearable
+                                                    value={field.value}
+                                                    onChange={val =>
+                                                      field.onChange(val)
+                                                    }
+                                                    className={clsx(
+                                                      'select-control',
+                                                      fieldState?.invalid &&
+                                                        'select-control-error'
+                                                    )}
+                                                    menuPortalTarget={
+                                                      document.body
+                                                    }
+                                                    menuPosition="fixed"
+                                                    styles={{
+                                                      menuPortal: base => ({
+                                                        ...base,
+                                                        zIndex: 9999
+                                                      })
+                                                    }}
+                                                  />
+                                                )}
+                                              />
+                                            </div>
+                                          </>
+                                        ) : (
+                                          <div className="mt-1">
+                                            <Controller
+                                              name="Campaign.MemberIDs"
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <>
+                                                  <SelectMembers
+                                                    errorMessageForce={
+                                                      fieldState?.invalid
+                                                    }
+                                                    errorMessage={
+                                                      fieldState?.error?.message
+                                                    }
+                                                    isMulti
+                                                    isClearable
+                                                    value={field.value}
+                                                    onChange={val => {
+                                                      field.onChange(val)
+                                                    }}
+                                                    className={clsx(
+                                                      'select-control',
+                                                      fieldState?.invalid &&
+                                                        'select-control-error'
+                                                    )}
+                                                    menuPortalTarget={
+                                                      document.body
+                                                    }
+                                                    menuPosition="fixed"
+                                                    styles={{
+                                                      menuPortal: base => ({
+                                                        ...base,
+                                                        zIndex: 9999
+                                                      })
+                                                    }}
+                                                  />
+                                                </>
+                                              )}
+                                            />
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                          </div>
+                          )}
 
                           <div className="flex gap-4">
                             <div className="w-[170px]">SP/DV áp dụng</div>
@@ -1831,6 +1984,43 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                             )}
                           />
                         </div>
+                        <div>
+                          <Controller
+                            name="SkipNewMember"
+                            control={control}
+                            render={({
+                              field: { ref, ...field },
+                              fieldState
+                            }) => (
+                              <div
+                                className="inline-flex items-center gap-3 cursor-pointer"
+                                onClick={() => field.onChange(!field.value)}
+                              >
+                                <div
+                                  className={clsx(
+                                    'w-6 h-6 border rounded relative flex items-center justify-center',
+                                    field.value
+                                      ? 'border-primary bg-primary'
+                                      : 'border-[#d3d3d3]'
+                                  )}
+                                >
+                                  <CheckIcon
+                                    className={clsx(
+                                      'w-5 text-white',
+                                      field.value ? 'opacity-100' : 'opacity-0'
+                                    )}
+                                  />
+                                </div>
+                                <div className="flex-1">
+                                  <div className="font-number">
+                                    Cho phép giới thiệu để hưởng hoa hồng tới
+                                    khách cũ
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          />
+                        </div>
                       </div>
                       <div>
                         <div>Mô tả Voucher</div>
@@ -1853,37 +2043,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                               />
                             )}
                           />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="font-semibold">Cài đặt Affiliate</div>
-                        <div className="flex flex-col gap-4 mt-5">
-                          <div>
-                            <div>Giá trị hoa hồng</div>
-                            <div className="mt-1">
-                              <Controller
-                                name="MetaPerc"
-                                control={control}
-                                render={({
-                                  field: { ref, ...field },
-                                  fieldState
-                                }) => (
-                                  <InputNumber
-                                    thousandSeparator={true}
-                                    value={field.value}
-                                    placeholder="Nhập giá trị"
-                                    onValueChange={val => {
-                                      field.onChange(
-                                        typeof val.floatValue === 'undefined'
-                                          ? val.value
-                                          : val.floatValue
-                                      )
-                                    }}
-                                  />
-                                )}
-                              />
-                            </div>
-                          </div>
                         </div>
                       </div>
                       {!rowData?.ID && (

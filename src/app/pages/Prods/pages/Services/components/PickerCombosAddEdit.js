@@ -1828,8 +1828,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                 <div>
                                                   <div className="flex items-end font-number">
                                                     <span>
-                                                      Hoa hồng tư vấn khách hàng
-                                                      mới
+                                                      {GlobalConfig?.Admin
+                                                        ?.hoa_hong_tu_van_khm ||
+                                                        'Hoa hồng tư vấn khách hàng mới'}
                                                     </span>
                                                     <Tooltip
                                                       overlayClassName="text-white dark:text-dark-light z-[1004]"
