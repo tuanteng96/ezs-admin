@@ -138,7 +138,8 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
     key: '',
     types: '',
     setTour: 1,
-    byPublic: ''
+    byPublic: '',
+    includeRoot: 1
   })
 
   const [levels, setLevels] = useState([])

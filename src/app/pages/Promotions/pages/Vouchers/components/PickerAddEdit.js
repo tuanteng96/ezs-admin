@@ -407,6 +407,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
         newValues.MemberIDs = newValues?.MemberIDs?.value || ''
       } else {
         newValues.Campaign.MemberIDs = '-1'
+        newValues.MemberIDs = '-1'
       }
     } else {
       newValues.MemberIDs = values?.MemberIDs
@@ -1262,7 +1263,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             className="flex items-center gap-1.5 cursor-pointer"
                                             key={index}
                                             onClick={() => {
-                                              if (rowData?.ID) return
+                                              if (rowData?.ID && rowData?.Copy)
+                                                return
                                               field.onChange(
                                                 (index + 1).toString()
                                               )

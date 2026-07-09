@@ -134,7 +134,8 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
     display: '1',
     setBonus: 1,
     byPublic: '',
-    skip_display: '0'
+    skip_display: '0',
+    includeRoot: 1
   })
 
   const [levels, setLevels] = useState([])
