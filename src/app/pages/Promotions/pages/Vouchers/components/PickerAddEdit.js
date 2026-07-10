@@ -416,6 +416,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     }
 
     for (let key of [
+      'MemberGroup',
+      'Member',
       'isDate',
       'isMemberUseMax',
       'isNMax',
@@ -1270,11 +1272,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                               )
 
                                               setValue('ForMemberGroupID', '')
+                                              setValue('Campaign.MemberIDs', '')
+                                              setValue('MemberIDs', '')
+                                              setValue('MemberID', '')
+
                                               clearErrors([
                                                 'MemberIDs',
                                                 'Campaign.MemberIDs'
                                               ])
-                                              setValue('Campaign.MemberIDs', '')
                                             }}
                                           >
                                             <div className="flex gap-2">

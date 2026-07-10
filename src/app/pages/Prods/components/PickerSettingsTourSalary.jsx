@@ -174,7 +174,7 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters])
 
-  const { isLoading, refetch } = useQuery({
+  const { isLoading, isFetching, refetch } = useQuery({
     queryKey: ['ListProdTours', filters],
     queryFn: async () => {
       const { data } = await ProdsAPI.getListProd24({
@@ -241,6 +241,22 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
             }
           }
         }
+
+        const childIds = new Set(
+          data.list.flatMap(item =>
+            (item.Children || []).map(child => child.ID)
+          )
+        )
+
+        newList = newList
+          .filter(item => !childIds.has(item.ID))
+          .flatMap(item => [
+            item,
+            ...(item.Children || []).map(child => ({
+              ...child,
+              isChild: true
+            }))
+          ])
       }
 
       return {
@@ -617,7 +633,7 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
 
             <div className="flex flex-col w-full px-6 pb-6 mx-auto max-w-[1440px] grow">
               <ReactBaseTable
-                loading={isLoading}
+                loading={isLoading || isFetching}
                 wrapClassName="grow bg-white dark:bg-dark-app rounded BaseTable-expand-hidden"
                 rowKey="id"
                 columns={columns}
