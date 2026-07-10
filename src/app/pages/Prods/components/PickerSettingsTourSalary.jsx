@@ -199,7 +199,6 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
               isChild: true
             }))
           ])
-
         for (let x of newLists) {
           let newBonusJSON =
             x.BonusJSON && x.BonusJSON !== 'null'
@@ -227,35 +226,35 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
           }
           newList.push(obj)
 
-          if (x.IsAddFee === 0 && x.Children && x.Children.length > 0) {
-            for (let item of x.Children) {
-              let newBonusJSON =
-                item.BonusJSON && item.BonusJSON !== 'null'
-                  ? item.BonusJSON
-                  : JSON.stringify(
-                      data.levels.map(o => ({
-                        Level: o,
-                        Salary: null
-                      }))
-                    )
-              let newItem = {
-                ...item,
-                isChild: true,
-                children: item.IsAddFee === 0 ? item.Children : null,
-                BonusJSON: newBonusJSON,
-                BonusJSONs: JSON.parse(newBonusJSON)
-                  .map(x => ({
-                    ...x,
-                    PositionIndex: [...(data?.levels || [])].findIndex(
-                      o => o === x.Level
-                    )
-                  }))
-                  .filter(x => x.PositionIndex > -1)
-                  .sort((a, b) => a.PositionIndex - b.PositionIndex)
-              }
-              newList.push(newItem)
-            }
-          }
+          // if (x.IsAddFee === 0 && x.Children && x.Children.length > 0) {
+          //   for (let item of x.Children) {
+          //     let newBonusJSON =
+          //       item.BonusJSON && item.BonusJSON !== 'null'
+          //         ? item.BonusJSON
+          //         : JSON.stringify(
+          //             data.levels.map(o => ({
+          //               Level: o,
+          //               Salary: null
+          //             }))
+          //           )
+          //     let newItem = {
+          //       ...item,
+          //       isChild: true,
+          //       children: item.IsAddFee === 0 ? item.Children : null,
+          //       BonusJSON: newBonusJSON,
+          //       BonusJSONs: JSON.parse(newBonusJSON)
+          //         .map(x => ({
+          //           ...x,
+          //           PositionIndex: [...(data?.levels || [])].findIndex(
+          //             o => o === x.Level
+          //           )
+          //         }))
+          //         .filter(x => x.PositionIndex > -1)
+          //         .sort((a, b) => a.PositionIndex - b.PositionIndex)
+          //     }
+          //     newList.push(newItem)
+          //   }
+          // }
         }
       }
 
