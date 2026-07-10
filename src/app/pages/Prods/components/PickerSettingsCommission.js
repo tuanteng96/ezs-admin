@@ -185,42 +185,13 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
       let newList = []
 
       if (data.list && data.list.length > 0) {
-        newList = data.list
-          ? data.list.map(x => {
-              let newBonusSaleJSON =
-                x.BonusSaleJSON && x.BonusSaleJSON !== 'null'
-                  ? x.BonusSaleJSON
-                  : JSON.stringify(
-                      data.levels.map(o => ({
-                        Level: o,
-                        Salary: null
-                      }))
-                    )
-
-              let obj = {
-                ...x,
-                BonusSaleJSON: newBonusSaleJSON,
-                BonusSaleJSONs: JSON.parse(newBonusSaleJSON)
-                  .map(x => ({
-                    ...x,
-                    PositionIndex: [...(data?.levels || [])].findIndex(
-                      o => o === x.Level
-                    )
-                  }))
-                  .filter(x => x.PositionIndex > -1)
-                  .sort((a, b) => a.PositionIndex - b.PositionIndex)
-              }
-              return obj
-            })
-          : []
-
         const childIds = new Set(
           data.list.flatMap(item =>
             (item.Children || []).map(child => child.ID)
           )
         )
 
-        newList = newList
+        newList = data.list
           .filter(item => !childIds.has(item.ID))
           .flatMap(item => [
             item,
@@ -229,8 +200,34 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
               isChild: true
             }))
           ])
-      }
 
+        newList = newList.map(x => {
+          let newBonusSaleJSON =
+            x.BonusSaleJSON && x.BonusSaleJSON !== 'null'
+              ? x.BonusSaleJSON
+              : JSON.stringify(
+                  data.levels.map(o => ({
+                    Level: o,
+                    Salary: null
+                  }))
+                )
+
+          let obj = {
+            ...x,
+            BonusSaleJSON: newBonusSaleJSON,
+            BonusSaleJSONs: JSON.parse(newBonusSaleJSON)
+              .map(k => ({
+                ...k,
+                PositionIndex: [...(data?.levels || [])].findIndex(
+                  o => o === k.Level
+                )
+              }))
+              .filter(k => k.PositionIndex > -1)
+              .sort((a, b) => a.PositionIndex - b.PositionIndex)
+          }
+          return obj
+        })
+      }
       return {
         ...data,
         list: newList

@@ -184,7 +184,23 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
       let newList = []
 
       if (data.list && data.list.length > 0) {
-        for (let x of data.list) {
+        const childIds = new Set(
+          data.list.flatMap(item =>
+            (item.Children || []).map(child => child.ID)
+          )
+        )
+
+        let newLists = data.list
+          .filter(item => !childIds.has(item.ID))
+          .flatMap(item => [
+            item,
+            ...(item.Children || []).map(child => ({
+              ...child,
+              isChild: true
+            }))
+          ])
+
+        for (let x of newLists) {
           let newBonusJSON =
             x.BonusJSON && x.BonusJSON !== 'null'
               ? x.BonusJSON
@@ -241,22 +257,6 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
             }
           }
         }
-
-        const childIds = new Set(
-          data.list.flatMap(item =>
-            (item.Children || []).map(child => child.ID)
-          )
-        )
-
-        newList = newList
-          .filter(item => !childIds.has(item.ID))
-          .flatMap(item => [
-            item,
-            ...(item.Children || []).map(child => ({
-              ...child,
-              isChild: true
-            }))
-          ])
       }
 
       return {
