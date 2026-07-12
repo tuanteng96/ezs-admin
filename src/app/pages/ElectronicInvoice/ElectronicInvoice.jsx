@@ -140,7 +140,7 @@ function ElectronicInvoice(props) {
     return Title
   }
 
-  const getRefID = ({ RefIds, ID, CDate }) => {
+  const getRefID = ({ RefIds, ID, CDate, InvoiceName }) => {
     if (!RefIds || RefIds.length === 0) return null
     let index = RefIds.findIndex(
       x =>
@@ -149,16 +149,22 @@ function ElectronicInvoice(props) {
     )
     if (index === -1) return null
 
-    let InvoiceID = RefIds[index].NewInvoiceID
+    let InvoiceID = RefIds[index].NewInvoiceID || null
 
     if (!InvoiceID && RefIds[index].InvoiceIDs.length > 0) {
-      if (RefIds[index].InvoiceIDs[0]?.InvoiceID) {
+      if (
+        RefIds[index].InvoiceIDs[0]?.InvoiceID &&
+        RefIds[index].InvoiceIDs[0]?.Status !== 'done'
+      ) {
         const invoice = RefIds[index].InvoiceIDs[0]?.InvoiceID
 
         if (invoice) {
           const arr = invoice.split(';')
-
-          InvoiceID = arr.length > 1 ? arr[2] : invoice
+          if (InvoiceName === 'HDPAVN' || InvoiceName === 'HDFAST') {
+            InvoiceID = arr.length > 1 ? arr[4] : invoice
+          } else {
+            InvoiceID = arr.length > 1 ? arr[3] : invoice
+          }
         }
       }
     }
@@ -305,7 +311,8 @@ function ElectronicInvoice(props) {
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDPAVN'
               }),
               invoice_type: '',
               name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
@@ -391,7 +398,8 @@ function ElectronicInvoice(props) {
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDPAVN'
               }),
               invoice_type: '',
               name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
@@ -544,7 +552,8 @@ function ElectronicInvoice(props) {
                 getRefID({
                   ID: bill.ID,
                   RefIds: RefIds?.data || [],
-                  CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                  CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                  InvoiceName: 'HDPAVN'
                 }) +
                 ';' +
                 'HDPAVN'
@@ -603,7 +612,8 @@ function ElectronicInvoice(props) {
                   getRefID({
                     ID: bill.ID,
                     RefIds: RefIds?.data || [],
-                    CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                    CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                    InvoiceName: 'HDPAVN'
                   }) +
                   ';' +
                   'HDPAVN'
@@ -819,7 +829,8 @@ function ElectronicInvoice(props) {
               RefID: getRefID({
                 ID: item.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(item.CDate).format('DD-MM-YYYY')
+                CDate: moment(item.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDMISA'
               }),
               InvSeries: InvoiceConfig?.InvoiceActive?.InvSeries,
               InvDate: moment().format('YYYY-MM-DD'),
@@ -983,7 +994,8 @@ function ElectronicInvoice(props) {
           let KeyBill = getRefID({
             ID: bill.ID,
             RefIds: RefIds?.data || [],
-            CDate: moment(bill.CDate).format('DD-MM-YYYY')
+            CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+            InvoiceName: 'HDFAST'
           })
 
           let Amount = 0
@@ -1328,7 +1340,8 @@ function ElectronicInvoice(props) {
               Fkey: getRefID({
                 ID: item.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(item.CDate).format('DD-MM-YYYY')
+                CDate: moment(item.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDVNPTSAAS'
               }),
               NLap: moment().format('DD/MM/YYYY'),
               NMua: {
@@ -1684,7 +1697,8 @@ function ElectronicInvoice(props) {
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDPAVN'
               }),
               invoice_type: '',
               name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
@@ -1770,7 +1784,8 @@ function ElectronicInvoice(props) {
               id_partner: getRefID({
                 ID: bill.ID,
                 RefIds: RefIds?.data || [],
-                CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                InvoiceName: 'HDPAVN'
               }),
               invoice_type: '',
               name: InvoiceConfig?.InvoiceActive?.name || 'Lỗi',
@@ -1922,7 +1937,8 @@ function ElectronicInvoice(props) {
                 getRefID({
                   ID: bill.ID,
                   RefIds: RefIds?.data || [],
-                  CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                  CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                  InvoiceName: 'HDPAVN'
                 }) +
                 ';' +
                 'HDPAVN'
@@ -1981,7 +1997,8 @@ function ElectronicInvoice(props) {
                   getRefID({
                     ID: bill.ID,
                     RefIds: RefIds?.data || [],
-                    CDate: moment(bill.CDate).format('DD-MM-YYYY')
+                    CDate: moment(bill.CDate).format('DD-MM-YYYY'),
+                    InvoiceName: 'HDPAVN'
                   }) +
                   ';' +
                   'HDPAVN'
@@ -2785,6 +2802,70 @@ function ElectronicInvoice(props) {
             <div
               className="text-3xl font-bold dark:text-white"
               //onClick={onExportExcel}
+              // onClick={async () => {
+              //   const take = 100
+              //   const maxLoop = 100
+
+              //   let invoices = []
+
+              //   for (let i = 0; i < maxLoop; i++) {
+              //     const { data } = await invoiceMutation.mutateAsync({
+              //       url:
+              //         formatString.getValueENV(
+              //           InvoiceConfig?.InvoiceActive?.TestUrl,
+              //           InvoiceConfig?.InvoiceActive?.BaseUrl,
+              //           InvoiceConfig?.InvoiceActive?.isDemo
+              //         ) + '/invoice/paging?InvoiceWithCode=true',
+              //       headers: {
+              //         'Content-Type': 'application/json'
+              //       },
+              //       param: {},
+              //       method: 'POST',
+              //       include: 'ENV',
+              //       body: {
+              //         FromDate: '2026-07-11',
+              //         ToDate: '2026-07-11',
+              //         Skip: i * take,
+              //         Take: take,
+              //         ListInvTemplate: []
+              //       },
+              //       resultType: 'json'
+              //     })
+
+              //     if (!data?.result?.data) {
+              //       break
+              //     }
+
+              //     const rs1 = JSON.parse(data.result.data)
+              //     const rs2 = JSON.parse(rs1.PageData || '[]')
+
+              //     console.log(rs2)
+              //     if (!rs2 || rs2.length === 0) break
+              //     // Tìm hóa đơn
+              //     let invoice = rs2.find(
+              //       x => x.BuyerFullName === 'Nguyễn Hà Ly'
+              //     )
+
+              //     if (invoice) {
+              //       invoices.push(invoice)
+              //     }
+
+              //     // Nếu số lượng trả về nhỏ hơn Take thì đã hết dữ liệu
+              //     if (rs2.length < take) {
+              //       break
+              //     }
+
+              //     if (invoices && invoices.length === 2) {
+              //       break
+              //     }
+              //   }
+
+              //   if (invoices && invoices.length > 0) {
+              //     console.log('Kết quả cuối:', invoices)
+              //   } else {
+              //     console.log('Không tìm thấy hóa đơn.')
+              //   }
+              // }}
             >
               Hoá đơn điện tử
             </div>
