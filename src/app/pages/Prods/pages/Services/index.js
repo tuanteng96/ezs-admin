@@ -31,6 +31,7 @@ import {
   PickerCombosAddEdit,
   PickerConsumableMaterials,
   PickerFilter,
+  PickerNailsAddEdit,
   PickerRootAddEdit
 } from './components'
 import {
@@ -463,7 +464,7 @@ function ServicesPage(props) {
           </div>
         </div>
         <div className="flex pb-1 gap-2.5">
-          <PickerProvider keys={['add', 'combo']}>
+          <PickerProvider keys={['add', 'combo', 'nails']}>
             {pickers => (
               <>
                 <PickerAddEdit>
@@ -478,6 +479,12 @@ function ServicesPage(props) {
                     return null
                   }}
                 </PickerCombosAddEdit>
+                <PickerNailsAddEdit>
+                  {({ open }) => {
+                    pickers.bind('nails', open)
+                    return null
+                  }}
+                </PickerNailsAddEdit>
                 <Tooltip
                   showArrow={false}
                   overlayClassName=""
@@ -514,6 +521,57 @@ function ServicesPage(props) {
                       >
                         <CreditCardIcon className="w-5 text-gray-400 transition-colors group-hover:text-primary" />
                         Thêm mới thẻ liệu trình
+                      </div>
+                      <div
+                        onClick={() => {
+                          if (!ReadCate?.hasRight) {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          } else {
+                            pickers.open('nails')
+                          }
+                        }}
+                        className="group gap-3 w-full text-[15px] flex items-center px-4 py-3 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-number transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        <svg
+                          className="w-5 text-gray-400 transition-colors group-hover:text-primary"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M12 2v6" strokeWidth="2.5" />
+                          <rect
+                            x={10}
+                            y={2}
+                            width={4}
+                            height={6}
+                            rx={1}
+                            fill="currentColor"
+                            fillOpacity="0.2"
+                          />
+                          <path d="M6 10c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-9z" />
+                          <path
+                            d="M8 14c0 1.5 1.5 2.5 4 2.5s4-1 4-2.5v-1.5H8V14z"
+                            fill="currentColor"
+                            fillOpacity="0.75"
+                            className="text-gray-400 group-hover:text-primary"
+                          />
+                          <path
+                            d="M19 3.5l-.5 1-1 .5 1 .5.5 1 .5-1 1-.5-1-.5z"
+                            fill="currentColor"
+                            className="text-gray-400 group-hover:text-primary"
+                          />
+                          <path
+                            d="M5 6.5l-.3.7-.7.3.7.3.3.7.3-.7.7-.3-.7-.3z"
+                            fill="currentColor"
+                            className="text-gray-400 group-hover:text-primary"
+                          />
+                        </svg>
+                        Thêm mới dịch vụ Nail
                       </div>
                     </div>
                   }
@@ -959,34 +1017,43 @@ function ServicesPage(props) {
                             </div>
                           )}
                         </PickerRootAddEdit>
-                        <PickerConsumableMaterials item={item}>
-                          {({ open }) => (
-                            <div
-                              className="text-sm hover:text-primary hover:border-primary border border-[#ebebee] bg-white px-3 h-10 rounded-lg text-[#1b1718] cursor-pointer flex items-center gap-1.5 hover:bg-white transition-all"
-                              onClick={() => {
-                                if (!ReadCate?.hasRight) {
-                                  toast.error(
-                                    'Bạn không có quyền truy cập chức năng này.'
-                                  )
-                                } else {
-                                  let Combo = item.Combo
-                                    ? JSON.parse(item.Combo)
-                                    : null
-                                  if (Combo && Combo.length > 1) {
-                                    toast.error(
-                                      `Thẻ này chứa ${Combo.length} dịch vụ, bạn cần thiết lập nguyên liệu cho từng dịch vụ con.`
-                                    )
-                                  } else {
-                                    open()
-                                  }
-                                }
-                              }}
-                            >
-                              <CircleStackIcon className="w-4" />
-                              Tiêu hao
-                            </div>
-                          )}
-                        </PickerConsumableMaterials>
+                        {(() => {
+                          let ContextJSON = item.ContextJSON
+                            ? JSON.parse(item.ContextJSON)
+                            : null
+                          if (ContextJSON?.IsNail) return <></>
+                          return (
+                            <PickerConsumableMaterials item={item}>
+                              {({ open }) => (
+                                <div
+                                  className="text-sm hover:text-primary hover:border-primary border border-[#ebebee] bg-white px-3 h-10 rounded-lg text-[#1b1718] cursor-pointer flex items-center gap-1.5 hover:bg-white transition-all"
+                                  onClick={() => {
+                                    if (!ReadCate?.hasRight) {
+                                      toast.error(
+                                        'Bạn không có quyền truy cập chức năng này.'
+                                      )
+                                    } else {
+                                      let Combo = item.Combo
+                                        ? JSON.parse(item.Combo)
+                                        : null
+                                      if (Combo && Combo.length > 1) {
+                                        toast.error(
+                                          `Thẻ này chứa ${Combo.length} dịch vụ, bạn cần thiết lập nguyên liệu cho từng dịch vụ con.`
+                                        )
+                                      } else {
+                                        open()
+                                      }
+                                    }
+                                  }}
+                                >
+                                  <CircleStackIcon className="w-4" />
+                                  Tiêu hao
+                                </div>
+                              )}
+                            </PickerConsumableMaterials>
+                          )
+                        })()}
+
                         <PickerProvider keys={['edit', 'web']}>
                           {pickers => (
                             <>
@@ -1222,14 +1289,32 @@ function ServicesPage(props) {
                                         let Combo = rowData.Combo
                                           ? JSON.parse(rowData.Combo)
                                           : []
-
+                                        let ContextJSON = item.ContextJSON
+                                          ? JSON.parse(item.ContextJSON)
+                                          : null
                                         return (
                                           <div className="flex justify-center w-full">
                                             <PickerProvider
-                                              keys={['combo', 'care', 'nl']}
+                                              keys={[
+                                                'combo',
+                                                'care',
+                                                'nl',
+                                                'nails'
+                                              ]}
                                             >
                                               {pickers => (
                                                 <>
+                                                  <PickerNailsAddEdit
+                                                    initialValues={rowData}
+                                                  >
+                                                    {({ open }) => {
+                                                      pickers.bind(
+                                                        'nails',
+                                                        open
+                                                      )
+                                                      return null
+                                                    }}
+                                                  </PickerNailsAddEdit>
                                                   <PickerCombosAddEdit
                                                     initialValues={rowData}
                                                   >
@@ -1267,9 +1352,17 @@ function ServicesPage(props) {
                                                         <div
                                                           className="group w-full font-medium text-sm flex items-center gap-2 px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer hover:text-primary"
                                                           onClick={() => {
-                                                            pickers.open(
-                                                              'combo'
-                                                            )
+                                                            if (
+                                                              ContextJSON?.IsNail
+                                                            ) {
+                                                              pickers.open(
+                                                                'nails'
+                                                              )
+                                                            } else {
+                                                              pickers.open(
+                                                                'combo'
+                                                              )
+                                                            }
                                                           }}
                                                         >
                                                           <svg
@@ -1290,6 +1383,7 @@ function ServicesPage(props) {
                                                           </svg>
                                                           Chỉnh sửa dịch vụ
                                                         </div>
+
                                                         <div
                                                           onClick={() => {
                                                             if (
@@ -1318,7 +1412,9 @@ function ServicesPage(props) {
                                                           <CircleStackIcon className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary" />
                                                           NL Tiêu hao
                                                         </div>
-                                                        {Combo &&
+
+                                                        {!ContextJSON?.IsNail &&
+                                                          Combo &&
                                                           Combo.length ===
                                                             1 && (
                                                             <div

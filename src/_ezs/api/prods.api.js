@@ -116,7 +116,8 @@ const ProdsAPI = {
   updateKPITypeAll: data =>
     http.post(`/api/v3/prod24@UpdateOrdeItemKpiType`, data),
   getSelectQuery: body =>
-    http.post(`/api/gl/select2?${formatObject.toQueryString(body)}`)
+    http.post(`/api/gl/select2?${formatObject.toQueryString(body)}`),
+  getNails: body => http.post(`/api/v3/prod24@GetNail`, JSON.stringify(body))
 }
 
 export default ProdsAPI

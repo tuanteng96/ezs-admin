@@ -110,6 +110,9 @@ function PickerAddCategories({
       await queryClient.invalidateQueries({
         queryKey: ['Catalogue-lists']
       })
+      await queryClient.invalidateQueries({
+        queryKey: ['ProdsThreeCate']
+      })
       return rs
     }
   })
@@ -118,8 +121,15 @@ function PickerAddCategories({
     mutationFn: async body => {
       let rs = await ProdsAPI.deleteEditCategory(body)
       await queryClient.invalidateQueries({
+        queryKey: ['ListCategory-products']
+      })
+      await queryClient.invalidateQueries({
         queryKey: ['Catalogue-lists']
       })
+      await queryClient.invalidateQueries({
+        queryKey: ['ProdsThreeCate']
+      })
+
       return rs
     }
   })
