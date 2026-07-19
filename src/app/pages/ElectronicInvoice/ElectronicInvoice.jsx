@@ -110,15 +110,26 @@ function ElectronicInvoice(props) {
             lst:
               data?.lst && data?.lst.length > 0
                 ? formatRowRenderer(
-                    data?.lst.filter(x => {
-                      let ProdCombo = x.ProdCombo
-                        ? JSON.parse(x.ProdCombo)
-                        : null
-                      if (ProdCombo && ProdCombo.length > 0) {
-                        return ProdCombo[0].IsNail && ProdCombo[0].qty > 0
-                      }
-                      return x
-                    })
+                    data?.lst.map(item => ({
+                      ...item,
+                      Items: item.Items
+                        ? item.Items.filter(x => {
+                            const ProdCombo = x.ProdCombo
+                              ? JSON.parse(x.ProdCombo)
+                              : null
+
+                            if (
+                              ProdCombo &&
+                              ProdCombo.length > 0 &&
+                              ProdCombo[0].IsNail
+                            ) {
+                              return !ProdCombo[0].qty
+                            }
+
+                            return true
+                          })
+                        : []
+                    }))
                   )
                 : []
           }
