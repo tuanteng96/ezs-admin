@@ -9,6 +9,8 @@ import clsx from 'clsx'
 // import { Input } from 'src/_ezs/partials/forms'
 import Select from 'react-select'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import { Input } from 'src/_ezs/partials/forms'
+import { useAuth } from 'src/_ezs/core/Auth'
 
 const OptionsStatus = [
   {
@@ -24,6 +26,8 @@ const OptionsStatus = [
 function PickerFilter({ children, initialValues, onChange }) {
   const [visible, setVisible] = useState(false)
 
+  const { CrStocks } = useAuth()
+
   const { usrmng } = useRoles(['usrmng'])
 
   const onHide = () => {
@@ -32,7 +36,7 @@ function PickerFilter({ children, initialValues, onChange }) {
 
   const { control, handleSubmit, reset, watch } = useForm({
     defaultValues: {
-      Key: '',
+      key: '',
       GroupIDs: [],
       Status: [0],
       StockIDs: null
@@ -42,7 +46,7 @@ function PickerFilter({ children, initialValues, onChange }) {
   useEffect(() => {
     if (initialValues) {
       reset({
-        Key: initialValues?.Key || '',
+        key: initialValues?.key || '',
         GroupIDs: initialValues?.GroupIDs || [],
         Status: initialValues?.Status || [0],
         StockIDs: initialValues?.StockIDs
@@ -93,8 +97,12 @@ function PickerFilter({ children, initialValues, onChange }) {
               initial={{ opacity: 0, top: '60%' }}
               animate={{ opacity: 1, top: 'auto' }}
               exit={{ opacity: 0, top: '60%' }}
+              onClick={onHide}
             >
-              <div className="flex flex-col max-h-full bg-white rounded shadow-lg dark:bg-dark-aside">
+              <div
+                className="flex flex-col max-h-full bg-white rounded shadow-lg dark:bg-dark-aside"
+                onClick={e => e.stopPropagation()}
+              >
                 <div className="relative flex justify-between px-5 py-4 border-b border-separator dark:border-dark-separator">
                   <div className="text-2xl font-bold">Bộ lọc</div>
                   <div
@@ -105,11 +113,11 @@ function PickerFilter({ children, initialValues, onChange }) {
                   </div>
                 </div>
                 <div className="p-5 overflow-auto grow">
-                  {/* <div className="mb-4 last:mb-0">
+                  <div className="mb-4 last:mb-0">
                     <div className="font-semibold">Tên nhân viên</div>
                     <div className="mt-1">
                       <Controller
-                        name="Key"
+                        name="key"
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <Input
@@ -120,7 +128,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         )}
                       />
                     </div>
-                  </div> */}
+                  </div>
                   <div className="mb-4 last:mb-0">
                     <div className="font-semibold">Cơ sở</div>
                     <div className="mt-1">
@@ -238,7 +246,14 @@ function PickerFilter({ children, initialValues, onChange }) {
                   <Button
                     type="button"
                     className="relative flex items-center px-4 transition border border-gray-300 rounded shadow-lg dark:border-gray-700 h-11 hover:border-info focus:outline-none focus:shadow-none text-info"
-                    onClick={() => reset()}
+                    onClick={() =>
+                      reset({
+                        key: '',
+                        GroupIDs: [],
+                        Status: [0],
+                        StockIDs: CrStocks?.value
+                      })
+                    }
                   >
                     Xóa bộ lọc
                   </Button>

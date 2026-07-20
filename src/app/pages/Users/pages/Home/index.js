@@ -54,6 +54,7 @@ function Home(props) {
       queryFn: async ({ pageParam = 1 }) => {
         let rs = await UsersAPI.listUsersRoles({
           ...filters,
+          Key: filters?.Key || filters?.key || '',
           Status:
             filters?.Status && filters?.Status.length > 0
               ? filters?.Status
@@ -84,11 +85,12 @@ function Home(props) {
                 : x.TitleStock || x.GroupTitle
             }`
           }))
-            .filter(x =>
-              filters.StockIDs === '0'
+            .filter(x => {
+              if (Number(filters.StockIDs) === -1) return true
+              return filters.StockIDs === '0'
                 ? x.StockID === 0
                 : x.StockID === filters.StockIDs
-            )
+            })
             .sort((a, b) => a.StockID - b.StockID)
         : []
     }
@@ -402,9 +404,9 @@ function Home(props) {
 
   if (StocksTitle !== '') {
     if (Number(StocksTitle) === 0) {
-      StocksTitle = 'Tất cả cơ sở'
-    } else if (Number(StocksTitle) === -1) {
       StocksTitle = 'Cơ sở hệ thống'
+    } else if (Number(StocksTitle) === -1) {
+      StocksTitle = 'Tất cả cơ sở'
     } else {
       StocksTitle =
         'Cơ sở ' + Stocks.filter(x => x.ID === Number(StocksTitle))[0].Title
@@ -450,12 +452,20 @@ function Home(props) {
                           ...prevState,
                           GroupIDs: [...prevState.GroupIDs].filter(
                             x => x !== gr.value
-                          )
+                          ),
+                          //Key: '',
+                          key: '',
+                          //Status: [0],
+                          StockIDs: CrStocks?.ID
                         }))
                       } else {
                         setFilters(prevState => ({
                           ...prevState,
-                          GroupIDs: [...prevState.GroupIDs, gr.value]
+                          GroupIDs: [...prevState.GroupIDs, gr.value],
+                          //Key: '',
+                          key: '',
+                          //Status: [0],
+                          StockIDs: CrStocks?.ID
                         }))
                       }
                     }}
@@ -479,29 +489,6 @@ function Home(props) {
                 <div className="mt-1.5">{StocksTitle}</div>
               </div>
               <div className="flex pb-1 gap-2.5">
-                {/* <PickerFilter
-                initialValues={filters}
-                onChange={val =>
-                  setFilters(prevState => ({
-                    ...prevState,
-                    ...val
-                  }))
-                }
-              >
-                {({ open }) => (
-                  <button
-                    type="button"
-                    onClick={open}
-                    className="flex items-center justify-center text-gray-900 bg-light border rounded border-light pl-2.5 pr-2.5 md:pr-4 h-12 dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
-                  >
-                    <AdjustmentsVerticalIcon className="w-6" />
-                    <span className="hidden pl-2 font-medium md:block">
-                      Bộ lọc
-                    </span>
-                  </button>
-                )}
-              </PickerFilter>
- */}
                 <Button
                   type="button"
                   onClick={() =>
@@ -541,7 +528,11 @@ function Home(props) {
                     onChange={e => {
                       setFilters(prevState => ({
                         ...prevState,
-                        Key: e.target.value
+                        Key: e.target.value,
+                        key: '',
+                        Status: [0, -1],
+                        StockIDs: CrStocks?.ID,
+                        timeStamp: new Date().getTime()
                       }))
                     }}
                   />
@@ -575,7 +566,9 @@ function Home(props) {
                   onChange={val =>
                     setFilters(prevState => ({
                       ...prevState,
-                      ...val
+                      ...val,
+                      timeStamp: new Date().getTime(),
+                      Key: ''
                     }))
                   }
                 >
