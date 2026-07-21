@@ -32,6 +32,17 @@ let OptionsWorks = [
   }
 ]
 
+let OptionsStatus = [
+  {
+    label: 'Hoạt động',
+    value: '1'
+  },
+  {
+    label: 'Đã nghỉ',
+    value: '0'
+  }
+]
+
 // let OptionsAllowance = [
 //   {
 //     label: 'Tháng',
@@ -102,7 +113,8 @@ function SalarySettings(props) {
               NGAY_NGHI: 0,
               NGAY_CONG: 0,
               CHECK_WORK_TYPE: 'NGAY_NGHI',
-              CHECK_ALLOWANCE_TYPE: 'THEO_THANG'
+              CHECK_ALLOWANCE_TYPE: 'THEO_THANG',
+              WORKING_STATUS: '1'
             }
           }))
           .map(x => {
@@ -328,6 +340,9 @@ function SalarySettings(props) {
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Giảm trừ gia cảnh
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Trạng thái
                             </th>
                           </>
                         )}
@@ -878,6 +893,32 @@ function SalarySettings(props) {
                                         isAllowed={({ floatValue }) =>
                                           floatValue === undefined ||
                                           floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className='className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"'>
+                                  <Controller
+                                    name={`Users[${index}].Setting.WORKING_STATUS`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <Select
+                                        className="select-control"
+                                        classNamePrefix="select"
+                                        options={OptionsStatus || []}
+                                        value={OptionsStatus.filter(
+                                          x => x.value === field.value
+                                        )}
+                                        onChange={val =>
+                                          field.onChange(val?.value || '')
+                                        }
+                                        placeholder="Chọn"
+                                        noOptionsMessage={() =>
+                                          'Không có dữ liệu'
                                         }
                                       />
                                     )}
