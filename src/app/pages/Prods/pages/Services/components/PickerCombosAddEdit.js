@@ -505,8 +505,14 @@ function PickerCombosAddEdit({ children, initialValues }) {
             )
           : null
 
-        if (BonusSaleJSON && BonusSaleJSON.length > 0) {
+        if (
+          BonusSaleJSON &&
+          BonusSaleJSON.length > 0 &&
+          BonusSaleJSON.some(x => x.Salary)
+        ) {
           setValue('BonusSaleJSON', BonusSaleJSON)
+        } else {
+          setValue('BonusSaleJSON', [])
         }
 
         setValue('Status', data?.Status || '')

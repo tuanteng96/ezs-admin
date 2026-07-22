@@ -12,9 +12,9 @@ import { toast } from 'react-toastify'
 
 const schemaAdd = yup
   .object({
-    CompanyName: yup.string().required('Vui lòng nhập tên công ty'),
-    CompanyTaxCode: yup.string().required('Vui lòng nhập mã số thuế công ty'),
-    CompanyAddress: yup.string().required('Vui lòng nhập địa chỉ công ty')
+    CompanyName: yup.string().required('Vui lòng nhập tên cá nhân / công ty'),
+    CompanyTaxCode: yup.string().required('Vui lòng nhập mã số thuế'),
+    CompanyAddress: yup.string().required('Vui lòng nhập địa chỉ')
   })
   .required()
 
@@ -59,7 +59,10 @@ function EInvoice() {
       )
       return data
     },
-    enabled: Boolean(id)
+    enabled: Boolean(id),
+    onSuccess: data => {
+      console.log(data)
+    }
   })
 
   useEffect(() => {
@@ -127,17 +130,17 @@ function EInvoice() {
 
   if (expired) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="bg-white shadow-lg rounded-2xl py-8 px-6 max-w-md text-center border border-gray-200">
+      <div className="flex items-center justify-center min-h-screen px-4">
+        <div className="max-w-md px-6 py-8 text-center bg-white border border-gray-200 shadow-lg rounded-2xl">
           <div className="flex justify-center mb-5 text-[64px] leading-[70px] animate-ring-bell">
             ⏰
           </div>
 
-          <div className="font-bold text-gray-800 mb-2 uppercase">
+          <div className="mb-2 font-bold text-gray-800 uppercase">
             Liên kết hóa đơn đã hết hạn
           </div>
 
-          <div className="text-gray-600 text-sm leading-relaxed">
+          <div className="text-sm leading-relaxed text-gray-600">
             Hệ thống nhập thông tin hóa đơn hết hiệu lực sau 120 phút kể từ khi
             thanh toán và không muộn hơn 23:00 cùng ngày.
           </div>
@@ -154,17 +157,17 @@ function EInvoice() {
 
   if (data?.InvoiceInfo?.CompanyName && data?.InvoiceInfo?.CompanyTaxCode) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500 flex items-center justify-center px-4">
-        <div className="bg-white shadow-lg rounded-2xl py-8 px-6 max-w-md text-center border border-gray-200">
+      <div className="flex items-center justify-center min-h-screen px-4 bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500">
+        <div className="max-w-md px-6 py-8 text-center bg-white border border-gray-200 shadow-lg rounded-2xl">
           <div className="flex justify-center mb-5 text-[50px] leading-[70px]">
             📄
           </div>
 
-          <div className="font-bold text-gray-800 mb-2 uppercase">
+          <div className="mb-2 font-bold text-gray-800 uppercase">
             Hoá đơn đã được cập nhật
           </div>
 
-          <div className="text-gray-600 text-sm leading-relaxed">
+          <div className="text-sm leading-relaxed text-gray-600">
             Thông tin hoá đơn của bạn đã được cập nhật thành công. Bạn có thể
             đóng trang này.
           </div>
@@ -188,13 +191,13 @@ function EInvoice() {
   }
 
   return (
-    <div className="min-h-full px-4 flex items-center justify-center">
+    <div className="flex items-center justify-center min-h-full px-4">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="bg-white rounded-xl w-full px-4 py-6"
+        className="w-full px-4 py-6 bg-white rounded-xl"
       >
-        <div className="text-center mb-4">
-          <div className="uppercase font-bold mb-2 text-base">
+        <div className="mb-4 text-center">
+          <div className="mb-2 text-base font-bold uppercase">
             Thông tin hoá đơn
           </div>
           <div className="text-sm text-site-muted font-number">
@@ -231,7 +234,7 @@ function EInvoice() {
                 control={control}
                 render={({ field: { ref, ...field }, fieldState }) => (
                   <InputTextarea
-                    placeholder="Nhập địa chỉ công ty"
+                    placeholder="Nhập địa chỉ"
                     autoComplete="off"
                     type="text"
                     errorMessageForce={fieldState?.invalid}
@@ -285,9 +288,9 @@ function EInvoice() {
               loading={updateMutation.isLoading}
               disabled={updateMutation.isLoading}
               type="submit"
-              className="relative flex items-center px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv h-11 w-full focus:outline-none focus:shadow-none disabled:opacity-70"
+              className="relative flex items-center w-full px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv h-11 focus:outline-none focus:shadow-none disabled:opacity-70"
             >
-              Lưu thông tin
+              Cập nhật thông tin
             </Button>
           </div>
         </div>
