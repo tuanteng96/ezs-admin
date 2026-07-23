@@ -14,6 +14,7 @@ import { FloatingPortal } from '@floating-ui/react'
 import {
   SelectAutoCompleteMaps,
   SelectDistrictsOtp,
+  SelectInvoiceCompany,
   SelectProvinces
 } from 'src/_ezs/partials/select'
 import { IframeLoad, PickerSettingTime } from '.'
@@ -76,7 +77,8 @@ function PickerBusiness({ children, initialValues }) {
         TimeTo: '18:00',
         TimeBefore: 30,
         active: true
-      }
+      },
+      company: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -126,7 +128,8 @@ function PickerBusiness({ children, initialValues }) {
           active: false
         },
         ProvinceID,
-        DistrictID
+        DistrictID,
+        company: initialValues?.Company || ''
       })
     } else {
       reset()
@@ -239,6 +242,7 @@ function PickerBusiness({ children, initialValues }) {
     bodyFormData.append('BrandName', values.BrandName)
     bodyFormData.append('descseo', JSON.stringify(obj))
     bodyFormData.append('keyseo', KeySeo)
+    bodyFormData.append('company', values?.company)
 
     addEditMutation.mutate(bodyFormData, {
       onSuccess: ({ data }) => {
@@ -349,6 +353,33 @@ function PickerBusiness({ children, initialValues }) {
                           )}
                         />
                       </div>
+                    </div>
+                    <div className="mb-4 last:mb-0">
+                      <div className="mb-1 font-semibold">
+                        Công ty / Hoá đơn
+                      </div>
+                      <Controller
+                        name="company"
+                        control={control}
+                        render={({ field: { ref, ...field }, fieldState }) => (
+                          <SelectInvoiceCompany
+                            isClearable
+                            value={field.value}
+                            onChange={val => {
+                              field.onChange(val?.value || '')
+                            }}
+                            className="select-control"
+                            menuPortalTarget={document.body}
+                            menuPosition="fixed"
+                            styles={{
+                              menuPortal: base => ({
+                                ...base,
+                                zIndex: 9999
+                              })
+                            }}
+                          />
+                        )}
+                      />
                     </div>
                   </div>
                   <div className="pt-5 mt-6 border-t border-t-separator">

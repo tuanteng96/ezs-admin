@@ -7,14 +7,19 @@ import {
   BuildingStorefrontIcon,
   ExclamationTriangleIcon,
   MapPinIcon,
-  PhoneIcon
+  PhoneIcon,
+  Cog6ToothIcon
 } from '@heroicons/react/24/outline'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import BusinessAPI from 'src/_ezs/api/business.api'
 import Swal from 'sweetalert2'
 import BannersAPI from 'src/_ezs/api/banners.api'
 import { toast } from 'react-toastify'
-import { PickerBusiness, PickerBusinessMore } from './components'
+import {
+  PickerBusiness,
+  PickerBusinessMore,
+  PickerSettingInvoice
+} from './components'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 
 let initialValues = [
@@ -191,12 +196,30 @@ function BusinessEstablishment(props) {
 
   return (
     <div className="w-full max-w-screen-xl px-4 py-4 m-auto md:py-10">
-      <div>
-        <div className="text-2xl font-extrabold md:text-3xl">
-          Cơ sở / Chi nhánh
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-2xl font-extrabold md:text-3xl">
+            Cơ sở / Chi nhánh
+          </div>
+          <div className="mt-2">
+            Quản lý danh sách cơ sở của chuỗi Spa & Thẩm mỹ viện
+          </div>
         </div>
-        <div className="mt-2">
-          Quản lý danh sách cơ sở của chuỗi Spa & Thẩm mỹ viện
+        <div>
+          <PickerSettingInvoice>
+            {({ open }) => (
+              <button
+                onClick={open}
+                type="button"
+                className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+              >
+                <span className="hidden pr-2 text-sm font-medium font-number sm:block">
+                  Cài đặt hoá đơn
+                </span>
+                <Cog6ToothIcon className="w-5" />
+              </button>
+            )}
+          </PickerSettingInvoice>
         </div>
       </div>
       <div>

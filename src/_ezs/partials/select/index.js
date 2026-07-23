@@ -49,7 +49,7 @@ import { SelectClassifyCash } from './SelectClassifyCash'
 import { SelectBanksOptions } from './SelectBanksOptions'
 import { SelectTagOrder } from './SelectTagOrder'
 import { SelectClassifyReward } from './SelectClassifyReward'
-
+import { SelectInvoiceCompany } from './SelectInvoiceCompany'
 export {
   SelectDistrictsOtp,
   SelectProvinces,
@@ -101,5 +101,6 @@ export {
   SelectClassifyCash,
   SelectBanksOptions,
   SelectTagOrder,
-  SelectClassifyReward
+  SelectClassifyReward,
+  SelectInvoiceCompany
 }
