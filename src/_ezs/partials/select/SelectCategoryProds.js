@@ -23,6 +23,7 @@ const getNameType = type => {
 
 function SelectCategoryProds({
   Type,
+  isNail = false,
   allOptions = false,
   errorMessageForce,
   errorMessage,
@@ -81,6 +82,32 @@ function SelectCategoryProds({
           }
         }
       }
+
+      if (isNail) {
+        const source = result || []
+
+        const map = new Map(
+          source.map(item => [item.ID, { ...item, children: [] }])
+        )
+
+        const Cates = [...map.values()]
+          .filter(item => {
+            const parent = map.get(item.ParentID)
+            const shouldGroup = parent?.Title?.toUpperCase().includes('NAIL')
+
+            if (shouldGroup) {
+              parent.children.push(item)
+              return false
+            }
+
+            return true
+          })
+          .filter(item => item.Title?.toUpperCase().includes('NAIL'))
+          .flatMap(x => x?.children || [])
+
+        result = Cates
+      }
+
       return result || []
     },
     enabled: Boolean(Type)

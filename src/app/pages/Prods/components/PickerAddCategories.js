@@ -37,7 +37,8 @@ function PickerAddCategories({
   children,
   TypeOf,
   initialValues,
-  onAddSuccess
+  onAddSuccess,
+  ParentID = ''
 }) {
   const { ReadCate, ReadApp_type } = useRoles(['ReadCate', 'ReadApp_type'])
 
@@ -135,10 +136,15 @@ function PickerAddCategories({
   })
 
   const onSubmit = values => {
+    let newValues = { ...values }
+
+    if (ParentID) {
+      newValues['ParentID'] = ParentID
+    }
     const dataPost = {
       categies: [
         {
-          ...values
+          ...newValues
         }
       ]
     }

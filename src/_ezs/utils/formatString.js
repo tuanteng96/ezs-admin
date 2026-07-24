@@ -68,6 +68,9 @@ export const formatString = {
     if (type === 'TT') {
       return 'thẻ tiền'
     }
+    if (type === 'DV') {
+      return 'dịch vụ'
+    }
     return type
   },
   fixedContentDomain: content => {

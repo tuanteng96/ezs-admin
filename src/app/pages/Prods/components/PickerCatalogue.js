@@ -69,7 +69,7 @@ const SortableIcon = () => (
 const SortableItems = ({ item, TypeOf }) => {
   return (
     <SortableItem>
-      <div className="flex z-[10001] bg-white border-b cursor-pointer border-separator dark:border-dark-separator hover:bg-light">
+      <div className="flex flex-wrap z-[10001] bg-white border-b cursor-pointer border-separator dark:border-dark-separator hover:bg-light">
         <PickerAddCategories initialValues={item} TypeOf={TypeOf}>
           {({ open }) => (
             <div className="flex-1 block px-5 py-4" onClick={() => open()}>
@@ -80,6 +80,32 @@ const SortableItems = ({ item, TypeOf }) => {
         </PickerAddCategories>
 
         <SortableIcon />
+        {item.children && item.children.length > 0 && (
+          <div className="w-full pl-16 bg-white border-t border-separator">
+            <div className="border-l border-separator">
+              {item.children.map((sub, i) => (
+                <div
+                  key={i}
+                  className="flex flex-wrap z-[10001] bg-white border-b cursor-pointer border-separator dark:border-dark-separator hover:bg-light"
+                >
+                  <PickerAddCategories initialValues={sub} TypeOf={TypeOf}>
+                    {({ open }) => (
+                      <div
+                        className="flex-1 block px-5 py-4"
+                        onClick={() => open()}
+                      >
+                        <div className="mb-1 font-semibold">{sub.Title}</div>
+                        <div className="font-light text-muted2">
+                          ID : {sub.ID}
+                        </div>
+                      </div>
+                    )}
+                  </PickerAddCategories>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </SortableItem>
   )
@@ -101,7 +127,39 @@ function PickerCatalogue({ children, TypeOf }) {
       }
       return result
     },
-    onSuccess: data => setItems(data ? data.filter((_, i) => i > 0) : []),
+    onSuccess: data => {
+      const newItems = data?.slice(1) || []
+
+      const itemMap = new Map(
+        newItems.map(item => [
+          item.ID,
+          {
+            ...item,
+            children: []
+          }
+        ])
+      )
+
+      const Cates = []
+
+      for (const item of itemMap.values()) {
+        const parent = itemMap.get(item.ParentID)
+
+        const isNailParent = parent?.Title?.trim()
+          .toUpperCase()
+          .includes('NAIL')
+
+        // Chỉ gom vào children khi cha là Nails
+        if (parent && isNailParent) {
+          parent.children.push(item)
+        } else {
+          // Các trường hợp khác vẫn hiển thị độc lập
+          Cates.push(item)
+        }
+      }
+
+      setItems(Cates)
+    },
     enabled: visible
   })
 

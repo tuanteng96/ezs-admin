@@ -229,6 +229,23 @@ const CustomOption = ({ innerProps, data, isSelected }) => (
   </div>
 )
 
+const getActiveNail = (SubActive, Prods) => {
+  if (!Prods) return ''
+  let ProdsNail = Prods.filter(x => x.ID === 795)
+    .flatMap(x => x?.children || [])
+    .filter(k => (k.ParentID = 795 && k.Title.toUpperCase().includes('NAIL')))
+  if (!ProdsNail || ProdsNail.length === 0) return ''
+
+  if (!SubActive) return ProdsNail[0] || ''
+
+  if (SubActive && ProdsNail[0].children && ProdsNail[0].children.length > 0) {
+    let SubActiveNail = ProdsNail[0].children.find(x => x.ID === SubActive?.ID)
+    return SubActiveNail || ProdsNail[0] || ''
+  }
+
+  return ''
+}
+
 function PickerNailsAddEdit({ children, initialValues }) {
   const [visible, setVisible] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -242,7 +259,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
   const { Stocks } = useAuth()
   const { GlobalConfig } = useLayout()
 
-  const { ReadApp_type, ReadCate, DelApp } = useRoles([
+  const { ReadApp_type, ReadCate } = useRoles([
     'ReadApp_type',
     'ReadCate',
     'DelApp'
@@ -268,30 +285,12 @@ function PickerNailsAddEdit({ children, initialValues }) {
   })
 
   const {
-    fields: fieldsCombos
-    // append: appendCombos,
-    // remove: removeCombos
-  } = useFieldArray({
-    control,
-    name: 'Combo'
-  })
-
-  const {
     fields: fieldsImage,
     append: appendImage,
     remove: removeImage
   } = useFieldArray({
     control,
     name: 'PhotoList'
-  })
-
-  const {
-    fields: fieldsDifferents,
-    append: appendDifferents,
-    remove: removeDifferents
-  } = useFieldArray({
-    control,
-    name: 'Roots.AutoScheduleConfig.Differents'
   })
 
   useEffect(() => {
@@ -308,7 +307,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
     } else {
       reset({
         ...defaultValues,
-        Type: SubActive || '',
+        Type: getActiveNail(SubActive || '', Prods),
         Types: MenuActive?.ID
       })
     }
@@ -569,14 +568,17 @@ function PickerNailsAddEdit({ children, initialValues }) {
       let nails = await ProdsAPI.getNails({
         skip_serviceroot: 1,
         pi: 1,
-        ps: 10
+        ps: 100
       })
       let NailG = null
-      let NailCate = null
+      let NailCate = Item.Type || ''
+
       if (nails?.data?.Nail?.Root && nails?.data?.Nail?.Root.length > 0) {
         NailG = nails?.data?.Nail?.Root[0]
-        NailCate = nails?.data?.Nail?.Root[0].Type
-      } else {
+        if (!NailCate) {
+          NailCate = nails?.data?.Nail?.Root[0].Type
+        }
+      } else if (!NailCate) {
         const { data: Cates } = await ProdsAPI.getListCategory()
         if (Cates['DV']) {
           let CrCate = Cates['DV'].find(
@@ -783,7 +785,10 @@ function PickerNailsAddEdit({ children, initialValues }) {
         : null,
       IsDisplayPrice: values?.IsDisplayPrice ? '1' : '0',
       IsPublic: values?.IsPublic ? '1' : '0',
-      Type: values?.Type?.value || MenuActive?.ID || '',
+      Type:
+        values?.Type?.value ||
+        getActiveNail(SubActive || '', Prods)?.value ||
+        '',
       Types: MenuActive?.ID,
       OnStocks: values?.OnStocks
         ? values?.OnStocks.filter(x => x.value !== '-1')
@@ -849,8 +854,16 @@ function PickerNailsAddEdit({ children, initialValues }) {
         : null,
       IsDisplayPrice: '1',
       IsPublic: '0',
-      Type: values?.Type?.value || MenuActive?.ID || '',
-      Types: values?.Type?.value || MenuActive?.ID || '',
+      Type:
+        values?.Type?.value ||
+        getActiveNail(SubActive || '', Prods)?.value ||
+        MenuActive?.ID ||
+        '',
+      Types:
+        values?.Type?.value ||
+        getActiveNail(SubActive || '', Prods)?.value ||
+        MenuActive?.ID ||
+        '',
       OnStocks: values?.OnStocks
         ? values?.OnStocks.filter(x => x.value !== '-1')
             .map(x => x.value)
@@ -953,16 +966,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
     )
   }
 
-  let {
-    BonusSaleJSON,
-    id,
-    isCreateMaterials,
-    Combo,
-    Roots,
-    _USERLEVEL,
-    CostBaseOption,
-    OptionsInDays
-  } = watch()
+  let { BonusSaleJSON, isCreateMaterials, _USERLEVEL } = watch()
 
   const onInvalid = errors => {
     if (errors?.Title || errors?.DynamicID || errors?.StockUnit) {
@@ -975,6 +979,15 @@ function PickerNailsAddEdit({ children, initialValues }) {
     }
     setSelectedIndex(2)
   }
+
+  let isProdsNails = Prods
+    ? Prods.some(
+        item =>
+          item.ID === 795 &&
+          item?.children &&
+          item?.children.find(x => x.Title.toUpperCase().includes('NAIL'))
+      )
+    : false
 
   return (
     <>
@@ -1250,111 +1263,117 @@ function PickerNailsAddEdit({ children, initialValues }) {
                                                 />
                                               </div>
                                             </div>
-                                          )}
-                                          <div
-                                            className={clsx(
-                                              isOpen
-                                                ? 'sm:col-span-1'
-                                                : 'sm:col-span-2'
-                                            )}
-                                          >
-                                            <div className="font-number">
-                                              Phân loại nhóm dịch vụ
-                                            </div>
-                                            <div className="mt-1">
-                                              <Controller
-                                                name="Type"
-                                                control={control}
-                                                render={({
-                                                  field: { ref, ...field },
-                                                  fieldState
-                                                }) => (
-                                                  <PickerAddCategories
-                                                    TypeOf="DV"
-                                                    onAddSuccess={val => {
-                                                      field.onChange({
-                                                        label: val?.Title || '',
-                                                        value: val?.ID
-                                                      })
-                                                    }}
-                                                  >
-                                                    {({ open }) => (
-                                                      <SelectCategoryProds
-                                                        isClearable
-                                                        value={field.value}
-                                                        onChange={val => {
-                                                          field.onChange(val)
-                                                        }}
-                                                        Type="DV"
-                                                        errorMessageForce={
-                                                          fieldState?.invalid
-                                                        }
-                                                        menuPosition="fixed"
-                                                        styles={{
-                                                          menuPortal: base => ({
-                                                            ...base,
-                                                            zIndex: 9999
-                                                          })
-                                                        }}
-                                                        menuPortalTarget={
-                                                          document.body
-                                                        }
-                                                        placeholder="Chọn nhóm dịch vụ"
-                                                        noOptionsMessage={() =>
-                                                          'Chưa có nhóm dịch vụ.'
-                                                        }
-                                                        createOptionPosition="first"
-                                                        isValidNewOption={(
-                                                          inputValue,
-                                                          selectValue,
-                                                          options
-                                                        ) => {
-                                                          let returnValue = false
-                                                          options.forEach(
-                                                            option => {
-                                                              if (
-                                                                inputValue &&
-                                                                inputValue.toLowerCase() !==
-                                                                  option.label.toLowerCase()
-                                                              ) {
-                                                                returnValue = true
-                                                              }
-                                                            }
-                                                          )
-                                                          return returnValue
-                                                        }}
-                                                        formatCreateLabel={val => (
-                                                          <span className="text-primary">
-                                                            Tạo mới nhóm
-                                                            {val ? (
-                                                              <span className="pl-1">
-                                                                "{val}"
-                                                              </span>
-                                                            ) : (
-                                                              <></>
-                                                            )}
-                                                          </span>
-                                                        )}
-                                                        onCreateOption={inputValue => {
-                                                          if (
-                                                            !ReadCate?.hasRight
-                                                          ) {
-                                                            toast.error(
-                                                              'Bạn không có quyền truy cập chức năng này.'
-                                                            )
-                                                          } else {
-                                                            open({
-                                                              Title: inputValue
-                                                            })
+                                          )}*/}
+                                          {isProdsNails && (
+                                            <div
+                                              className={clsx('sm:col-span-2')}
+                                            >
+                                              <div className="font-number">
+                                                Phân loại nhóm dịch vụ
+                                              </div>
+                                              <div className="mt-1">
+                                                <Controller
+                                                  name="Type"
+                                                  control={control}
+                                                  render={({
+                                                    field: { ref, ...field },
+                                                    fieldState
+                                                  }) => (
+                                                    <PickerAddCategories
+                                                      ParentID={
+                                                        getActiveNail('', Prods)
+                                                          ?.value || ''
+                                                      }
+                                                      TypeOf="DV"
+                                                      onAddSuccess={val => {
+                                                        field.onChange({
+                                                          label:
+                                                            val?.Title || '',
+                                                          value: val?.ID
+                                                        })
+                                                      }}
+                                                    >
+                                                      {({ open }) => (
+                                                        <SelectCategoryProds
+                                                          isClearable
+                                                          value={field.value}
+                                                          onChange={val => {
+                                                            field.onChange(val)
+                                                          }}
+                                                          Type="DV"
+                                                          isNail={true}
+                                                          errorMessageForce={
+                                                            fieldState?.invalid
                                                           }
-                                                        }}
-                                                      />
-                                                    )}
-                                                  </PickerAddCategories>
-                                                )}
-                                              />
+                                                          menuPosition="fixed"
+                                                          styles={{
+                                                            menuPortal:
+                                                              base => ({
+                                                                ...base,
+                                                                zIndex: 9999
+                                                              })
+                                                          }}
+                                                          menuPortalTarget={
+                                                            document.body
+                                                          }
+                                                          placeholder="Chọn nhóm dịch vụ"
+                                                          noOptionsMessage={() =>
+                                                            'Chưa có nhóm dịch vụ.'
+                                                          }
+                                                          createOptionPosition="first"
+                                                          isValidNewOption={(
+                                                            inputValue,
+                                                            selectValue,
+                                                            options
+                                                          ) => {
+                                                            let returnValue = false
+                                                            options.forEach(
+                                                              option => {
+                                                                if (
+                                                                  inputValue &&
+                                                                  inputValue.toLowerCase() !==
+                                                                    option.label.toLowerCase()
+                                                                ) {
+                                                                  returnValue = true
+                                                                }
+                                                              }
+                                                            )
+                                                            return returnValue
+                                                          }}
+                                                          formatCreateLabel={val => (
+                                                            <span className="text-primary">
+                                                              Tạo mới nhóm
+                                                              {val ? (
+                                                                <span className="pl-1">
+                                                                  "{val}"
+                                                                </span>
+                                                              ) : (
+                                                                <></>
+                                                              )}
+                                                            </span>
+                                                          )}
+                                                          onCreateOption={inputValue => {
+                                                            if (
+                                                              !ReadCate?.hasRight
+                                                            ) {
+                                                              toast.error(
+                                                                'Bạn không có quyền truy cập chức năng này.'
+                                                              )
+                                                            } else {
+                                                              open({
+                                                                Title:
+                                                                  inputValue
+                                                              })
+                                                            }
+                                                          }}
+                                                        />
+                                                      )}
+                                                    </PickerAddCategories>
+                                                  )}
+                                                />
+                                              </div>
                                             </div>
-                                          </div> */}
+                                          )}
                                         </div>
 
                                         {/* <div className="grid grid-cols-2 gap-5 mb-4 last:mb-0">

@@ -84,6 +84,46 @@ function ProdsLayout() {
                 : [],
               Icon: getIcon(x.ID)
             }))
+            .map(x => {
+              if (x.ID === 795) {
+                const newItems = x?.children || []
+
+                const itemMap = new Map(
+                  newItems.map(item => [
+                    item.ID,
+                    {
+                      ...item,
+                      children: []
+                    }
+                  ])
+                )
+
+                const Cates = []
+
+                for (const item of itemMap.values()) {
+                  const parent = itemMap.get(item.ParentID)
+
+                  const isNailParent = parent?.Title?.trim()
+                    .toUpperCase()
+                    .includes('NAIL')
+
+                  // Chỉ gom vào children khi cha là Nails
+                  if (parent && isNailParent) {
+                    parent.children.push(item)
+                  } else {
+                    // Các trường hợp khác vẫn hiển thị độc lập
+                    Cates.push(item)
+                  }
+                }
+                return {
+                  ...x,
+                  children: Cates
+                }
+              }
+              return {
+                ...x
+              }
+            })
         : []
     },
     onSuccess: () => {
