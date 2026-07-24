@@ -544,6 +544,9 @@ function PickerRootAddEdit({
     }
     setSelectedIndex(2)
   }
+  let ContextJSON = initialValues?.ContextJSON
+    ? JSON.parse(initialValues?.ContextJSON)
+    : null
 
   return (
     <>
@@ -784,6 +787,10 @@ function PickerRootAddEdit({
                                               >
                                                 {({ open }) => (
                                                   <SelectCategoryProds
+                                                    isDisabled={
+                                                      ContextJSON?.IsNail ||
+                                                      false
+                                                    }
                                                     isClearable
                                                     value={field.value}
                                                     onChange={val => {
@@ -813,19 +820,22 @@ function PickerRootAddEdit({
                                                       selectValue,
                                                       options
                                                     ) => {
-                                                      let returnValue = false
-                                                      options.forEach(
-                                                        option => {
-                                                          if (
-                                                            inputValue &&
-                                                            inputValue.toLowerCase() !==
-                                                              option.label.toLowerCase()
-                                                          ) {
-                                                            returnValue = true
-                                                          }
-                                                        }
-                                                      )
-                                                      return returnValue
+                                                      const value = inputValue
+                                                        ?.trim()
+                                                        .toLowerCase()
+
+                                                      if (!value) return false
+
+                                                      const isExisted =
+                                                        options.some(
+                                                          option =>
+                                                            option.label
+                                                              ?.trim()
+                                                              .toLowerCase() ===
+                                                            value
+                                                        )
+
+                                                      return !isExisted
                                                     }}
                                                     formatCreateLabel={val => (
                                                       <span className="text-primary">

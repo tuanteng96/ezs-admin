@@ -811,19 +811,22 @@ function PickerAddEdit({ children, initialValues }) {
                                                         selectValue,
                                                         options
                                                       ) => {
-                                                        let returnValue = false
-                                                        options.forEach(
-                                                          option => {
-                                                            if (
-                                                              inputValue &&
-                                                              inputValue.toLowerCase() !==
-                                                                option.label.toLowerCase()
-                                                            ) {
-                                                              returnValue = true
-                                                            }
-                                                          }
-                                                        )
-                                                        return returnValue
+                                                        const value = inputValue
+                                                          ?.trim()
+                                                          .toLowerCase()
+
+                                                        if (!value) return false
+
+                                                        const isExisted =
+                                                          options.some(
+                                                            option =>
+                                                              option.label
+                                                                ?.trim()
+                                                                .toLowerCase() ===
+                                                              value
+                                                          )
+
+                                                        return !isExisted
                                                       }}
                                                       formatCreateLabel={val => (
                                                         <span className="text-primary">
@@ -907,19 +910,22 @@ function PickerAddEdit({ children, initialValues }) {
                                                         selectValue,
                                                         options
                                                       ) => {
-                                                        let returnValue = false
-                                                        options.forEach(
-                                                          option => {
-                                                            if (
-                                                              inputValue &&
-                                                              inputValue.toLowerCase() !==
-                                                                option.label.toLowerCase()
-                                                            ) {
-                                                              returnValue = true
-                                                            }
-                                                          }
-                                                        )
-                                                        return returnValue
+                                                        const value = inputValue
+                                                          ?.trim()
+                                                          .toLowerCase()
+
+                                                        if (!value) return false
+
+                                                        const isExisted =
+                                                          options.some(
+                                                            option =>
+                                                              option.label
+                                                                ?.trim()
+                                                                .toLowerCase() ===
+                                                              value
+                                                          )
+
+                                                        return !isExisted
                                                       }}
                                                       formatCreateLabel={val => (
                                                         <span className="text-primary">

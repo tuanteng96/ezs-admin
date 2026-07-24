@@ -1240,7 +1240,9 @@ function EmployeePayroll(props) {
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(
-                      data?.TrackValue?.WorkQty * data?.NGAY_LUONG_CO_BAN
+                      data?.TrackValue?.WorkQty === data?.NGAY_CONG
+                        ? data?.LUONG_CO_BAN_THANG
+                        : data?.TrackValue?.WorkQty * data?.NGAY_LUONG_CO_BAN
                     )}
                   </div>
                 </div>
