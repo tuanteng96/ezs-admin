@@ -11,6 +11,7 @@ import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import { useAuth } from 'src/_ezs/core/Auth'
 import {
+  SelectBanksConfig,
   SelectClassifyCash,
   SelectPaymentMethods,
   SelectStocks,
@@ -22,6 +23,7 @@ import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import CashAPI from 'src/_ezs/api/cash.api'
 import moment from 'moment'
 import { useCashs } from '../CashsContext'
+import Tooltip from 'rc-tooltip'
 
 const schemaAddEdit = yup
   .object({
@@ -36,6 +38,7 @@ let defaultValues = {
   StockID: null,
   SysTagID: '',
   MethodID: 1,
+  BankNumber: '',
   Desc: '',
   CustomType: '',
   ReceiverUserID: '',
@@ -68,7 +71,14 @@ function PickerAddEdit({ children, data, initialValues }) {
       if (initialValues) {
         let newTags = TagCash?.filter(x => x.Options).flatMap(x => x.Options)
         let index = newTags.findIndex(x => x.ID === initialValues.SysTagID)
-
+        let BankNumber = ''
+        if (initialValues?.BankNumber) {
+          BankNumber = {
+            label: initialValues?.BankNumber?.split('|')?.[0] || '',
+            value: initialValues?.BankNumber?.split('|')?.[2] || '',
+            ten: initialValues?.BankNumber?.split('|')?.[1] || ''
+          }
+        }
         reset({
           ...defaultValues,
           StockID: initialValues.StockID || '',
@@ -90,7 +100,8 @@ function PickerAddEdit({ children, data, initialValues }) {
               }
             : null,
           MethodID: initialValues?.MethodID || '',
-          CreateDate: initialValues?.CreateDate
+          CreateDate: initialValues?.CreateDate,
+          BankNumber
         })
       }
     } else {
@@ -131,6 +142,13 @@ function PickerAddEdit({ children, data, initialValues }) {
       delete newValues.CreateDate
     }
 
+    if (newValues.MethodID === 2) {
+      newValues['BankNumber'] = values.BankNumber
+        ? `${values.BankNumber?.label}|${values?.BankNumber?.ten}|${values.BankNumber?.value}`
+        : ''
+    } else {
+      newValues['BankNumber'] = ''
+    }
     const formData = new FormData()
 
     Object.entries(newValues).forEach(([key, value]) => {
@@ -145,7 +163,7 @@ function PickerAddEdit({ children, data, initialValues }) {
     })
   }
 
-  let SysTagID = watch('SysTagID')
+  let { MethodID, SysTagID } = watch()
 
   return (
     <>
@@ -239,6 +257,7 @@ function PickerAddEdit({ children, data, initialValues }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <InputNumber
+                            errorMessageForce={fieldState?.invalid}
                             thousandSeparator={true}
                             value={field.value}
                             placeholder="Nhập số tiền"
@@ -333,6 +352,46 @@ function PickerAddEdit({ children, data, initialValues }) {
                           />
                         )}
                       />
+                      {MethodID === 2 && (
+                        <Controller
+                          name={`BankNumber`}
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <Tooltip
+                              placement="top"
+                              trigger={['hover']}
+                              overlayClassName="!z-[10000]"
+                              overlay={
+                                field.value ? (
+                                  <div className="max-w-[420px] break-words bg-white shadow-lg p-4 font-number rounded">
+                                    <div className="font-semibold">
+                                      {field.value?.label || 'N/A'}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <></>
+                                )
+                              }
+                              destroyTooltipOnHide
+                            >
+                              <div className="mt-2.5">
+                                <SelectBanksConfig
+                                  placeholder="Chọn ngân hàng"
+                                  className="flex-1 select-control"
+                                  isClearable
+                                  value={field.value}
+                                  onChange={(val, triggeredAction) => {
+                                    field.onChange(val)
+                                  }}
+                                />
+                              </div>
+                            </Tooltip>
+                          )}
+                        />
+                      )}
                     </div>
                   </div>
                   <div className="mb-3.5 last:mb-0">
