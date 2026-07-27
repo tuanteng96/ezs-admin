@@ -819,7 +819,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
               }
             }
             if (obj.baohanh.slg_bh_toi_da === '-1') {
-              obj.baohanh.slg_bh_toi_da = 0
+              obj.baohanh.slg_bh_toi_da = 1000
               obj.baohanh.unlimit.push('slg_bh_toi_da')
             } else {
               obj.baohanh.slg_bh_toi_da =
@@ -828,7 +828,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
                   : obj.baohanh.slg_bh_toi_da
             }
             if (obj.baohanh.tg_bh === '-1') {
-              obj.baohanh.tg_bh = 0
+              obj.baohanh.tg_bh = 36500
               obj.baohanh.unlimit.push('tg_bh')
             } else {
               obj.baohanh.tg_bh =
