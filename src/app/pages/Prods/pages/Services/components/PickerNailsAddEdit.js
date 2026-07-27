@@ -396,8 +396,16 @@ function PickerNailsAddEdit({ children, initialValues }) {
             isAddfee: x.addfee ? true : false,
             baohanh: {
               ...x.baohanh,
-              max_bh: Number(x.baohanh?.tg_bh) > 0 ? '1' : '-1',
-              max_buoi: Number(x.baohanh?.slg_bh_toi_da) > 0 ? '1' : '-1'
+              max_bh:
+                Number(x.baohanh?.tg_bh) > 0 &&
+                Number(x.baohanh?.tg_bh) !== 36500
+                  ? '1'
+                  : '-1',
+              max_buoi:
+                Number(x.baohanh?.slg_bh_toi_da) > 0 &&
+                Number(x.baohanh?.slg_bh_toi_da) !== 1000
+                  ? '1'
+                  : '-1'
             }
           }
           let Id = CbProds?.data?.find(k => k.id === obj.Id)
@@ -744,7 +752,7 @@ function PickerNailsAddEdit({ children, initialValues }) {
       Item.Combo = Item.Combo.map(x => ({
         ...x,
         Id: NailG?.ID,
-        qty: 0,
+        qty: x.IsNail && x.qty ? x.qty : 0,
         isService: 1,
         IsNail: true,
         isOptions: false

@@ -378,6 +378,7 @@ function PickerAddEdit({ children, initialValues }) {
       let newCombo = data?.data?.list?.[0]?.Combo
         ? JSON.parse(data?.data?.list?.[0]?.Combo)
         : null
+
       if (newCombo) {
         let Ids = []
         for (let cb of newCombo) {
@@ -397,8 +398,16 @@ function PickerAddEdit({ children, initialValues }) {
             isAddfee: x.addfee ? true : false,
             baohanh: {
               ...x.baohanh,
-              max_bh: Number(x.baohanh?.tg_bh) > 0 ? '1' : '-1',
-              max_buoi: Number(x.baohanh?.slg_bh_toi_da) > 0 ? '1' : '-1'
+              max_bh:
+                Number(x.baohanh?.tg_bh) > 0 &&
+                Number(x.baohanh?.tg_bh) !== 36500
+                  ? '1'
+                  : '-1',
+              max_buoi:
+                Number(x.baohanh?.slg_bh_toi_da) > 0 &&
+                Number(x.baohanh?.slg_bh_toi_da) !== 1000
+                  ? '1'
+                  : '-1'
             }
           }
           let Id = CbProds?.data?.find(k => k.id === obj.Id)
