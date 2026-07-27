@@ -663,7 +663,10 @@ function PickerAddEdit({ children, initialValues }) {
                   ...x.baohanh
                 }
               }
-              if (obj.baohanh.slg_bh_toi_da === '-1') {
+              if (
+                Number(obj.baohanh.slg_bh_toi_da) === '-1' ||
+                obj.baohanh.max_buoi === '-1'
+              ) {
                 obj.baohanh.slg_bh_toi_da = 1000
                 obj.baohanh.unlimit.push('slg_bh_toi_da')
               } else {
@@ -672,7 +675,7 @@ function PickerAddEdit({ children, initialValues }) {
                     ? 0
                     : obj.baohanh.slg_bh_toi_da
               }
-              if (obj.baohanh.tg_bh === '-1') {
+              if (obj.baohanh.tg_bh === '-1' || obj.baohanh.max_bh === '-1') {
                 obj.baohanh.tg_bh = 36500
                 obj.baohanh.unlimit.push('tg_bh')
               } else {
