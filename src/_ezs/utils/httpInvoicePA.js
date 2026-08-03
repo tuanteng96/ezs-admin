@@ -56,6 +56,18 @@ class HttpInvoicePA {
             ? JSON.parse(originalRequest.data)
             : {}
 
+          let client_id = '{INVOICE_APPID_HDPAVN}'
+          let client_secret = '{INVOICE_SECRET_HDPAVN}'
+
+          if (
+            window.InvoiceActive?.StockIDs &&
+            window.InvoiceActive?.StockIDs !== '-1'
+          ) {
+            let prefix = window.InvoiceActive?.StockIDs.split(',').join('_')
+            client_id = `{${prefix}_INVOICE_APPID_HDPAVN}`
+            client_secret = `{${prefix}_INVOICE_SECRET_HDPAVN}`
+          }
+
           let rs = await axios.post(
             (!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
               ? process.env.REACT_APP_API_URL
@@ -69,8 +81,8 @@ class HttpInvoicePA {
               method: 'POST',
               include: 'ENV',
               body: {
-                client_id: '{INVOICE_APPID_HDPAVN}',
-                client_secret: '{INVOICE_SECRET_HDPAVN}',
+                client_id,
+                client_secret,
                 grant_type: 'client_credentials',
                 scope: 'create-invoice invoice-lookup'
               },

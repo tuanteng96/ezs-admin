@@ -1,9 +1,6 @@
 import React from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
-import {
-  SelectOriginalService,
-  SelectProdsCombos
-} from 'src/_ezs/partials/select'
+import { SelectProdsCombos } from 'src/_ezs/partials/select'
 import { Checkbox, InputNumber } from 'src/_ezs/partials/forms'
 import { InformationCircleIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { Switch } from '@headlessui/react'

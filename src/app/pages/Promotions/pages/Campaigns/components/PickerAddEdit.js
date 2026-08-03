@@ -16,7 +16,7 @@ import clsx from 'clsx'
 import {
   SelectCategoriesAsync,
   SelectClientGroup,
-  SelectProds,
+  SelectProdSelect2,
   SelectStocks
 } from 'src/_ezs/partials/select'
 import Disclosure from 'src/_ezs/partials/Disclosure'
@@ -778,7 +778,8 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                 fieldState
                                               }) => (
                                                 <div className="flex-1">
-                                                  <SelectProds
+                                                  <SelectProdSelect2
+                                                    removes={[-1]}
                                                     isMulti
                                                     className="select-control"
                                                     isDisabled={
@@ -787,7 +788,13 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                         .length > 0
                                                     }
                                                     isDynamicID={false}
-                                                    cates=""
+                                                    Params={{
+                                                      cmd: 'prod',
+                                                      ignore_rootsv: 1,
+                                                      cate_name:
+                                                        'dich_vu,san_pham,phu_phi,nvl,the_tien',
+                                                      _type: 'query'
+                                                    }}
                                                     menuPosition="fixed"
                                                     styles={{
                                                       menuPortal: base => ({

@@ -329,7 +329,7 @@ function PickerAddEdit({ children, initialValues }) {
         let BonusSaleJSON = data?.BonusSaleJSON
           ? JSON.parse(data.BonusSaleJSON)
           : null
-        if (BonusSaleJSON && BonusSaleJSON.some(x => x.Salary > 0)) {
+        if (BonusSaleJSON && BonusSaleJSON?.some(x => x.Salary > 0)) {
           setValue('BonusSaleJSON', BonusSaleJSON)
         } else {
           setValue('BonusSaleJSON', [])

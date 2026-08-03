@@ -40,6 +40,7 @@ class HttpInvoice {
           newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
           config.data = newData
         }
+
         return config
       },
       error => {
@@ -66,7 +67,8 @@ class HttpInvoice {
         if (
           (data?.result?.errorCode === 'ValidationTokenCode' ||
             data?.result?.errorCode === 'UnAuthorize' ||
-            data?.result?.errorCode === 'TokenExpiredCode') &&
+            data?.result?.errorCode === 'TokenExpiredCode' ||
+            !data?.data?.include) &&
           this.reloadCount < 3
         ) {
           this.reloadCount = this.reloadCount + 1
@@ -76,23 +78,45 @@ class HttpInvoice {
             ? JSON.parse(originalRequest.data)
             : {}
 
+          let appid = '{INVOICE_APPID_HDMISA}'
+          let taxcode = '{INVOICE_TAXCODE_HDMISA}'
+          let username = '{INVOICE_USERNAME_HDMISA}'
+          let password = '{INVOICE_PASSWORD_HDMISA}'
+          let ClientID = '[INVOICE_CLIENTID_HDMISA]'
+          let ClientSecret = '[INVOICE_CLIENTSECRET_HDMISA]'
+
+          if (
+            window.InvoiceActive?.StockIDs &&
+            window.InvoiceActive?.StockIDs !== '-1'
+          ) {
+            let prefix = window.InvoiceActive?.StockIDs.split(',').join('_')
+            appid = `{${prefix}_INVOICE_APPID_HDMISA}`
+            taxcode = `{${prefix}_INVOICE_TAXCODE_HDMISA}`
+            username = `{${prefix}_INVOICE_USERNAME_HDMISA}`
+            password = `{${prefix}_INVOICE_PASSWORD_HDMISA}`
+            ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
+            ClientSecret = `[${prefix}_INVOICE_CLIENTSECRET_HDMISA]`
+          }
+
           let rs = await axios.post(
             (!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
               ? process.env.REACT_APP_API_URL
               : '') + '/api/v3/UrlAction@invoke',
             {
-              url: window.ApiInvoice + '/auth/token',
+              url: window.ApiInvoice + '/invoice/token',
               headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                ClientID,
+                ClientSecret
               },
               param: {},
               method: 'POST',
               include: 'ENV',
               body: {
-                appid: '{INVOICE_APPID_HDMISA}',
-                taxcode: '{INVOICE_TAXCODE_HDMISA}',
-                username: '{INVOICE_USERNAME_HDMISA}',
-                password: '{INVOICE_PASSWORD_HDMISA}'
+                appid,
+                taxcode,
+                username,
+                password
               },
               resultType: 'json'
             },

@@ -508,7 +508,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
         )
 
         let BonusSaleJSON = data?.BonusSaleJSON
-          ? JSON.parse(data.BonusSaleJSON).filter(
+          ? JSON.parse(data.BonusSaleJSON)?.filter(
               item => Object.keys(item).length > 0
             )
           : null
@@ -540,6 +540,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
             setValue('OptionsInDays', '-2')
           }
         }
+
         applyAutoSalaryState({
           ul: LevelsSalary?.data?.ul,
           bonus: data?.Bonus,
@@ -672,6 +673,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                 obj.baohanh.max_buoi === '-1'
               ) {
                 obj.baohanh.slg_bh_toi_da = 1000
+                obj.baohanh.unlimit ??= []
                 obj.baohanh.unlimit.push('slg_bh_toi_da')
               } else {
                 obj.baohanh.slg_bh_toi_da =
@@ -681,6 +683,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
               }
               if (obj.baohanh.tg_bh === '-1' || obj.baohanh.max_bh === '-1') {
                 obj.baohanh.tg_bh = 36500
+                obj.baohanh.unlimit ??= []
                 obj.baohanh.unlimit.push('tg_bh')
               } else {
                 obj.baohanh.tg_bh =
@@ -2318,6 +2321,9 @@ function PickerCombosAddEdit({ children, initialValues }) {
                                                   <div className="mt-4">
                                                     <div>
                                                       {Roots?.data?.ul &&
+                                                      Roots?.data?.ul.some(
+                                                        x => x?.Salary
+                                                      ) &&
                                                       Roots?.data?.ul.length >
                                                         0 ? (
                                                         <div className="grid grid-cols-1 gap-4">

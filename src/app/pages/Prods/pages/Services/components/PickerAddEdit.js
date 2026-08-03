@@ -517,7 +517,7 @@ function PickerAddEdit({ children, initialValues }) {
         let BonusSaleJSON = data?.BonusSaleJSON
           ? JSON.parse(data.BonusSaleJSON)
           : null
-        if (BonusSaleJSON && BonusSaleJSON.some(x => x.Salary > 0)) {
+        if (BonusSaleJSON && BonusSaleJSON?.some(x => x.Salary > 0)) {
           setValue('BonusSaleJSON', BonusSaleJSON)
         } else {
           setValue('BonusSaleJSON', [])
@@ -677,6 +677,7 @@ function PickerAddEdit({ children, initialValues }) {
               obj.baohanh.max_buoi === '-1'
             ) {
               obj.baohanh.slg_bh_toi_da = 1000
+              obj.baohanh.unlimit ??= []
               obj.baohanh.unlimit.push('slg_bh_toi_da')
             } else {
               obj.baohanh.slg_bh_toi_da =
@@ -686,6 +687,7 @@ function PickerAddEdit({ children, initialValues }) {
             }
             if (obj.baohanh.tg_bh === '-1' || obj.baohanh.max_bh === '-1') {
               obj.baohanh.tg_bh = 36500
+              obj.baohanh.unlimit ??= []
               obj.baohanh.unlimit.push('tg_bh')
             } else {
               obj.baohanh.tg_bh =

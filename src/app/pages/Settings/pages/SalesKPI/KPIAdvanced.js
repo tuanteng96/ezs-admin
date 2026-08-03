@@ -11,7 +11,7 @@ import Swal from 'sweetalert2'
 import { PickerKPIAdvanced } from './components'
 
 function KPIAdvanced(props) {
-  let [filters, setFilters] = useState({
+  let [filters] = useState({
     pi: 1,
     ps: 20,
     filter: {

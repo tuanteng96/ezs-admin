@@ -58,6 +58,18 @@ class HttpInvoiceSAAS {
             ? JSON.parse(originalRequest.data)
             : {}
 
+          let username = '{INVOICE_USER_HDVNPTSAAS}'
+          let password = '{INVOICE_PASSWORD_HDVNPTSAAS}'
+
+          if (
+            window.InvoiceActive?.StockIDs &&
+            window.InvoiceActive?.StockIDs !== '-1'
+          ) {
+            let prefix = window.InvoiceActive?.StockIDs.split(',').join('_')
+            username = `{${prefix}_INVOICE_USER_HDVNPTSAAS}`
+            password = `{${prefix}_INVOICE_PASSWORD_HDVNPTSAAS}`
+          }
+
           let rs = await axios.post(
             (!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
               ? process.env.REACT_APP_API_URL
@@ -69,8 +81,8 @@ class HttpInvoiceSAAS {
               method: 'POST',
               include: 'ENV',
               body: {
-                username: '{INVOICE_USER_HDVNPTSAAS}',
-                password: '{INVOICE_PASSWORD_HDVNPTSAAS}'
+                username,
+                password
               },
               resultType: 'json'
             },

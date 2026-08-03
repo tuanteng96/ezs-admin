@@ -12,8 +12,11 @@ const InvoiceAPI = {
     httpInvoicePA.post(`/api/v3/UrlAction@invoke`, JSON.stringify(body)),
   urlActionSAAS: body =>
     httpInvoiceSAAS.post(`/api/v3/UrlAction@invoke`, JSON.stringify(body)),
-  getList: body =>
-    http.post(`/api/v3/order23@GetInvoice`, JSON.stringify(body)),
+  getList: ({ osInvoice = '', ...body }) =>
+    http.post(
+      `/api/v3/order23@GetInvoice?osInvoice=${osInvoice}`,
+      JSON.stringify(body)
+    ),
   updateInvoiceIDs: body =>
     http.post(`/api/v3/order23@SetInvoice`, JSON.stringify(body)),
   createRefId: body =>

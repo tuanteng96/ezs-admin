@@ -1277,10 +1277,17 @@ function EmployeePayroll(props) {
                     Phụ cấp ngày
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                    {formatString.formatVND(
-                      (data?.TrackValue?.WorkQtyAllowance || 0) *
-                        data?.TRO_CAP_NGAY
-                    )}
+                    {GlobalConfig?.Admin?.phu_cap_ngay_cong2
+                      ? formatString.formatVND(
+                          (data?.TrackValue?.WorkQtyAllowance || 0) *
+                            (data?.TRO_CAP_NGAY || 0) +
+                            (data?.TrackValue?.WorkQtyAllowance2 || 0) *
+                              ((data?.TRO_CAP_NGAY || 0) / 2)
+                        )
+                      : formatString.formatVND(
+                          (data?.TrackValue?.WorkQtyAllowance || 0) *
+                            data?.TRO_CAP_NGAY
+                        )}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">

@@ -20,6 +20,7 @@ import { PickerCompany, PickerSettings } from './components'
 // import Tooltip from 'rc-tooltip'
 import SparkMD5 from 'spark-md5'
 import Swal from 'sweetalert2'
+import clsx from 'clsx'
 
 window.toastId = null
 
@@ -77,6 +78,7 @@ function ElectronicInvoice(props) {
     To: new Date(), //'2025-01-17'
     Type: '', //XUAT,CHUA_XUAT
     Invoice: '',
+    osInvoice: '',
     Pi: 1,
     Ps: 15
   })
@@ -90,11 +92,16 @@ function ElectronicInvoice(props) {
   const [selected, setSelected] = useState([])
   const [replacedSelected, setReplacedSelected] = useState([])
 
+  let prefix = InvoiceConfig?.InvoiceActive?.StockIDs
+    ? InvoiceConfig?.InvoiceActive?.StockIDs.split(',').join('_')
+    : ''
+
   const { data, isLoading, isPreviousData, refetch } = useQuery({
     queryKey: ['ListInvoices', filters],
     queryFn: async () => {
       let { data } = await InvoiceAPI.getList({
         ...filters,
+        osInvoice: filters?.osInvoice || '',
         From: moment(filters.From).format('YYYY-MM-DD'), //'2025-01-17'
         To: moment(filters.To).format('YYYY-MM-DD'), //'2025-01-17'
         StockID:
@@ -907,78 +914,129 @@ function ElectronicInvoice(props) {
             obj.RefID && dataPost.InvoiceData.push(obj)
           }
 
-          let urlPath = '/invoice'
+          if (InvoiceConfig?.InvoiceActive?.isDraft) {
+            let ClientID = `[INVOICE_APPID_HDMISA]`
+            let TaxCode = `[INVOICE_TAXCODE_HDMISA]`
 
-          let exportInvoice = await invoiceMutation.mutateAsync({
-            url:
-              formatString.getValueENV(
-                InvoiceConfig?.InvoiceActive?.TestUrl,
-                InvoiceConfig?.InvoiceActive?.BaseUrl,
-                InvoiceConfig?.InvoiceActive?.isDemo
-              ) + urlPath,
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            param: {},
-            method: 'POST',
-            include: 'ENV',
-            body: dataPost,
-            resultType: 'json'
-          })
-
-          if (exportInvoice?.data?.result?.publishInvoiceResult) {
-            let newPublishInvoiceResult = JSON.parse(
-              exportInvoice?.data?.result?.publishInvoiceResult
-            )
-
-            let updatePost = {
-              arr: newPublishInvoiceResult
-                .filter(
-                  x =>
-                    (x?.ErrorCode && x.ErrorCode === 'DuplicateInvoiceRefID') ||
-                    !x.ErrorCode
-                )
-                .map(x => ({
-                  ID: Number(x.RefID.split('-')[0]),
-                  InvoiceID: x.RefID,
-                  NewInvoiceID:
-                    x.TransactionID +
-                    ';' +
-                    x.InvNo +
-                    ';' +
-                    x.InvCode +
-                    ';' +
-                    x.RefID +
-                    ';' +
-                    'HDMISA'
-                }))
+            if (
+              InvoiceConfig?.InvoiceActive?.StockIDs &&
+              InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+            ) {
+              ClientID = `[${prefix}_INVOICE_APPID_HDMISA]`
+              TaxCode = `[${prefix}_INVOICE_TAXCODE_HDMISA]`
             }
 
-            const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+            let exportInvoice = await invoiceMutation.mutateAsync({
+              url:
+                InvoiceConfig?.InvoiceActive?.DeveloperUrl + '/webapp/insert',
+              headers: {
+                'Content-Type': 'application/json',
+                ClientID,
+                TaxCode
+              },
+              param: {},
+              method: 'POST',
+              include: 'ENV',
+              body: dataPost.InvoiceData,
+              resultType: 'json'
+            })
+            console.log(exportInvoice)
+          } else {
+            let urlPath = '/invoice/publishing'
 
-            if (rsSuccess?.data?.n) {
-              newRs = [
-                ...newRs,
-                ...newPublishInvoiceResult.filter(
-                  x =>
-                    (x?.ErrorCode && x.ErrorCode === 'DuplicateInvoiceRefID') ||
-                    !x.ErrorCode
-                )
-              ]
-            } else {
-              newErs = [
-                ...newErs,
-                ...newPublishInvoiceResult.filter(
-                  x => x?.ErrorCode && x?.ErrorCode !== 'DuplicateInvoiceRefID'
-                )
-              ]
+            let ClientID = `[INVOICE_CLIENTID_HDMISA]`
+
+            if (
+              InvoiceConfig?.InvoiceActive?.StockIDs &&
+              InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+            ) {
+              ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
             }
+
+            let exportInvoice = await invoiceMutation.mutateAsync({
+              url:
+                formatString.getValueENV(
+                  InvoiceConfig?.InvoiceActive?.TestUrl,
+                  InvoiceConfig?.InvoiceActive?.BaseUrl,
+                  InvoiceConfig?.InvoiceActive?.isDemo
+                ) + urlPath,
+              headers: {
+                'Content-Type': 'application/json',
+                ClientID
+              },
+              param: {},
+              method: 'POST',
+              include: 'ENV',
+              body: dataPost,
+              resultType: 'json'
+            })
+            console.log(exportInvoice)
+            // if (exportInvoice?.data?.result?.publishInvoiceResult) {
+            //   let newPublishInvoiceResult = JSON.parse(
+            //     exportInvoice?.data?.result?.publishInvoiceResult
+            //   )
+
+            //   let updatePost = {
+            //     arr: newPublishInvoiceResult
+            //       .filter(
+            //         x =>
+            //           (x?.ErrorCode &&
+            //             x.ErrorCode === 'DuplicateInvoiceRefID') ||
+            //           !x.ErrorCode
+            //       )
+            //       .map(x => ({
+            //         ID: Number(x.RefID.split('-')[0]),
+            //         InvoiceID: x.RefID,
+            //         NewInvoiceID:
+            //           x.TransactionID +
+            //           ';' +
+            //           x.InvNo +
+            //           ';' +
+            //           x.InvCode +
+            //           ';' +
+            //           x.RefID +
+            //           ';' +
+            //           'HDMISA'
+            //       }))
+            //   }
+
+            //   const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+
+            //   if (rsSuccess?.data?.n) {
+            //     newRs = [
+            //       ...newRs,
+            //       ...newPublishInvoiceResult.filter(
+            //         x =>
+            //           (x?.ErrorCode &&
+            //             x.ErrorCode === 'DuplicateInvoiceRefID') ||
+            //           !x.ErrorCode
+            //       )
+            //     ]
+            //   } else {
+            //     newErs = [
+            //       ...newErs,
+            //       ...newPublishInvoiceResult.filter(
+            //         x =>
+            //           x?.ErrorCode && x?.ErrorCode !== 'DuplicateInvoiceRefID'
+            //       )
+            //     ]
+            //   }
+            // }
           }
         }
       } else if (InvoiceConfig?.InvoiceActive?.Code === 'HDFAST') {
         const inner = SparkMD5.hash(InvoiceConfig?.InvoiceActive?.Password) // MD5(password)
         const combined = inner + InvoiceConfig?.InvoiceActive?.ClientCode
         const checkSum = SparkMD5.hash(combined)
+
+        let user_fast = `[INVOICE_USER_HDFAST]`
+
+        if (
+          InvoiceConfig?.InvoiceActive?.StockIDs &&
+          InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+        ) {
+          user_fast = `[${prefix}_INVOICE_USER_HDFAST]`
+        }
 
         for (let i = 0; i < newLst.length; i++) {
           let bill = newLst[i]
@@ -1178,7 +1236,7 @@ function ElectronicInvoice(props) {
             ),
             headers: {
               'Content-Type': 'text/plain',
-              user: '[INVOICE_USER_HDFAST]',
+              user: user_fast,
               unitcode: InvoiceConfig?.InvoiceActive?.UnitCode,
               checkSum
             },
@@ -2203,6 +2261,15 @@ function ElectronicInvoice(props) {
       const combined = inner + InvoiceConfig?.InvoiceActive?.ClientCode
       const checkSum = SparkMD5.hash(combined)
 
+      let user_fast = `[INVOICE_USER_HDFAST]`
+
+      if (
+        InvoiceConfig?.InvoiceActive?.StockIDs &&
+        InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+      ) {
+        user_fast = `[${prefix}_INVOICE_USER_HDFAST]`
+      }
+
       invoiceMutationBase.mutateAsync(
         {
           url: formatString.getValueENV(
@@ -2212,7 +2279,7 @@ function ElectronicInvoice(props) {
           ),
           headers: {
             'Content-Type': 'text/plain',
-            user: '[INVOICE_USER_HDFAST]',
+            user: user_fast,
             unitcode: InvoiceConfig?.InvoiceActive?.UnitCode,
             checkSum
           },
@@ -2821,158 +2888,192 @@ function ElectronicInvoice(props) {
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
       <div className="flex flex-col h-full px-8 pt-8 pb-5 mx-auto max-w-7xl">
-        <div className="flex items-end justify-between mb-5">
-          <div>
-            <div
-              className="text-3xl font-bold dark:text-white"
-              //onClick={onExportExcel}
-              // onClick={async () => {
-              //   const take = 100
-              //   const maxLoop = 100
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <div
+                className="text-3xl font-bold dark:text-white"
+                //onClick={onExportExcel}
+                // onClick={async () => {
+                //   const take = 100
+                //   const maxLoop = 100
 
-              //   let invoices = []
+                //   let invoices = []
 
-              //   for (let i = 0; i < maxLoop; i++) {
-              //     const { data } = await invoiceMutation.mutateAsync({
-              //       url:
-              //         formatString.getValueENV(
-              //           InvoiceConfig?.InvoiceActive?.TestUrl,
-              //           InvoiceConfig?.InvoiceActive?.BaseUrl,
-              //           InvoiceConfig?.InvoiceActive?.isDemo
-              //         ) + '/invoice/paging?InvoiceWithCode=true',
-              //       headers: {
-              //         'Content-Type': 'application/json'
-              //       },
-              //       param: {},
-              //       method: 'POST',
-              //       include: 'ENV',
-              //       body: {
-              //         FromDate: '2026-07-11',
-              //         ToDate: '2026-07-11',
-              //         Skip: i * take,
-              //         Take: take,
-              //         ListInvTemplate: []
-              //       },
-              //       resultType: 'json'
-              //     })
+                //   for (let i = 0; i < maxLoop; i++) {
+                //     const { data } = await invoiceMutation.mutateAsync({
+                //       url:
+                //         formatString.getValueENV(
+                //           InvoiceConfig?.InvoiceActive?.TestUrl,
+                //           InvoiceConfig?.InvoiceActive?.BaseUrl,
+                //           InvoiceConfig?.InvoiceActive?.isDemo
+                //         ) + '/invoice/paging?InvoiceWithCode=true',
+                //       headers: {
+                //         'Content-Type': 'application/json'
+                //       },
+                //       param: {},
+                //       method: 'POST',
+                //       include: 'ENV',
+                //       body: {
+                //         FromDate: '2026-07-11',
+                //         ToDate: '2026-07-11',
+                //         Skip: i * take,
+                //         Take: take,
+                //         ListInvTemplate: []
+                //       },
+                //       resultType: 'json'
+                //     })
 
-              //     if (!data?.result?.data) {
-              //       break
-              //     }
+                //     if (!data?.result?.data) {
+                //       break
+                //     }
 
-              //     const rs1 = JSON.parse(data.result.data)
-              //     const rs2 = JSON.parse(rs1.PageData || '[]')
+                //     const rs1 = JSON.parse(data.result.data)
+                //     const rs2 = JSON.parse(rs1.PageData || '[]')
 
-              //     console.log(rs2)
-              //     if (!rs2 || rs2.length === 0) break
-              //     // Tìm hóa đơn
-              //     let invoice = rs2.find(
-              //       x => x.BuyerFullName === 'Nguyễn Hà Ly'
-              //     )
+                //     console.log(rs2)
+                //     if (!rs2 || rs2.length === 0) break
+                //     // Tìm hóa đơn
+                //     let invoice = rs2.find(
+                //       x => x.BuyerFullName === 'Nguyễn Hà Ly'
+                //     )
 
-              //     if (invoice) {
-              //       invoices.push(invoice)
-              //     }
+                //     if (invoice) {
+                //       invoices.push(invoice)
+                //     }
 
-              //     // Nếu số lượng trả về nhỏ hơn Take thì đã hết dữ liệu
-              //     if (rs2.length < take) {
-              //       break
-              //     }
+                //     // Nếu số lượng trả về nhỏ hơn Take thì đã hết dữ liệu
+                //     if (rs2.length < take) {
+                //       break
+                //     }
 
-              //     if (invoices && invoices.length === 2) {
-              //       break
-              //     }
-              //   }
+                //     if (invoices && invoices.length === 2) {
+                //       break
+                //     }
+                //   }
 
-              //   if (invoices && invoices.length > 0) {
-              //     console.log('Kết quả cuối:', invoices)
-              //   } else {
-              //     console.log('Không tìm thấy hóa đơn.')
-              //   }
-              // }}
-            >
-              Hoá đơn điện tử
+                //   if (invoices && invoices.length > 0) {
+                //     console.log('Kết quả cuối:', invoices)
+                //   } else {
+                //     console.log('Không tìm thấy hóa đơn.')
+                //   }
+                // }}
+              >
+                Hoá đơn điện tử
+              </div>
             </div>
-            <div className="mt-1.5">Quản lý hoá đơn điện tử</div>
+            <div className="flex gap-2.5">
+              {tong_hop?.hasRight && adminTools_byStock?.hasRight && (
+                <PickerSettings>
+                  {({ open }) => (
+                    <Button
+                      type="button"
+                      className="relative flex items-center h-12 px-3 text-[#3F4254] transition rounded shadow-lg bg-[#E4E6EF] hover:bg-[#d7dae7] focus:outline-none focus:shadow-none disabled:opacity-70"
+                      onClick={open}
+                    >
+                      <Cog6ToothIcon className="w-6" />
+                    </Button>
+                  )}
+                </PickerSettings>
+              )}
+            </div>
           </div>
-          <div className="flex gap-2.5 pb-1">
-            <SelectStocks
-              StockRoles={thu_chi?.StockRoles}
-              value={filters.StockID}
-              isMulti
-              onChange={val => {
-                setFilters(prevState => ({
-                  ...prevState,
-                  StockID: val || []
-                }))
-              }}
-              className="select-control w-[300px]"
-              menuPosition="fixed"
-              styles={{
-                menuPortal: base => ({
-                  ...base,
-                  zIndex: 9999
-                })
-              }}
-              menuPortalTarget={document.body}
-            />
-            <InputDatePicker
-              placeholderText="Chọn thời gian"
-              autoComplete="off"
-              onChange={e => {
-                setFilters(prevState => ({
-                  ...prevState,
-                  From: e,
-                  To: e
-                }))
-              }}
-              selected={filters.From ? new Date(filters.From) : null}
-              dateFormat="dd/MM/yyyy"
-            />
-            {replacedSelected && replacedSelected.length > 0 && (
-              <Button
-                type="button"
-                className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
-                onClick={async () => {
-                  onReplaceInvoices()
+          <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
+            <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+              {[
+                {
+                  Title: 'Hoá đơn đơn hàng',
+                  Value: ''
+                },
+                {
+                  Title: 'Hoá đơn buổi dịch vụ',
+                  Value: '1'
+                }
+              ].map((x, i) => (
+                <button
+                  className={clsx(
+                    'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all min-h-11',
+                    filters.osInvoice === x.Value &&
+                      'border-primary bg-primary text-white border-r-primary'
+                  )}
+                  type="button"
+                  key={i}
+                  onClick={() => {
+                    setFilters(prevState => ({
+                      ...prevState,
+                      osInvoice: x.Value
+                    }))
+                  }}
+                >
+                  {x.Title}
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2.5">
+              <SelectStocks
+                StockRoles={thu_chi?.StockRoles}
+                value={filters.StockID}
+                isMulti
+                onChange={val => {
+                  setFilters(prevState => ({
+                    ...prevState,
+                    StockID: val || []
+                  }))
                 }}
-                loading={replaceInvoiceMutation.isLoading}
-                disabled={replaceInvoiceMutation.isLoading}
-              >
-                <span>Replace {replacedSelected.length} hoá đơn</span>
-              </Button>
-            )}
-            {InvoiceConfig?.InvoiceActive && (
-              <Button
-                type="button"
-                className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
-                onClick={async () => {
-                  onElectronicInvoices()
+                className="select-control w-[300px]"
+                menuPosition="fixed"
+                styles={{
+                  menuPortal: base => ({
+                    ...base,
+                    zIndex: 9999
+                  })
                 }}
-                loading={updateInvoiceMutation.isLoading}
-                disabled={updateInvoiceMutation.isLoading}
-              >
-                {selected && selected.length > 0 ? (
-                  <span>Xuất {selected.length} hoá đơn</span>
-                ) : (
-                  'Xuất tất cả hoá đơn'
-                )}
-              </Button>
-            )}
-
-            {tong_hop?.hasRight && adminTools_byStock?.hasRight && (
-              <PickerSettings>
-                {({ open }) => (
-                  <Button
-                    type="button"
-                    className="relative flex items-center h-12 px-3 text-[#3F4254] transition rounded shadow-lg bg-[#E4E6EF] hover:bg-[#d7dae7] focus:outline-none focus:shadow-none disabled:opacity-70"
-                    onClick={open}
-                  >
-                    <Cog6ToothIcon className="w-6" />
-                  </Button>
-                )}
-              </PickerSettings>
-            )}
+                menuPortalTarget={document.body}
+              />
+              <InputDatePicker
+                placeholderText="Chọn thời gian"
+                autoComplete="off"
+                onChange={e => {
+                  setFilters(prevState => ({
+                    ...prevState,
+                    From: e,
+                    To: e
+                  }))
+                }}
+                selected={filters.From ? new Date(filters.From) : null}
+                dateFormat="dd/MM/yyyy"
+              />
+              {replacedSelected && replacedSelected.length > 0 && (
+                <Button
+                  type="button"
+                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                  onClick={async () => {
+                    onReplaceInvoices()
+                  }}
+                  loading={replaceInvoiceMutation.isLoading}
+                  disabled={replaceInvoiceMutation.isLoading}
+                >
+                  <span>Replace {replacedSelected.length} hoá đơn</span>
+                </Button>
+              )}
+              {InvoiceConfig?.InvoiceActive && (
+                <Button
+                  type="button"
+                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                  onClick={async () => {
+                    onElectronicInvoices()
+                  }}
+                  loading={updateInvoiceMutation.isLoading}
+                  disabled={updateInvoiceMutation.isLoading}
+                >
+                  {selected && selected.length > 0 ? (
+                    <span>Xuất {selected.length} hoá đơn</span>
+                  ) : (
+                    'Xuất tất cả hoá đơn'
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
         <ReactBaseTable
