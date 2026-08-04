@@ -2661,14 +2661,14 @@ function ElectronicInvoice(props) {
       },
       {
         key: 'ProdCode',
-        title: 'Mã sản phẩm',
+        title: 'Mã mặt hàng',
         dataKey: 'ProdCode',
         width: 150,
         sortable: false
       },
       {
         key: 'ProdTitle',
-        title: 'Tên sản phẩm',
+        title: 'Tên mặt hàng',
         dataKey: 'ProdTitle',
         width: 250,
         sortable: false
@@ -2963,6 +2963,71 @@ function ElectronicInvoice(props) {
               </div>
             </div>
             <div className="flex gap-2.5">
+              {/* <>
+                <SelectStocks
+                  StockRoles={thu_chi?.StockRoles}
+                  value={filters.StockID}
+                  isMulti
+                  onChange={val => {
+                    setFilters(prevState => ({
+                      ...prevState,
+                      StockID: val || []
+                    }))
+                  }}
+                  className="select-control w-[300px]"
+                  menuPosition="fixed"
+                  styles={{
+                    menuPortal: base => ({
+                      ...base,
+                      zIndex: 9999
+                    })
+                  }}
+                  menuPortalTarget={document.body}
+                />
+                <InputDatePicker
+                  placeholderText="Chọn thời gian"
+                  autoComplete="off"
+                  onChange={e => {
+                    setFilters(prevState => ({
+                      ...prevState,
+                      From: e,
+                      To: e
+                    }))
+                  }}
+                  selected={filters.From ? new Date(filters.From) : null}
+                  dateFormat="dd/MM/yyyy"
+                />
+                {replacedSelected && replacedSelected.length > 0 && (
+                  <Button
+                    type="button"
+                    className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    onClick={async () => {
+                      onReplaceInvoices()
+                    }}
+                    loading={replaceInvoiceMutation.isLoading}
+                    disabled={replaceInvoiceMutation.isLoading}
+                  >
+                    <span>Replace {replacedSelected.length} hoá đơn</span>
+                  </Button>
+                )}
+                {InvoiceConfig?.InvoiceActive && (
+                  <Button
+                    type="button"
+                    className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    onClick={async () => {
+                      onElectronicInvoices()
+                    }}
+                    loading={updateInvoiceMutation.isLoading}
+                    disabled={updateInvoiceMutation.isLoading}
+                  >
+                    {selected && selected.length > 0 ? (
+                      <span>Xuất {selected.length} hoá đơn</span>
+                    ) : (
+                      'Xuất tất cả hoá đơn'
+                    )}
+                  </Button>
+                )}
+              </> */}
               {tong_hop?.hasRight && adminTools_byStock?.hasRight && (
                 <PickerSettings>
                   {({ open }) => (
@@ -2982,11 +3047,15 @@ function ElectronicInvoice(props) {
             <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
               {[
                 {
-                  Title: 'Hoá đơn đơn hàng',
+                  Title: 'Đơn hàng',
                   Value: ''
                 },
                 {
-                  Title: 'Hoá đơn buổi dịch vụ',
+                  Title: 'Sản phẩm, NVL bán ra',
+                  Value: '2'
+                },
+                {
+                  Title: 'Dich vụ thực hiện',
                   Value: '1'
                 }
               ].map((x, i) => (
