@@ -21,6 +21,7 @@ import { PickerCompany, PickerSettings } from './components'
 import SparkMD5 from 'spark-md5'
 import Swal from 'sweetalert2'
 import clsx from 'clsx'
+import { GuidHelpers } from 'src/_ezs/utils/GuidHelpers'
 
 window.toastId = null
 
@@ -914,21 +915,62 @@ function ElectronicInvoice(props) {
             obj.RefID && dataPost.InvoiceData.push(obj)
           }
 
+          let ClientID = `[INVOICE_CLIENTID_HDMISA]`
+
+          if (
+            InvoiceConfig?.InvoiceActive?.StockIDs &&
+            InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+          ) {
+            ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
+          }
+
           if (InvoiceConfig?.InvoiceActive?.isDraft) {
-            let ClientID = `[INVOICE_APPID_HDMISA]`
             let TaxCode = `[INVOICE_TAXCODE_HDMISA]`
 
             if (
               InvoiceConfig?.InvoiceActive?.StockIDs &&
               InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
             ) {
-              ClientID = `[${prefix}_INVOICE_APPID_HDMISA]`
               TaxCode = `[${prefix}_INVOICE_TAXCODE_HDMISA]`
             }
+            let newInvoiceData = dataPost.InvoiceData
+              ? dataPost.InvoiceData.map(item => {
+                  let newItem = {
+                    ...item,
+                    RefID: GuidHelpers.encode(item.RefID),
+                    InvoiceTemplateID:
+                      InvoiceConfig?.InvoiceActive?.InvoiceTemplateID,
+                    AccountObjectTaxCode: item.BuyerTaxCode,
+                    AccountObjectAddress: item.BuyerAddress,
+                    CitizenIDNumber: item.BuyerIDNumber,
+                    ContactName: item.BuyerFullName,
+                    ReceiverMobile: item.BuyerPhoneNumber,
+                    InvSeries: InvoiceConfig?.InvoiceActive?.InvSeriesWeb || ''
+                  }
+                  newItem['InvoiceDetails'] = newItem?.OriginalInvoiceDetail
+                    ? newItem?.OriginalInvoiceDetail?.map(x => {
+                        let newObj = { ...x }
+                        newObj['Description'] = x.ItemName
+                        newObj['InventoryItemCode'] = x.ItemCode
+                        newObj['InventoryItemType'] = x.ItemType
 
+                        delete newObj.ItemName
+                        delete newObj.ItemCode
+                        delete newObj.ItemType
+                        return newObj
+                      })
+                    : []
+                  delete newItem.OriginalInvoiceDetail
+                  return newItem
+                })
+              : []
             let exportInvoice = await invoiceMutation.mutateAsync({
               url:
-                InvoiceConfig?.InvoiceActive?.DeveloperUrl + '/webapp/insert',
+                formatString.getValueENV(
+                  InvoiceConfig?.InvoiceActive?.TestUrl,
+                  InvoiceConfig?.InvoiceActive?.BaseUrl,
+                  InvoiceConfig?.InvoiceActive?.isDemo
+                ) + '/invoiceweb/insert',
               headers: {
                 'Content-Type': 'application/json',
                 ClientID,
@@ -937,21 +979,50 @@ function ElectronicInvoice(props) {
               param: {},
               method: 'POST',
               include: 'ENV',
-              body: dataPost.InvoiceData,
+              body: newInvoiceData,
               resultType: 'json'
             })
-            console.log(exportInvoice)
+
+            let Data = exportInvoice?.data?.result?.Data
+              ? JSON.parse(exportInvoice?.data?.result?.Data)
+              : null
+            let Error = exportInvoice?.data?.result?.Error
+              ? JSON.parse(exportInvoice?.data?.result?.Error)
+              : null
+            if (Data && Data.length > 0) {
+              Data = Data.map(x => ({
+                ...x,
+                ID: GuidHelpers.decode(x.RefID)
+              }))
+            }
+            if (Error && Error.length > 0) {
+              Error = Error.map(x => ({
+                ...x,
+                ID: GuidHelpers.decode(x.RefID)
+              })).filter(x => x.ErrorMessage === 'DuplicateRefID')
+            }
+
+            let newPublishInvoiceResult = [...(Data || []), ...(Error || [])]
+
+            if (newPublishInvoiceResult && newPublishInvoiceResult.length > 0) {
+              let updatePost = {
+                arr: newPublishInvoiceResult.map(x => ({
+                  ID: Number(x.ID.split('-')[0]),
+                  InvoiceID: x.ID,
+                  NewInvoiceID: `${x.RefID};${x.ID};DRAFT;HDMISA`
+                }))
+              }
+
+              const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+
+              if (rsSuccess?.data?.n) {
+                newRs = newPublishInvoiceResult
+              } else {
+                newErs = newPublishInvoiceResult
+              }
+            }
           } else {
             let urlPath = '/invoice/publishing'
-
-            let ClientID = `[INVOICE_CLIENTID_HDMISA]`
-
-            if (
-              InvoiceConfig?.InvoiceActive?.StockIDs &&
-              InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
-            ) {
-              ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
-            }
 
             let exportInvoice = await invoiceMutation.mutateAsync({
               url:
@@ -970,58 +1041,68 @@ function ElectronicInvoice(props) {
               body: dataPost,
               resultType: 'json'
             })
-            console.log(exportInvoice)
-            // if (exportInvoice?.data?.result?.publishInvoiceResult) {
-            //   let newPublishInvoiceResult = JSON.parse(
-            //     exportInvoice?.data?.result?.publishInvoiceResult
-            //   )
 
-            //   let updatePost = {
-            //     arr: newPublishInvoiceResult
-            //       .filter(
-            //         x =>
-            //           (x?.ErrorCode &&
-            //             x.ErrorCode === 'DuplicateInvoiceRefID') ||
-            //           !x.ErrorCode
-            //       )
-            //       .map(x => ({
-            //         ID: Number(x.RefID.split('-')[0]),
-            //         InvoiceID: x.RefID,
-            //         NewInvoiceID:
-            //           x.TransactionID +
-            //           ';' +
-            //           x.InvNo +
-            //           ';' +
-            //           x.InvCode +
-            //           ';' +
-            //           x.RefID +
-            //           ';' +
-            //           'HDMISA'
-            //       }))
-            //   }
+            if (exportInvoice?.data?.result?.PublishInvoiceResult) {
+              let newPublishInvoiceResult = JSON.parse(
+                exportInvoice?.data?.result?.PublishInvoiceResult
+              )
 
-            //   const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+              let updatePost = {
+                arr: newPublishInvoiceResult
+                  .filter(
+                    x =>
+                      (x?.ErrorCode &&
+                        x.ErrorCode === 'DuplicateInvoiceRefID') ||
+                      !x.ErrorCode
+                  )
+                  .map(x => ({
+                    ID: Number(x.RefID.split('-')[0]),
+                    InvoiceID: x.RefID,
+                    NewInvoiceID:
+                      x.TransactionID +
+                      ';' +
+                      x.InvNo +
+                      ';' +
+                      x.InvCode +
+                      ';' +
+                      x.RefID +
+                      ';' +
+                      'HDMISA'
+                  }))
+              }
 
-            //   if (rsSuccess?.data?.n) {
-            //     newRs = [
-            //       ...newRs,
-            //       ...newPublishInvoiceResult.filter(
-            //         x =>
-            //           (x?.ErrorCode &&
-            //             x.ErrorCode === 'DuplicateInvoiceRefID') ||
-            //           !x.ErrorCode
-            //       )
-            //     ]
-            //   } else {
-            //     newErs = [
-            //       ...newErs,
-            //       ...newPublishInvoiceResult.filter(
-            //         x =>
-            //           x?.ErrorCode && x?.ErrorCode !== 'DuplicateInvoiceRefID'
-            //       )
-            //     ]
-            //   }
-            // }
+              const rsSuccess = await updateInvoiceWithRetry(updatePost, 3)
+
+              if (rsSuccess?.data?.n) {
+                newRs = [
+                  ...newRs,
+                  ...newPublishInvoiceResult.filter(
+                    x =>
+                      (x?.ErrorCode &&
+                        x.ErrorCode === 'DuplicateInvoiceRefID') ||
+                      !x.ErrorCode
+                  )
+                ]
+              } else {
+                newErs = [
+                  ...newErs,
+                  ...newPublishInvoiceResult.filter(
+                    x =>
+                      x?.ErrorCode && x?.ErrorCode !== 'DuplicateInvoiceRefID'
+                  )
+                ]
+              }
+
+              if (
+                newPublishInvoiceResult.some(
+                  x => x?.ErrorCode && x.ErrorCode !== 'DuplicateInvoiceRefID'
+                )
+              ) {
+                newErs = newPublishInvoiceResult.filter(
+                  x => x?.ErrorCode && x.ErrorCode !== 'DuplicateInvoiceRefID'
+                )
+              }
+            }
           }
         }
       } else if (InvoiceConfig?.InvoiceActive?.Code === 'HDFAST') {
@@ -2227,6 +2308,15 @@ function ElectronicInvoice(props) {
         }
       )
     } else if (InvoiceConfig?.InvoiceActive?.Code === 'HDMISA') {
+      let ClientID = `[INVOICE_CLIENTID_HDMISA]`
+
+      if (
+        InvoiceConfig?.InvoiceActive?.StockIDs &&
+        InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+      ) {
+        ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
+      }
+
       invoiceMutation.mutate(
         {
           url:
@@ -2236,7 +2326,8 @@ function ElectronicInvoice(props) {
               InvoiceConfig?.InvoiceActive?.isDemo
             ) + '/invoice/publishview',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            ClientID
           },
           param: {},
           method: 'POST',
@@ -2248,8 +2339,8 @@ function ElectronicInvoice(props) {
           onSuccess: rs => {
             toast.dismiss()
             window.toastId = null
-            if (rs?.data?.result?.data) {
-              window.open(rs?.data?.result?.data, '_blank').focus()
+            if (rs?.data?.result?.Data) {
+              window.open(rs?.data?.result?.Data, '_blank').focus()
             } else {
               toast.error('Không thể view hóa đơn.')
             }
@@ -2411,7 +2502,9 @@ function ElectronicInvoice(props) {
         dataKey: 'ID',
         width: 100,
         sortable: false,
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        cellRenderer: ({ rowData }) => rowData?.ID2 || rowData?.ID,
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'TM',
@@ -2420,7 +2513,8 @@ function ElectronicInvoice(props) {
         cellRenderer: ({ rowData }) => formatString.formatVND(rowData.TM),
         width: 160,
         sortable: false,
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'CK',
@@ -2429,7 +2523,8 @@ function ElectronicInvoice(props) {
         width: 160,
         sortable: false,
         cellRenderer: ({ rowData }) => formatString.formatVND(rowData.CK),
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'QT',
@@ -2438,7 +2533,8 @@ function ElectronicInvoice(props) {
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
         cellRenderer: ({ rowData }) => formatString.formatVND(rowData.QT),
         width: 160,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'SenderName',
@@ -2448,47 +2544,6 @@ function ElectronicInvoice(props) {
           !rowData?.InvoiceInfo ? (
             <div>{rowData?.SenderName}</div>
           ) : (
-            // <Tooltip
-            //   //visible={true}
-            //   overlayClassName="text-white dark:text-dark-light"
-            //   placement="top"
-            //   trigger={['hover']}
-            //   overlay={
-            //     <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg dark:text-graydark-800 max-w-[300px]">
-            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-            //         <div className="text-gray-700 text-[13px]">Tên công ty</div>
-            //         <div className="text-sm font-medium text-black">
-            //           {rowData?.InvoiceInfo?.CompanyName}
-            //         </div>
-            //       </div>
-            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-            //         <div className="text-gray-700 text-[13px]">Mã số thuế</div>
-            //         <div className="text-sm font-medium text-black">
-            //           {rowData?.InvoiceInfo?.CompanyTaxCode}
-            //         </div>
-            //       </div>
-            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-            //         <div className="text-gray-700 text-[13px]">Email</div>
-            //         <div className="text-sm font-medium text-black">
-            //           {rowData?.InvoiceInfo?.CompanyEmail}
-            //         </div>
-            //       </div>
-            //       <div className="pb-2 mb-2 border-b border-gray-200 last:border-0 last:mb-0 last:pb-0">
-            //         <div className="text-gray-700 text-[13px]">Địa chỉ</div>
-            //         <div className="text-sm font-medium text-black">
-            //           {rowData?.InvoiceInfo?.CompanyAddress}
-            //         </div>
-            //       </div>
-            //     </div>
-            //   }
-            //   align={{
-            //     offset: [9, 0]
-            //   }}
-            // >
-            //   <div className="flex items-center justify-between w-full cursor-pointer">
-            //     {rowData?.SenderName} <BuildingOffice2Icon className="w-5" />
-            //   </div>
-            // </Tooltip>
             <PickerCompany initialValues={rowData}>
               {({ open }) => (
                 <div
@@ -2502,7 +2557,8 @@ function ElectronicInvoice(props) {
           ),
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
         width: 250,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'SenderPhone',
@@ -2510,7 +2566,8 @@ function ElectronicInvoice(props) {
         dataKey: 'SenderPhone',
         width: 180,
         sortable: false,
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'InvoiceID',
@@ -2525,9 +2582,15 @@ function ElectronicInvoice(props) {
               <>
                 {rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID ? (
                   <div
-                    className="w-full font-medium text-center cursor-pointer text-primary"
+                    className={clsx(
+                      'w-full font-medium font-number text-center cursor-pointer text-primary line-clamp-2'
+                    )}
                     onClick={() => {
                       const parts = rowData.InvoiceID.split(';')
+                      if (parts.some(x => x === 'DRAFT')) {
+                        onUnPreviewInvoice(rowData)
+                        return
+                      }
                       let InvoiceID = parts[0]
 
                       if (
@@ -2568,8 +2631,8 @@ function ElectronicInvoice(props) {
         ),
         headerClassName: 'justify-center',
         className: ({ rowData }) =>
-          rowData?.InvoiceID &&
-          rowData?.InvoiceIDStatus === 'pending' &&
+          ((rowData?.InvoiceID && rowData?.InvoiceIDStatus === 'pending') ||
+            (rowData?.InvoiceID && rowData?.InvoiceID.includes('DRAFT'))) &&
           '!bg-warninglight',
         width: 180,
         sortable: false,
@@ -2608,7 +2671,8 @@ function ElectronicInvoice(props) {
         ),
         sortable: false,
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
-        hidden: true
+        hidden: true,
+        className: '!font-number'
       },
       {
         key: 'InvNo',
@@ -2624,7 +2688,8 @@ function ElectronicInvoice(props) {
           }
           return <></>
         },
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'InvCode',
@@ -2635,12 +2700,22 @@ function ElectronicInvoice(props) {
         cellRenderer: ({ rowData }) => {
           if (rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID) {
             if (rowData.InvoiceID.split(';').length > 2) {
-              return rowData.InvoiceID.split(';')[2]
+              return rowData.InvoiceID.split(';')?.[2] &&
+                rowData.InvoiceID.split(';')?.[2] !== 'null' ? (
+                <>
+                  {rowData.InvoiceID.split(';')?.[2] === 'DRAFT'
+                    ? 'Hoá đơn nháp'
+                    : rowData.InvoiceID.split(';')?.[2]}
+                </>
+              ) : (
+                ''
+              )
             }
           }
           return <></>
         },
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'UserInfo',
@@ -2657,28 +2732,32 @@ function ElectronicInvoice(props) {
         ),
         width: 220,
         sortable: false,
-        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1)
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        className: '!font-number'
       },
       {
         key: 'ProdCode',
         title: 'Mã mặt hàng',
         dataKey: 'ProdCode',
         width: 150,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'ProdTitle',
         title: 'Tên mặt hàng',
         dataKey: 'ProdTitle',
         width: 250,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'Qty',
         title: 'Số lượng',
         dataKey: 'Qty',
         width: 100,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       },
       {
         key: 'Thanh_toan',
@@ -2687,7 +2766,8 @@ function ElectronicInvoice(props) {
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.Thanh_toan),
         width: 160,
-        sortable: false
+        sortable: false,
+        className: '!font-number'
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2706,7 +2786,9 @@ function ElectronicInvoice(props) {
       customClass: {
         confirmButton: '!bg-primary'
       },
-      title: 'Xuất hoá đơn ?',
+      title: `Xuất hoá đơn ${
+        InvoiceConfig?.InvoiceActive?.isDraft ? 'nháp' : ''
+      } ?`,
       html: html,
       icon: 'warning',
       showCancelButton: true,
@@ -2725,6 +2807,11 @@ function ElectronicInvoice(props) {
         toast.success(
           `Xuất thành công ${result?.value?.TotalUpdate} hoá đơn điện tử.`
         )
+        if (result?.value?.Errors?.length > 0) {
+          toast.error(
+            result?.value?.Errors.map(x => x?.DescriptionErrorCode).join(', ')
+          )
+        }
       }
     })
   }
@@ -2741,6 +2828,259 @@ function ElectronicInvoice(props) {
         }
       }
     )
+  }
+
+  const onUnPreviewInvoice = async item => {
+    if (!InvoiceConfig?.InvoiceActive) {
+      toast.error('Vui lòng cài đặt đơn vị xuất hóa đơn điện tử.')
+      return
+    }
+    if (window.toastId) return
+    window.toastId = toast.loading(
+      `Đang tải hoá đơn xem trước đơn hàng #${item.ID} ...`,
+      {
+        icon: (
+          <div className="absolute left-4 top-2/4 -translate-y-2/4">
+            <svg
+              aria-hidden="true"
+              className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600"
+              viewBox="0 0 100 101"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                fill="currentColor"
+              />
+              <path
+                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                fill="currentFill"
+              />
+            </svg>
+          </div>
+        )
+      }
+    )
+
+    let TotalOrder = formatArray.sumTotalKey(item.Items, 'Thanh_toanVAT')
+    let newItems = item.Items.map((x, i) => {
+      let PriceVAT = Math.round(
+        x.VAT > 0 ? x.Thanh_toanVAT / ((100 + x.VAT) / 100) : x.Thanh_toanVAT
+      )
+      let PriceTotalVAT = x.Thanh_toanVAT - PriceVAT
+      return {
+        ItemType: 1,
+        LineNumber: i + 1,
+        SortOrder: i + 1,
+        ItemCode: x.ProdCode,
+        ItemName: getProdTitle(x.ProdTitle),
+        UnitName: x.StockUnit || '',
+        Quantity: x.Qty,
+        UnitPrice: PriceVAT / x.Qty,
+        DiscountRate: 0,
+        DiscountAmountOC: 0,
+        Amount: PriceVAT,
+        AmountOC: PriceVAT,
+        AmountWithoutVATOC: PriceVAT,
+        AmountWithoutVAT: PriceVAT,
+        VATRateName: getVATRateName(x.VAT),
+        VATAmountOC: PriceTotalVAT,
+        VATAmount: PriceTotalVAT
+      }
+    })
+
+    let TotalOrderVAT = formatArray.sumTotalKey(newItems, 'Amount')
+
+    let TaxRateInfo = [
+      {
+        VATRateName: '10%',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '10%'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '10%'),
+          'VATAmount'
+        )
+      },
+      {
+        VATRateName: '8%',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '8%'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '8%'),
+          'VATAmount'
+        )
+      },
+      {
+        VATRateName: '5%',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '5%'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '5%'),
+          'VATAmount'
+        )
+      },
+      {
+        VATRateName: '0%',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '0%'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === '0%'),
+          'VATAmount'
+        )
+      },
+      {
+        VATRateName: 'KCT',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === 'KCT'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === 'KCT'),
+          'VATAmount'
+        )
+      },
+      {
+        VATRateName: 'KKKNT',
+        AmountWithoutVATOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === 'KKKNT'),
+          'Amount'
+        ),
+        VATAmountOC: formatArray.sumTotalKey(
+          newItems.filter(x => x.VATRateName === 'KKKNT'),
+          'VATAmount'
+        )
+      },
+      ...(newItems
+        .filter(x => x.VATRateName.indexOf('KHAC:') > -1)
+        .map(k => ({
+          VATRateName: k.VATRateName,
+          AmountWithoutVATOC: formatArray.sumTotalKey(
+            newItems.filter(x => x.VATRateName === k.VATRateName),
+            'Amount'
+          ),
+          VATAmountOC: formatArray.sumTotalKey(
+            newItems.filter(x => x.VATRateName === k.VATRateName),
+            'VATAmount'
+          )
+        })) || [])
+    ].filter(x => x.AmountWithoutVATOC)
+
+    let PaymentMethodName = [
+      item.Items.some(x => x.TM > 0) && 'TM',
+      item.Items.some(x => x.CK > 0) && 'CK',
+      item.Items.some(x => x.QT > 0) && 'QT'
+    ].filter(Boolean)
+    if (PaymentMethodName.length === 1) {
+      PaymentMethodName = PaymentMethodName.map(x => {
+        let name = ''
+        if (x === 'TM') {
+          name = 'Tiền mặt'
+        }
+        if (x === 'CK') {
+          name = 'Chuyển khoản'
+        }
+        if (x === 'QT') {
+          name = 'Quẹt thẻ'
+        }
+        return name
+      })
+    }
+
+    PaymentMethodName = PaymentMethodName.join('/')
+
+    let obj = {
+      RefID: item.InvoiceID?.split(';')[0],
+      InvSeries: InvoiceConfig?.InvoiceActive?.InvSeries,
+      InvDate: moment().format('YYYY-MM-DD'),
+      CurrencyCode: 'VND',
+      ExchangeRate: 1.0,
+      IsTaxReduction43: TaxRateInfo.some(x => x.VATRateName === '8%'),
+      PaymentMethodName,
+      BuyerLegalName: '',
+      BuyerTaxCode: '',
+      BuyerAddress: item?.SenderAddress || '',
+      BuyerCode: '',
+      BuyerPhoneNumber:
+        item.SenderPhone && item.SenderPhone.startsWith('00')
+          ? ''
+          : item.SenderPhone,
+      BuyerEmail: '',
+      BuyerFullName: GlobalConfig?.Admin?.hddt?.SenderName || item.SenderName,
+      BuyerIDNumber: item?.GovID || '', //Số định danh cá nhân
+      BuyerPassport: '', // Số hộ chiếu
+      BuyerBankAccount: '',
+      BuyerBankName: '',
+      TotalSaleAmountOC: formatArray.sumTotalKey(newItems, 'Amount'),
+      TotalSaleAmount: formatArray.sumTotalKey(newItems, 'Amount'),
+      TotalAmountWithoutVATOC: TotalOrderVAT,
+      TotalAmountWithoutVAT: TotalOrderVAT,
+      TotalVATAmountOC: formatArray.sumTotalKey(newItems, 'VATAmount'),
+      TotalVATAmount: formatArray.sumTotalKey(newItems, 'VATAmount'),
+      TotalDiscountAmountOC: 0,
+      TotalDiscountAmount: 0,
+      TotalAmountOC: TotalOrder, // tổng tiền thanh toán
+      TotalAmount: TotalOrder, // Tổng tiền thanh toán
+      TotalAmountInWords: window.to_vietnamese(TotalOrder),
+      OriginalInvoiceDetail: newItems,
+      TaxRateInfo: TaxRateInfo
+    }
+
+    // Thông tin công ty
+    if (
+      item?.InvoiceInfo &&
+      item?.InvoiceInfo?.CompanyName &&
+      item?.InvoiceInfo?.CompanyTaxCode
+    ) {
+      obj.BuyerLegalName = item?.InvoiceInfo?.CompanyName
+      obj.BuyerTaxCode = item?.InvoiceInfo?.CompanyTaxCode
+      obj.BuyerEmail = item?.InvoiceInfo?.CompanyEmail
+      obj.BuyerAddress = item?.InvoiceInfo?.CompanyAddress
+    }
+
+    let ClientID = `[INVOICE_CLIENTID_HDMISA]`
+
+    if (
+      InvoiceConfig?.InvoiceActive?.StockIDs &&
+      InvoiceConfig?.InvoiceActive?.StockIDs !== '-1'
+    ) {
+      ClientID = `[${prefix}_INVOICE_CLIENTID_HDMISA]`
+    }
+
+    let unPreviewInvoice = await invoiceMutation.mutateAsync({
+      url:
+        formatString.getValueENV(
+          InvoiceConfig?.InvoiceActive?.TestUrl,
+          InvoiceConfig?.InvoiceActive?.BaseUrl,
+          InvoiceConfig?.InvoiceActive?.isDemo
+        ) + '/invoice/unpublishview',
+      headers: {
+        'Content-Type': 'application/json',
+        ClientID
+      },
+      param: {},
+      method: 'POST',
+      include: 'ENV',
+      body: obj,
+      resultType: 'json'
+    })
+
+    toast.dismiss()
+
+    window.toastId = null
+
+    if (unPreviewInvoice?.data?.result?.Data) {
+      window.open(unPreviewInvoice?.data?.result?.Data, '_blank').focus()
+    } else {
+      toast.error('Không thể view hóa đơn.')
+    }
   }
 
   // const onExportExcel = async () => {
@@ -2963,7 +3303,126 @@ function ElectronicInvoice(props) {
               </div>
             </div>
             <div className="flex gap-2.5">
-              {/* <>
+              {!GlobalConfig?.Admin?.xuat_hoa_don_3_loai && (
+                <>
+                  <SelectStocks
+                    StockRoles={thu_chi?.StockRoles}
+                    value={filters.StockID}
+                    isMulti
+                    onChange={val => {
+                      setFilters(prevState => ({
+                        ...prevState,
+                        StockID: val || []
+                      }))
+                    }}
+                    className="select-control w-[300px]"
+                    menuPosition="fixed"
+                    styles={{
+                      menuPortal: base => ({
+                        ...base,
+                        zIndex: 9999
+                      })
+                    }}
+                    menuPortalTarget={document.body}
+                  />
+                  <InputDatePicker
+                    placeholderText="Chọn thời gian"
+                    autoComplete="off"
+                    onChange={e => {
+                      setFilters(prevState => ({
+                        ...prevState,
+                        From: e,
+                        To: e
+                      }))
+                    }}
+                    selected={filters.From ? new Date(filters.From) : null}
+                    dateFormat="dd/MM/yyyy"
+                  />
+                  {replacedSelected && replacedSelected.length > 0 && (
+                    <Button
+                      type="button"
+                      className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                      onClick={async () => {
+                        onReplaceInvoices()
+                      }}
+                      loading={replaceInvoiceMutation.isLoading}
+                      disabled={replaceInvoiceMutation.isLoading}
+                    >
+                      <span>Replace {replacedSelected.length} hoá đơn</span>
+                    </Button>
+                  )}
+                  {InvoiceConfig?.InvoiceActive && (
+                    <Button
+                      type="button"
+                      className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                      onClick={async () => {
+                        onElectronicInvoices()
+                      }}
+                      loading={updateInvoiceMutation.isLoading}
+                      disabled={updateInvoiceMutation.isLoading}
+                    >
+                      {selected && selected.length > 0 ? (
+                        <span>Xuất {selected.length} hoá đơn</span>
+                      ) : (
+                        'Xuất tất cả hoá đơn'
+                      )}
+                    </Button>
+                  )}
+                </>
+              )}
+
+              {tong_hop?.hasRight && adminTools_byStock?.hasRight && (
+                <PickerSettings>
+                  {({ open }) => (
+                    <Button
+                      type="button"
+                      className="relative flex items-center h-12 px-3 text-[#3F4254] transition rounded shadow-lg bg-[#E4E6EF] hover:bg-[#d7dae7] focus:outline-none focus:shadow-none disabled:opacity-70"
+                      onClick={open}
+                    >
+                      <Cog6ToothIcon className="w-6" />
+                    </Button>
+                  )}
+                </PickerSettings>
+              )}
+            </div>
+          </div>
+          {GlobalConfig?.Admin?.xuat_hoa_don_3_loai && (
+            <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
+              <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+                {[
+                  {
+                    Title: 'Đơn hàng',
+                    Value: ''
+                  },
+                  {
+                    Title: 'Sản phẩm, NVL bán ra',
+                    Value: '2'
+                  },
+                  {
+                    Title: 'Dich vụ thực hiện',
+                    Value: '1'
+                  }
+                ].map((x, i) => (
+                  <button
+                    className={clsx(
+                      'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all min-h-11',
+                      filters.osInvoice === x.Value &&
+                        'border-primary bg-primary text-white border-r-primary'
+                    )}
+                    type="button"
+                    key={i}
+                    onClick={() => {
+                      setFilters(prevState => ({
+                        ...prevState,
+                        osInvoice: x.Value
+                      }))
+                    }}
+                  >
+                    {x.Title}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2.5">
                 <SelectStocks
                   StockRoles={thu_chi?.StockRoles}
                   value={filters.StockID}
@@ -3027,123 +3486,9 @@ function ElectronicInvoice(props) {
                     )}
                   </Button>
                 )}
-              </> */}
-              {tong_hop?.hasRight && adminTools_byStock?.hasRight && (
-                <PickerSettings>
-                  {({ open }) => (
-                    <Button
-                      type="button"
-                      className="relative flex items-center h-12 px-3 text-[#3F4254] transition rounded shadow-lg bg-[#E4E6EF] hover:bg-[#d7dae7] focus:outline-none focus:shadow-none disabled:opacity-70"
-                      onClick={open}
-                    >
-                      <Cog6ToothIcon className="w-6" />
-                    </Button>
-                  )}
-                </PickerSettings>
-              )}
+              </div>
             </div>
-          </div>
-          <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-            <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
-              {[
-                {
-                  Title: 'Đơn hàng',
-                  Value: ''
-                },
-                {
-                  Title: 'Sản phẩm, NVL bán ra',
-                  Value: '2'
-                },
-                {
-                  Title: 'Dich vụ thực hiện',
-                  Value: '1'
-                }
-              ].map((x, i) => (
-                <button
-                  className={clsx(
-                    'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all min-h-11',
-                    filters.osInvoice === x.Value &&
-                      'border-primary bg-primary text-white border-r-primary'
-                  )}
-                  type="button"
-                  key={i}
-                  onClick={() => {
-                    setFilters(prevState => ({
-                      ...prevState,
-                      osInvoice: x.Value
-                    }))
-                  }}
-                >
-                  {x.Title}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-2.5">
-              <SelectStocks
-                StockRoles={thu_chi?.StockRoles}
-                value={filters.StockID}
-                isMulti
-                onChange={val => {
-                  setFilters(prevState => ({
-                    ...prevState,
-                    StockID: val || []
-                  }))
-                }}
-                className="select-control w-[300px]"
-                menuPosition="fixed"
-                styles={{
-                  menuPortal: base => ({
-                    ...base,
-                    zIndex: 9999
-                  })
-                }}
-                menuPortalTarget={document.body}
-              />
-              <InputDatePicker
-                placeholderText="Chọn thời gian"
-                autoComplete="off"
-                onChange={e => {
-                  setFilters(prevState => ({
-                    ...prevState,
-                    From: e,
-                    To: e
-                  }))
-                }}
-                selected={filters.From ? new Date(filters.From) : null}
-                dateFormat="dd/MM/yyyy"
-              />
-              {replacedSelected && replacedSelected.length > 0 && (
-                <Button
-                  type="button"
-                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70"
-                  onClick={async () => {
-                    onReplaceInvoices()
-                  }}
-                  loading={replaceInvoiceMutation.isLoading}
-                  disabled={replaceInvoiceMutation.isLoading}
-                >
-                  <span>Replace {replacedSelected.length} hoá đơn</span>
-                </Button>
-              )}
-              {InvoiceConfig?.InvoiceActive && (
-                <Button
-                  type="button"
-                  className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
-                  onClick={async () => {
-                    onElectronicInvoices()
-                  }}
-                  loading={updateInvoiceMutation.isLoading}
-                  disabled={updateInvoiceMutation.isLoading}
-                >
-                  {selected && selected.length > 0 ? (
-                    <span>Xuất {selected.length} hoá đơn</span>
-                  ) : (
-                    'Xuất tất cả hoá đơn'
-                  )}
-                </Button>
-              )}
-            </div>
-          </div>
+          )}
         </div>
         <ReactBaseTable
           pagination

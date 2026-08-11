@@ -1415,11 +1415,16 @@ function EmployeePayroll(props) {
                                   overlay={
                                     <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
                                       <div>#{item.ID}</div>
-                                      <div>
+                                      <div className="font-medium">
                                         {item.ConvertTitle ||
                                           item.Root2Title ||
                                           item.RootTitle}
                                       </div>
+                                      {item.Desc && (
+                                        <div className="italic">
+                                          {item.Desc}
+                                        </div>
+                                      )}
                                     </div>
                                   }
                                   align={{

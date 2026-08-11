@@ -16,7 +16,7 @@ import ConfigAPI from 'src/_ezs/api/config'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { Switch } from '@headlessui/react'
 import { toast } from 'react-toastify'
-import { setInvoiceToken } from 'src/_ezs/utils/httpInvoice'
+import { setInvoiceToken, setInvoiceWebToken } from 'src/_ezs/utils/httpInvoice'
 import { setInvoiceTokenPA } from 'src/_ezs/utils/httpInvoicePA'
 import { setInvoiceTokenSAAS } from 'src/_ezs/utils/httpInvoiceSAAS'
 import { SelectStocks } from 'src/_ezs/partials/select'
@@ -24,6 +24,7 @@ import Select from 'react-select'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
+import { formatString } from 'src/_ezs/utils/formatString'
 
 const schemaUpdate = yup
   .object({
@@ -47,19 +48,22 @@ let defaultInvoiceTypes = [
     ID: 1,
     Code: 'HDMISA',
     Title: 'Hóa đơn MISA',
-    // BaseUrl: 'https://developer.misa.vn/apis/itg/meinvoice',
-    // TestUrl: 'https://developer.misa.vn/apis/itg/meinvoice',
-    BaseUrl: 'https://api.meinvoice.vn/api/integration',
-    TestUrl: 'https://testapi.meinvoice.vn/api/integration',
+    BaseUrl: 'https://developer.misa.vn/apis/itg/meinvoice',
+    TestUrl: 'https://developer.misa.vn/apis/itg/meinvoice',
+    // BaseUrl: 'https://api.meinvoice.vn/api/integration',
+    // TestUrl: 'https://testapi.meinvoice.vn/api/integration',
     SignType: '5',
     InvSeries: '1C26MCB',
+    InvSeriesWeb: '',
+    InvoiceTemplateID: '',
+    InvoiceWebTemplateID: '',
     INVOICE_CLIENTID_HDMISA: '019fb254-b992-729a-b1d2-abb61a2e6df3',
     INVOICE_CLIENTSECRET_HDMISA:
       '019fb254b9b27ca19fd449dd045d0e9f019fb254b9b27d689eab09c1776a15c2',
-    INVOICE_APPID_HDMISA: '0a609eb1-c12d-4e2e-aa5d-ba4e884c8ee1',
-    INVOICE_TAXCODE_HDMISA: '0101243150-286',
-    INVOICE_USERNAME_HDMISA: 'testmisa@yahoo.com',
-    INVOICE_PASSWORD_HDMISA: '123456Aa',
+    //INVOICE_APPID_HDMISA: '0a609eb1-c12d-4e2e-aa5d-ba4e884c8ee1',
+    INVOICE_TAXCODE_HDMISA: '0101243150-733',
+    INVOICE_USERNAME_HDMISA: 'hotrotichhopmisa@gmail.com',
+    INVOICE_PASSWORD_HDMISA: '12345678@Abc',
     //isActive: true,
     isDemo: true,
     isDraft: false
@@ -142,7 +146,7 @@ function PickerSettings({ children, initialValues, onChange }) {
   let { InvoiceConfig } = useLayout()
   let { Stocks } = useAuth()
 
-  const { control, handleSubmit, watch, reset } = useForm({
+  const { control, handleSubmit, watch, reset, getValues } = useForm({
     defaultValues: {
       InvoiceTypes: []
     },
@@ -270,12 +274,10 @@ function PickerSettings({ children, initialValues, onChange }) {
       },
       {
         onSuccess: data => {
-          let active = newInvoiceTypes.find(x => x.isActive)
-          if (active) {
-            setInvoiceToken('')
-            setInvoiceTokenPA('')
-            setInvoiceTokenSAAS('')
-          }
+          setInvoiceToken('')
+          setInvoiceWebToken('')
+          setInvoiceTokenPA('')
+          setInvoiceTokenSAAS('')
 
           toast.success('Cập nhật thành công.')
           onHide()
@@ -306,12 +308,20 @@ function PickerSettings({ children, initialValues, onChange }) {
       return 'Taxcode'
     } else if (text.includes('INVOICE_APPID_HDPAVN')) {
       return 'Client ID'
-    } else if (text === 'INVOICE_CLIENTID_HDMISA') {
-      return 'Client ID (EZS Developer MISA)'
-    } else if (text === 'INVOICE_CLIENTSECRET_HDMISA') {
-      return 'Client Secret (EZS Developer MISA)'
+    } else if (text.includes('INVOICE_CLIENTID_HDMISA')) {
+      // Lấy tại https://developer.misa.vn/ tài khoản gmail congtytnhhezd@gmail.com
+      return 'Client ID'
+    } else if (text.includes('INVOICE_CLIENTSECRET_HDMISA')) {
+      // Lấy tại https://developer.misa.vn/ tài khoản gmail congtytnhhezd@gmail.com
+      return 'Client Secret'
     } else if (text === 'InvSeries') {
       return 'Ký hiệu'
+    } else if (text === 'InvSeriesWeb') {
+      return 'Ký hiệu Web'
+    } else if (text === 'InvoiceTemplateID') {
+      return 'ID Mẫu hoá đơn'
+    } else if (text === 'InvoiceWebTemplateID') {
+      return 'ID Mẫu hoá đơn nháp'
     } else if (text === 'isActive') {
       return 'Hoạt động'
     } else if (text === 'isDemo') {
@@ -363,6 +373,191 @@ function PickerSettings({ children, initialValues, onChange }) {
     )
   }
 
+  const invoiceInvSeriesMutation = useMutation({
+    mutationFn: async ({
+      InvoiceActive,
+      ClientID,
+      ClientSecret,
+      taxcode,
+      username,
+      password
+    }) => {
+      let Template = ''
+      let TemplateWeb = ''
+
+      let login = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoice/token',
+        headers: {
+          'Content-Type': 'application/json',
+          ClientID,
+          ClientSecret
+        },
+        param: {},
+        method: 'POST',
+        include: 'ENV',
+        body: {
+          taxcode,
+          username,
+          password
+        },
+        resultType: 'json'
+      })
+
+      if (!login?.data?.result?.Data) {
+        throw new Error('Không thể đăng nhập hóa đơn điện tử')
+      }
+
+      let loginWeb = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoiceweb/token',
+        headers: {
+          'Content-Type': 'application/json',
+          ClientID,
+          ClientSecret
+        },
+        param: {},
+        method: 'POST',
+        include: 'ENV',
+        body: {
+          taxcode,
+          username,
+          password
+        },
+        resultType: 'json'
+      })
+
+      if (loginWeb?.data?.result?.Data) {
+        let access_token = JSON.parse(loginWeb?.data?.result?.Data) || null
+        if (access_token?.access_token) {
+          let templatesWeb = await InvoiceAPI.urlActionBase({
+            url:
+              formatString.getValueENV(
+                InvoiceActive?.TestUrl,
+                InvoiceActive?.BaseUrl,
+                InvoiceActive?.isDemo
+              ) + '/invoiceweb/templates',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + access_token?.access_token,
+              ClientID
+            },
+            param: {
+              invoiceWithCode: true
+            },
+            method: 'POST',
+            include: 'ENV',
+            body: {
+              TypeInvoice: 0,
+              TaxCode: taxcode,
+              UserName: username,
+              Password: password
+            },
+            resultType: 'json'
+          })
+
+          let newTemplatesWeb =
+            JSON.parse(templatesWeb?.data?.result?.Data) || []
+          TemplateWeb = newTemplatesWeb?.filter(x => x.IsPublished)
+        }
+      }
+
+      let templates = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoice/templates',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + login?.data?.result?.Data,
+          ClientID
+        },
+        param: {
+          invoiceWithCode: true,
+          ticket: false,
+          year: '2026'
+        },
+        method: 'GET',
+        include: 'ENV',
+        body: {},
+        resultType: 'json'
+      })
+
+      if (!templates?.data?.result?.Data) {
+        throw new Error('Không thể lấy danh sách mẫu hoá đơn điện tử')
+      }
+
+      let newTemplates = JSON.parse(templates?.data?.result?.Data) || []
+
+      Template = newTemplates?.filter(x => x.IsPublished)
+
+      return {
+        Template: Template && Template.length > 0 ? Template[0] : null,
+        TemplateWeb:
+          TemplateWeb && TemplateWeb.length > 0 ? TemplateWeb[0] : null
+      }
+    }
+  })
+
+  const onAsyncInvSeries = async (item, callback) => {
+    let ClientID = ''
+    let ClientSecret = ''
+    let taxcode = ''
+    let username = ''
+    let password = ''
+
+    for (const key in item) {
+      if (key.includes('INVOICE_CLIENTID_HDMISA')) {
+        ClientID = item[key]
+      }
+      if (key.includes('INVOICE_CLIENTSECRET_HDMISA')) {
+        ClientSecret = item[key]
+      }
+      if (key.includes('INVOICE_TAXCODE_HDMISA')) {
+        taxcode = item[key]
+      }
+      if (key.includes('INVOICE_USERNAME_HDMISA')) {
+        username = item[key]
+      }
+      if (key.includes('INVOICE_PASSWORD_HDMISA')) {
+        password = item[key]
+      }
+    }
+
+    invoiceInvSeriesMutation.mutate(
+      {
+        ClientID,
+        ClientSecret,
+        taxcode,
+        username,
+        password,
+        InvoiceActive: item
+      },
+      {
+        onSuccess: rs => {
+          if (rs?.Template && rs?.TemplateWeb) {
+            callback?.(rs)
+          } else {
+            toast.error('Chưa có mẫu hoá đơn được kích hoạt')
+          }
+        },
+        onError: err => {
+          toast.error(err.message)
+        }
+      }
+    )
+  }
+
   return (
     <>
       {children({
@@ -391,7 +586,7 @@ function PickerSettings({ children, initialValues, onChange }) {
               animate={{ opacity: 1, top: 'auto' }}
               exit={{ opacity: 0, top: '60%' }}
             >
-              <div className="flex flex-col max-h-full bg-white rounded shadow-lg dark:bg-dark-aside">
+              <div className="flex flex-col max-h-full bg-white rounded shadow-lg font-number dark:bg-dark-aside">
                 <div className="relative flex justify-between px-5 py-4 border-b border-separator dark:border-dark-separator">
                   <div className="text-2xl font-bold">
                     Cài đặt hóa đơn điện tử
@@ -599,8 +794,52 @@ function PickerSettings({ children, initialValues, onChange }) {
                             {keyName !== 'isActive' &&
                               keyName !== 'isDemo' &&
                               keyName !== 'isDraft' && (
-                                <div className="mb-1 text-[14px]">
-                                  {transferKey(keyName)}
+                                <div className="flex items-end justify-between mb-1">
+                                  <div className="text-[14px]">
+                                    {transferKey(keyName)}
+                                  </div>
+                                  {item?.Code === 'HDMISA' &&
+                                    keyName === 'InvSeries' && (
+                                      <div
+                                        onClick={() => {
+                                          if (
+                                            invoiceInvSeriesMutation?.isLoading
+                                          )
+                                            return
+                                          onAsyncInvSeries(
+                                            InvoiceTypes[index],
+                                            val => {
+                                              update(index, {
+                                                ...getValues(
+                                                  `InvoiceTypes.${index}`
+                                                ),
+                                                InvSeries:
+                                                  val?.Template?.InvSeries ||
+                                                  '',
+                                                InvSeriesWeb:
+                                                  val?.TemplateWeb?.InvSeries ||
+                                                  '',
+                                                InvoiceTemplateID:
+                                                  val?.Template?.IPTemplateID ||
+                                                  '',
+                                                InvoiceWebTemplateID:
+                                                  val?.TemplateWeb
+                                                    ?.IPTemplateID || ''
+                                              })
+                                            }
+                                          )
+                                        }}
+                                        className={clsx(
+                                          'text-white font-medium rounded bg-success text-[13px] px-1.5 cursor-pointer',
+                                          invoiceInvSeriesMutation.isPending &&
+                                            'opacity-40'
+                                        )}
+                                      >
+                                        {invoiceInvSeriesMutation.isPending
+                                          ? 'Đang đồng bộ...'
+                                          : 'Async InvSeries'}
+                                      </div>
+                                    )}
                                 </div>
                               )}
 

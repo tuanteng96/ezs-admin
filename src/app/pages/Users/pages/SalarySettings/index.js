@@ -65,7 +65,7 @@ function SalarySettings(props) {
     Mon: new Date()
   })
 
-  const { control, handleSubmit, reset, watch } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       Users: [],
       Mon: new Date()
@@ -172,10 +172,25 @@ function SalarySettings(props) {
   })
 
   const onSubmit = values => {
+    let newValues = {
+      ...values,
+      Users: values?.Users
+        ? values?.Users.map(user => {
+            let newUser = { ...user }
+            if (newUser?.Setting?.CHECK_WORK_TYPE === 'NGAY_CONG') {
+              newUser.Setting['NGAY_NGHI'] = ''
+            } else {
+              newUser.Setting['NGAY_CONG'] = ''
+            }
+            return newUser
+          })
+        : []
+    }
+
     let levels = []
     let gr = []
     let data = []
-    for (let item of values.Users) {
+    for (let item of newValues.Users) {
       levels.push({
         ID: item.ID,
         Level: item.Level
@@ -198,7 +213,7 @@ function SalarySettings(props) {
     bodyFormData.append('data', JSON.stringify(data))
     bodyFormData.append('levels', JSON.stringify(levels))
     bodyFormData.append('gr', JSON.stringify(gr))
-    bodyFormData.append('mon', moment(values.Mon).format('MM/YYYY'))
+    bodyFormData.append('mon', moment(newValues.Mon).format('MM/YYYY'))
 
     updateMutation.mutate(bodyFormData, {
       onSuccess: () => {
@@ -468,9 +483,18 @@ function SalarySettings(props) {
                                         value={OptionsWorks.filter(
                                           x => x.value === field.value
                                         )}
-                                        onChange={val =>
+                                        onChange={val => {
                                           field.onChange(val?.value || '')
-                                        }
+
+                                          setValue(
+                                            `Users[${index}].Setting.NGAY_NGHI`,
+                                            0
+                                          )
+                                          setValue(
+                                            `Users[${index}].Setting.NGAY_CONG`,
+                                            0
+                                          )
+                                        }}
                                         placeholder="Chọn loại"
                                         noOptionsMessage={() =>
                                           'Không có dữ liệu'

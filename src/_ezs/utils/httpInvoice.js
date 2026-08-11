@@ -3,13 +3,21 @@ import { toast } from 'react-toastify'
 import { getLocalStorage, storeLocalStorage } from './localStorage'
 
 let invoiceTokenCache = getLocalStorage('v1tk_invoice') || ''
+let invoiceTokenWebCache = getLocalStorage('v1tk_web_invoice') || ''
 
 export const setInvoiceToken = token => {
   invoiceTokenCache = token || ''
   storeLocalStorage(invoiceTokenCache, 'v1tk_invoice')
 }
 
+export const setInvoiceWebToken = token => {
+  invoiceTokenWebCache = token || ''
+  storeLocalStorage(invoiceTokenWebCache, 'v1tk_web_invoice')
+}
+
 const getInvoiceToken = () => invoiceTokenCache
+
+const getInvoiceTokenWeb = () => invoiceTokenWebCache
 
 class HttpInvoice {
   constructor() {
@@ -33,12 +41,22 @@ class HttpInvoice {
           config.headers.Authorization = 'Bearer ' + this.accessToken
         }
 
-        const invoiceToken = getInvoiceToken()
+        if (config.data.includes('/invoiceweb')) {
+          const invoiceToken = getInvoiceTokenWeb()
 
-        if (invoiceToken) {
-          let newData = config.data ? JSON.parse(config.data) : {}
-          newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
-          config.data = newData
+          if (invoiceToken) {
+            let newData = config.data ? JSON.parse(config.data) : {}
+            newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
+            config.data = newData
+          }
+        } else {
+          const invoiceToken = getInvoiceToken()
+
+          if (invoiceToken) {
+            let newData = config.data ? JSON.parse(config.data) : {}
+            newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
+            config.data = newData
+          }
         }
 
         return config
@@ -50,12 +68,17 @@ class HttpInvoice {
     // Add response interceptor
     this.instance.interceptors.response.use(
       async ({ data, config, ...response }) => {
-        if (data?.error && !data?.result?.errorCode) {
+        if (data?.error && !data?.result?.ErrorCode) {
           let errorResponse = data?.error ? JSON.parse(data.error) : null
           if (
-            errorResponse?.errorCode === 'ValidationTokenCode' ||
-            errorResponse?.errorCode === 'UnAuthorize' ||
-            errorResponse?.errorCode === 'TokenExpiredCode'
+            errorResponse?.ErrorCode === 'ValidationTokenCode' ||
+            errorResponse?.ErrorCode === 'UnAuthorize' ||
+            errorResponse?.ErrorCode === 'TokenExpiredCode' ||
+            errorResponse.ErrorCode === 'SystemError' ||
+            errorResponse?.Error === 'ValidationTokenCode' ||
+            errorResponse?.Error === 'UnAuthorize' ||
+            errorResponse?.Error === 'TokenExpiredCode' ||
+            errorResponse.Error === 'SystemError'
           ) {
             data.result = {
               ...(data?.result || {}),
@@ -65,10 +88,14 @@ class HttpInvoice {
         }
 
         if (
-          (data?.result?.errorCode === 'ValidationTokenCode' ||
-            data?.result?.errorCode === 'UnAuthorize' ||
-            data?.result?.errorCode === 'TokenExpiredCode' ||
-            !data?.data?.include) &&
+          (data?.result?.Error === 'ValidationTokenCode' ||
+            data?.result?.Error === 'UnAuthorize' ||
+            data?.result?.Error === 'TokenExpiredCode' ||
+            data?.result?.Error === 'SystemError' ||
+            data?.result?.ErrorCode === 'ValidationTokenCode' ||
+            data?.result?.ErrorCode === 'UnAuthorize' ||
+            data?.result?.ErrorCode === 'TokenExpiredCode' ||
+            data?.result?.ErrorCode === 'SystemError') &&
           this.reloadCount < 3
         ) {
           this.reloadCount = this.reloadCount + 1
@@ -78,7 +105,6 @@ class HttpInvoice {
             ? JSON.parse(originalRequest.data)
             : {}
 
-          let appid = '{INVOICE_APPID_HDMISA}'
           let taxcode = '{INVOICE_TAXCODE_HDMISA}'
           let username = '{INVOICE_USERNAME_HDMISA}'
           let password = '{INVOICE_PASSWORD_HDMISA}'
@@ -90,7 +116,7 @@ class HttpInvoice {
             window.InvoiceActive?.StockIDs !== '-1'
           ) {
             let prefix = window.InvoiceActive?.StockIDs.split(',').join('_')
-            appid = `{${prefix}_INVOICE_APPID_HDMISA}`
+
             taxcode = `{${prefix}_INVOICE_TAXCODE_HDMISA}`
             username = `{${prefix}_INVOICE_USERNAME_HDMISA}`
             password = `{${prefix}_INVOICE_PASSWORD_HDMISA}`
@@ -98,12 +124,16 @@ class HttpInvoice {
             ClientSecret = `[${prefix}_INVOICE_CLIENTSECRET_HDMISA]`
           }
 
+          let isWebToken = newData.url.includes('/invoiceweb')
+
           let rs = await axios.post(
             (!process.env.NODE_ENV || process.env.NODE_ENV === 'development'
               ? process.env.REACT_APP_API_URL
               : '') + '/api/v3/UrlAction@invoke',
             {
-              url: window.ApiInvoice + '/invoice/token',
+              url:
+                window.ApiInvoice +
+                (isWebToken ? '/invoiceweb/token' : '/invoice/token'),
               headers: {
                 'Content-Type': 'application/json',
                 ClientID,
@@ -113,7 +143,6 @@ class HttpInvoice {
               method: 'POST',
               include: 'ENV',
               body: {
-                appid,
                 taxcode,
                 username,
                 password
@@ -127,12 +156,25 @@ class HttpInvoice {
             }
           )
 
-          const newInvoiceToken = rs?.data?.result?.data || ''
-          if (newInvoiceToken) {
-            // update cache + localStorage
-            setInvoiceToken(newInvoiceToken)
+          if (isWebToken) {
+            let rsWebToken = rs?.data?.result?.Data
+              ? JSON.parse(rs?.data?.result?.Data)
+              : null
+            const newInvoiceToken = rsWebToken?.access_token || ''
+            if (newInvoiceToken) {
+              // update cache + localStorage
+              setInvoiceWebToken(newInvoiceToken)
 
-            newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
+              newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
+            }
+          } else {
+            const newInvoiceToken = rs?.data?.result?.Data || ''
+            if (newInvoiceToken) {
+              // update cache + localStorage
+              setInvoiceToken(newInvoiceToken)
+
+              newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
+            }
           }
 
           let response = await this.instance({
