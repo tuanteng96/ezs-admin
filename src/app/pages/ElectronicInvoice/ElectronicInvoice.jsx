@@ -174,6 +174,7 @@ function ElectronicInvoice(props) {
 
   const getRefID = ({ RefIds, ID, CDate, InvoiceName }) => {
     if (!RefIds || RefIds.length === 0) return null
+
     let index = RefIds.findIndex(
       x =>
         x.OrderID === ID &&
@@ -210,7 +211,10 @@ function ElectronicInvoice(props) {
 
     while (attempt < maxRetry) {
       try {
-        rsSuccess = await InvoiceAPI.updateInvoiceIDs(updatePost)
+        rsSuccess = await InvoiceAPI.updateInvoiceIDs({
+          ...updatePost,
+          osInvoice: filters?.osInvoice || ''
+        })
 
         if (rsSuccess?.data?.n) {
           return rsSuccess
@@ -314,7 +318,8 @@ function ElectronicInvoice(props) {
                 Date: moment(bill.CDate).format('YYYY-MM-DD')
               }
             ],
-            invoiceNumberID: true
+            invoiceNumberID: true,
+            osInvoice: filters?.osInvoice || ''
           })
 
           let newItems = []
@@ -708,7 +713,8 @@ function ElectronicInvoice(props) {
           })
 
           let RefIds = await invoiceRefIDMutation.mutateAsync({
-            lst: RefIdsPost
+            lst: RefIdsPost,
+            osInvoice: filters?.osInvoice || ''
           })
 
           let dataPost = {
@@ -1151,7 +1157,8 @@ function ElectronicInvoice(props) {
                 OrderID: bill.ID,
                 Date: moment(bill.CDate).format('YYYY-MM-DD')
               }
-            ]
+            ],
+            osInvoice: filters?.osInvoice || ''
           })
 
           let KeyBill = getRefID({
@@ -1429,7 +1436,8 @@ function ElectronicInvoice(props) {
           })
 
           let RefIds = await invoiceRefIDMutation.mutateAsync({
-            lst: RefIdsPost
+            lst: RefIdsPost,
+            osInvoice: filters?.osInvoice || ''
           })
 
           let dataPost = {
@@ -1831,7 +1839,8 @@ function ElectronicInvoice(props) {
                 Date: moment(bill.CDate).format('YYYY-MM-DD')
               }
             ],
-            invoiceNumberID: true
+            invoiceNumberID: true,
+            osInvoice: filters?.osInvoice || ''
           })
 
           let newItems = []
