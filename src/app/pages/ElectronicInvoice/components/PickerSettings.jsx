@@ -25,6 +25,7 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { formatString } from 'src/_ezs/utils/formatString'
+import { AsyncPaginate } from 'react-select-async-paginate'
 
 const schemaUpdate = yup
   .object({
@@ -53,7 +54,7 @@ let defaultInvoiceTypes = [
     // BaseUrl: 'https://api.meinvoice.vn/api/integration',
     // TestUrl: 'https://testapi.meinvoice.vn/api/integration',
     SignType: '5',
-    InvSeries: '1C26MCB',
+    InvSeries: '',
     InvSeriesWeb: '',
     InvoiceTemplateID: '',
     InvoiceWebTemplateID: '',
@@ -82,7 +83,8 @@ let defaultInvoiceTypes = [
     INVOICE_SECRET_HDPAVN: 'bb9f25325443f4501b672f64ce2a400a508c70ac',
     //isActive: false,
     isDemo: true,
-    type_invoice: '1'
+    type_invoice: '1',
+    isDraft: false
   },
   {
     ID: 3,
@@ -99,7 +101,8 @@ let defaultInvoiceTypes = [
     INVOICE_USER_HDFAST: 'phuongntk@globalx.com.vn',
     Password: '22222223',
     //isActive: false,
-    isDemo: true
+    isDemo: true,
+    isDraft: false
   },
   {
     ID: 4,
@@ -115,7 +118,8 @@ let defaultInvoiceTypes = [
     INVOICE_USER_HDVNPTSAAS: 'tichhop2',
     INVOICE_PASSWORD_HDVNPTSAAS: 'HST@Invoice2510',
     //isActive: false,
-    isDemo: true
+    isDemo: true,
+    isDraft: false
   }
 ]
 
@@ -137,6 +141,192 @@ const InvoiceOptions = [
     value: 'HDVNPTSAAS'
   }
 ]
+
+function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
+  async function loadOptions(search, loadedOptions, { page }) {
+    let ClientID = ''
+    let ClientSecret = ''
+    let taxcode = ''
+    let username = ''
+    let password = ''
+
+    let rs = []
+
+    for (const key in item) {
+      if (key.includes('INVOICE_CLIENTID_HDMISA')) {
+        ClientID = item[key]
+      }
+      if (key.includes('INVOICE_CLIENTSECRET_HDMISA')) {
+        ClientSecret = item[key]
+      }
+      if (key.includes('INVOICE_TAXCODE_HDMISA')) {
+        taxcode = item[key]
+      }
+      if (key.includes('INVOICE_USERNAME_HDMISA')) {
+        username = item[key]
+      }
+      if (key.includes('INVOICE_PASSWORD_HDMISA')) {
+        password = item[key]
+      }
+    }
+
+    if (isTemplateWeb) {
+      let loginWeb = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoiceweb/token',
+        headers: {
+          'Content-Type': 'application/json',
+          ClientID,
+          ClientSecret
+        },
+        param: {},
+        method: 'POST',
+        include: 'ENV',
+        body: {
+          taxcode,
+          username,
+          password
+        },
+        resultType: 'json'
+      })
+
+      if (loginWeb?.data?.result?.Data) {
+        let access_token = JSON.parse(loginWeb?.data?.result?.Data) || null
+        if (access_token?.access_token) {
+          let templatesWeb = await InvoiceAPI.urlActionBase({
+            url:
+              formatString.getValueENV(
+                InvoiceActive?.TestUrl,
+                InvoiceActive?.BaseUrl,
+                InvoiceActive?.isDemo
+              ) + '/invoiceweb/templates',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + access_token?.access_token,
+              ClientID
+            },
+            param: {
+              invoiceWithCode: true
+            },
+            method: 'POST',
+            include: 'ENV',
+            body: {
+              TypeInvoice: 0,
+              TaxCode: taxcode,
+              UserName: username,
+              Password: password
+            },
+            resultType: 'json'
+          })
+
+          rs = JSON.parse(templatesWeb?.data?.result?.Data) || []
+        }
+      }
+    } else {
+      let login = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoice/token',
+        headers: {
+          'Content-Type': 'application/json',
+          ClientID,
+          ClientSecret
+        },
+        param: {},
+        method: 'POST',
+        include: 'ENV',
+        body: {
+          taxcode,
+          username,
+          password
+        },
+        resultType: 'json'
+      })
+
+      if (!login?.data?.result?.Data) {
+        console.log('Không thể đăng nhập hóa đơn điện tử')
+      }
+      let templates = await InvoiceAPI.urlActionBase({
+        url:
+          formatString.getValueENV(
+            InvoiceActive?.TestUrl,
+            InvoiceActive?.BaseUrl,
+            InvoiceActive?.isDemo
+          ) + '/invoice/templates',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + login?.data?.result?.Data,
+          ClientID
+        },
+        param: {
+          invoiceWithCode: true,
+          ticket: false,
+          year: '2026'
+        },
+        method: 'GET',
+        include: 'ENV',
+        body: {},
+        resultType: 'json'
+      })
+
+      if (!templates?.data?.result?.Data) {
+        console.log('Không thể lấy danh sách mẫu hoá đơn điện tử')
+      }
+      rs = JSON.parse(templates?.data?.result?.Data) || []
+    }
+
+    const options = (rs || []).map(x => ({
+      ...x,
+      label: x.InvSeries,
+      value: x.InvSeries
+    }))
+
+    const filteredOptions = search
+      ? options.filter(x =>
+          x.InvSeries?.toLowerCase().includes(search.toLowerCase())
+        )
+      : options
+
+    return {
+      options: filteredOptions,
+      hasMore: false,
+      additional: {
+        page: 1
+      }
+    }
+  }
+
+  return (
+    <div>
+      <AsyncPaginate
+        debounceTimeout={600}
+        loadOptions={loadOptions}
+        additional={{
+          page: 1
+        }}
+        classNamePrefix="select"
+        placeholder="Chọn kí hiệu hoá đơn"
+        noOptionsMessage={() => 'Không có dữ liệu'}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+        styles={{
+          menuPortal: base => ({
+            ...base,
+            zIndex: 9999
+          })
+        }}
+        {...props}
+      />
+    </div>
+  )
+}
 
 function PickerSettings({ children, initialValues, onChange }) {
   const queryClient = useQueryClient()
@@ -170,17 +360,37 @@ function PickerSettings({ children, initialValues, onChange }) {
                 return Stocks.find(k => k.value === Number(x))
               }).filter(x => x)
             }
-          }).map(item => {
-            const newItem = {}
-            for (const key in item) {
-              if (key.includes('INVOICE_')) {
-                newItem[`${key.substring(key.indexOf('INVOICE_'))}`] = item[key]
-              } else {
-                newItem[key] = item[key]
-              }
-            }
-            return newItem
           })
+            .map(item => {
+              const newItem = {}
+              for (const key in item) {
+                if (key.includes('INVOICE_')) {
+                  newItem[`${key.substring(key.indexOf('INVOICE_'))}`] =
+                    item[key]
+                } else {
+                  newItem[key] = item[key]
+                }
+              }
+              return newItem
+            })
+            .map(x => {
+              let obj = { ...x }
+              if (obj.Code === 'HDMISA') {
+                obj.InvSeries = x.InvSeries
+                  ? {
+                      label: x.InvSeries,
+                      value: x.InvSeries
+                    }
+                  : ''
+                obj.InvSeriesWeb = x.InvSeriesWeb
+                  ? {
+                      label: x.InvSeriesWeb,
+                      value: x.InvSeriesWeb
+                    }
+                  : ''
+              }
+              return obj
+            })
         : []
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,7 +425,18 @@ function PickerSettings({ children, initialValues, onChange }) {
   })
 
   const onSubmit = values => {
-    let newInvoiceTypes = [...values.InvoiceTypes].map(item => {
+    let newInvoiceTypes = values.InvoiceTypes
+      ? values.InvoiceTypes.map(x => ({
+          ...x,
+          InvSeries:
+            x.Code === 'HDMISA' ? x.InvSeries?.value || '' : x.InvSeries || '',
+          InvSeriesWeb:
+            x.Code === 'HDMISA'
+              ? x.InvSeriesWeb?.value || ''
+              : x.InvSeriesWeb || ''
+        }))
+      : []
+    newInvoiceTypes = [...newInvoiceTypes].map(item => {
       const newItem = {}
       if (item.StockIDs && item.StockIDs.some(x => x.value === '-1')) {
         for (const key in item) {
@@ -373,191 +594,6 @@ function PickerSettings({ children, initialValues, onChange }) {
     )
   }
 
-  const invoiceInvSeriesMutation = useMutation({
-    mutationFn: async ({
-      InvoiceActive,
-      ClientID,
-      ClientSecret,
-      taxcode,
-      username,
-      password
-    }) => {
-      let Template = ''
-      let TemplateWeb = ''
-
-      let login = await InvoiceAPI.urlActionBase({
-        url:
-          formatString.getValueENV(
-            InvoiceActive?.TestUrl,
-            InvoiceActive?.BaseUrl,
-            InvoiceActive?.isDemo
-          ) + '/invoice/token',
-        headers: {
-          'Content-Type': 'application/json',
-          ClientID,
-          ClientSecret
-        },
-        param: {},
-        method: 'POST',
-        include: 'ENV',
-        body: {
-          taxcode,
-          username,
-          password
-        },
-        resultType: 'json'
-      })
-
-      if (!login?.data?.result?.Data) {
-        throw new Error('Không thể đăng nhập hóa đơn điện tử')
-      }
-
-      let loginWeb = await InvoiceAPI.urlActionBase({
-        url:
-          formatString.getValueENV(
-            InvoiceActive?.TestUrl,
-            InvoiceActive?.BaseUrl,
-            InvoiceActive?.isDemo
-          ) + '/invoiceweb/token',
-        headers: {
-          'Content-Type': 'application/json',
-          ClientID,
-          ClientSecret
-        },
-        param: {},
-        method: 'POST',
-        include: 'ENV',
-        body: {
-          taxcode,
-          username,
-          password
-        },
-        resultType: 'json'
-      })
-
-      if (loginWeb?.data?.result?.Data) {
-        let access_token = JSON.parse(loginWeb?.data?.result?.Data) || null
-        if (access_token?.access_token) {
-          let templatesWeb = await InvoiceAPI.urlActionBase({
-            url:
-              formatString.getValueENV(
-                InvoiceActive?.TestUrl,
-                InvoiceActive?.BaseUrl,
-                InvoiceActive?.isDemo
-              ) + '/invoiceweb/templates',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: 'Bearer ' + access_token?.access_token,
-              ClientID
-            },
-            param: {
-              invoiceWithCode: true
-            },
-            method: 'POST',
-            include: 'ENV',
-            body: {
-              TypeInvoice: 0,
-              TaxCode: taxcode,
-              UserName: username,
-              Password: password
-            },
-            resultType: 'json'
-          })
-
-          let newTemplatesWeb =
-            JSON.parse(templatesWeb?.data?.result?.Data) || []
-          TemplateWeb = newTemplatesWeb?.filter(x => x.IsPublished)
-        }
-      }
-
-      let templates = await InvoiceAPI.urlActionBase({
-        url:
-          formatString.getValueENV(
-            InvoiceActive?.TestUrl,
-            InvoiceActive?.BaseUrl,
-            InvoiceActive?.isDemo
-          ) + '/invoice/templates',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + login?.data?.result?.Data,
-          ClientID
-        },
-        param: {
-          invoiceWithCode: true,
-          ticket: false,
-          year: '2026'
-        },
-        method: 'GET',
-        include: 'ENV',
-        body: {},
-        resultType: 'json'
-      })
-
-      if (!templates?.data?.result?.Data) {
-        throw new Error('Không thể lấy danh sách mẫu hoá đơn điện tử')
-      }
-
-      let newTemplates = JSON.parse(templates?.data?.result?.Data) || []
-
-      Template = newTemplates?.filter(x => x.IsPublished)
-
-      return {
-        Template: Template && Template.length > 0 ? Template[0] : null,
-        TemplateWeb:
-          TemplateWeb && TemplateWeb.length > 0 ? TemplateWeb[0] : null
-      }
-    }
-  })
-
-  const onAsyncInvSeries = async (item, callback) => {
-    let ClientID = ''
-    let ClientSecret = ''
-    let taxcode = ''
-    let username = ''
-    let password = ''
-
-    for (const key in item) {
-      if (key.includes('INVOICE_CLIENTID_HDMISA')) {
-        ClientID = item[key]
-      }
-      if (key.includes('INVOICE_CLIENTSECRET_HDMISA')) {
-        ClientSecret = item[key]
-      }
-      if (key.includes('INVOICE_TAXCODE_HDMISA')) {
-        taxcode = item[key]
-      }
-      if (key.includes('INVOICE_USERNAME_HDMISA')) {
-        username = item[key]
-      }
-      if (key.includes('INVOICE_PASSWORD_HDMISA')) {
-        password = item[key]
-      }
-    }
-
-    invoiceInvSeriesMutation.mutate(
-      {
-        ClientID,
-        ClientSecret,
-        taxcode,
-        username,
-        password,
-        InvoiceActive: item
-      },
-      {
-        onSuccess: rs => {
-          if (rs?.Template && rs?.TemplateWeb) {
-            callback?.(rs)
-          } else {
-            toast.error('Chưa có mẫu hoá đơn được kích hoạt')
-          }
-        },
-        onError: err => {
-          toast.error(err.message)
-        }
-      }
-    )
-  }
-
   return (
     <>
       {children({
@@ -652,11 +688,11 @@ function PickerSettings({ children, initialValues, onChange }) {
                                 className="flex items-center justify-center gap-1 transition rounded-full cursor-pointer w-9 h-9 text-danger bg-dangerlight hover:bg-danger hover:text-white disabled:opacity-20"
                                 type="button"
                                 disabled={(
-                                  InvoiceTypes[index].StockIDs || []
+                                  InvoiceTypes[index]?.StockIDs || []
                                 ).some(item => item.value === '-1')}
                                 onClick={() => {
                                   if (
-                                    (InvoiceTypes[index].StockIDs || []).some(
+                                    (InvoiceTypes[index]?.StockIDs || []).some(
                                       item => item.value === '-1'
                                     )
                                   )
@@ -769,7 +805,6 @@ function PickerSettings({ children, initialValues, onChange }) {
                             )}
                           />
                         </div>
-
                         {[
                           ...[...Object.keys(item)].filter(
                             keyName =>
@@ -798,130 +833,131 @@ function PickerSettings({ children, initialValues, onChange }) {
                                   <div className="text-[14px]">
                                     {transferKey(keyName)}
                                   </div>
-                                  {item?.Code === 'HDMISA' &&
-                                    keyName === 'InvSeries' && (
-                                      <div
-                                        onClick={() => {
-                                          if (
-                                            invoiceInvSeriesMutation?.isLoading
-                                          )
-                                            return
-                                          onAsyncInvSeries(
-                                            InvoiceTypes[index],
-                                            val => {
-                                              update(index, {
-                                                ...getValues(
-                                                  `InvoiceTypes.${index}`
-                                                ),
-                                                InvSeries:
-                                                  val?.Template?.InvSeries ||
-                                                  '',
-                                                InvSeriesWeb:
-                                                  val?.TemplateWeb?.InvSeries ||
-                                                  '',
-                                                InvoiceTemplateID:
-                                                  val?.Template?.IPTemplateID ||
-                                                  '',
-                                                InvoiceWebTemplateID:
-                                                  val?.TemplateWeb
-                                                    ?.IPTemplateID || ''
-                                              })
-                                            }
-                                          )
-                                        }}
-                                        className={clsx(
-                                          'text-white font-medium rounded bg-success text-[13px] px-1.5 cursor-pointer',
-                                          invoiceInvSeriesMutation.isPending &&
-                                            'opacity-40'
-                                        )}
-                                      >
-                                        {invoiceInvSeriesMutation.isPending
-                                          ? 'Đang đồng bộ...'
-                                          : 'Async InvSeries'}
-                                      </div>
-                                    )}
                                 </div>
                               )}
 
                             <div>
-                              <Controller
-                                name={`InvoiceTypes[${index}][${keyName}]`}
-                                control={control}
-                                render={({
-                                  field: { ref, ...field },
-                                  fieldState
-                                }) => (
-                                  <>
-                                    {typeof field.value == 'boolean' ? (
-                                      <div className="flex items-center">
-                                        <Switch
-                                          checked={field.value}
-                                          onChange={field.onChange}
-                                          as={Fragment}
-                                        >
-                                          {({ checked }) => (
-                                            <button
-                                              className={clsx(
-                                                'relative inline-flex h-6 w-11 items-center rounded-full transition shadow-lg',
-                                                checked
-                                                  ? 'bg-primary'
-                                                  : 'bg-gray-300'
-                                              )}
-                                            >
-                                              <span className="sr-only">
-                                                Enable notifications
-                                              </span>
-                                              <span
+                              {item?.Code === 'HDMISA' &&
+                              (keyName === 'InvSeries' ||
+                                keyName === 'InvSeriesWeb') ? (
+                                <Controller
+                                  name={`InvoiceTypes[${index}][${keyName}]`}
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <SelectInvSeries
+                                      isTemplateWeb={keyName === 'InvSeriesWeb'}
+                                      item={item}
+                                      InvoiceActive={item}
+                                      className="select-control"
+                                      isClearable
+                                      value={field.value || null}
+                                      onChange={val => {
+                                        let InvSeries = ''
+                                        let InvSeriesWeb = ''
+                                        if (keyName === 'InvSeriesWeb') {
+                                          InvSeriesWeb = val || ''
+                                        } else {
+                                          InvSeries = val || ''
+                                          InvSeriesWeb = val || ''
+                                        }
+                                        update(index, {
+                                          ...getValues(`InvoiceTypes.${index}`),
+                                          InvSeries: InvSeries,
+                                          InvSeriesWeb: InvSeriesWeb,
+                                          InvoiceTemplateID:
+                                            val?.IPTemplateID || '',
+                                          InvoiceWebTemplateID:
+                                            val?.IPTemplateID || ''
+                                        })
+                                      }}
+                                    />
+                                  )}
+                                />
+                              ) : (
+                                <Controller
+                                  name={`InvoiceTypes[${index}][${keyName}]`}
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <>
+                                      {typeof field.value == 'boolean' ? (
+                                        <div className="flex items-center">
+                                          <Switch
+                                            checked={field.value}
+                                            onChange={field.onChange}
+                                            as={Fragment}
+                                          >
+                                            {({ checked }) => (
+                                              <button
                                                 className={clsx(
-                                                  'inline-block h-4 w-4 transform rounded-full bg-white transition',
+                                                  'relative inline-flex h-6 w-11 items-center rounded-full transition shadow-lg',
                                                   checked
-                                                    ? 'translate-x-6'
-                                                    : 'translate-x-1'
+                                                    ? 'bg-primary'
+                                                    : 'bg-gray-300'
                                                 )}
-                                              />
-                                            </button>
-                                          )}
-                                        </Switch>
-                                        <div className="ml-3 text-[14px]">
-                                          {transferKey(keyName)}
+                                              >
+                                                <span className="sr-only">
+                                                  Enable notifications
+                                                </span>
+                                                <span
+                                                  className={clsx(
+                                                    'inline-block h-4 w-4 transform rounded-full bg-white transition',
+                                                    checked
+                                                      ? 'translate-x-6'
+                                                      : 'translate-x-1'
+                                                  )}
+                                                />
+                                              </button>
+                                            )}
+                                          </Switch>
+                                          <div className="ml-3 text-[14px]">
+                                            {transferKey(keyName)}
+                                          </div>
                                         </div>
-                                      </div>
-                                    ) : (
-                                      <div>
-                                        <Input
-                                          type={
-                                            [
-                                              'INVOICE_USERNAME_HDMISA',
-                                              'INVOICE_SECRET_HDPAVN',
-                                              'INVOICE_CLIENTSECRET_HDMISA',
-                                              'Password'
-                                            ].includes(keyName) ||
-                                            keyName.includes('INVOICE_PASSWORD')
-                                              ? 'password'
-                                              : 'text'
-                                          }
-                                          placeholder="Nhập giá trị"
-                                          value={field.value}
-                                          {...field}
-                                        />
-                                        {keyName === 'init_invoice' && (
-                                          <div className="mt-1.5 text-[13px] text-gray-500">
-                                            HDGTGTMTT (Công ty), HDBHMTT (Hộ
-                                            kinh doanh)
-                                          </div>
-                                        )}
-                                        {keyName === 'name' && (
-                                          <div className="mt-1.5 text-[13px] text-gray-500">
-                                            Hoá đơn giá trị gia tăng máy tính
-                                            tiền (Công ty), Hoá đơn bán hàng máy
-                                            tính tiền (Hộ kinh doanh)
-                                          </div>
-                                        )}
-                                      </div>
-                                    )}
-                                  </>
-                                )}
-                              />
+                                      ) : (
+                                        <div>
+                                          <Input
+                                            type={
+                                              [
+                                                'INVOICE_USERNAME_HDMISA',
+                                                'INVOICE_SECRET_HDPAVN',
+                                                'INVOICE_CLIENTSECRET_HDMISA',
+                                                'Password'
+                                              ].includes(keyName) ||
+                                              keyName.includes(
+                                                'INVOICE_PASSWORD'
+                                              )
+                                                ? 'password'
+                                                : 'text'
+                                            }
+                                            placeholder="Nhập giá trị"
+                                            value={field.value}
+                                            {...field}
+                                          />
+                                          {keyName === 'init_invoice' && (
+                                            <div className="mt-1.5 text-[13px] text-gray-500">
+                                              HDGTGTMTT (Công ty), HDBHMTT (Hộ
+                                              kinh doanh)
+                                            </div>
+                                          )}
+                                          {keyName === 'name' && (
+                                            <div className="mt-1.5 text-[13px] text-gray-500">
+                                              Hoá đơn giá trị gia tăng máy tính
+                                              tiền (Công ty), Hoá đơn bán hàng
+                                              máy tính tiền (Hộ kinh doanh)
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                    </>
+                                  )}
+                                />
+                              )}
                             </div>
                           </div>
                         ))}
