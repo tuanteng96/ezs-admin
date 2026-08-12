@@ -175,7 +175,7 @@ const LayoutProvider = ({ children }) => {
         newInvoiceTypes.find(item => {
           const stockIds = item.StockIDs.split(',')
 
-          return stockIds.includes(String(CrStocks.ID))
+          return stockIds.includes(String(CrStocks?.ID))
         }) || newInvoiceTypes.find(item => item.StockIDs === '-1')
 
       return {

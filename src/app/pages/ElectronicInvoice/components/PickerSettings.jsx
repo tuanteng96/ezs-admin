@@ -225,6 +225,10 @@ function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
 
           rs = JSON.parse(templatesWeb?.data?.result?.Data) || []
         }
+      } else {
+        toast.error(
+          'Không thể lấy danh sách mẫu hoá đơn điện tử. Vui lòng kiểm tra lại thông tin hoá đơn.'
+        )
       }
     } else {
       let login = await InvoiceAPI.urlActionBase({
@@ -250,36 +254,41 @@ function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
         resultType: 'json'
       })
 
-      if (!login?.data?.result?.Data) {
-        console.log('Không thể đăng nhập hóa đơn điện tử')
+      if (login?.data?.result?.Data) {
+        let templates = await InvoiceAPI.urlActionBase({
+          url:
+            formatString.getValueENV(
+              InvoiceActive?.TestUrl,
+              InvoiceActive?.BaseUrl,
+              InvoiceActive?.isDemo
+            ) + '/invoice/templates',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + login?.data?.result?.Data,
+            ClientID
+          },
+          param: {
+            invoiceWithCode: true,
+            ticket: false,
+            year: '2026'
+          },
+          method: 'GET',
+          include: 'ENV',
+          body: {},
+          resultType: 'json'
+        })
+        if (!templates?.data?.result?.Data) {
+          toast.error(
+            'Không thể lấy danh sách mẫu hoá đơn điện tử. Vui lòng kiểm tra lại thông tin hoá đơn.'
+          )
+        } else {
+          rs = JSON.parse(templates?.data?.result?.Data) || []
+        }
+      } else {
+        toast.error(
+          'Không thể lấy danh sách mẫu hoá đơn điện tử. Vui lòng kiểm tra lại thông tin hoá đơn.'
+        )
       }
-      let templates = await InvoiceAPI.urlActionBase({
-        url:
-          formatString.getValueENV(
-            InvoiceActive?.TestUrl,
-            InvoiceActive?.BaseUrl,
-            InvoiceActive?.isDemo
-          ) + '/invoice/templates',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + login?.data?.result?.Data,
-          ClientID
-        },
-        param: {
-          invoiceWithCode: true,
-          ticket: false,
-          year: '2026'
-        },
-        method: 'GET',
-        include: 'ENV',
-        body: {},
-        resultType: 'json'
-      })
-
-      if (!templates?.data?.result?.Data) {
-        console.log('Không thể lấy danh sách mẫu hoá đơn điện tử')
-      }
-      rs = JSON.parse(templates?.data?.result?.Data) || []
     }
 
     const options = (rs || []).map(x => ({
@@ -328,7 +337,7 @@ function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
   )
 }
 
-function PickerSettings({ children, initialValues, onChange }) {
+function PickerSettings({ children }) {
   const queryClient = useQueryClient()
 
   const [visible, setVisible] = useState(false)
@@ -983,11 +992,27 @@ function PickerSettings({ children, initialValues, onChange }) {
                   </div>
                 )}
                 <div className="flex justify-between p-5 border-t border-separator dark:border-dark-separator">
-                  <div className="flex justify-end w-full">
+                  <div>
+                    <Button
+                      onClick={() => {
+                        setInvoiceToken('')
+                        setInvoiceWebToken('')
+                        setInvoiceTokenPA('')
+                        setInvoiceTokenSAAS('')
+
+                        toast.success('Xoá cache thành công.')
+                      }}
+                      type="button"
+                      className="relative flex items-center px-4 font-medium text-gray-700 transition bg-gray-200 border border-gray-300 rounded shadow-lg dark:border-gray-700 h-11 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                    >
+                      Xoá Cache
+                    </Button>
+                  </div>
+                  <div className="flex justify-end">
                     <Button
                       onClick={onHide}
                       type="button"
-                      className="relative flex items-center px-4 font-bold transition border border-gray-300 rounded shadow-lg dark:border-gray-700 h-11 hover:border-gray-800 focus:outline-none focus:shadow-none"
+                      className="relative flex items-center px-4 font-medium transition border border-gray-300 rounded shadow-lg dark:border-gray-700 h-11 hover:border-gray-800 focus:outline-none focus:shadow-none"
                     >
                       Hủy
                     </Button>

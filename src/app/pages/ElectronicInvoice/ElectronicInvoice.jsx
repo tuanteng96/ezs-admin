@@ -2618,6 +2618,34 @@ function ElectronicInvoice(props) {
                   <div className="flex justify-center w-full">
                     <Checkbox
                       onChange={e => {
+                        if (
+                          InvoiceConfig?.InvoiceActive?.StockIDs &&
+                          InvoiceConfig?.InvoiceActive?.StockIDs.length > 0
+                        ) {
+                          if (
+                            !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
+                              '-1'
+                            )
+                          ) {
+                            if (
+                              !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
+                                rowData.StockID.toString()
+                              )
+                            ) {
+                              let StockTitle =
+                                auth.Stocks.find(x => x.ID === rowData.StockID)
+                                  ?.Title || ''
+                              toast.error(
+                                `Không thể xuất hóa đơn. Đơn hàng thuộc cơ sở "${StockTitle}". Vui lòng chuyển sang cơ sở này để sử dụng đúng cấu hình hóa đơn điện tử.`,
+                                {
+                                  autoClose: 3000
+                                }
+                              )
+                              return
+                            }
+                          }
+                        }
+
                         let index = selected.findIndex(x => x.ID === rowData.ID)
                         if (index > -1) {
                           setSelected(prevState =>
@@ -3240,74 +3268,7 @@ function ElectronicInvoice(props) {
         <div>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <div
-                className="text-3xl font-bold dark:text-white"
-                //onClick={onExportExcel}
-                // onClick={async () => {
-                //   const take = 100
-                //   const maxLoop = 100
-
-                //   let invoices = []
-
-                //   for (let i = 0; i < maxLoop; i++) {
-                //     const { data } = await invoiceMutation.mutateAsync({
-                //       url:
-                //         formatString.getValueENV(
-                //           InvoiceConfig?.InvoiceActive?.TestUrl,
-                //           InvoiceConfig?.InvoiceActive?.BaseUrl,
-                //           InvoiceConfig?.InvoiceActive?.isDemo
-                //         ) + '/invoice/paging?InvoiceWithCode=true',
-                //       headers: {
-                //         'Content-Type': 'application/json'
-                //       },
-                //       param: {},
-                //       method: 'POST',
-                //       include: 'ENV',
-                //       body: {
-                //         FromDate: '2026-07-11',
-                //         ToDate: '2026-07-11',
-                //         Skip: i * take,
-                //         Take: take,
-                //         ListInvTemplate: []
-                //       },
-                //       resultType: 'json'
-                //     })
-
-                //     if (!data?.result?.data) {
-                //       break
-                //     }
-
-                //     const rs1 = JSON.parse(data.result.data)
-                //     const rs2 = JSON.parse(rs1.PageData || '[]')
-
-                //     console.log(rs2)
-                //     if (!rs2 || rs2.length === 0) break
-                //     // Tìm hóa đơn
-                //     let invoice = rs2.find(
-                //       x => x.BuyerFullName === 'Nguyễn Hà Ly'
-                //     )
-
-                //     if (invoice) {
-                //       invoices.push(invoice)
-                //     }
-
-                //     // Nếu số lượng trả về nhỏ hơn Take thì đã hết dữ liệu
-                //     if (rs2.length < take) {
-                //       break
-                //     }
-
-                //     if (invoices && invoices.length === 2) {
-                //       break
-                //     }
-                //   }
-
-                //   if (invoices && invoices.length > 0) {
-                //     console.log('Kết quả cuối:', invoices)
-                //   } else {
-                //     console.log('Không tìm thấy hóa đơn.')
-                //   }
-                // }}
-              >
+              <div className="text-3xl font-bold dark:text-white">
                 Hoá đơn điện tử
               </div>
             </div>

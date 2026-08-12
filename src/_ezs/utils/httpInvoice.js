@@ -45,17 +45,49 @@ class HttpInvoice {
           const invoiceToken = getInvoiceTokenWeb()
 
           if (invoiceToken) {
-            let newData = config.data ? JSON.parse(config.data) : {}
-            newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
-            config.data = newData
+            let hasToken = true
+            let invoiceTokenSplit = invoiceToken.split('-][-')
+            if (invoiceTokenSplit.length <= 1) {
+              hasToken = false
+            } else {
+              const key = Object.keys(window?.InvoiceActive || {}).find(k =>
+                k.includes('INVOICE_TAXCODE_HDMISA')
+              )
+              if (key !== invoiceTokenSplit[1]) {
+                hasToken = false
+              }
+            }
+
+            if (hasToken) {
+              let newData = config.data ? JSON.parse(config.data) : {}
+              newData['headers']['Authorization'] =
+                'Bearer ' + invoiceTokenSplit[0]
+              config.data = newData
+            }
           }
         } else {
           const invoiceToken = getInvoiceToken()
 
           if (invoiceToken) {
-            let newData = config.data ? JSON.parse(config.data) : {}
-            newData['headers']['Authorization'] = 'Bearer ' + invoiceToken
-            config.data = newData
+            let hasToken = true
+            let invoiceTokenSplit = invoiceToken.split('-][-')
+            if (invoiceTokenSplit.length <= 1) {
+              hasToken = false
+            } else {
+              const key = Object.keys(window?.InvoiceActive || {}).find(k =>
+                k.includes('INVOICE_TAXCODE_HDMISA')
+              )
+              if (key !== invoiceTokenSplit[1]) {
+                hasToken = false
+              }
+            }
+
+            if (hasToken) {
+              let newData = config.data ? JSON.parse(config.data) : {}
+              newData['headers']['Authorization'] =
+                'Bearer ' + invoiceTokenSplit[0]
+              config.data = newData
+            }
           }
         }
 
@@ -163,7 +195,7 @@ class HttpInvoice {
             const newInvoiceToken = rsWebToken?.access_token || ''
             if (newInvoiceToken) {
               // update cache + localStorage
-              setInvoiceWebToken(newInvoiceToken)
+              setInvoiceWebToken(newInvoiceToken + '-][-' + taxcode)
 
               newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
             }
@@ -171,7 +203,7 @@ class HttpInvoice {
             const newInvoiceToken = rs?.data?.result?.Data || ''
             if (newInvoiceToken) {
               // update cache + localStorage
-              setInvoiceToken(newInvoiceToken)
+              setInvoiceToken(newInvoiceToken + '-][-' + taxcode)
 
               newData['headers']['Authorization'] = 'Bearer ' + newInvoiceToken
             }
