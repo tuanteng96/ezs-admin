@@ -255,7 +255,7 @@ function ElectronicInvoice(props) {
           x =>
             x.Items &&
             x.Items.length > 0 &&
-            (x.CK || x.QT || x.TM) &&
+            (!filters.osInvoice ? x.CK || x.QT || x.TM : true) &&
             !x.Items.some(o => Number(o.VAT) === -3)
         )
         .map(group => ({
@@ -758,93 +758,33 @@ function ElectronicInvoice(props) {
 
             let TotalOrderVAT = formatArray.sumTotalKey(newItems, 'Amount')
 
-            let TaxRateInfo = [
-              {
-                VATRateName: '10%',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '10%'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '10%'),
-                  'VATAmount'
-                )
-              },
-              {
-                VATRateName: '8%',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '8%'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '8%'),
-                  'VATAmount'
-                )
-              },
-              {
-                VATRateName: '5%',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '5%'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '5%'),
-                  'VATAmount'
-                )
-              },
-              {
-                VATRateName: '0%',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '0%'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === '0%'),
-                  'VATAmount'
-                )
-              },
-              {
-                VATRateName: 'KCT',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === 'KCT'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === 'KCT'),
-                  'VATAmount'
-                )
-              },
-              {
-                VATRateName: 'KKKNT',
-                AmountWithoutVATOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === 'KKKNT'),
-                  'Amount'
-                ),
-                VATAmountOC: formatArray.sumTotalKey(
-                  newItems.filter(x => x.VATRateName === 'KKKNT'),
-                  'VATAmount'
-                )
-              },
-              ...(newItems
-                .filter(x => x.VATRateName.indexOf('KHAC:') > -1)
-                .map(k => ({
-                  VATRateName: k.VATRateName,
-                  AmountWithoutVATOC: formatArray.sumTotalKey(
-                    newItems.filter(x => x.VATRateName === k.VATRateName),
-                    'Amount'
-                  ),
-                  VATAmountOC: formatArray.sumTotalKey(
-                    newItems.filter(x => x.VATRateName === k.VATRateName),
-                    'VATAmount'
-                  )
-                })) || [])
-            ].filter(x => x.AmountWithoutVATOC)
+            const VATRateNames = [
+              ...new Set(newItems.map(item => item.VATRateName))
+            ]
+
+            const VAT_ORDER = ['10%', '8%', '5%', '0%', 'KCT', 'KKKNT']
+
+            const sortedVATRateNames = [
+              ...VAT_ORDER.filter(x => VATRateNames.includes(x)),
+              ...VATRateNames.filter(x => x?.startsWith('KHAC:'))
+            ]
+
+            const TaxRateInfo = sortedVATRateNames.map(VATRateName => {
+              const items = newItems.filter(x => x.VATRateName === VATRateName)
+
+              return {
+                VATRateName,
+                AmountWithoutVATOC: formatArray.sumTotalKey(items, 'Amount'),
+                VATAmountOC: formatArray.sumTotalKey(items, 'VATAmount')
+              }
+            })
 
             let PaymentMethodName = [
               item.Items.some(x => x.TM > 0) && 'TM',
               item.Items.some(x => x.CK > 0) && 'CK',
               item.Items.some(x => x.QT > 0) && 'QT'
             ].filter(Boolean)
+
             if (PaymentMethodName.length === 1) {
               PaymentMethodName = PaymentMethodName.map(x => {
                 let name = ''
@@ -2582,90 +2522,97 @@ function ElectronicInvoice(props) {
         key: 'InvoiceID',
         title: 'Mã hoá đơn',
         dataKey: 'InvoiceID',
-        cellRenderer: ({ rowData }) => (
-          <>
-            {(rowData.TM > 0 || rowData.CK > 0 || rowData.QT > 0) &&
-            rowData.Items &&
-            rowData.Items.length > 0 &&
-            rowData.Items.every(x => Number(x.VAT) !== -3 && x.VAT !== '') ? (
-              <>
-                {rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID ? (
-                  <div
-                    className={clsx(
-                      'w-full font-medium font-number text-center cursor-pointer text-primary line-clamp-2'
-                    )}
-                    onClick={() => {
-                      const parts = rowData.InvoiceID.split(';')
-                      if (parts.some(x => x === 'DRAFT')) {
-                        onUnPreviewInvoice(rowData)
-                        return
-                      }
-                      let InvoiceID = parts[0]
+        cellRenderer: ({ rowData }) => {
+          return (
+            <>
+              {(!filters.osInvoice
+                ? rowData.TM > 0 || rowData.CK > 0 || rowData.QT > 0
+                : true) &&
+              rowData.Items &&
+              rowData.Items.length > 0 &&
+              rowData.Items.every(x => Number(x.VAT) !== -3 && x.VAT !== '') ? (
+                <>
+                  {rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID ? (
+                    <div
+                      className={clsx(
+                        'w-full font-medium font-number text-center cursor-pointer text-primary line-clamp-2'
+                      )}
+                      onClick={() => {
+                        const parts = rowData.InvoiceID.split(';')
+                        if (parts.some(x => x === 'DRAFT')) {
+                          onUnPreviewInvoice(rowData)
+                          return
+                        }
+                        let InvoiceID = parts[0]
 
-                      if (
-                        parts[parts.length - 1] === 'HDFAST' ||
-                        parts[parts.length - 1] === 'HDVNPTSAAS'
-                      ) {
-                        InvoiceID = parts[3]
-                      }
-
-                      onPreviewInvoice(InvoiceID)
-                    }}
-                  >
-                    {rowData.InvoiceID.split(';')[0]}
-                  </div>
-                ) : (
-                  <div className="flex justify-center w-full">
-                    <Checkbox
-                      onChange={e => {
                         if (
-                          InvoiceConfig?.InvoiceActive?.StockIDs &&
-                          InvoiceConfig?.InvoiceActive?.StockIDs.length > 0
+                          parts[parts.length - 1] === 'HDFAST' ||
+                          parts[parts.length - 1] === 'HDVNPTSAAS'
                         ) {
+                          InvoiceID = parts[3]
+                        }
+
+                        onPreviewInvoice(InvoiceID)
+                      }}
+                    >
+                      {rowData.InvoiceID.split(';')[0]}
+                    </div>
+                  ) : (
+                    <div className="flex justify-center w-full">
+                      <Checkbox
+                        onChange={e => {
                           if (
-                            !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
-                              '-1'
-                            )
+                            InvoiceConfig?.InvoiceActive?.StockIDs &&
+                            InvoiceConfig?.InvoiceActive?.StockIDs.length > 0
                           ) {
                             if (
                               !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
-                                rowData.StockID.toString()
+                                '-1'
                               )
                             ) {
-                              let StockTitle =
-                                auth.Stocks.find(x => x.ID === rowData.StockID)
-                                  ?.Title || ''
-                              toast.error(
-                                `Không thể xuất hóa đơn. Đơn hàng thuộc cơ sở "${StockTitle}". Vui lòng chuyển sang cơ sở này để sử dụng đúng cấu hình hóa đơn điện tử.`,
-                                {
-                                  autoClose: 3000
-                                }
-                              )
-                              return
+                              if (
+                                !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
+                                  rowData.StockID.toString()
+                                )
+                              ) {
+                                let StockTitle =
+                                  auth.Stocks.find(
+                                    x => x.ID === rowData.StockID
+                                  )?.Title || ''
+                                toast.error(
+                                  `Không thể xuất hóa đơn. Đơn hàng thuộc cơ sở "${StockTitle}". Vui lòng chuyển sang cơ sở này để sử dụng đúng cấu hình hóa đơn điện tử.`,
+                                  {
+                                    autoClose: 3000
+                                  }
+                                )
+                                return
+                              }
                             }
                           }
-                        }
 
-                        let index = selected.findIndex(x => x.ID === rowData.ID)
-                        if (index > -1) {
-                          setSelected(prevState =>
-                            prevState.filter(x => x.ID !== rowData.ID)
+                          let index = selected.findIndex(
+                            x => x.ID === rowData.ID
                           )
-                        } else {
-                          setSelected(prevState => [...prevState, rowData])
-                        }
-                      }}
-                      className="!w-auto"
-                      checked={selected.some(x => x.ID === rowData.ID)}
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
-              <></>
-            )}
-          </>
-        ),
+                          if (index > -1) {
+                            setSelected(prevState =>
+                              prevState.filter(x => x.ID !== rowData.ID)
+                            )
+                          } else {
+                            setSelected(prevState => [...prevState, rowData])
+                          }
+                        }}
+                        className="!w-auto"
+                        checked={selected.some(x => x.ID === rowData.ID)}
+                      />
+                    </div>
+                  )}
+                </>
+              ) : (
+                <></>
+              )}
+            </>
+          )
+        },
         headerClassName: 'justify-center',
         className: ({ rowData }) =>
           ((rowData?.InvoiceID && rowData?.InvoiceIDStatus === 'pending') ||
@@ -2761,7 +2708,13 @@ function ElectronicInvoice(props) {
         cellRenderer: ({ rowData }) => (
           <>
             {rowData?.UserInfo && rowData?.UserInfo.length > 0 ? (
-              rowData?.UserInfo.map(x => `${x?.FullName || ''}`).join(', ')
+              [
+                ...new Map(
+                  (rowData?.UserInfo || []).map(item => [item.UserID, item])
+                ).values()
+              ]
+                .map(x => x?.FullName || '')
+                .join(', ')
             ) : (
               <></>
             )}
@@ -2808,7 +2761,12 @@ function ElectronicInvoice(props) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selected, replacedSelected, InvoiceConfig?.InvoiceActive]
+    [
+      selected,
+      replacedSelected,
+      InvoiceConfig?.InvoiceActive,
+      filters.osInvoice
+    ]
   )
 
   const onElectronicInvoices = async () => {
@@ -2844,9 +2802,15 @@ function ElectronicInvoice(props) {
         toast.success(
           `Xuất thành công ${result?.value?.TotalUpdate} hoá đơn điện tử.`
         )
-        if (result?.value?.Errors?.length > 0) {
+
+        if (
+          result?.value?.Errors?.length > 0 &&
+          result?.value?.Errors?.filter(x => x?.DescriptionErrorCode).length > 0
+        ) {
           toast.error(
-            result?.value?.Errors.map(x => x?.DescriptionErrorCode).join(', ')
+            result?.value?.Errors.filter(x => x?.DescriptionErrorCode)
+              .map(x => x?.DescriptionErrorCode)
+              .join(', ')
           )
         }
       }
@@ -2928,87 +2892,24 @@ function ElectronicInvoice(props) {
 
     let TotalOrderVAT = formatArray.sumTotalKey(newItems, 'Amount')
 
-    let TaxRateInfo = [
-      {
-        VATRateName: '10%',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '10%'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '10%'),
-          'VATAmount'
-        )
-      },
-      {
-        VATRateName: '8%',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '8%'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '8%'),
-          'VATAmount'
-        )
-      },
-      {
-        VATRateName: '5%',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '5%'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '5%'),
-          'VATAmount'
-        )
-      },
-      {
-        VATRateName: '0%',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '0%'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === '0%'),
-          'VATAmount'
-        )
-      },
-      {
-        VATRateName: 'KCT',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === 'KCT'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === 'KCT'),
-          'VATAmount'
-        )
-      },
-      {
-        VATRateName: 'KKKNT',
-        AmountWithoutVATOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === 'KKKNT'),
-          'Amount'
-        ),
-        VATAmountOC: formatArray.sumTotalKey(
-          newItems.filter(x => x.VATRateName === 'KKKNT'),
-          'VATAmount'
-        )
-      },
-      ...(newItems
-        .filter(x => x.VATRateName.indexOf('KHAC:') > -1)
-        .map(k => ({
-          VATRateName: k.VATRateName,
-          AmountWithoutVATOC: formatArray.sumTotalKey(
-            newItems.filter(x => x.VATRateName === k.VATRateName),
-            'Amount'
-          ),
-          VATAmountOC: formatArray.sumTotalKey(
-            newItems.filter(x => x.VATRateName === k.VATRateName),
-            'VATAmount'
-          )
-        })) || [])
-    ].filter(x => x.AmountWithoutVATOC)
+    const VATRateNames = [...new Set(newItems.map(item => item.VATRateName))]
+
+    const VAT_ORDER = ['10%', '8%', '5%', '0%', 'KCT', 'KKKNT']
+
+    const sortedVATRateNames = [
+      ...VAT_ORDER.filter(x => VATRateNames.includes(x)),
+      ...VATRateNames.filter(x => x?.startsWith('KHAC:'))
+    ]
+
+    const TaxRateInfo = sortedVATRateNames.map(VATRateName => {
+      const items = newItems.filter(x => x.VATRateName === VATRateName)
+
+      return {
+        VATRateName,
+        AmountWithoutVATOC: formatArray.sumTotalKey(items, 'Amount'),
+        VATAmountOC: formatArray.sumTotalKey(items, 'VATAmount')
+      }
+    })
 
     let PaymentMethodName = [
       item.Items.some(x => x.TM > 0) && 'TM',
@@ -3114,9 +3015,19 @@ function ElectronicInvoice(props) {
     window.toastId = null
 
     if (unPreviewInvoice?.data?.result?.Data) {
-      window.open(unPreviewInvoice?.data?.result?.Data, '_blank').focus()
+      window.open(unPreviewInvoice?.data?.result?.Data, '_blank')?.focus()
     } else {
-      toast.error('Không thể view hóa đơn.')
+      let err = '--'
+      if (unPreviewInvoice?.data?.error) {
+        let errs = JSON.parse(unPreviewInvoice?.data?.error)
+        err = errs?.DescriptionErrorCode
+
+        if (errs?.error === 'TooManyRequests') {
+          err = 'Dữ liệu quá tải thử lại sau 1 phút.'
+        }
+      }
+
+      toast.error(`Không thể view hóa đơn. (${err})`)
     }
   }
 
