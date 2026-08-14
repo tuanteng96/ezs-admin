@@ -932,23 +932,36 @@ function ElectronicInvoice(props) {
             let Data = exportInvoice?.data?.result?.Data
               ? JSON.parse(exportInvoice?.data?.result?.Data)
               : null
-            let Error = exportInvoice?.data?.result?.Error
-              ? JSON.parse(exportInvoice?.data?.result?.Error)
-              : null
+            let Error = null
+            const error = exportInvoice?.data?.result?.Error
+
+            if (error) {
+              try {
+                Error = JSON.parse(error)
+              } catch {
+                Error = error
+              }
+            }
+
             if (Data && Data.length > 0) {
               Data = Data.map(x => ({
                 ...x,
                 ID: GuidHelpers.decode(x.RefID)
               }))
             }
-            if (Error && Error.length > 0) {
-              Error = Error.map(x => ({
-                ...x,
-                ID: GuidHelpers.decode(x.RefID)
-              })).filter(x => x.ErrorMessage === 'DuplicateRefID')
-            }
 
-            let newPublishInvoiceResult = [...(Data || []), ...(Error || [])]
+            let newPublishInvoiceResult = [
+              ...(Data || []),
+              ...(
+                (Error && Array.isArray(Error) && Error.length > 0 && Error) ||
+                []
+              )
+                .map(x => ({
+                  ...x,
+                  ID: GuidHelpers.decode(x.RefID)
+                }))
+                .filter(x => x.ErrorMessage === 'DuplicateRefID')
+            ]
 
             if (newPublishInvoiceResult && newPublishInvoiceResult.length > 0) {
               let updatePost = {
@@ -966,6 +979,24 @@ function ElectronicInvoice(props) {
               } else {
                 newErs = newPublishInvoiceResult
               }
+            } else {
+              newErs.push({
+                DescriptionErrorCode:
+                  exportInvoice?.data?.result?.ErrorDescription || Error
+              })
+            }
+            let err_time = null
+            if (exportInvoice?.data?.error) {
+              try {
+                err_time = JSON.parse(exportInvoice?.data?.error)
+              } catch {
+                err_time = error
+              }
+            }
+            if (err_time?.error) {
+              newErs.push({
+                DescriptionErrorCode: err_time?.error_description
+              })
             }
           } else {
             let urlPath = '/invoice/publishing'

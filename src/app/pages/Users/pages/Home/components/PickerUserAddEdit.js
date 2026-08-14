@@ -86,6 +86,25 @@ const OptionsContract2 = [
   }
 ]
 
+const OptionsContract3 = [
+  {
+    value: 'Kỹ thuật viên',
+    label: 'Kỹ thuật viên'
+  },
+  {
+    value: 'Lễ tân',
+    label: 'Lễ tân'
+  },
+  {
+    value: 'Tạp vụ',
+    label: 'Tạp vụ'
+  },
+  {
+    value: 'HO',
+    label: 'HO'
+  }
+]
+
 const schemaAddEdit = yup
   .object({
     fn: yup.string().required('Vui lòng nhập tên'),
@@ -676,20 +695,20 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                               ) : (
                                 <>
                                   {usn && (
-                                    <div>
+                                    <div className="italic">
                                       Tài khoản đăng nhập của bạn là :
                                       <b className="pl-1 text-primary">{usn}</b>
                                     </div>
                                   )}
                                 </>
                               )}
-                              {GlobalConfig?.Admin?.chinhsachluongchitiet && (
+                              {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                                GlobalConfig?.Admin
+                                  ?.Nola_chinhsachluongchitiet) && (
                                 <>
-                                  <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2">
+                                  <div className="grid grid-cols-1 gap-4 mt-4 mb-4 md:grid-cols-2">
                                     <div>
-                                      <div className="font-semibold">
-                                        Mã nhân viên
-                                      </div>
+                                      <div>Mã nhân viên</div>
                                       <div className="mt-1">
                                         <Controller
                                           name="YahooID"
@@ -715,9 +734,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                       </div>
                                     </div>
                                     <div>
-                                      <div className="font-semibold">
-                                        Hiện bảng lương
-                                      </div>
+                                      <div>Hiện bảng lương</div>
                                       <div className="mt-1">
                                         <div className="relative px-4 py-3 border border-gray-300 border-dashed rounded">
                                           <Controller
@@ -756,32 +773,42 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                         render={({
                                           field: { ref, ...field },
                                           fieldState
-                                        }) => (
-                                          <Select
-                                            isClearable
-                                            value={OptionsContract.filter(
-                                              x => field?.value === x?.value
-                                            )}
-                                            className="select-control"
-                                            onChange={val => {
-                                              field.onChange(val?.value || '')
-                                            }}
-                                            classNamePrefix="select"
-                                            options={OptionsContract}
-                                            placeholder="Chọn loại"
-                                            noOptionsMessage={() =>
-                                              'Không có dữ liệu'
-                                            }
-                                            menuPosition="fixed"
-                                            styles={{
-                                              menuPortal: base => ({
-                                                ...base,
-                                                zIndex: 9999
-                                              })
-                                            }}
-                                            menuPortalTarget={document.body}
-                                          />
-                                        )}
+                                        }) => {
+                                          let Options = OptionsContract
+
+                                          if (
+                                            GlobalConfig?.Admin
+                                              ?.Nola_chinhsachluongchitiet
+                                          ) {
+                                            Options = OptionsContract3
+                                          }
+                                          return (
+                                            <Select
+                                              isClearable
+                                              value={Options.filter(
+                                                x => field?.value === x?.value
+                                              )}
+                                              className="select-control"
+                                              onChange={val => {
+                                                field.onChange(val?.value || '')
+                                              }}
+                                              classNamePrefix="select"
+                                              options={Options}
+                                              placeholder="Chọn loại"
+                                              noOptionsMessage={() =>
+                                                'Không có dữ liệu'
+                                              }
+                                              menuPosition="fixed"
+                                              styles={{
+                                                menuPortal: base => ({
+                                                  ...base,
+                                                  zIndex: 9999
+                                                })
+                                              }}
+                                              menuPortalTarget={document.body}
+                                            />
+                                          )
+                                        }}
                                       />
                                     </div>
                                   </div>
