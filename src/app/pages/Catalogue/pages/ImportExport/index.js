@@ -41,7 +41,8 @@ let initialQueryConfig = {
   SupplierID: '',
   ProdID: '',
   From: '',
-  To: ''
+  To: '',
+  Tags: ''
 }
 
 function ImportExport(props) {
@@ -77,7 +78,9 @@ function ImportExport(props) {
     From: queryParams.From
       ? moment(queryParams.From, 'YYYY-MM-DD').toDate()
       : '',
-    To: queryParams.To ? moment(queryParams.To, 'YYYY-MM-DD').toDate() : ''
+    To: queryParams.To ? moment(queryParams.To, 'YYYY-MM-DD').toDate() : '',
+    Tags: queryParams.Tags || '',
+    timeStamp: queryParams?.timeStamp || ''
   }
 
   const updateQuery = updates => {
@@ -110,7 +113,8 @@ function ImportExport(props) {
           From: queryConfig.From
             ? moment(queryConfig.From).format('YYYY-MM-DD')
             : '',
-          To: queryConfig.To ? moment(queryConfig.To).format('YYYY-MM-DD') : ''
+          To: queryConfig.To ? moment(queryConfig.To).format('YYYY-MM-DD') : '',
+          '(filter)Tags': queryConfig.Tags || ''
         }
         let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
         return data?.data ? { ...data?.data } : null

@@ -13,6 +13,7 @@ import { ArrowSmallLeftIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { Button } from 'src/_ezs/partials/button'
 import {
+  SelectInventoryTags,
   SelectProdDynamic,
   SelectStocksWareHouse,
   SelectSupplier,
@@ -73,7 +74,13 @@ function InventoryFilters(props) {
   const { control, handleSubmit } = useForm({
     defaultValues: {
       ...state?.queryConfig,
-      Key: state?.key ? '' : state?.queryConfig?.Key || ''
+      Key: state?.key ? '' : state?.queryConfig?.Key || '',
+      Tags: state?.queryConfig?.Tags
+        ? state?.queryConfig?.Tags.split(',').map(x => ({
+            label: x,
+            value: x
+          }))
+        : ''
     }
   })
 
@@ -88,7 +95,9 @@ function InventoryFilters(props) {
         ProdTitle: values.ProdID ? values.ProdID.label : '',
         From: values.From ? moment(values.From).format('YYYY-MM-DD') : '',
         To: values.To ? moment(values.To).format('YYYY-MM-DD') : '',
-        Pi: 1
+        Tags: values?.Tags ? values?.Tags.map(x => x.value).toString() : '',
+        Pi: 1,
+        timeStamp: new Date().getTime()
       }).toString()
     })
   }
@@ -376,6 +385,32 @@ function InventoryFilters(props) {
                           x => x.value === field.value
                         )}
                         onChange={val => field.onChange(val?.value || '')}
+                        menuPortalTarget={document.body}
+                        menuPosition="fixed"
+                        styles={{
+                          menuPortal: base => ({
+                            ...base,
+                            zIndex: 9999
+                          })
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+              <div className="mb-3.5">
+                <div className="font-semibold">Tags</div>
+                <div className="mt-1">
+                  <Controller
+                    name="Tags"
+                    control={control}
+                    render={({ field: { ref, ...field }, fieldState }) => (
+                      <SelectInventoryTags
+                        isMulti
+                        isClearable
+                        className="select-control"
+                        value={field.value}
+                        onChange={val => field.onChange(val)}
                         menuPortalTarget={document.body}
                         menuPosition="fixed"
                         styles={{

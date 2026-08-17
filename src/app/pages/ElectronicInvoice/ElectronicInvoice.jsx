@@ -81,7 +81,7 @@ function ElectronicInvoice(props) {
     Invoice: '',
     osInvoice: '',
     Pi: 1,
-    Ps: 15
+    Ps: 20
   })
 
   const { thu_chi, tong_hop, adminTools_byStock } = useRoles([
@@ -2569,6 +2569,29 @@ function ElectronicInvoice(props) {
                         'w-full font-medium font-number text-center cursor-pointer text-primary line-clamp-2'
                       )}
                       onClick={() => {
+                        if (
+                          !filters?.StockID ||
+                          filters?.StockID.length === 0 ||
+                          (filters?.StockID.length === 1 &&
+                            !filters?.StockID.some(
+                              k => k.ID === CrStocks?.ID
+                            )) ||
+                          filters?.StockID.length > 1
+                        ) {
+                          if (
+                            InvoiceConfig.InvoiceTypes &&
+                            InvoiceConfig.InvoiceTypes.length > 1
+                          ) {
+                            toast.error(
+                              `Do cài đặt hóa đơn theo cơ sở, chỉ có thể xem hoá đơn khi bộ lọc chỉ chứa cơ sở đang thao tác.`,
+                              {
+                                autoClose: 3000
+                              }
+                            )
+                            return
+                          }
+                        }
+
                         const parts = rowData.InvoiceID.split(';')
                         if (parts.some(x => x === 'DRAFT')) {
                           onUnPreviewInvoice(rowData)
@@ -2593,31 +2616,25 @@ function ElectronicInvoice(props) {
                       <Checkbox
                         onChange={e => {
                           if (
-                            InvoiceConfig?.InvoiceActive?.StockIDs &&
-                            InvoiceConfig?.InvoiceActive?.StockIDs.length > 0
+                            !filters?.StockID ||
+                            filters?.StockID.length === 0 ||
+                            (filters?.StockID.length === 1 &&
+                              !filters?.StockID.some(
+                                k => k.ID === CrStocks?.ID
+                              )) ||
+                            filters?.StockID.length > 1
                           ) {
                             if (
-                              !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
-                                '-1'
-                              )
+                              InvoiceConfig.InvoiceTypes &&
+                              InvoiceConfig.InvoiceTypes.length > 1
                             ) {
-                              if (
-                                !InvoiceConfig?.InvoiceActive?.StockIDs.includes(
-                                  rowData.StockID.toString()
-                                )
-                              ) {
-                                let StockTitle =
-                                  auth.Stocks.find(
-                                    x => x.ID === rowData.StockID
-                                  )?.Title || ''
-                                toast.error(
-                                  `Không thể xuất hóa đơn. Đơn hàng thuộc cơ sở "${StockTitle}". Vui lòng chuyển sang cơ sở này để sử dụng đúng cấu hình hóa đơn điện tử.`,
-                                  {
-                                    autoClose: 3000
-                                  }
-                                )
-                                return
-                              }
+                              toast.error(
+                                `Do cài đặt hóa đơn theo cơ sở, chỉ có thể xuất khi bộ lọc chỉ chứa cơ sở đang thao tác.`,
+                                {
+                                  autoClose: 3000
+                                }
+                              )
+                              return
                             }
                           }
 
@@ -2644,7 +2661,79 @@ function ElectronicInvoice(props) {
             </>
           )
         },
-        headerClassName: 'justify-center',
+        //headerClassName: 'justify-center',
+        headerRenderer: () => {
+          let isChecked = false
+          let Items = data?.lst
+            ? data?.lst.filter(
+                rowData =>
+                  (!filters.osInvoice
+                    ? rowData.TM > 0 || rowData.CK > 0 || rowData.QT > 0
+                    : true) &&
+                  rowData.Items &&
+                  rowData.Items.length > 0 &&
+                  rowData.Items.every(
+                    x => Number(x.VAT) !== -3 && x.VAT !== ''
+                  ) &&
+                  !(rowData?.InvoiceIDStatus === 'done' && rowData.InvoiceID)
+              )
+            : []
+          if (Items && Items.length > 0) {
+            isChecked = Items.every(item =>
+              selected.some(s => (s.ID2 || s.ID) === (item.ID2 || item.ID))
+            )
+          }
+
+          return (
+            <div className="flex justify-center w-full">
+              {/* <div>MÃ HOÁ ĐƠN</div> */}
+              <div>
+                <Checkbox
+                  onChange={e => {
+                    if (
+                      !filters?.StockID ||
+                      filters?.StockID.length === 0 ||
+                      (filters?.StockID.length === 1 &&
+                        !filters?.StockID.some(k => k.ID === CrStocks?.ID)) ||
+                      filters?.StockID.length > 1
+                    ) {
+                      if (
+                        InvoiceConfig.InvoiceTypes &&
+                        InvoiceConfig.InvoiceTypes.length > 1
+                      ) {
+                        toast.error(
+                          `Do cài đặt hóa đơn theo cơ sở, chỉ có thể xuất khi bộ lọc chỉ chứa cơ sở đang thao tác.`,
+                          {
+                            autoClose: 3000
+                          }
+                        )
+                        return
+                      }
+                    }
+                    if (!e.target.checked) {
+                      setSelected(prevState =>
+                        prevState.filter(
+                          k =>
+                            !Items.some(
+                              o => (o.ID2 || o.ID) === (k.ID2 || k.ID)
+                            )
+                        )
+                      )
+                    } else {
+                      setSelected(prevState => [
+                        ...new Map(
+                          [...prevState, ...Items].map(item => [item.ID, item])
+                        ).values()
+                      ])
+                    }
+                  }}
+                  className="!w-auto"
+                  checked={isChecked}
+                />
+              </div>
+            </div>
+          )
+        },
         className: ({ rowData }) =>
           ((rowData?.InvoiceID && rowData?.InvoiceIDStatus === 'pending') ||
             (rowData?.InvoiceID && rowData?.InvoiceID.includes('DRAFT'))) &&
@@ -2792,12 +2881,7 @@ function ElectronicInvoice(props) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      selected,
-      replacedSelected,
-      InvoiceConfig?.InvoiceActive,
-      filters.osInvoice
-    ]
+    [selected, replacedSelected, InvoiceConfig, filters.osInvoice, data]
   )
 
   const onElectronicInvoices = async () => {
@@ -3224,7 +3308,8 @@ function ElectronicInvoice(props) {
                     onChange={val => {
                       setFilters(prevState => ({
                         ...prevState,
-                        StockID: val || []
+                        StockID: val || [],
+                        Pi: 1
                       }))
                     }}
                     className="select-control w-[300px]"
@@ -3244,7 +3329,8 @@ function ElectronicInvoice(props) {
                       setFilters(prevState => ({
                         ...prevState,
                         From: e,
-                        To: e
+                        To: e,
+                        Pi: 1
                       }))
                     }}
                     selected={filters.From ? new Date(filters.From) : null}
@@ -3266,7 +3352,7 @@ function ElectronicInvoice(props) {
                   {InvoiceConfig?.InvoiceActive && (
                     <Button
                       type="button"
-                      className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                      className="min-w-[180px] relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
                       onClick={async () => {
                         onElectronicInvoices()
                       }}
@@ -3300,7 +3386,7 @@ function ElectronicInvoice(props) {
           </div>
           {GlobalConfig?.Admin?.xuat_hoa_don_3_loai && (
             <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-              <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+              <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
                 {[
                   {
                     Title: 'Đơn hàng',
@@ -3326,8 +3412,11 @@ function ElectronicInvoice(props) {
                     onClick={() => {
                       setFilters(prevState => ({
                         ...prevState,
-                        osInvoice: x.Value
+                        osInvoice: x.Value,
+                        Pi: 1
                       }))
+
+                      setSelected([])
                     }}
                   >
                     {x.Title}
@@ -3342,7 +3431,8 @@ function ElectronicInvoice(props) {
                   onChange={val => {
                     setFilters(prevState => ({
                       ...prevState,
-                      StockID: val || []
+                      StockID: val || [],
+                      Pi: 1
                     }))
                   }}
                   className="select-control w-[300px]"
@@ -3362,7 +3452,8 @@ function ElectronicInvoice(props) {
                     setFilters(prevState => ({
                       ...prevState,
                       From: e,
-                      To: e
+                      To: e,
+                      Pi: 1
                     }))
                   }}
                   selected={filters.From ? new Date(filters.From) : null}
@@ -3384,7 +3475,7 @@ function ElectronicInvoice(props) {
                 {InvoiceConfig?.InvoiceActive && (
                   <Button
                     type="button"
-                    className="relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                    className="min-w-[180px] relative flex items-center h-12 px-4 text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
                     onClick={async () => {
                       onElectronicInvoices()
                     }}

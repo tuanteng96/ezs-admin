@@ -18,7 +18,11 @@ import { LoadingComponentFull } from 'src/_ezs/layout/components/loading/Loading
 import { Button } from 'src/_ezs/partials/button'
 import { DropdownMenu } from 'src/_ezs/partials/dropdown'
 import { Input, InputNumber, InputTextarea } from 'src/_ezs/partials/forms'
-import { SelectProdCode, SelectStocksWareHouse } from 'src/_ezs/partials/select'
+import {
+  SelectInventoryTags,
+  SelectProdCode,
+  SelectStocksWareHouse
+} from 'src/_ezs/partials/select'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { ConversionTools } from '../../components'
 import UploadsAPI from 'src/_ezs/api/uploads.api'
@@ -59,7 +63,8 @@ function WareHouseExportStock(props) {
         Other: '', //Ghi chú
         Discount: '', //Giá trị chiết khấu
         Source: '', // Kho
-        Target: '' //Kho xuất qua
+        Target: '', //Kho xuất qua
+        Tags: ''
       },
       items: [
         {
@@ -114,7 +119,13 @@ function WareHouseExportStock(props) {
             TargetCreated: data?.TargetCreated || '',
             CreateDate: data?.CreateDate
               ? moment(data?.CreateDate, 'YYYY-MM-DD HH:mm').toDate()
-              : new Date()
+              : new Date(),
+            Tags: data?.Tags
+              ? {
+                  label: data?.Tags,
+                  value: data?.Tags
+                }
+              : null
           },
           items:
             data.stockItems && data.stockItems.length > 0
@@ -752,7 +763,8 @@ function WareHouseExportStock(props) {
             ...x,
             ProdTitle: x.ProdTitle.text,
             Desc: x?.Other || ''
-          }))
+          })),
+          Tags: values?.ie?.Tags?.value || ''
         },
         items: values.items.map(x => ({
           ...x,
@@ -1118,7 +1130,7 @@ function WareHouseExportStock(props) {
               </div>
             </div>
             <form
-              className="md:flex md:h-[calc(100%-81px)] relative overflow-auto md:overflow-hidden"
+              className="font-number md:flex md:h-[calc(100%-81px)] relative overflow-auto md:overflow-hidden"
               onSubmit={handleSubmit(onSubmit)}
               onKeyDown={e => {
                 if (e.key === 'Enter') e.preventDefault()
@@ -1280,6 +1292,34 @@ function WareHouseExportStock(props) {
                                 })
                               }}
                               menuPortalTarget={document.body}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-medium">Tags</div>
+                      <div className="mt-1">
+                        <Controller
+                          name="ie.Tags"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <SelectInventoryTags
+                              isClearable
+                              className="select-control mb-8px"
+                              value={field.value}
+                              onChange={val => field.onChange(val)}
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              styles={{
+                                menuPortal: base => ({
+                                  ...base,
+                                  zIndex: 9999
+                                })
+                              }}
                             />
                           )}
                         />

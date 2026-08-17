@@ -19,6 +19,7 @@ import { Button } from 'src/_ezs/partials/button'
 import { DropdownMenu } from 'src/_ezs/partials/dropdown'
 import { Input, InputNumber, InputTextarea } from 'src/_ezs/partials/forms'
 import {
+  SelectInventoryTags,
   SelectProdCode,
   SelectStocksWareHouse,
   SelectSupplier
@@ -61,7 +62,8 @@ function WareHouseImport(props) {
         Type: 'N',
         Other: '', //Ghi chú
         Discount: '', //Giá trị chiết khấu
-        Source: '' // Kho
+        Source: '', // Kho
+        Tags: ''
       },
       items: [
         {
@@ -114,7 +116,13 @@ function WareHouseImport(props) {
               ? moment(data?.CreateDate, 'YYYY-MM-DD HH:mm').toDate()
               : new Date(),
             Summary: data?.Summary || '',
-            ReceiverID: data?.ReceiverID || 0
+            ReceiverID: data?.ReceiverID || 0,
+            Tags: data?.Tags
+              ? {
+                  label: data?.Tags,
+                  value: data?.Tags
+                }
+              : null
           },
           items:
             data.stockItems && data.stockItems.length > 0
@@ -766,7 +774,8 @@ function WareHouseImport(props) {
             ...x,
             ProdTitle: x.ProdTitle.text,
             Desc: x?.Other || ''
-          }))
+          })),
+          Tags: values?.ie?.Tags?.value || ''
         },
         items: values.items.map(x => ({
           ...x,
@@ -1419,7 +1428,7 @@ function WareHouseImport(props) {
               </div>
             </div>
             <form
-              className="md:flex md:h-[calc(100%-81px)] relative overflow-auto md:overflow-hidden"
+              className="font-number md:flex md:h-[calc(100%-81px)] relative overflow-auto md:overflow-hidden"
               onSubmit={handleSubmit(onSubmit)}
               onKeyDown={e => {
                 if (e.key === 'Enter') e.preventDefault()
@@ -1560,7 +1569,7 @@ function WareHouseImport(props) {
                         />
                       </div>
                     </div>
-                    <div>
+                    <div className="mb-3.5">
                       <div className="font-medium">Nhà cung cấp, đại lý</div>
                       <div className="mt-1">
                         <Controller
@@ -1575,6 +1584,34 @@ function WareHouseImport(props) {
                               className="select-control mb-8px"
                               value={field.value}
                               onChange={val => field.onChange(val?.value || '')}
+                              menuPortalTarget={document.body}
+                              menuPosition="fixed"
+                              styles={{
+                                menuPortal: base => ({
+                                  ...base,
+                                  zIndex: 9999
+                                })
+                              }}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-medium">Tags</div>
+                      <div className="mt-1">
+                        <Controller
+                          name="ie.Tags"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <SelectInventoryTags
+                              isClearable
+                              className="select-control mb-8px"
+                              value={field.value}
+                              onChange={val => field.onChange(val)}
                               menuPortalTarget={document.body}
                               menuPosition="fixed"
                               styles={{

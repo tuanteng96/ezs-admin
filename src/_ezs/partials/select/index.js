@@ -51,6 +51,7 @@ import { SelectTagOrder } from './SelectTagOrder'
 import { SelectClassifyReward } from './SelectClassifyReward'
 import { SelectInvoiceCompany } from './SelectInvoiceCompany'
 import { SelectBanksConfig } from './SelectBanksConfig'
+import { SelectInventoryTags } from './SelectInventoryTags'
 
 export {
   SelectDistrictsOtp,
@@ -105,5 +106,6 @@ export {
   SelectTagOrder,
   SelectClassifyReward,
   SelectInvoiceCompany,
-  SelectBanksConfig
+  SelectBanksConfig,
+  SelectInventoryTags
 }

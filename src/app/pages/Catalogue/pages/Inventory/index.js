@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   ArrowsRightLeftIcon,
   Bars3Icon,
+  Cog6ToothIcon,
   MagnifyingGlassIcon,
   QueueListIcon
 } from '@heroicons/react/24/outline'
@@ -24,6 +25,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 import {
   PickerInventory,
   PickerInventoryAlmost,
+  PickerInventoryTags,
   PickerWarehouseScale
 } from './components'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -504,6 +506,16 @@ function Inventory(props) {
               <QueueListIcon className="w-5" />
             </NavLink>
           )}
+          <PickerInventoryTags>
+            {({ open }) => (
+              <button
+                onClick={open}
+                className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-2.5 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+              >
+                <Cog6ToothIcon className="w-5" />
+              </button>
+            )}
+          </PickerInventoryTags>
         </div>
       </div>
       <ReactBaseTable
