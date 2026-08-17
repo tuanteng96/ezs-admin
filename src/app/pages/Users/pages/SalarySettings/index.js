@@ -14,7 +14,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { LoadingComponentFull } from 'src/_ezs/layout/components/loading/LoadingComponentFull'
 import Select from 'react-select'
-import { InputNumber } from 'src/_ezs/partials/forms'
+import { Input, InputNumber } from 'src/_ezs/partials/forms'
 import { toast } from 'react-toastify'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
@@ -339,7 +339,8 @@ function SalarySettings(props) {
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Số tháng giữ lương
                         </th>
-                        {GlobalConfig?.Admin?.chinhsachluongchitiet && (
+                        {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                          GlobalConfig?.Admin?.Nola_chinhsachluongchitiet) && (
                           <>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Phụ cấp chuyên cần
@@ -358,6 +359,20 @@ function SalarySettings(props) {
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Trạng thái
+                            </th>
+                          </>
+                        )}
+
+                        {GlobalConfig?.Admin?.Nola_chinhsachluongchitiet && (
+                          <>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Ngày nghỉ cố định
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Tối đa ứng lương
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Ngày ký hợp đồng
                             </th>
                           </>
                         )}
@@ -775,7 +790,9 @@ function SalarySettings(props) {
                               />
                             </td>
 
-                            {GlobalConfig?.Admin?.chinhsachluongchitiet && (
+                            {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                              GlobalConfig?.Admin
+                                ?.Nola_chinhsachluongchitiet) && (
                               <>
                                 <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                                   <Controller
@@ -944,6 +961,85 @@ function SalarySettings(props) {
                                         noOptionsMessage={() =>
                                           'Không có dữ liệu'
                                         }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                              </>
+                            )}
+                            {GlobalConfig?.Admin
+                              ?.Nola_chinhsachluongchitiet && (
+                              <>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.NGAY_NGHI_CO_DINH`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số ngày"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.TOI_DA_UNG_LUONG`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số tiền"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.NGAY_KY_HOP_DONG`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <Input
+                                        {...field}
+                                        value={field.value}
+                                        placeholder="Nhập giá trị (MM-YYYY)"
                                       />
                                     )}
                                   />
