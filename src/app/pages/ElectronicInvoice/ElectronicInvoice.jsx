@@ -739,6 +739,7 @@ function ElectronicInvoice(props) {
                 ItemType: 1,
                 LineNumber: i + 1,
                 SortOrder: i + 1,
+                SortOrderView: i + 1,
                 ItemCode: x.ProdCode,
                 ItemName: getProdTitle(x.ProdTitle),
                 UnitName: x.StockUnit || '',

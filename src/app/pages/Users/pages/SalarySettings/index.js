@@ -122,7 +122,11 @@ function SalarySettings(props) {
             let ItemsConfig = lst.filter(k => k.UserID === x.ID)
             if (ItemsConfig && ItemsConfig.length > 0) {
               for (let config of ItemsConfig) {
-                obj.Setting[config.Name] = config.Value
+                if (config.Name === 'NGAY_NGHI_CO_DINH') {
+                  obj.Setting[config.Name] = config.ValueText
+                } else {
+                  obj.Setting[config.Name] = config.Value
+                }
 
                 if (config.Name === 'NGAY_CONG' && config.Value > 0) {
                   obj.Setting.CHECK_WORK_TYPE = 'NGAY_CONG'
@@ -978,23 +982,10 @@ function SalarySettings(props) {
                                       field: { ref, ...field },
                                       fieldState
                                     }) => (
-                                      <InputNumber
-                                        thousandSeparator={true}
+                                      <Input
+                                        {...field}
                                         value={field.value}
                                         placeholder="Nhập số ngày"
-                                        onValueChange={val =>
-                                          field.onChange(
-                                            typeof val.floatValue ===
-                                              'undefined'
-                                              ? val?.value
-                                              : val.floatValue
-                                          )
-                                        }
-                                        allowNegative={false}
-                                        isAllowed={({ floatValue }) =>
-                                          floatValue === undefined ||
-                                          floatValue >= 0
-                                        }
                                       />
                                     )}
                                   />

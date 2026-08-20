@@ -306,10 +306,10 @@ function EmployeePayroll2(props) {
     enabled: Boolean(filters.UserID && filters.Mon)
   })
 
-  const getValueByName = ({ Items, Name }) => {
+  const getValueByName = ({ Items, Name, Key = 'Value' }) => {
     if (!Items || Items.length === 0 || !Name) return 0
     let index = Items.findIndex(x => x.Name === Name)
-    return index > -1 ? Items[index].Value : 0
+    return index > -1 ? Items[index][Key] : 0
   }
 
   let Order = useQuery({

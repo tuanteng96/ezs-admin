@@ -52,8 +52,7 @@ export const CASH_TAGS = [
         Title: 'THU_HOAN_UNG',
         label: 'Thu hoàn ứng',
         value: 2044,
-        isAdd: true,
-        advanced: true
+        isAdd: true
       },
       {
         ID: 2042,

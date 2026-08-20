@@ -14,6 +14,7 @@ import SuspensedView from 'src/app/routing/SuspensedView'
 
 const EmployeePayroll = lazy(() => import('./pages/EmployeePayroll'))
 const EmployeePayroll2 = lazy(() => import('./pages/EmployeePayroll/index2.js'))
+const EmployeePayroll3 = lazy(() => import('./pages/EmployeePayroll/index3.js'))
 const PayrollReports = lazy(() => import('./pages/PayrollReports'))
 const SalaryHold = lazy(() => import('./pages/SalaryHold'))
 
@@ -103,7 +104,9 @@ function PayrollPage(props) {
             path="employees"
             element={
               <SuspensedView>
-                {GlobalConfig?.Admin?.queen_chinhsachluongchitiet ? (
+                {GlobalConfig?.Admin?.Nola_chinhsachluongchitiet ? (
+                  <EmployeePayroll3 />
+                ) : GlobalConfig?.Admin?.queen_chinhsachluongchitiet ? (
                   <EmployeePayroll2 />
                 ) : (
                   <EmployeePayroll />
