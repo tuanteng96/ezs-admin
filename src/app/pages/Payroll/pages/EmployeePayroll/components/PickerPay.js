@@ -15,7 +15,7 @@ import { useAuth } from 'src/_ezs/core/Auth'
 
 function PickerPay({
   children,
-  initialValues,
+  AN_HOAN_UNG = false,
   TON_TAM_UNG,
   LUONG,
   Mon,
@@ -129,44 +129,50 @@ function PickerPay({
                   </div>
                 </div>
                 <div className="p-5 overflow-auto grow">
-                  <div className="mb-4 last:mb-0">
-                    <div className="flex justify-between mb-px">
-                      <div className="text-[14px]">Số tiền hoàn ứng</div>
-                      <div className="font-number">
-                        (Đã tạm ứng
-                        <span className="pl-1 font-semibold text-danger">
-                          {formatString.formatVND(TON_TAM_UNG)}
-                        </span>
-                        )
+                  {!AN_HOAN_UNG && (
+                    <div className="mb-4 last:mb-0">
+                      <div className="flex justify-between mb-px">
+                        <div className="text-[14px]">Số tiền hoàn ứng</div>
+                        <div className="font-number">
+                          (Đã tạm ứng
+                          <span className="pl-1 font-semibold text-danger">
+                            {formatString.formatVND(TON_TAM_UNG)}
+                          </span>
+                          )
+                        </div>
+                      </div>
+                      <div>
+                        <Controller
+                          name={`HOAN_UNG_NGAY`}
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <InputNumber
+                              isAllowed={({ floatValue }) =>
+                                typeof floatValue === 'undefined' ||
+                                floatValue <= Number(TON_TAM_UNG || 0)
+                              }
+                              disabled={!TON_TAM_UNG}
+                              thousandSeparator={true}
+                              value={field.value}
+                              placeholder="Nhập số tiền"
+                              onValueChange={val =>
+                                field.onChange(
+                                  typeof val.floatValue === 'undefined'
+                                    ? val?.value
+                                    : val?.floatValue
+                                )
+                              }
+                              allowNegative={false}
+                            />
+                          )}
+                        />
                       </div>
                     </div>
-                    <div>
-                      <Controller
-                        name={`HOAN_UNG_NGAY`}
-                        control={control}
-                        render={({ field: { ref, ...field }, fieldState }) => (
-                          <InputNumber
-                            isAllowed={({ floatValue }) =>
-                              typeof floatValue === 'undefined' ||
-                              floatValue <= Number(TON_TAM_UNG || 0)
-                            }
-                            disabled={!TON_TAM_UNG}
-                            thousandSeparator={true}
-                            value={field.value}
-                            placeholder="Nhập số tiền"
-                            onValueChange={val =>
-                              field.onChange(
-                                typeof val.floatValue === 'undefined'
-                                  ? val?.value
-                                  : val?.floatValue
-                              )
-                            }
-                            allowNegative={false}
-                          />
-                        )}
-                      />
-                    </div>
-                  </div>
+                  )}
+
                   <div className="mb-4 last:mb-0">
                     <div className="flex justify-between mb-px">
                       <div className="text-[14px]">Số tiền lương trả</div>

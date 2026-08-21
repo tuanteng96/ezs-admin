@@ -528,7 +528,7 @@ function EmployeePayroll3(props) {
                 </div>
                 <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
                   <div className="flex gap-1 text-gray-800">
-                    Đã tạm ứng
+                    {isSalaryPayed ? 'Đã thanh toán lương' : 'Đã tạm ứng'}
                     {data?.CHI_LUONG_TAT_CA.length > 0 && (
                       <>
                         ({data?.CHI_LUONG_TAT_CA.length})
@@ -594,7 +594,8 @@ function EmployeePayroll3(props) {
               )}
               <div className="px-4 py-3.5 flex gap-2">
                 <PickerPay
-                  TON_TAM_UNG={Math.abs(data?.TAM_UNG)}
+                  AN_HOAN_UNG={true}
+                  TON_TAM_UNG={0}
                   LUONG={data?.CON_LAI}
                   UserID={data?.User?.ID}
                   Mon={filters.Mon}

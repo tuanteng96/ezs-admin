@@ -857,6 +857,9 @@ function ElectronicInvoice(props) {
               obj.BuyerTaxCode = item?.InvoiceInfo?.CompanyTaxCode
               obj.BuyerEmail = item?.InvoiceInfo?.CompanyEmail
               obj.BuyerAddress = item?.InvoiceInfo?.CompanyAddress
+
+              //
+              obj.BuyerFullName = ''
             }
 
             obj.RefID && dataPost.InvoiceData.push(obj)
@@ -3097,6 +3100,8 @@ function ElectronicInvoice(props) {
       obj.BuyerTaxCode = item?.InvoiceInfo?.CompanyTaxCode
       obj.BuyerEmail = item?.InvoiceInfo?.CompanyEmail
       obj.BuyerAddress = item?.InvoiceInfo?.CompanyAddress
+      //
+      obj.BuyerFullName = ''
     }
 
     let ClientID = `[INVOICE_CLIENTID_HDMISA]`
