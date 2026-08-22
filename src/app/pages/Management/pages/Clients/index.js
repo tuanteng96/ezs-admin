@@ -4,14 +4,21 @@ import clsx from 'clsx'
 import moment from 'moment'
 import React, { useRef } from 'react'
 import { Outlet } from 'react-router'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import MembersAPI from 'src/_ezs/api/members.api'
 import { useAuth } from 'src/_ezs/core/Auth'
 
 function ManagementClients(props) {
   const { CrStocks } = useAuth()
+  const location = useLocation()
   const defaultForce = false
   const forceRef = useRef(defaultForce)
+  const searchParams = new URLSearchParams(location.search)
+  const isDebtView =
+    searchParams.get('TypeAdvanced') === '4' &&
+    searchParams.get('OrderAmountsPayableFrom') === '1' &&
+    searchParams.get('OrderAmountsPayableTo') === '1000000000'
+  const isClientsView = location.pathname.endsWith('/clients') && !isDebtView
 
   const fetchBirthdays = async (force = defaultForce) => {
     const { data } = await MembersAPI.memberBirthday({
@@ -48,9 +55,9 @@ function ManagementClients(props) {
 
   return (
     <div className="flex flex-col h-full min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
-      <div className="flex items-end justify-between mb-8">
+      <div className="flex items-center justify-between mb-5">
         <div>
-          <nav className="flex mb-2" aria-label="Breadcrumb">
+          <nav className="flex" aria-label="Breadcrumb">
             <ol className="inline-flex items-center space-x-1 md:space-x-2">
               <li className="inline-flex items-center">
                 <Link
@@ -70,17 +77,15 @@ function ManagementClients(props) {
               </li>
             </ol>
           </nav>
-          <div className="text-3xl font-extrabold dark:text-white">
-            Danh sách khách hàng
-          </div>
         </div>
         <div className="flex items-center gap-2 font-number">
           <NavLink
             to=""
-            className={({ isActive }) =>
+            end
+            className={() =>
               clsx(
-                'rounded h-12 px-4 flex items-center hover:bg-primary hover:text-white transition-all font-medium shadow',
-                isActive ? 'bg-primary text-white' : 'bg-white text-gray-800'
+                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                isClientsView ? 'font-semibold bg-white' : 'text-gray-800'
               )
             }
           >
@@ -93,7 +98,7 @@ function ManagementClients(props) {
             }}
             className={({ isActive }) =>
               clsx(
-                'rounded h-12 px-4 flex items-center hover:bg-primary hover:text-white transition-all font-medium shadow bg-white text-gray-800'
+                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]'
               )
             }
           >
@@ -103,6 +108,32 @@ function ManagementClients(props) {
                 {Birthdays?.length}
               </div>
             )}
+          </NavLink>
+          <NavLink
+            to="debt-schedule"
+            className={({ isActive }) =>
+              clsx(
+                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                isActive ? 'bg-white font-semibold' : 'text-gray-800'
+              )
+            }
+          >
+            Lịch hẹn thanh toán
+          </NavLink>
+          <NavLink
+            to={{
+              pathname: '/management/clients',
+              search:
+                '?TypeAdvanced=4&OrderAmountsPayableFrom=1&OrderAmountsPayableTo=1000000000'
+            }}
+            className={() =>
+              clsx(
+                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                isDebtView ? 'font-semibold bg-white' : 'text-gray-800'
+              )
+            }
+          >
+            Công nợ
           </NavLink>
         </div>
       </div>

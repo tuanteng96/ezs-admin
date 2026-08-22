@@ -13,6 +13,7 @@ import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import clsx from 'clsx'
 import {
   ArrowRightIcon,
+  ExclamationCircleIcon,
   MagnifyingGlassIcon
 } from '@heroicons/react/24/outline'
 import { FunnelIcon } from '@heroicons/react/24/solid'
@@ -25,6 +26,7 @@ import moment from 'moment'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
 import { toast } from 'react-toastify'
+import Tooltip from 'rc-tooltip'
 
 const StatusOptions = [
   {
@@ -184,27 +186,29 @@ function OrdersHome(props) {
 
   const columns = useMemo(
     () => [
-      {
-        key: 'ID',
-        title: 'ID đơn hàng',
-        dataKey: 'ID',
-        width: 120,
-        sortable: false,
-        className: '!font-number'
-        //align: 'center',
-      },
+      // {
+      //   key: 'ID',
+      //   title: 'ID đơn hàng',
+      //   dataKey: 'ID',
+      //   width: 120,
+      //   sortable: false,
+      //   className: '!font-number'
+      //   //align: 'center',
+      // },
       {
         key: 'CreateDate',
         title: 'Ngày tạo',
         dataKey: 'CreateDate',
-        width: 220,
+        width: 150,
         sortable: false,
         className: '!font-number',
         flexGrow: 1,
         cellRenderer: ({ rowData }) => (
           <div className="w-full">
+            <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight text-[13px] mb-px">
+              #{rowData?.ID}
+            </div>
             <div>{moment(rowData?.CreateDate).format('DD/MM/YYYY')}</div>
-
             <div className="italic">
               <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
                 {rowData?.Stock?.Title}
@@ -217,7 +221,7 @@ function OrdersHome(props) {
         key: 'Member.FullName',
         title: 'Tên khách hàng',
         dataKey: 'Member.FullName',
-        width: 250,
+        width: 200,
         cellRenderer: ({ rowData }) => (
           <div>
             <div className="mb-1 font-semibold font-number">
@@ -227,8 +231,8 @@ function OrdersHome(props) {
             </div>
             <div className="flex gap-1.5 text-[13px]">
               <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
-                #{rowData?.Member?.ID}
-                <div className="w-1 h-1 rounded-full bg-primary"></div>
+                {/* #{rowData?.Member?.ID} */}
+                {/* <div className="w-1 h-1 rounded-full bg-primary"></div> */}
                 {rowData?.SenderPhone || rowData?.Member?.MobilePhone}
               </div>
             </div>
@@ -238,10 +242,46 @@ function OrdersHome(props) {
         sortable: false
       },
       {
+        key: 'Detail',
+        title: 'Chi tiết đơn hàng',
+        cellRenderer: ({ rowData }) => {
+          let MetaJSON = rowData?.MetaJSON
+            ? JSON.parse(rowData?.MetaJSON)
+            : null
+          if (MetaJSON?.oi && MetaJSON.oi.length > 0) {
+            return (
+              <Tooltip
+                //visible={true}
+                overlayClassName="text-white dark:text-dark-light"
+                placement="top"
+                trigger={['hover']}
+                overlay={
+                  <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-sm text-black font-number max-w-[300px]">
+                    {MetaJSON.oi.map(x => `${x.name} (x${x.qty})`).join(', ')}
+                  </div>
+                }
+                align={{
+                  offset: [9, 0]
+                }}
+              >
+                <div className="line-clamp-3">
+                  {MetaJSON.oi.map(x => `${x.name} (x${x.qty})`).join(', ')}
+                </div>
+              </Tooltip>
+            )
+          }
+          return <div></div>
+        },
+        dataKey: 'Detail',
+        width: 350,
+        sortable: false,
+        className: '!font-number'
+      },
+      {
         key: 'ToPay',
-        title: 'Giá trị đơn hàng',
+        title: 'Giá trị',
         dataKey: 'ToPay',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -254,9 +294,9 @@ function OrdersHome(props) {
       },
       {
         key: 'TM/CK/QT',
-        title: 'TM/CK/QT',
+        title: 'Thanh toán',
         dataKey: 'TM/CK/QT',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -271,7 +311,7 @@ function OrdersHome(props) {
         key: 'VI/THE_TIEN',
         title: 'Ví / Thẻ tiền',
         dataKey: 'VI/THE_TIEN',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -282,56 +322,60 @@ function OrdersHome(props) {
         sortable: false,
         className: '!font-number'
       },
-      {
-        key: 'KHAU_TRU',
-        title: 'Khấu trừ',
-        dataKey: 'KHAU_TRU',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.CPayed - rowData?.CPayedReal)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
+      // {
+      //   key: 'KHAU_TRU',
+      //   title: 'Khấu trừ',
+      //   dataKey: 'KHAU_TRU',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.CPayed - rowData?.CPayedReal)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
       {
         key: 'NO',
         title: 'Nợ',
         dataKey: 'NO',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
-            <div className="font-semibold">
-              {formatString.formatVND(
-                rowData?.ToPay - rowData?.CPayed - rowData?.MPayed
+            <div className="flex items-center justify-between w-full">
+              <div className="font-semibold">
+                {formatString.formatVND(
+                  rowData?.ToPay - rowData?.CPayed - rowData?.MPayed
+                )}
+              </div>
+              {rowData?.CPayed - rowData?.CPayedReal > 0 && (
+                <Tooltip
+                  //visible={true}
+                  overlayClassName="text-white dark:text-dark-light"
+                  placement="top"
+                  trigger={['hover']}
+                  overlay={
+                    <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-sm text-black">
+                      Khấu trừ
+                      <span className="pl-1.5 font-medium">
+                        {formatString.formatVND(
+                          rowData?.CPayed - rowData?.CPayedReal
+                        )}
+                      </span>
+                    </div>
+                  }
+                  align={{
+                    offset: [9, 0]
+                  }}
+                >
+                  <ExclamationCircleIcon className="w-5 text-warning" />
+                </Tooltip>
               )}
             </div>
           )
         },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'Detail',
-        title: 'Chi tiết đơn hàng',
-        cellRenderer: ({ rowData }) => {
-          let MetaJSON = rowData?.MetaJSON
-            ? JSON.parse(rowData?.MetaJSON)
-            : null
-          if (MetaJSON.oi && MetaJSON.oi.length > 0) {
-            return (
-              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                {MetaJSON.oi.map(x => `${x.name} (x${x.qty})`).join(', ')}
-              </Text>
-            )
-          }
-          return <div></div>
-        },
-        dataKey: 'Detail',
-        width: 360,
         sortable: false,
         className: '!font-number'
       },
@@ -347,7 +391,7 @@ function OrdersHome(props) {
         key: 'TotalValueTotalProdValue',
         title: 'Nguyên giá',
         dataKey: 'TotalValueTotalProdValue',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-medium">
@@ -366,7 +410,7 @@ function OrdersHome(props) {
         key: 'TotalSale',
         title: 'Giảm giá',
         dataKey: 'TotalSale',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           let NG =
             rowData?.TotalValue > rowData?.TotalProdValue
@@ -385,7 +429,7 @@ function OrdersHome(props) {
         key: 'TotalValue',
         title: 'Tổng tiền',
         dataKey: 'TotalValue',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-medium">
@@ -400,7 +444,7 @@ function OrdersHome(props) {
         key: 'VCode',
         title: 'Mã giảm giá',
         dataKey: 'VCode',
-        width: 150,
+        width: 135,
         sortable: false,
         className: '!font-number'
       },
@@ -435,9 +479,9 @@ function OrdersHome(props) {
         className: '!font-number'
       },
       {
-        key: 'ToPay',
+        key: 'ToPay1',
         title: 'Cần thanh toán',
-        dataKey: 'ToPay',
+        dataKey: 'ToPay1',
         width: 150,
         cellRenderer: ({ rowData }) => {
           return (
@@ -1007,7 +1051,7 @@ function OrdersHome(props) {
         rowKey="ID"
         columns={columns}
         data={Lists || []}
-        rowHeight={85}
+        rowHeight={90}
         emptyRenderer={() =>
           !isLoading && (
             <div className="flex items-center justify-center h-full">

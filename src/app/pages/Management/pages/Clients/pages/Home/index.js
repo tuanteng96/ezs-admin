@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useAuth } from 'src/_ezs/core/Auth'
 import Text from 'react-texty'
@@ -28,6 +28,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
 import moment from 'moment'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import { useLocation } from 'react-router-dom'
 
 const DateOptions = [
   {
@@ -155,40 +156,48 @@ function getShortName(name = '') {
 
 function ClientsHome(props) {
   let { CrStocks } = useAuth()
+  const location = useLocation()
 
   const { pos_mng } = useRoles(['pos_mng'])
 
-  let [filters, setFilters] = useState({
-    Pi: 1,
-    Ps: 20,
+  const defaultFilters = useMemo(
+    () => ({
+      Pi: 1,
+      Ps: 20,
 
-    Key: '',
-    CreateDate: '', // "31/12/20202,31/12/2026"
-    StockIDs: CrStocks?.ID, //"1,2,3"
-    GroupIDs: '', //1,2,3
-    BirthDate: '', // string:  truyền 1 ngày 01 hoặc truyền ngày/tháng 12/03 hoặc đầy đủ 12/03/2026
+      Key: '',
+      CreateDate: '', // "31/12/20202,31/12/2026"
+      StockIDs: CrStocks?.ID, //"1,2,3"
+      GroupIDs: '', //1,2,3
+      BirthDate: '', // string:  truyền 1 ngày 01 hoặc truyền ngày/tháng 12/03 hoặc đầy đủ 12/03/2026
 
-    ServiceRootIDs: '', //sử dụng dv gốc id,id
-    ServiceRootIDsCondt: '', //0,1  0: chỉ dùng 1 trong dv gốc ServiceRootIDs, 1: bao gồm mua tất cả ServiceRootIDs
-    ServiceProdIDs: '', //sử dụng dv thẻ id,id
-    ServiceProdIDsCondt: '', //0,1  0: chỉ dùng  1 trong thẻ ServiceProdIDs, 1: bao gồm mua tất cả ServiceProdIDs
-    //"ServiceInDays": "a", //sử dụng dv số ngày
+      ServiceRootIDs: '', //sử dụng dv gốc id,id
+      ServiceRootIDsCondt: '', //0,1  0: chỉ dùng 1 trong dv gốc ServiceRootIDs, 1: bao gồm mua tất cả ServiceRootIDs
+      ServiceProdIDs: '', //sử dụng dv thẻ id,id
+      ServiceProdIDsCondt: '', //0,1  0: chỉ dùng  1 trong thẻ ServiceProdIDs, 1: bao gồm mua tất cả ServiceProdIDs
+      //"ServiceInDays": "a", //sử dụng dv số ngày
 
-    OrderProdIDs: '', //mua spdv id,id
-    OrderProdIDsCondt: '', //0,1        0: chỉ cần mua  1 trong OrderProdIDs, 1: bao gồm mua tất cả OrderProdIDs
-    OrderAmounts: '', //số tiền từ a đến b
-    OrderAmountsCondt: '', //0,1         0: số tiền đã chi tiêu, 1: số tiền còn nợ
+      OrderProdIDs: '', //mua spdv id,id
+      OrderProdIDsCondt: '', //0,1        0: chỉ cần mua  1 trong OrderProdIDs, 1: bao gồm mua tất cả OrderProdIDs
+      OrderAmounts: '', //số tiền từ a đến b
+      OrderAmountsCondt: '', //0,1         0: số tiền đã chi tiêu, 1: số tiền còn nợ
+      OrderAmountsPayableFrom: '',
+      OrderAmountsPayableTo: '',
 
-    LongDay: '' // số ngày lâu ko đến làm dịch vụ, mua hàng
-  })
+      LongDay: '', // số ngày lâu ko đến làm dịch vụ, mua hàng
 
-  const { control, handleSubmit, setValue, watch } = useForm({
-    defaultValues: {
+      TypeAdvanced: ''
+    }),
+    [CrStocks?.ID]
+  )
+
+  const defaultFormValues = useMemo(
+    () => ({
       Key: '',
       CreateDate: '', // "31/12/20202,31/12/2026"
       CreateDateFrom: '',
       CreateDateTo: '',
-      StockIDs: [CrStocks], //"1,2,3"
+      StockIDs: CrStocks ? [CrStocks] : [], //"1,2,3"
       GroupIDs: '', //1,2,3
       BirthDate: '', // string:  truyền 1 ngày 01 hoặc truyền ngày/tháng 12/03 hoặc đầy đủ 12/03/2026
       BirthDateDD: '',
@@ -213,8 +222,52 @@ function ClientsHome(props) {
       LongDay: '', // số ngày lâu ko đến làm dịch vụ, mua hàng
 
       TypeAdvanced: ''
-    }
+    }),
+    [CrStocks]
+  )
+
+  let [filters, setFilters] = useState(defaultFilters)
+
+  const { control, handleSubmit, setValue, watch, reset } = useForm({
+    defaultValues: defaultFormValues
   })
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search)
+    const typeAdvanced = Number(searchParams.get('TypeAdvanced')) || ''
+    const orderAmountsPayableFrom =
+      searchParams.get('OrderAmountsPayableFrom') || ''
+    const orderAmountsPayableTo =
+      searchParams.get('OrderAmountsPayableTo') || ''
+
+    const nextFormValues = {
+      ...defaultFormValues,
+      TypeAdvanced: typeAdvanced,
+      OrderAmountsPayableFrom: orderAmountsPayableFrom,
+      OrderAmountsPayableTo: orderAmountsPayableTo
+    }
+
+    const nextFilters = {
+      ...defaultFilters,
+      timeStamp: new Date().getTime(),
+      TypeAdvanced: typeAdvanced,
+      OrderAmountsPayableFrom: orderAmountsPayableFrom,
+      OrderAmountsPayableTo: orderAmountsPayableTo
+    }
+
+    if (typeAdvanced === 4) {
+      nextFilters.OrderAmountsCondt = '1'
+      nextFilters.OrderAmounts = [
+        orderAmountsPayableFrom,
+        orderAmountsPayableTo
+      ]
+        .filter(x => x !== '')
+        .toString()
+    }
+
+    reset(nextFormValues)
+    setFilters(nextFilters)
+  }, [defaultFilters, defaultFormValues, location.search, reset])
 
   const { data, isLoading, isFetching, fetchNextPage } = useInfiniteQuery({
     queryKey: ['ListManageClients', { filters }],
@@ -233,60 +286,79 @@ function ClientsHome(props) {
 
   const columns = useMemo(
     () => [
-      {
-        key: 'TypeText',
-        title: 'Avatar',
-        dataKey: 'TypeText',
-        cellRenderer: ({ rowData }) => (
-          <div className="flex w-full">
-            <div className="overflow-hidden">
-              {rowData?.Photo ? (
-                <ImageLazy
-                  wrapperClassName="object-cover w-14 h-14 !block rounded-full"
-                  className="object-cover border rounded-full w-14 h-14 border-separator"
-                  effect="blur"
-                  src={toAbsolutePath(rowData?.Photo)}
-                  alt={rowData?.FullName}
-                />
-              ) : (
-                <div className="flex items-center justify-center text-sm font-semibold rounded-full w-14 h-14 bg-primarylight text-primary">
-                  {getShortName(rowData?.FullName)}
-                </div>
-              )}
-            </div>
-          </div>
-        ),
-        width: 90,
-        sortable: false
-        //align: 'center',
-      },
+      // {
+      //   key: 'TypeText',
+      //   title: 'Avatar',
+      //   dataKey: 'TypeText',
+      //   cellRenderer: ({ rowData }) => (
+      //     <div className="flex w-full">
+      //       <div className="overflow-hidden">
+      //         {rowData?.Photo ? (
+      //           <ImageLazy
+      //             wrapperClassName="object-cover w-14 h-14 !block rounded-full"
+      //             className="object-cover border rounded-full w-14 h-14 border-separator"
+      //             effect="blur"
+      //             src={toAbsolutePath(rowData?.Photo)}
+      //             alt={rowData?.FullName}
+      //           />
+      //         ) : (
+      //           <div className="flex items-center justify-center text-sm font-semibold rounded-full w-14 h-14 bg-primarylight text-primary">
+      //             {getShortName(rowData?.FullName)}
+      //           </div>
+      //         )}
+      //       </div>
+      //     </div>
+      //   ),
+      //   width: 90,
+      //   sortable: false
+      //   //align: 'center',
+      // },
 
       {
         key: 'Title',
         title: 'Khách hàng',
         dataKey: 'Title',
-        width: 280,
+        width: 300,
         sortable: false,
         className: '!font-number',
         flexGrow: 1,
         cellRenderer: ({ rowData }) => (
-          <div>
-            <div className="mb-1 font-semibold font-number">
-              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                {rowData.FullName}
-              </Text>
-            </div>
-            <div className="flex gap-1.5 text-[13px]">
-              <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
-                #{rowData?.ID}
-                <div className="w-1 h-1 rounded-full bg-primary"></div>
-                {rowData?.MobilePhone}
+          <div className="flex items-center gap-3">
+            <div className="flex w-12">
+              <div className="overflow-hidden">
+                {rowData?.Photo ? (
+                  <ImageLazy
+                    wrapperClassName="object-cover w-12 h-12 !block rounded-full"
+                    className="object-cover w-12 h-12 border rounded-full border-separator"
+                    effect="blur"
+                    src={toAbsolutePath(rowData?.Photo)}
+                    alt={rowData?.FullName}
+                  />
+                ) : (
+                  <div className="flex items-center justify-center w-12 h-12 text-sm font-semibold rounded-full bg-primarylight text-primary">
+                    {getShortName(rowData?.FullName)}
+                  </div>
+                )}
               </div>
-              {/* {rowData.OnStocks === '' && (
+            </div>
+            <div className="flex-1">
+              <div className="mb-1 font-semibold font-number">
+                <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
+                  {rowData.FullName}
+                </Text>
+              </div>
+              <div className="flex gap-1.5 text-[13px]">
+                <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
+                  #{rowData?.ID}
+                  <div className="w-1 h-1 rounded-full bg-primary"></div>
+                  {rowData?.MobilePhone}
+                </div>
+                {/* {rowData.OnStocks === '' && (
                 <div className="inline-flex items-center gap-2 px-2 rounded text-danger bg-dangerlight">
                   Ngừng kinh doanh
                 </div>
               )} */}
+              </div>
             </div>
           </div>
         )
@@ -312,31 +384,60 @@ function ClientsHome(props) {
       // },
       {
         key: 'ByStockJSON',
-        title: 'Cơ sở',
+        title: 'Nhóm & Cơ sở',
         dataKey: 'ByStockJSON',
         cellRenderer: ({ rowData }) => {
           let ByStockJSON = rowData?.ByStockJSON
             ? JSON.parse(rowData?.ByStockJSON)
             : null
 
-          return <div>{ByStockJSON?.Title}</div>
+          let GroupJSON = rowData?.GroupJSON
+            ? JSON.parse(rowData?.GroupJSON)
+            : null
+          if (GroupJSON) {
+            GroupJSON = GroupJSON.filter(x => x.Title)
+          }
+
+          return (
+            <div>
+              {GroupJSON && GroupJSON.length > 0 && (
+                <div className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-[#f1f5f9] text-[#334155] border border-[#e2e8f0] mb-1">
+                  {GroupJSON?.map(x => x.Title).join(', ')}
+                </div>
+              )}
+
+              <div>{ByStockJSON?.Title}</div>
+            </div>
+          )
         },
-        width: 250,
+        width: 220,
         className: '!font-number font-medium',
         sortable: false
       },
       {
-        key: 'GroupJSON',
-        title: 'Nhóm',
-        dataKey: 'GroupJSON',
-        width: 220,
+        key: 'no',
+        title: 'Nợ',
+        dataKey: 'no',
+        width: 135,
         cellRenderer: ({ rowData }) => {
-          let GroupJSON = rowData?.GroupJSON
-            ? JSON.parse(rowData?.GroupJSON)
-            : null
           return (
-            <div className="font-medium">
-              {GroupJSON?.map(x => x.Title).join(', ')}
+            <div className="font-semibold text-danger">
+              {formatString.formatVND(rowData?.Present?.no)}
+            </div>
+          )
+        },
+        sortable: false,
+        className: '!font-number'
+      },
+      {
+        key: 'da_chi_tieu',
+        title: 'Đã chi tiêu',
+        dataKey: 'da_chi_tieu',
+        width: 135,
+        cellRenderer: ({ rowData }) => {
+          return (
+            <div className="font-semibold text-success">
+              {formatString.formatVND(rowData?.Present?.da_chi_tieu)}
             </div>
           )
         },
@@ -347,7 +448,7 @@ function ClientsHome(props) {
         key: 'nap_vi',
         title: 'Ví',
         dataKey: 'nap_vi',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -362,7 +463,7 @@ function ClientsHome(props) {
         key: 'the_tien_kha_dung',
         title: 'Thẻ tiền',
         dataKey: 'the_tien_kha_dung',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
@@ -377,41 +478,11 @@ function ClientsHome(props) {
         key: 'points',
         title: 'Tích điểm',
         dataKey: 'points',
-        width: 150,
+        width: 135,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="font-semibold">
               {formatString.formatVND(rowData?.Present?.points)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'no',
-        title: 'Nợ',
-        dataKey: 'no',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.Present?.no)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'da_chi_tieu',
-        title: 'Đã chi tiêu',
-        dataKey: 'da_chi_tieu',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.Present?.da_chi_tieu)}
             </div>
           )
         },

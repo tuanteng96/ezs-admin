@@ -6,9 +6,9 @@ import { Link } from 'react-router-dom'
 function ManagementOrders(props) {
   return (
     <div className="flex flex-col h-full min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
-      <div className="flex items-end justify-between mb-8">
+      <div className="flex items-end justify-between mb-5">
         <div>
-          <nav className="flex mb-2" aria-label="Breadcrumb">
+          <nav className="flex" aria-label="Breadcrumb">
             <ol className="inline-flex items-center space-x-1 md:space-x-2">
               <li className="inline-flex items-center">
                 <Link
@@ -28,9 +28,6 @@ function ManagementOrders(props) {
               </li>
             </ol>
           </nav>
-          <div className="text-3xl font-extrabold dark:text-white">
-            Danh sách đơn hàng
-          </div>
         </div>
         {/* <div className="flex items-center gap-2 font-number">
           <NavLink
