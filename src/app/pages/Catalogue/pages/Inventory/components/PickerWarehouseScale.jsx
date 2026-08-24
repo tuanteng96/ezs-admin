@@ -520,6 +520,11 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
     })
   }
 
+  const normalizeDynamicID = value =>
+    String(value || '')
+      .trim()
+      .toLowerCase()
+
   const handleFileChange = e => {
     const file = e.target.files[0]
     setExcelName(file.name)
@@ -550,19 +555,50 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
           let newItems = data?.lst
             .map(x => ({ ...x.Prod, Qty: x.Qty }))
             .map(x => {
-              let index = newRow.findIndex(o => x.DynamicID === o.DynamicID)
-              if (index === -1) return null
-              let { Qty } = newRow[index]
-              let obj = {
+              const dynamicID = x.DynamicID || x.DynamicID_1
+
+              const item = newRow.find(
+                o =>
+                  normalizeDynamicID(dynamicID) ===
+                  normalizeDynamicID(o.DynamicID)
+              )
+
+              if (!item) return null
+
+              return {
                 ...x,
-                ActualInventory: Qty,
+                ActualInventory: item.Qty,
                 BalanceInventory: '',
-                ProdCode: x.DynamicID || x.DynamicID_1 || '',
+                ProdCode: dynamicID || '',
                 ProdId: x.ID || x.ID_1 || '',
                 Unit: x.Unit
               }
-              return obj
             })
+            .filter(Boolean)
+
+          const missingItems = newRow.filter(
+            row =>
+              !data?.lst.some(
+                x =>
+                  normalizeDynamicID(
+                    x?.Prod?.DynamicID || x?.Prod?.DynamicID_1
+                  ) === normalizeDynamicID(row.DynamicID)
+              )
+          )
+
+          if (missingItems.length > 0) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Một số sản phẩm không tồn tại',
+              html: `Không tìm thấy mặt hàng có mã ${missingItems
+                .filter(x => x?.DynamicID)
+                .map(x => x.DynamicID)
+                .join(
+                  ', '
+                )}. Các mặt hàng này sẽ bị loại khỏi danh sách Excel Import.`,
+              confirmButtonText: 'Đóng'
+            })
+          }
 
           reset({
             Items: newItems
