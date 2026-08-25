@@ -231,7 +231,11 @@ function EmployeePayroll3(props) {
             newObj['LUONG_NGAY_CONG'] +
           (newObj?.WorkTrackDates?.weekendLeave?.length || 0) *
             newObj['LUONG_NGAY_CONG'] *
-            2
+            2 +
+          (newObj?.WorkTrackDates?.weekdayPermittedLeave?.length || 0) *
+            newObj['LUONG_NGAY_CONG'] +
+          (newObj?.WorkTrackDates?.weekendPermittedLeave?.length || 0) *
+            newObj['LUONG_NGAY_CONG']
 
         newObj['NGHI_TRU_LUONG_NOT_PHEP'] =
           (newObj?.WorkTrackDates?.weekdayNoLeave?.length || 0) *
