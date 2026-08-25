@@ -3193,7 +3193,7 @@ function ElectronicInvoice(props) {
     }
 
     ExcelHepers.dataToExcel(
-      `Hoa-Dong-Ngay-${moment(filters.From).format('DD_MM_YYYY')}_(${
+      `Hoa-Don-Ngay-${moment(filters.From).format('DD_MM_YYYY')}_(${
         filters.StockID && filters.StockID.length > 0
           ? filters.StockID.map(x => x.label).join(',')
           : 'Tất cả cơ sở'

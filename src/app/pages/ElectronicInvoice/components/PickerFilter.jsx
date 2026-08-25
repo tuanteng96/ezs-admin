@@ -75,7 +75,7 @@ function PickerFilter({
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmitWithoutPropagation}
-            className="font-number fixed inset-0 flex items-center justify-center z-[1013]"
+            className="font-number fixed inset-0 flex items-center justify-center z-[1003]"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()
