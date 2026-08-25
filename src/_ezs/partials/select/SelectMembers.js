@@ -5,6 +5,7 @@ import { AsyncPaginate } from 'react-select-async-paginate'
 
 const SelectMembers = ({
   StockID = 0,
+  StockIDs = null,
   errorMessage,
   errorMessageForce,
   ...props
@@ -43,6 +44,9 @@ const SelectMembers = ({
       }
     }
 
+    if (StockIDs && StockIDs.length > 0) {
+      newData = newData.filter(x => StockIDs.includes(x.StockID))
+    }
     return {
       options: newData,
       hasMore: false,

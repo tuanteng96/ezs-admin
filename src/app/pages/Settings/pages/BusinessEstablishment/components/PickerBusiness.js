@@ -78,7 +78,8 @@ function PickerBusiness({ children, initialValues }) {
         TimeBefore: 30,
         active: true
       },
-      company: ''
+      company: '',
+      Order: 0
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -129,7 +130,8 @@ function PickerBusiness({ children, initialValues }) {
         },
         ProvinceID,
         DistrictID,
-        company: initialValues?.Company || ''
+        company: initialValues?.Company || '',
+        Order: initialValues?.Order ?? 0
       })
     } else {
       reset()
@@ -243,6 +245,7 @@ function PickerBusiness({ children, initialValues }) {
     bodyFormData.append('descseo', JSON.stringify(obj))
     bodyFormData.append('keyseo', KeySeo)
     bodyFormData.append('company', values?.company)
+    bodyFormData.append('Order', values?.Order || 0)
 
     addEditMutation.mutate(bodyFormData, {
       onSuccess: ({ data }) => {
@@ -250,7 +253,7 @@ function PickerBusiness({ children, initialValues }) {
         toast.success(
           initialValues.ID ? 'Cập nhật thành công.' : 'Thêm mới thành công.'
         )
-        window?.top?.location && window?.top?.location?.reload()
+        //window?.top?.location && window?.top?.location?.reload()
       }
     })
   }
@@ -380,6 +383,29 @@ function PickerBusiness({ children, initialValues }) {
                           />
                         )}
                       />
+                    </div>
+                    <div className="mb-4 last:mb-0">
+                      <div className="font-semibold">Số thứ tự</div>
+                      <div className="mt-1">
+                        <Controller
+                          name="Order"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <InputNumber
+                              onValueChange={val => {
+                                field.onChange(val.value)
+                              }}
+                              allowLeadingZeros
+                              allowNegative={false}
+                              placeholder="Nhập thứ tự"
+                              value={field.value}
+                            />
+                          )}
+                        />
+                      </div>
                     </div>
                   </div>
                   <div className="pt-5 mt-6 border-t border-t-separator">

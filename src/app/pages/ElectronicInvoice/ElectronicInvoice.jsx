@@ -1,4 +1,8 @@
-import { BuildingOffice2Icon, Cog6ToothIcon } from '@heroicons/react/24/outline'
+import {
+  AdjustmentsVerticalIcon,
+  BuildingOffice2Icon,
+  Cog6ToothIcon
+} from '@heroicons/react/24/outline'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { chunk, uniqueId } from 'lodash-es'
 import moment from 'moment'
@@ -13,10 +17,10 @@ import { Checkbox } from 'src/_ezs/partials/forms'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import { SelectStocks } from 'src/_ezs/partials/select'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
-// import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
+import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { formatString } from 'src/_ezs/utils/formatString'
-import { PickerCompany, PickerSettings } from './components'
+import { PickerCompany, PickerFilter, PickerSettings } from './components'
 // import Tooltip from 'rc-tooltip'
 import SparkMD5 from 'spark-md5'
 import Swal from 'sweetalert2'
@@ -80,6 +84,7 @@ function ElectronicInvoice(props) {
     Type: '', //XUAT,CHUA_XUAT
     Invoice: '',
     osInvoice: '',
+    key: '',
     Pi: 1,
     Ps: 20
   })
@@ -110,7 +115,8 @@ function ElectronicInvoice(props) {
             ? filters.StockID.map(x => x.value)
             : thu_chi?.IsStocks
             ? []
-            : thu_chi?.StockRoles?.map(x => x.value)
+            : thu_chi?.StockRoles?.map(x => x.value),
+        key: filters?.key ? filters.key.map(x => x.value).toString() : ''
       })
       return data
         ? {
@@ -3152,147 +3158,176 @@ function ElectronicInvoice(props) {
     }
   }
 
-  // const onExportExcel = async () => {
-  //   let { data } = await InvoiceAPI.getList({
-  //     ...filters,
-  //     From: '2025-03-21', //'2025-01-17'
-  //     To: '2025-03-31', //'2025-01-17'
-  //     StockID: '',
-  //     Ps: 1110
-  //   })
+  const exportMutation = useMutation({
+    mutationFn: body =>
+      InvoiceAPI.getList({
+        ...body,
+        osInvoice: body?.osInvoice || '',
+        From: moment(body.From).format('YYYY-MM-DD'), //'2025-01-17'
+        To: moment(body.To).format('YYYY-MM-DD'), //'2025-01-17'
+        StockID:
+          body.StockID && body.StockID.length > 0
+            ? body.StockID.map(x => x.value)
+            : thu_chi?.IsStocks
+            ? []
+            : thu_chi?.StockRoles?.map(x => x.value),
+        key: body?.key ? body.key.map(x => x.value).toString() : ''
+      })
+  })
 
-  //   ExcelHepers.dataToExcel(
-  //     'Hoa-Dong-Dien-Tu-21_03_2025-den_31_03_2025',
-  //     (sheet, workbook) => {
-  //       workbook.suspendPaint()
-  //       workbook.suspendEvent()
-  //       let Head = [
-  //         'ID',
-  //         'TIỀN MẶT',
-  //         'CHUYỂN KHOẢN',
-  //         'QUẸT THẺ',
-  //         'KHÁCH HÀNG',
-  //         'SỐ ĐIỆN THOẠI',
-  //         'MÃ HOÁ ĐƠN',
-  //         'NHÂN VIÊN XUẤT HOÁ ĐƠN'
-  //       ]
+  const onExportExcel = async () => {
+    if (!data?.Total) {
+      toast.error('Không có dữ liệu xuất Excel.')
+      return
+    }
 
-  //       let Response = [Head]
+    let { data: rs } = await exportMutation.mutateAsync({
+      ...filters,
+      Pi: 1,
+      Ps: data?.Total
+    })
 
-  //       for (let item of data.lst) {
-  //         let CTYs = []
-  //         if (item?.InvoiceInfo) {
-  //           if (item?.InvoiceInfo?.CompanyName) {
-  //             CTYs.push(item?.InvoiceInfo?.CompanyName)
-  //           }
-  //           if (item?.InvoiceInfo?.CompanyTaxCode) {
-  //             CTYs.push(item?.InvoiceInfo?.CompanyTaxCode)
-  //           }
-  //           if (item?.InvoiceInfo?.CompanyEmail) {
-  //             CTYs.push(item?.InvoiceInfo?.CompanyEmail)
-  //           }
-  //           if (item?.InvoiceInfo?.CompanyAddress) {
-  //             CTYs.push(item?.InvoiceInfo?.CompanyAddress)
-  //           }
-  //         }
-  //         let newArray = [
-  //           item.ID,
-  //           item.TM,
-  //           item.CK,
-  //           item.QT,
-  //           item?.InvoiceInfo
-  //             ? `${item.SenderName} (${CTYs.join(' - ')})`
-  //             : item.SenderName,
-  //           item.SenderPhone,
-  //           item?.InvoiceIDStatus === 'done' && item.InvoiceID
-  //             ? item.InvoiceID
-  //             : '',
-  //           item?.UserInfo &&
-  //             item?.UserInfo.map(x => `${x?.FullName || ''}`).join(', ')
-  //         ]
-  //         Response.push(newArray)
-  //       }
+    if (!rs?.lst || rs?.lst?.length === 0) {
+      toast.error('Không có dữ liệu xuất Excel.')
+      return
+    }
 
-  //       let TotalRow = Response.length
-  //       let TotalColumn = Head.length
+    ExcelHepers.dataToExcel(
+      `Hoa-Dong-Ngay-${moment(filters.From).format('DD_MM_YYYY')}_(${
+        filters.StockID && filters.StockID.length > 0
+          ? filters.StockID.map(x => x.label).join(',')
+          : 'Tất cả cơ sở'
+      })`,
+      (sheet, workbook) => {
+        workbook.suspendPaint()
+        workbook.suspendEvent()
+        let Head = [
+          'ID',
+          'TIỀN MẶT',
+          'CHUYỂN KHOẢN',
+          'QUẸT THẺ',
+          'KHÁCH HÀNG',
+          'SỐ ĐIỆN THOẠI',
+          'MÃ HOÁ ĐƠN',
+          'NHÂN VIÊN XUẤT HOÁ ĐƠN'
+        ]
 
-  //       sheet.setArray(2, 0, Response)
+        let Response = [Head]
 
-  //       //title
-  //       workbook
-  //         .getActiveSheet()
-  //         .getCell(0, 0)
-  //         .value('Hoá đơn điện tử (21/03/2025 - 31/03/2025)')
-  //       workbook.getActiveSheet().getCell(0, 0).font('18pt Arial')
+        for (let item of rs?.lst) {
+          let CTYs = []
+          if (item?.InvoiceInfo) {
+            if (item?.InvoiceInfo?.CompanyName) {
+              CTYs.push(item?.InvoiceInfo?.CompanyName)
+            }
+            if (item?.InvoiceInfo?.CompanyTaxCode) {
+              CTYs.push(item?.InvoiceInfo?.CompanyTaxCode)
+            }
+            if (item?.InvoiceInfo?.CompanyEmail) {
+              CTYs.push(item?.InvoiceInfo?.CompanyEmail)
+            }
+            if (item?.InvoiceInfo?.CompanyAddress) {
+              CTYs.push(item?.InvoiceInfo?.CompanyAddress)
+            }
+          }
+          let newArray = [
+            item.ID,
+            item.TM,
+            item.CK,
+            item.QT,
+            item?.InvoiceInfo
+              ? `${item.SenderName} (${CTYs.join(' - ')})`
+              : item.SenderName,
+            item.SenderPhone,
+            item?.InvoiceIDStatus === 'done' && item.InvoiceID
+              ? item.InvoiceID.split(';')[0]
+              : '',
+            item?.UserInfo &&
+              item?.UserInfo.map(x => `${x?.FullName || ''}`).join(', ')
+          ]
+          Response.push(newArray)
+        }
 
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, 1, TotalColumn)
-  //         .font('12pt Arial')
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, 1, TotalColumn)
-  //         .backColor('#E7E9EB')
-  //       //border
-  //       var border = new window.GC.Spread.Sheets.LineBorder()
-  //       border.color = '#000'
-  //       border.style = window.GC.Spread.Sheets.LineStyle.thin
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, TotalRow, TotalColumn)
-  //         .borderLeft(border)
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, TotalRow, TotalColumn)
-  //         .borderRight(border)
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, TotalRow, TotalColumn)
-  //         .borderBottom(border)
-  //       workbook
-  //         .getActiveSheet()
-  //         .getRange(2, 0, TotalRow, TotalColumn)
-  //         .borderTop(border)
-  //       //filter
-  //       var cellrange = new window.GC.Spread.Sheets.Range(3, 0, 1, TotalColumn)
-  //       var hideRowFilter = new window.GC.Spread.Sheets.Filter.HideRowFilter(
-  //         cellrange
-  //       )
-  //       workbook.getActiveSheet().rowFilter(hideRowFilter)
+        let TotalRow = Response.length
+        let TotalColumn = Head.length
 
-  //       //format number
-  //       workbook
-  //         .getActiveSheet()
-  //         .getCell(2, 0)
-  //         .hAlign(window.GC.Spread.Sheets.HorizontalAlign.center)
+        sheet.setArray(2, 0, Response)
 
-  //       //auto fit width and height
-  //       workbook.getActiveSheet().autoFitRow(TotalRow + 2)
-  //       workbook.getActiveSheet().autoFitRow(0)
+        //title
+        workbook
+          .getActiveSheet()
+          .getCell(0, 0)
+          .value('Hoá đơn điện tử (21/03/2025 - 31/03/2025)')
+        workbook.getActiveSheet().getCell(0, 0).font('18pt Arial')
 
-  //       // workbook
-  //       //   .getActiveSheet()
-  //       //   .setColumnWidth(0, 400.0, window.GC.Spread.Sheets.SheetArea.viewport)
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, 1, TotalColumn)
+          .font('12pt Arial')
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, 1, TotalColumn)
+          .backColor('#E7E9EB')
+        //border
+        var border = new window.GC.Spread.Sheets.LineBorder()
+        border.color = '#000'
+        border.style = window.GC.Spread.Sheets.LineStyle.thin
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, TotalRow, TotalColumn)
+          .borderLeft(border)
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, TotalRow, TotalColumn)
+          .borderRight(border)
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, TotalRow, TotalColumn)
+          .borderBottom(border)
+        workbook
+          .getActiveSheet()
+          .getRange(2, 0, TotalRow, TotalColumn)
+          .borderTop(border)
+        //filter
+        var cellrange = new window.GC.Spread.Sheets.Range(3, 0, 1, TotalColumn)
+        var hideRowFilter = new window.GC.Spread.Sheets.Filter.HideRowFilter(
+          cellrange
+        )
+        workbook.getActiveSheet().rowFilter(hideRowFilter)
 
-  //       for (let i = 1; i < TotalColumn; i++) {
-  //         workbook.getActiveSheet().autoFitColumn(i)
-  //       }
+        //format number
+        workbook
+          .getActiveSheet()
+          .getCell(2, 0)
+          .hAlign(window.GC.Spread.Sheets.HorizontalAlign.center)
 
-  //       for (let i = 0; i <= TotalRow; i++) {
-  //         workbook.getActiveSheet().setFormatter(i + 3, 1, '#,#')
-  //         workbook.getActiveSheet().setFormatter(i + 3, 2, '#,#')
-  //         workbook.getActiveSheet().setFormatter(i + 3, 3, '#,#')
-  //         workbook.getActiveSheet().setFormatter(i + 3, 4, '#,#')
-  //       }
+        //auto fit width and height
+        workbook.getActiveSheet().autoFitRow(TotalRow + 2)
+        workbook.getActiveSheet().autoFitRow(0)
 
-  //       window.top?.toastr?.remove()
+        // workbook
+        //   .getActiveSheet()
+        //   .setColumnWidth(0, 400.0, window.GC.Spread.Sheets.SheetArea.viewport)
 
-  //       //Finish
-  //       workbook.resumePaint()
-  //       workbook.resumeEvent()
-  //     }
-  //   )
-  // }
+        for (let i = 1; i < TotalColumn; i++) {
+          workbook.getActiveSheet().autoFitColumn(i)
+        }
+
+        for (let i = 0; i <= TotalRow; i++) {
+          workbook.getActiveSheet().setFormatter(i + 3, 1, '#,#')
+          workbook.getActiveSheet().setFormatter(i + 3, 2, '#,#')
+          workbook.getActiveSheet().setFormatter(i + 3, 3, '#,#')
+          workbook.getActiveSheet().setFormatter(i + 3, 4, '#,#')
+        }
+
+        window.top?.toastr?.remove()
+
+        //Finish
+        workbook.resumePaint()
+        workbook.resumeEvent()
+      }
+    )
+  }
 
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
@@ -3342,6 +3377,27 @@ function ElectronicInvoice(props) {
                     selected={filters.From ? new Date(filters.From) : null}
                     dateFormat="dd/MM/yyyy"
                   />
+                  <PickerFilter
+                    isExport={exportMutation.isLoading}
+                    onExport={onExportExcel}
+                    initialValues={filters}
+                    onChange={val => {
+                      setFilters(prevState => ({
+                        ...prevState,
+                        ...val
+                      }))
+                    }}
+                  >
+                    {({ open }) => (
+                      <button
+                        onClick={open}
+                        type="button"
+                        className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
+                      >
+                        <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
+                      </button>
+                    )}
+                  </PickerFilter>
                   {replacedSelected && replacedSelected.length > 0 && (
                     <Button
                       type="button"
@@ -3465,6 +3521,27 @@ function ElectronicInvoice(props) {
                   selected={filters.From ? new Date(filters.From) : null}
                   dateFormat="dd/MM/yyyy"
                 />
+                <PickerFilter
+                  isExport={exportMutation.isLoading}
+                  onExport={onExportExcel}
+                  initialValues={filters}
+                  onChange={val => {
+                    setFilters(prevState => ({
+                      ...prevState,
+                      ...val
+                    }))
+                  }}
+                >
+                  {({ open }) => (
+                    <button
+                      onClick={open}
+                      type="button"
+                      className="flex items-center justify-center w-10 h-10 text-gray-900 border rounded sm:w-12 sm:h-12 bg-light border-light dark:bg-dark-light dark:border-dark-separator dark:text-white hover:text-primary dark:hover:text-primary"
+                    >
+                      <AdjustmentsVerticalIcon className="w-6 sm:w-7" />
+                    </button>
+                  )}
+                </PickerFilter>
                 {replacedSelected && replacedSelected.length > 0 && (
                   <Button
                     type="button"
