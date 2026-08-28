@@ -100,7 +100,7 @@ const LayoutProvider = ({ children }) => {
                   0,
                   property.indexOf('_INVOICE_')
                 )
-                if (prefix && prefix === obj.StockIDs.split('_').join('_')) {
+                if (prefix && prefix === obj.StockIDs.split(',').join('_')) {
                   obj[property] = data?.ENV[property]
                 }
               }

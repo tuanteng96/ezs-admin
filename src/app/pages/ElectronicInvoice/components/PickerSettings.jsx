@@ -371,7 +371,7 @@ function PickerSettings({ children }) {
             }
           })
             .map(item => {
-              const newItem = {}
+              const newItem = { ...item }
               for (const key in item) {
                 if (key.includes('INVOICE_')) {
                   newItem[`${key.substring(key.indexOf('INVOICE_'))}`] =
@@ -534,7 +534,7 @@ function PickerSettings({ children }) {
       return 'Mật khẩu'
     } else if (text === 'INVOICE_APPID_HDMISA') {
       return 'APP ID'
-    } else if (text === 'INVOICE_TAXCODE_HDMISA') {
+    } else if (text.includes('INVOICE_TAXCODE_HDMISA')) {
       return 'Taxcode'
     } else if (text.includes('INVOICE_APPID_HDPAVN')) {
       return 'Client ID'
