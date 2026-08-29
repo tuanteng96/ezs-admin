@@ -810,6 +810,10 @@ function ElectronicInvoice(props) {
 
             PaymentMethodName = PaymentMethodName.join('/')
 
+            if (filters.osInvoice === '1') {
+              PaymentMethodName = 'TM/CK'
+            }
+
             let obj = {
               RefID: getRefID({
                 ID: item.ID,
@@ -2453,7 +2457,11 @@ function ElectronicInvoice(props) {
   }
 
   const rowRenderer = ({ rowData, rowIndex, cells, columns, isScrolling }) => {
-    const indexList = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    let indexList = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    if (filters.osInvoice === '1') {
+      indexList = [0, 1, 2, 3, 4, 5, 6, 7]
+    }
 
     if (rowData.rowSpanIndex > 0) {
       indexList.forEach(i => {
@@ -2504,7 +2512,8 @@ function ElectronicInvoice(props) {
         width: 160,
         sortable: false,
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
-        className: '!font-number'
+        className: '!font-number',
+        hidden: filters.osInvoice === '1'
       },
       {
         key: 'CK',
@@ -2514,7 +2523,8 @@ function ElectronicInvoice(props) {
         sortable: false,
         cellRenderer: ({ rowData }) => formatString.formatVND(rowData.CK),
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
-        className: '!font-number'
+        className: '!font-number',
+        hidden: filters.osInvoice === '1'
       },
       {
         key: 'QT',
@@ -2524,7 +2534,20 @@ function ElectronicInvoice(props) {
         cellRenderer: ({ rowData }) => formatString.formatVND(rowData.QT),
         width: 160,
         sortable: false,
-        className: '!font-number'
+        className: '!font-number',
+        hidden: filters.osInvoice === '1'
+      },
+      {
+        key: 'gia_tri',
+        title: 'Giá trị',
+        dataKey: 'gia_tri',
+        rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.Thanh_toan),
+        width: 160,
+        sortable: false,
+        className: '!font-number',
+        hidden: filters.osInvoice !== '1'
       },
       {
         key: 'SenderName',
