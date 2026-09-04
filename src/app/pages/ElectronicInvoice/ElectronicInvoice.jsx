@@ -2542,8 +2542,7 @@ function ElectronicInvoice(props) {
         title: 'Giá trị',
         dataKey: 'gia_tri',
         rowSpan: ({ rowData }) => (rowData.Items ? rowData.Items.length : 1),
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.Thanh_toan),
+        cellRenderer: ({ rowData }) => formatString.formatVND(rowData.TM),
         width: 160,
         sortable: false,
         className: '!font-number',

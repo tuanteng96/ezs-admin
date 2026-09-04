@@ -238,7 +238,7 @@ function Inventory(props) {
             </div>
             <div className="flex gap-1.5 text-[13px]">
               <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
-                #{rowData?.ID}
+                #{rowData?.ProdID}
                 <div className="w-1 h-1 rounded-full bg-primary"></div>
                 {rowData?.ProdCode}
               </div>
