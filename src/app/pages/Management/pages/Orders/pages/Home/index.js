@@ -224,7 +224,12 @@ function OrdersHome(props) {
         width: 200,
         cellRenderer: ({ rowData }) => (
           <div>
-            <div className="mb-1 font-semibold font-number">
+            <div
+              className="mb-1 font-semibold cursor-pointer font-number"
+              onClick={() =>
+                (window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.Member?.ID}`)
+              }
+            >
               <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
                 {rowData?.SenderName || rowData?.Member?.FullName}
               </Text>

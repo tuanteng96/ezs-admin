@@ -127,31 +127,18 @@ let MatchTypeOptions = [
 ]
 
 function getShortName(name = '') {
-  //const match = name.match(/\((.*?)\)/)
-  //const suffix = match ? match[1] : ''
+  const words = String(name || '')
+    .replace(/\([^)]*\)/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
 
-  const cleanName = name.replace(/\(.*?\)/g, '').trim()
+  if (!words.length) return ''
 
-  const words = cleanName.split(/\s+/).filter(Boolean)
+  const first = words[0].charAt(0)
+  const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
 
-  let shortName = ''
-
-  if (words.length === 1) {
-    shortName = words[0].charAt(0).toUpperCase()
-  } else {
-    shortName =
-      words[0].charAt(0).toUpperCase() +
-      words[words.length - 1].charAt(0).toUpperCase()
-  }
-
-  //   if (suffix) {
-  //     shortName += `(${suffix
-  //       .split(/\s+/)
-  //       .map(x => x.charAt(0).toUpperCase())
-  //       .join('')})`
-  //   }
-
-  return shortName
+  return `${first}${last}`.toUpperCase()
 }
 
 function ClientsHome(props) {
