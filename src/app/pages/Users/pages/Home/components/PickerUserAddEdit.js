@@ -702,120 +702,82 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                   )}
                                 </>
                               )}
-                              {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
-                                GlobalConfig?.Admin
-                                  ?.Nola_chinhsachluongchitiet) && (
-                                <>
-                                  <div className="grid grid-cols-1 gap-4 mt-4 mb-4 md:grid-cols-2">
-                                    <div>
-                                      <div>Mã nhân viên</div>
-                                      <div className="mt-1">
+                              <div
+                                className={clsx(
+                                  'grid grid-cols-1 gap-4 mt-4 mb-4',
+                                  GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                                    GlobalConfig?.Admin
+                                      ?.Nola_chinhsachluongchitiet
+                                    ? 'md:grid-cols-2'
+                                    : 'md:grid-cols-1'
+                                )}
+                              >
+                                <div>
+                                  <div>Mã nhân viên</div>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name="YahooID"
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <Input
+                                          placeholder="Nhập mã nhân viên"
+                                          value={field.value}
+                                          errorMessageForce={
+                                            fieldState?.invalid
+                                          }
+                                          //errorMessage={fieldState?.error?.message}
+                                          {...field}
+                                          onChange={e => {
+                                            field.onChange(e.target.value)
+                                          }}
+                                        />
+                                      )}
+                                    />
+                                  </div>
+                                </div>
+                                {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                                  GlobalConfig?.Admin
+                                    ?.Nola_chinhsachluongchitiet) && (
+                                  <div>
+                                    <div>Hiện bảng lương</div>
+                                    <div className="mt-1">
+                                      <div className="relative px-4 py-3 border border-gray-300 border-dashed rounded">
                                         <Controller
-                                          name="YahooID"
+                                          name="Gender"
                                           control={control}
                                           render={({
                                             field: { ref, ...field },
                                             fieldState
                                           }) => (
-                                            <Input
-                                              placeholder="Nhập mã nhân viên"
-                                              value={field.value}
-                                              errorMessageForce={
-                                                fieldState?.invalid
-                                              }
-                                              //errorMessage={fieldState?.error?.message}
+                                            <Checkbox
+                                              labelText="Tích để hiển thị bảng lương"
+                                              labelClassName="pl-2 font-normal text-muted2"
+                                              htmlFor="Gender"
                                               {...field}
+                                              checked={
+                                                Number(field?.value) === 1
+                                              }
                                               onChange={e => {
-                                                field.onChange(e.target.value)
+                                                field.onChange(
+                                                  e.target.checked ? 1 : 0
+                                                )
                                               }}
                                             />
                                           )}
                                         />
                                       </div>
                                     </div>
-                                    <div>
-                                      <div>Hiện bảng lương</div>
-                                      <div className="mt-1">
-                                        <div className="relative px-4 py-3 border border-gray-300 border-dashed rounded">
-                                          <Controller
-                                            name="Gender"
-                                            control={control}
-                                            render={({
-                                              field: { ref, ...field },
-                                              fieldState
-                                            }) => (
-                                              <Checkbox
-                                                labelText="Tích để hiển thị bảng lương"
-                                                labelClassName="pl-2 font-normal text-muted2"
-                                                htmlFor="Gender"
-                                                {...field}
-                                                checked={
-                                                  Number(field?.value) === 1
-                                                }
-                                                onChange={e => {
-                                                  field.onChange(
-                                                    e.target.checked ? 1 : 0
-                                                  )
-                                                }}
-                                              />
-                                            )}
-                                          />
-                                        </div>
-                                      </div>
-                                    </div>
                                   </div>
-                                  <div className="mb-4 last:mb-0">
-                                    <div>Loại hợp đồng</div>
-                                    <div className="mt-1">
-                                      <Controller
-                                        name="Address"
-                                        control={control}
-                                        render={({
-                                          field: { ref, ...field },
-                                          fieldState
-                                        }) => {
-                                          let Options = OptionsContract
-
-                                          if (
-                                            GlobalConfig?.Admin
-                                              ?.Nola_chinhsachluongchitiet
-                                          ) {
-                                            Options = OptionsContract3
-                                          }
-                                          return (
-                                            <Select
-                                              isClearable
-                                              value={Options.filter(
-                                                x => field?.value === x?.value
-                                              )}
-                                              className="select-control"
-                                              onChange={val => {
-                                                field.onChange(val?.value || '')
-                                              }}
-                                              classNamePrefix="select"
-                                              options={Options}
-                                              placeholder="Chọn loại"
-                                              noOptionsMessage={() =>
-                                                'Không có dữ liệu'
-                                              }
-                                              menuPosition="fixed"
-                                              styles={{
-                                                menuPortal: base => ({
-                                                  ...base,
-                                                  zIndex: 9999
-                                                })
-                                              }}
-                                              menuPortalTarget={document.body}
-                                            />
-                                          )
-                                        }}
-                                      />
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                              {GlobalConfig?.Admin
-                                ?.queen_chinhsachluongchitiet && (
+                                )}
+                              </div>
+                              {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
+                                GlobalConfig?.Admin
+                                  ?.Nola_chinhsachluongchitiet ||
+                                GlobalConfig?.Admin
+                                  ?.queen_chinhsachluongchitiet) && (
                                 <div className="mb-4 last:mb-0">
                                   <div>Loại hợp đồng</div>
                                   <div className="mt-1">
@@ -825,32 +787,48 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                       render={({
                                         field: { ref, ...field },
                                         fieldState
-                                      }) => (
-                                        <Select
-                                          isClearable
-                                          value={OptionsContract2.filter(
-                                            x => field?.value === x?.value
-                                          )}
-                                          className="select-control"
-                                          onChange={val => {
-                                            field.onChange(val?.value || '')
-                                          }}
-                                          classNamePrefix="select"
-                                          options={OptionsContract2}
-                                          placeholder="Chọn loại"
-                                          noOptionsMessage={() =>
-                                            'Không có dữ liệu'
-                                          }
-                                          menuPosition="fixed"
-                                          styles={{
-                                            menuPortal: base => ({
-                                              ...base,
-                                              zIndex: 9999
-                                            })
-                                          }}
-                                          menuPortalTarget={document.body}
-                                        />
-                                      )}
+                                      }) => {
+                                        let Options = OptionsContract
+
+                                        if (
+                                          GlobalConfig?.Admin
+                                            ?.Nola_chinhsachluongchitiet
+                                        ) {
+                                          Options = OptionsContract3
+                                        }
+                                        if (
+                                          GlobalConfig?.Admin
+                                            ?.queen_chinhsachluongchitiet
+                                        ) {
+                                          Options = OptionsContract2
+                                        }
+                                        return (
+                                          <Select
+                                            isClearable
+                                            value={Options.filter(
+                                              x => field?.value === x?.value
+                                            )}
+                                            className="select-control"
+                                            onChange={val => {
+                                              field.onChange(val?.value || '')
+                                            }}
+                                            classNamePrefix="select"
+                                            options={Options}
+                                            placeholder="Chọn loại"
+                                            noOptionsMessage={() =>
+                                              'Không có dữ liệu'
+                                            }
+                                            menuPosition="fixed"
+                                            styles={{
+                                              menuPortal: base => ({
+                                                ...base,
+                                                zIndex: 9999
+                                              })
+                                            }}
+                                            menuPortalTarget={document.body}
+                                          />
+                                        )
+                                      }}
                                     />
                                   </div>
                                 </div>
