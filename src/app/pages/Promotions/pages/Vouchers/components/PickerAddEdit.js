@@ -916,9 +916,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                     value={MaxOptions.find(
                                       x => x.value === field.value
                                     )}
-                                    onChange={val =>
+                                    onChange={val => {
                                       field.onChange(val?.value || '')
-                                    }
+                                      if (val?.value === '-1') {
+                                        setValue('NMax', '-1')
+                                      } else {
+                                        setValue('NMax', '')
+                                      }
+                                    }}
                                     placeholder="Chọn loại giới hạn"
                                   />
                                 </div>
@@ -986,9 +991,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                     value={MaxOptions.find(
                                       x => x.value === field.value
                                     )}
-                                    onChange={val =>
+                                    onChange={val => {
                                       field.onChange(val?.value || '')
-                                    }
+                                      if (val?.value === '-1') {
+                                        setValue('MemberUseMax', '-1')
+                                      } else {
+                                        setValue('MemberUseMax', '')
+                                      }
+                                    }}
                                     placeholder="Chọn loại giới hạn"
                                   />
                                 </div>
@@ -1054,9 +1064,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                     value={MaxOptions.find(
                                       x => x.value === field.value
                                     )}
-                                    onChange={val =>
+                                    onChange={val => {
                                       field.onChange(val?.value || '')
-                                    }
+
+                                      setValue('BeginDate', '')
+                                      setValue('EndDate', '')
+                                      setValue('DenyDay', '')
+                                      setValue('DenyHour', '')
+                                    }}
                                     placeholder="Chọn loại giới hạn"
                                   />
                                 </div>
