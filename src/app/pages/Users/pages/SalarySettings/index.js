@@ -956,7 +956,9 @@ function SalarySettings(props) {
                                         classNamePrefix="select"
                                         options={OptionsStatus || []}
                                         value={OptionsStatus.filter(
-                                          x => x.value === field.value
+                                          x =>
+                                            String(x.value) ===
+                                            String(field.value)
                                         )}
                                         onChange={val =>
                                           field.onChange(val?.value || '')

@@ -16,9 +16,11 @@ import { PickerFilter } from './components'
 import { Button } from 'src/_ezs/partials/button'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { m } from 'framer-motion'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 function InventoryStocks(props) {
   const { auth } = useAuth()
+  const { GlobalConfig } = useLayout()
   const { openMenu } = useCatalogue()
 
   const navigate = useNavigate()
@@ -88,6 +90,16 @@ function InventoryStocks(props) {
             </div>
           ),
           sortable: false
+        },
+        {
+          key: 'Ton_Kho',
+          title: 'Tồn kho',
+          dataKey: 'Ton_Kho',
+          width: 250,
+          cellRenderer: ({ rowData }) => {
+            return <div>{rowData?.Ton_Kho}</div>
+          },
+          sortable: false
         }
       ]
 
@@ -95,32 +107,29 @@ function InventoryStocks(props) {
         for (let stock of auth.Stocks) {
           newColumns.push({
             key: stock.ID.toString(),
-            title: stock.ID === 778 ? 'Tồn kho' : stock.Title,
+            title: stock.ID === 778 ? 'Cơ sở tổng' : stock.Title,
             dataKey: stock.ID.toString(),
             width: 250,
             cellRenderer: ({ rowData }) => {
               let Qty = 0
-              if (stock.ID === 778) {
-                Qty = rowData?.Ton_Kho || 0
-              } else {
-                let index = rowData?.Stocks?.findIndex(
-                  x => x?.Stock?.ID === stock.ID
-                )
-                if (index > -1) {
-                  Qty = rowData?.Stocks[index].Qty
-                }
+              let index = rowData?.Stocks?.findIndex(
+                x => x?.Stock?.ID === stock.ID
+              )
+              if (index > -1) {
+                Qty = rowData?.Stocks[index].Qty
               }
-
               return <div>{Qty}</div>
             },
-            sortable: false
+            sortable: false,
+            hidden:
+              stock.ID === 778 && !GlobalConfig?.Admin?.Ton_kho_hien_cs_tong
           })
         }
       }
       return newColumns
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [GlobalConfig]
   )
 
   const onExport = async () => {
