@@ -483,11 +483,10 @@ function ClientsHome(props) {
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-center w-full">
             <div
-              className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
               onClick={() => {
                 window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.ID}`
-                //window?.top?.GoMember?.(rowData?.ID)
               }}
+              className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
             >
               <ArrowRightIcon className="w-5" />
             </div>

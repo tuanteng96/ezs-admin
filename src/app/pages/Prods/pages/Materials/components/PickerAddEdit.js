@@ -65,7 +65,7 @@ const schemaAddEdit = yup
 
 let defaultValues = {
   Title: '',
-  IsPublic: '',
+  IsPublic: false,
   IsReady: 1,
   Type: '',
   Types: '',
@@ -79,7 +79,7 @@ let defaultValues = {
   IsService: 0,
   IsAddFee: 0,
   Bonus: 0,
-  IsDisplayPrice: 1,
+  IsDisplayPrice: 0,
   InDays: 365,
   IsMoney: false,
   IsNVL: true,
@@ -335,6 +335,13 @@ function PickerAddEdit({ children, initialValues }) {
           setValue('BonusSaleJSON', [])
         }
 
+        setValue(
+          'IsDisplayPrice',
+          data?.IsDisplayPrice && Number(data?.IsDisplayPrice) > 0
+        )
+
+        setValue('IsPublic', data?.IsPublic && Number(data?.IsPublic) > 0)
+
         setValue('Status', data?.Status || '')
         setValue('Desc', data?.Desc || '')
         setValue('Detail', data?.Detail || '')
@@ -369,10 +376,8 @@ function PickerAddEdit({ children, initialValues }) {
   const onSubmit = values => {
     let newValues = {
       ...values,
-      IsPublic:
-        values?.OnStocks && values?.OnStocks.some(x => x.value === '-1')
-          ? '0'
-          : '1',
+      IsPublic: values?.IsPublic ? '1' : '0',
+      IsDisplayPrice: values?.IsDisplayPrice ? '1' : '0',
       Type: values?.Type?.value || MenuActive?.ID || '',
       OnStocks: values?.OnStocks
         ? values?.OnStocks.filter(x => x.value !== '-1')
@@ -1964,6 +1969,94 @@ function PickerAddEdit({ children, initialValues }) {
                                           />
                                         )}
                                       />
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div className="mb-5 last:mb-0">
+                                      <div>
+                                        <Controller
+                                          name={`IsPublic`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <label
+                                              htmlFor="#3"
+                                              className={clsx(
+                                                'flex w-full font-medium text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                              )}
+                                            >
+                                              <input
+                                                className="absolute opacity-0"
+                                                type="checkbox"
+                                                id="#3"
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                checked={field.value}
+                                              />
+                                              <span
+                                                className={clsx(
+                                                  'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                )}
+                                                //style={styleChecked}
+                                              ></span>
+                                              <div className="pl-3">
+                                                <div className="text-base font-medium font-number">
+                                                  Hiển thị trên WEB/APP
+                                                </div>
+                                                <div className="text-[#727373] font-light text-[14px]">
+                                                  Bỏ tích này sản phẩm sẽ không
+                                                  được hiển thị.
+                                                </div>
+                                              </div>
+                                            </label>
+                                          )}
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="mb-5 last:mb-0">
+                                      <div>
+                                        <Controller
+                                          name={`IsDisplayPrice`}
+                                          control={control}
+                                          render={({
+                                            field: { ref, ...field },
+                                            fieldState
+                                          }) => (
+                                            <label
+                                              htmlFor="#4"
+                                              className={clsx(
+                                                'flex w-full text-gray-900 cursor-pointer checkbox checkbox-border dark:text-gray-300'
+                                              )}
+                                            >
+                                              <input
+                                                className="absolute opacity-0"
+                                                type="checkbox"
+                                                id="#4"
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                checked={field.value}
+                                              />
+                                              <span
+                                                className={clsx(
+                                                  'w-6 h-6 border border-[#d3d3d3] rounded block icon checkbox-primary relative after:absolute after:left-2 after:top-[3px] transition'
+                                                )}
+                                                //style={styleChecked}
+                                              ></span>
+                                              <div className="pl-3">
+                                                <div className="text-base font-medium font-number">
+                                                  Hiển thị giá trên WEB/APP
+                                                </div>
+                                                <div className="text-[#727373] font-light text-[14px]">
+                                                  Bỏ tích này sản phẩm sẽ hiện
+                                                  thị giá liên hệ.
+                                                </div>
+                                              </div>
+                                            </label>
+                                          )}
+                                        />
+                                      </div>
                                     </div>
                                   </div>
                                 </div>

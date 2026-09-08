@@ -92,6 +92,9 @@ const MembersAPI = {
   },
   getOrdersDebt: data => {
     return http.post(`/api/v3/order23@indays`, JSON.stringify(data))
+  },
+  getCustomerNotes: data => {
+    return http.post(`/api/v3/membernoti27@get`, JSON.stringify(data))
   }
 }
 

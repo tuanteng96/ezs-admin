@@ -135,6 +135,17 @@ function ManagementClients(props) {
           >
             Công nợ
           </NavLink>
+          <NavLink
+            to="customer-notes"
+            className={({ isActive }) =>
+              clsx(
+                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                isActive ? 'bg-white font-semibold' : 'text-gray-800'
+              )
+            }
+          >
+            Ghi chú
+          </NavLink>
         </div>
       </div>
       <div className="flex flex-1 min-h-0">
