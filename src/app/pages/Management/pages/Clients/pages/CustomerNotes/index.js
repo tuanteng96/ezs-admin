@@ -159,16 +159,41 @@ function CustomerNotes(props) {
       },
       {
         key: 'IsNoti',
-        title: 'Trạng thái',
+        title: 'Loại',
         dataKey: 'IsNoti',
-        width: 200,
-        cellRenderer: ({ rowData }) => (
-          <div
-            className={clsx(rowData?.IsNoti ? 'text-success' : 'text-warning')}
-          >
-            {rowData?.IsNoti ? 'Đã thực hiện' : 'Chưa thực hiện'}
-          </div>
-        ),
+        width: 160,
+        cellRenderer: ({ rowData }) => {
+          if (!rowData?.IsNoti) return <></>
+          return (
+            <div>
+              {rowData?.IsNoti ? 'Có lịch nhắc' : ''}
+              {rowData?.NotiDate && (
+                <div className="italic">
+                  Ngày{' '}
+                  {moment(rowData?.NotiDate, 'YYYY-MM-DD').format('DD/MM/YYYY')}
+                </div>
+              )}
+            </div>
+          )
+        },
+        className: '!font-number',
+        sortable: false
+      },
+      {
+        key: 'IsEd',
+        title: 'Trạng thái',
+        dataKey: 'IsEd',
+        width: 130,
+        cellRenderer: ({ rowData }) => {
+          if (!rowData?.IsNoti) return <></>
+          return (
+            <div
+              className={clsx(rowData?.IsEd ? 'text-success' : 'text-warning')}
+            >
+              {rowData?.IsEd ? 'Đã nhắc' : 'Chưa nhắc'}
+            </div>
+          )
+        },
         className: '!font-number',
         sortable: false
       },
