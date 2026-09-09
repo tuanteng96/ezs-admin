@@ -27,6 +27,7 @@ import ConfigAPI from 'src/_ezs/api/config'
 import MoresAPI from 'src/_ezs/api/mores.api'
 import Tooltip from 'rc-tooltip'
 import { toAbsoluteUrl } from 'src/_ezs/utils/assetPath'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 const schemaAddEdit = yup
   .object({
@@ -35,6 +36,8 @@ const schemaAddEdit = yup
   .required()
 
 function PickerBusiness({ children, initialValues }) {
+  const { GlobalConfig } = useLayout()
+
   const [visible, setVisible] = useState(false)
   const [isEditPwd, setIsEditPwd] = useState(false)
 
@@ -79,7 +82,9 @@ function PickerBusiness({ children, initialValues }) {
         active: true
       },
       company: '',
-      Order: 0
+      Order: 0,
+      Rel: '',
+      TitleSEO: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -119,7 +124,9 @@ function PickerBusiness({ children, initialValues }) {
         Lat: initialValues?.Lat || '',
         Lng: initialValues?.Lng || '',
         IsPublic: initialValues?.IsPublic,
-        BrandName: '',
+        BrandName: initialValues?.BrandName || '',
+        Rel: initialValues?.Rel || '',
+        TitleSEO: initialValues?.TitleSEO || '',
         descseo: initialValues?.DescSEO || '',
         keyseo: initialValues?.KeySEO,
         Configuration: {
@@ -246,6 +253,8 @@ function PickerBusiness({ children, initialValues }) {
     bodyFormData.append('keyseo', KeySeo)
     bodyFormData.append('company', values?.company)
     bodyFormData.append('Order', values?.Order || 0)
+    bodyFormData.append('TitleSEO', values?.TitleSEO || '')
+    bodyFormData.append('Rel', values?.Rel || '')
 
     addEditMutation.mutate(bodyFormData, {
       onSuccess: ({ data }) => {
@@ -253,7 +262,7 @@ function PickerBusiness({ children, initialValues }) {
         toast.success(
           initialValues.ID ? 'Cập nhật thành công.' : 'Thêm mới thành công.'
         )
-        //window?.top?.location && window?.top?.location?.reload()
+        window?.top?.location && window?.top?.location?.reload()
       }
     })
   }
@@ -269,7 +278,7 @@ function PickerBusiness({ children, initialValues }) {
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
+            className="font-number fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()
@@ -490,6 +499,100 @@ function PickerBusiness({ children, initialValues }) {
                     </div>
                     {desc && <IframeLoad Address={desc} />}
                   </div>
+                  {(GlobalConfig?.Admin?.dinh_dang_ma_don_nhap_xuat_kho ||
+                    GlobalConfig?.Admin?.voucher_got ||
+                    GlobalConfig?.Admin?.voucher_urbox) && (
+                    <div className="pt-5 mt-6 border-t border-t-separator">
+                      {GlobalConfig?.Admin?.dinh_dang_ma_don_nhap_xuat_kho && (
+                        <div className="mb-4 last:mb-0">
+                          <div className="font-semibold">Mã chi nhánh</div>
+                          <div className="mt-1">
+                            <Controller
+                              name="TitleSEO"
+                              control={control}
+                              render={({
+                                field: { ref, ...field },
+                                fieldState
+                              }) => (
+                                <InputNumber
+                                  onValueChange={val => {
+                                    field.onChange(val.value)
+                                  }}
+                                  allowLeadingZeros
+                                  allowNegative={false}
+                                  placeholder="Nhập mã"
+                                  value={field.value}
+                                />
+                              )}
+                            />
+                          </div>
+                        </div>
+                      )}
+                      {(GlobalConfig?.Admin?.voucher_got ||
+                        GlobalConfig?.Admin?.voucher_urbox) && (
+                        <div
+                          className={clsx(
+                            'grid grid-cols-1 gap-4 mb-4  last:mb-0',
+                            GlobalConfig?.Admin?.voucher_got &&
+                              GlobalConfig?.Admin?.voucher_urbox
+                              ? 'md:grid-cols-2'
+                              : 'md:grid-cols-1'
+                          )}
+                        >
+                          {GlobalConfig?.Admin?.voucher_got && (
+                            <div>
+                              <div className="font-semibold">GOTIT</div>
+                              <div className="mt-1">
+                                <Controller
+                                  name="BrandName"
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <InputNumber
+                                      onValueChange={val => {
+                                        field.onChange(val.value)
+                                      }}
+                                      allowLeadingZeros
+                                      allowNegative={false}
+                                      placeholder="Nhập giá trị"
+                                      value={field.value}
+                                    />
+                                  )}
+                                />
+                              </div>
+                            </div>
+                          )}
+                          {GlobalConfig?.Admin?.voucher_urbox && (
+                            <div>
+                              <div className="font-semibold">URBOX</div>
+                              <div className="mt-1">
+                                <Controller
+                                  name="Rel"
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <InputNumber
+                                      onValueChange={val => {
+                                        field.onChange(val.value)
+                                      }}
+                                      allowLeadingZeros
+                                      allowNegative={false}
+                                      placeholder="Nhập giá trị"
+                                      value={field.value}
+                                    />
+                                  )}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="pt-5 border-t mt-7 border-t-separator">
                   <div className="mb-4">

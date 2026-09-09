@@ -197,7 +197,7 @@ function PickerBusinessMore({ children, initialValues }) {
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
+            className="font-number fixed top-0 left-0 z-[1003] bg-white h-full w-full flex flex-col"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()
