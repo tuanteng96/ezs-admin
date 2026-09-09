@@ -15,6 +15,19 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import Select from 'react-select'
+import clsx from 'clsx'
+
+const OptionsStatus = [
+  {
+    value: '1',
+    label: 'Đã thực hiện'
+  },
+  {
+    value: '0',
+    label: 'Chưa thực hiện'
+  }
+]
 
 function CustomerNotes(props) {
   let { CrStocks, Stocks } = useAuth()
@@ -25,6 +38,9 @@ function CustomerNotes(props) {
     StockID: '',
     From: new Date(),
     To: new Date(),
+    NotiDateFrom: null,
+    NotiDateTo: null,
+    IsNoti: '',
     MemberID: '',
     Pi: 1,
     Ps: 20
@@ -35,7 +51,10 @@ function CustomerNotes(props) {
       MemberID: '',
       StockID: CrStocks?.ID,
       From: new Date(),
-      To: new Date()
+      To: new Date(),
+      NotiDateFrom: null,
+      NotiDateTo: null,
+      IsNoti: ''
     }
   })
 
@@ -46,6 +65,13 @@ function CustomerNotes(props) {
         ...filters,
         From: filters.From ? moment(filters.From).format('YYYY-MM-DD') : null,
         To: filters.To ? moment(filters.To).format('YYYY-MM-DD') : null,
+        NotiDateFrom: filters.NotiDateFrom
+          ? moment(filters.NotiDateFrom).format('YYYY-MM-DD')
+          : null,
+        NotiDateTo: filters.NotiDateTo
+          ? moment(filters.NotiDateTo).format('YYYY-MM-DD')
+          : null,
+        IsNoti: filters?.IsNoti || '',
         Pi: pageParam,
         MemberID: filters.MemberID?.value || ''
       })
@@ -132,12 +158,28 @@ function CustomerNotes(props) {
         sortable: false
       },
       {
+        key: 'IsNoti',
+        title: 'Trạng thái',
+        dataKey: 'IsNoti',
+        width: 200,
+        cellRenderer: ({ rowData }) => (
+          <div
+            className={clsx(rowData?.IsNoti ? 'text-success' : 'text-warning')}
+          >
+            {rowData?.IsNoti ? 'Đã thực hiện' : 'Chưa thực hiện'}
+          </div>
+        ),
+        className: '!font-number',
+        sortable: false
+      },
+
+      {
         key: 'Content',
         title: 'Nội dung ghi chú',
         cellRenderer: ({ rowData }) => {
           return (
             <div
-              className="w-full min-w-0 py-3 whitespace-normal break-words"
+              className="w-full min-w-0 py-3 break-words whitespace-normal"
               dangerouslySetInnerHTML={{
                 __html: formatString.fixedContentDomain(rowData?.Content)
               }}
@@ -265,6 +307,91 @@ function CustomerNotes(props) {
                   />
                 )}
               />
+            </div>
+
+            <div>
+              <div className="font-number">Thời gian nhắc lịch</div>
+              <div className="grid grid-cols-2 gap-3.5 mt-1">
+                <div>
+                  <Controller
+                    name="NotiDateFrom"
+                    control={control}
+                    render={({
+                      field: { ref, value, ...field },
+                      fieldState
+                    }) => (
+                      <InputDatePicker
+                        placeholderText="Chọn từ ngày"
+                        autoComplete="off"
+                        selected={value ? new Date(value) : null}
+                        {...field}
+                        onChange={e => {
+                          field.onChange(e)
+                        }}
+                        dateFormat="dd/MM/yyyy"
+                        //showTimeSelect
+                        errorMessageForce={fieldState?.invalid}
+                        //timeFormat="HH:mm"
+                      />
+                    )}
+                  />
+                </div>
+                <div>
+                  <Controller
+                    name="NotiDateTo"
+                    control={control}
+                    render={({
+                      field: { ref, value, ...field },
+                      fieldState
+                    }) => (
+                      <InputDatePicker
+                        placeholderText="Chọn đến ngày"
+                        autoComplete="off"
+                        selected={value ? new Date(value) : null}
+                        {...field}
+                        onChange={e => {
+                          field.onChange(e)
+                        }}
+                        dateFormat="dd/MM/yyyy"
+                        //showTimeSelect
+                        errorMessageForce={fieldState?.invalid}
+                        //timeFormat="HH:mm"
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+            <div>
+              <div>Trạng thái</div>
+              <div className="mt-1">
+                <Controller
+                  name="IsNoti"
+                  control={control}
+                  render={({ field: { ref, ...field }, fieldState }) => (
+                    <Select
+                      isClearable
+                      value={OptionsStatus.filter(
+                        x => field?.value === x?.value
+                      )}
+                      className="select-control"
+                      onChange={val => field.onChange(val?.value || '')}
+                      classNamePrefix="select"
+                      options={OptionsStatus}
+                      placeholder="Chọn trạng thái"
+                      noOptionsMessage={() => 'Không có dữ liệu'}
+                      menuPosition="fixed"
+                      styles={{
+                        menuPortal: base => ({
+                          ...base,
+                          zIndex: 9999
+                        })
+                      }}
+                      menuPortalTarget={document.body}
+                    />
+                  )}
+                />
+              </div>
             </div>
             <div>
               <div className="mb-px text-sm">Khách hàng</div>
