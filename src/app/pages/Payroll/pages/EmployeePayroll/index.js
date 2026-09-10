@@ -1248,6 +1248,14 @@ function EmployeePayroll(props) {
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
                   <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                    Số công đã chấm
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {data?.TrackValue?.WorkQty || 0}
+                  </div>
+                </div>
+                <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
+                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
                     Đi sớm, Về muộn
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
