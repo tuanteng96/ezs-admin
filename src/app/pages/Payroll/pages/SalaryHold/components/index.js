@@ -1,3 +1,4 @@
 import PickerHoldList from './PickerHoldList'
+import PickerHoldSalary from './PickerHoldSalary'
 
-export { PickerHoldList }
+export { PickerHoldList, PickerHoldSalary }

@@ -8,7 +8,7 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import { SelectStocks } from 'src/_ezs/partials/select'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { formatString } from 'src/_ezs/utils/formatString'
-import { PickerHoldList } from './components'
+import { PickerHoldList, PickerHoldSalary } from './components'
 import { PickerProvider } from 'src/_ezs/partials/picker'
 import Swal from 'sweetalert2'
 import { toast } from 'react-toastify'
@@ -296,7 +296,7 @@ function SalaryHold(props) {
 
                               <td className="py-3.5 px-4 bg-white min-w-[145px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 text-gray-800 sticky right-0 border-l border-l-[#eee]">
                                 <div className="flex justify-center">
-                                  <PickerProvider keys={['hold']}>
+                                  <PickerProvider keys={['hold', 'HoldSalary']}>
                                     {pickers => (
                                       <>
                                         <PickerHoldList
@@ -308,6 +308,12 @@ function SalaryHold(props) {
                                             return null
                                           }}
                                         </PickerHoldList>
+                                        <PickerHoldSalary User={item}>
+                                          {({ open }) => {
+                                            pickers.bind('HoldSalary', open)
+                                            return null
+                                          }}
+                                        </PickerHoldSalary>
                                         <Tooltip
                                           //visible={true}
                                           showArrow={false}
@@ -316,25 +322,43 @@ function SalaryHold(props) {
                                           trigger={['click']}
                                           overlay={
                                             <div className="border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2.5">
-                                              <div
-                                                onClick={() => {
-                                                  pickers.open('hold')
-                                                }}
-                                                className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
-                                              >
-                                                Xem chi tiết
-                                              </div>
                                               {item.Da_giu &&
                                                 item.Da_giu.length > 0 && (
                                                   <div
                                                     onClick={() => {
-                                                      onPayHeldSalary(item)
+                                                      pickers.open('hold')
                                                     }}
                                                     className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
                                                   >
-                                                    Trả giữ lương
+                                                    Xem chi tiết
                                                   </div>
                                                 )}
+                                              {formatArray.sumTotalKey(
+                                                item.Da_giu,
+                                                'Value'
+                                              ) !==
+                                                formatArray.sumTotalKey(
+                                                  item.Da_tra,
+                                                  'Value'
+                                                ) && (
+                                                <div
+                                                  onClick={() => {
+                                                    onPayHeldSalary(item)
+                                                  }}
+                                                  className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                                                >
+                                                  Trả giữ lương
+                                                </div>
+                                              )}
+
+                                              <div
+                                                onClick={() => {
+                                                  pickers.open('HoldSalary')
+                                                }}
+                                                className="w-full text-[15px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                                              >
+                                                Tạo giữ lương
+                                              </div>
                                             </div>
                                           }
                                           align={{
@@ -342,19 +366,19 @@ function SalaryHold(props) {
                                           }}
                                         >
                                           <button
-                                            disabled={
-                                              !item?.Giu_luong ||
-                                              (item.Da_tra &&
-                                                item.Da_tra.length > 0 &&
-                                                formatArray.sumTotalKey(
-                                                  item.Da_giu,
-                                                  'Value'
-                                                ) ===
-                                                  formatArray.sumTotalKey(
-                                                    item.Da_tra,
-                                                    'Value'
-                                                  ))
-                                            }
+                                            // disabled={
+                                            //   !item?.Giu_luong ||
+                                            //   (item.Da_tra &&
+                                            //     item.Da_tra.length > 0 &&
+                                            //     formatArray.sumTotalKey(
+                                            //       item.Da_giu,
+                                            //       'Value'
+                                            //     ) ===
+                                            //       formatArray.sumTotalKey(
+                                            //         item.Da_tra,
+                                            //         'Value'
+                                            //       ))
+                                            // }
                                             type="button"
                                             className="flex items-center h-8 px-3 text-[13px] font-medium text-white rounded cursor-pointer bg-primary font-number hover:bg-primaryhv transition-bg gap-1.5 w-[110px] disabled:opacity-45"
                                           >

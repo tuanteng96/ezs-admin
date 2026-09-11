@@ -14,7 +14,8 @@ const CashAPI = {
     http.get(`/services/detail.aspx?cmd=cash_detail&cashid=${CashID}`),
   getMemberCashWallet: MemberID =>
     http.get(`/services/detail.aspx?cmd=member&memberid=${MemberID}`),
-  getCashIE: data => http.post(`/api/v3/Whouse3@GetId`, JSON.stringify(data))
+  getCashIE: data => http.post(`/api/v3/Whouse3@GetId`, JSON.stringify(data)),
+  addCashs25: data => http.post(`/api/v3/cash25@Insert`, JSON.stringify(data))
 }
 
 export default CashAPI
