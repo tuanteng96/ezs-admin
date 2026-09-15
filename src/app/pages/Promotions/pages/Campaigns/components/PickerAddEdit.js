@@ -181,37 +181,53 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
 
                 if (x?.CateTextIds) {
                   obj.OnCateIDs = x?.CateTextIds.split(',')
-                    .map(k => ({
-                      label: k.split(':')?.[0] || '',
-                      value: k.split(':')?.[1] || ''
-                    }))
+                    .map(item => {
+                      const lastColonIndex = item.lastIndexOf(':')
+
+                      return {
+                        label: item.slice(0, lastColonIndex).trim(),
+                        value: Number(item.slice(lastColonIndex + 1).trim())
+                      }
+                    })
                     .filter(k => k.value)
                 }
 
                 if (x?.ProdTextIds) {
                   obj.OnProdIDs = x?.ProdTextIds.split(',')
-                    .map(k => ({
-                      label: k.split(':')?.[0] || '',
-                      value: k.split(':')?.[1] || ''
-                    }))
+                    .map(item => {
+                      const lastColonIndex = item.lastIndexOf(':')
+
+                      return {
+                        label: item.slice(0, lastColonIndex).trim(),
+                        value: Number(item.slice(lastColonIndex + 1).trim())
+                      }
+                    })
                     .filter(k => k.value)
                 }
 
                 if (x?.StockTextIds) {
                   obj.OnStockIDs = x?.StockTextIds.split(',')
-                    .map(k => ({
-                      label: k.split(':')?.[0] || '',
-                      value: k.split(':')?.[1] || ''
-                    }))
+                    .map(item => {
+                      const lastColonIndex = item.lastIndexOf(':')
+
+                      return {
+                        label: item.slice(0, lastColonIndex).trim(),
+                        value: Number(item.slice(lastColonIndex + 1).trim())
+                      }
+                    })
                     .filter(k => k.value)
                 }
 
                 if (x?.MGTextIds) {
                   obj.OnMGIDs = x?.MGTextIds.split(',')
-                    .map(k => ({
-                      label: k.split(':')?.[0] || '',
-                      value: k.split(':')?.[1] || ''
-                    }))
+                    .map(item => {
+                      const lastColonIndex = item.lastIndexOf(':')
+
+                      return {
+                        label: item.slice(0, lastColonIndex).trim(),
+                        value: Number(item.slice(lastColonIndex + 1).trim())
+                      }
+                    })
                     .filter(k => k.value)
                 }
 
@@ -698,7 +714,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                         <div className="border-t border-t-[#e5e5e5] p-5 grid grid-cols-1 gap-5">
                                           {item.Name === 'KM_GIA' ? (
                                             <div className="flex items-center gap-5">
-                                              <div className="w-[150px]">
+                                              <div className="w-[150px] shrink-0">
                                                 Giá khuyến mại
                                               </div>
                                               <Controller
@@ -708,7 +724,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                   field,
                                                   fieldState
                                                 }) => (
-                                                  <div className="relative flex-1">
+                                                  <div className="relative flex-1 min-w-0">
                                                     <InputNumber
                                                       errorMessageForce={
                                                         fieldState?.invalid
@@ -732,7 +748,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             </div>
                                           ) : (
                                             <div className="flex items-center gap-5">
-                                              <div className="w-[150px]">
+                                              <div className="w-[150px] shrink-0">
                                                 Số buổi
                                               </div>
                                               <Controller
@@ -742,7 +758,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                   field,
                                                   fieldState
                                                 }) => (
-                                                  <div className="relative flex-1">
+                                                  <div className="relative flex-1 min-w-0">
                                                     <InputNumber
                                                       errorMessageForce={
                                                         fieldState?.invalid
@@ -767,7 +783,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                           )}
 
                                           <div className="flex items-center gap-5">
-                                            <div className="w-[150px]">
+                                            <div className="w-[150px] shrink-0">
                                               Áp dụng cho mặt hàng
                                             </div>
                                             <Controller
@@ -777,7 +793,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                 field,
                                                 fieldState
                                               }) => (
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
                                                   <SelectProdSelect2
                                                     removes={[-1]}
                                                     isMulti
@@ -816,7 +832,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             />
                                           </div>
                                           <div className="flex items-center gap-5">
-                                            <div className="w-[150px]">
+                                            <div className="w-[150px] shrink-0">
                                               Áp dụng cho danh mục
                                             </div>
                                             <Controller
@@ -826,7 +842,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                 field,
                                                 fieldState
                                               }) => (
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
                                                   <SelectCategoriesAsync
                                                     isDisabled={
                                                       Json[index].OnProdIDs &&
@@ -861,7 +877,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             />
                                           </div>
                                           <div className="flex items-center gap-5">
-                                            <div className="w-[150px]">
+                                            <div className="w-[150px] shrink-0">
                                               Áp dụng nhóm khách hàng
                                             </div>
                                             <Controller
@@ -871,7 +887,7 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                                 field,
                                                 fieldState
                                               }) => (
-                                                <div className="flex-1">
+                                                <div className="flex-1 min-w-0">
                                                   <SelectClientGroup
                                                     isMulti
                                                     className="select-control"
@@ -894,10 +910,10 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                                             />
                                           </div>
                                           <div className="flex items-center gap-5">
-                                            <div className="w-[150px]">
+                                            <div className="w-[150px] shrink-0">
                                               Cơ sở áp dụng
                                             </div>
-                                            <div className="flex-1">
+                                            <div className="flex-1 min-w-0">
                                               <Controller
                                                 name={`Json[${index}].OnStockIDs`}
                                                 control={control}
