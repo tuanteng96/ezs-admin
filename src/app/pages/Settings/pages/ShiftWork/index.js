@@ -7,6 +7,8 @@ import Select from 'react-select'
 import vi from 'date-fns/locale/vi'
 import {
   CalendarDaysIcon,
+  CheckIcon,
+  ChevronDownIcon,
   ExclamationTriangleIcon,
   PlusIcon,
   TrashIcon
@@ -22,6 +24,10 @@ import { useRoles } from 'src/_ezs/hooks/useRoles'
 import Swal from 'sweetalert2'
 import { PickerAddStaff } from './components'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import Tooltip from 'rc-tooltip'
+import ConfigAPI from 'src/_ezs/api/config'
+import clsx from 'clsx'
+
 registerLocale('vi', vi)
 
 let Options = [
@@ -51,7 +57,171 @@ function getDaysOfMonthFromDate(dateObj) {
   return days
 }
 
-const EmployeeRow = memo(({ field, control, index, remove }) => {
+const QuickShiftTypeTooltip = ({ User, onChange }) => {
+  let [selected, setSelected] = useState([])
+  let [visible, setVisible] = useState(false)
+  const wrapperRef = useRef(null)
+  const overlayClassName = 'quick-shift-tooltip-' + User?.id
+
+  useEffect(() => {
+    if (!visible) {
+      setSelected([])
+      return undefined
+    }
+
+    const handleClickOutside = event => {
+      const clickedInsideOverlay = event.target.closest(`.${overlayClassName}`)
+
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target) &&
+        !clickedInsideOverlay
+      ) {
+        setVisible(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible])
+
+  const { data, isLoading } = useQuery({
+    queryKey: [overlayClassName, User?.ID, visible],
+    queryFn: async () => {
+      const { data } = await ConfigAPI.getName('calamviecconfig')
+      let { data: configs } = await SettingsAPI.getSalarySettings({
+        StockID: User.UserStockID,
+        Mon: moment(User.Dates[0].Date).format('MM/YYYY')
+      })
+      let result = []
+      let rs = []
+      let NGAY_NGHI_CO_DINH = ''
+
+      if (data.data && data.data.length > 0) {
+        if (data.data[0].Value) {
+          let p = JSON.parse(data.data[0].Value)
+          result = p.map(x => ({ ...x, value: x.ID, label: x.Name }))
+
+          let index = result.findIndex(x =>
+            x.Name.toLowerCase().includes('roster')
+          )
+          if (index > -1) {
+            rs =
+              result[index].Options && result[index].Options.length > 0
+                ? result[index].Options.map(x => ({
+                    ...x,
+                    label: x.Title,
+                    value: x.Title
+                  }))
+                : []
+          }
+        }
+      }
+      if (configs?.data?.lst && configs?.data?.lst.length > 0) {
+        NGAY_NGHI_CO_DINH =
+          configs?.data?.lst.find(
+            x => x.UserID === User?.ID && x.Name === 'NGAY_NGHI_CO_DINH'
+          )?.ValueText || ''
+      }
+      return {
+        WorksShift: rs || [],
+        NGAY_NGHI_CO_DINH
+      }
+    },
+    enabled: visible
+  })
+
+  return (
+    <div ref={wrapperRef}>
+      <Tooltip
+        visible={visible}
+        showArrow={false}
+        overlayClassName={overlayClassName}
+        placement="top"
+        autoDestroy
+        builtinPlacements={{
+          top: {
+            points: ['bc', 'tc'],
+            overflow: {
+              adjustX: 1,
+              adjustY: 1
+            },
+            offset: [0, -8]
+          },
+          bottom: {
+            points: ['tc', 'bc'],
+            overflow: {
+              adjustX: 1,
+              adjustY: 1
+            },
+            offset: [0, 8]
+          }
+        }}
+        overlay={
+          <div className="font-number border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2 max-w-[250px] w-[250px]">
+            {isLoading && <div className="px-4 py-2.5">Đang tải ...</div>}
+            {!isLoading && (
+              <>
+                {data?.WorksShift && data?.WorksShift.length > 0 && (
+                  <>
+                    {data?.WorksShift.map((item, index) => (
+                      <div
+                        key={index}
+                        className={clsx(
+                          'group w-full font-medium text-sm flex items-center justify-between gap-2 px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer hover:text-primary',
+                          selected.some(x => x.value === item.value) &&
+                            'text-primary bg-[#f2f2f7]'
+                        )}
+                        onClick={() => {
+                          let newSelected = selected.some(
+                            x => x.value === item.value
+                          )
+                            ? selected.filter(x => x.value !== item.value)
+                            : [...selected, item]
+                          setSelected(newSelected)
+
+                          onChange({
+                            WorksShift: newSelected,
+                            NGAY_NGHI_CO_DINH: data?.NGAY_NGHI_CO_DINH || ''
+                          })
+                        }}
+                        style={{
+                          color: item.Color || '#000'
+                        }}
+                      >
+                        {item?.Title}
+                        {selected.some(x => x.value === item.value) && (
+                          <CheckIcon className="w-5 text-primary" />
+                        )}
+                      </div>
+                    ))}
+                  </>
+                )}
+                {(!data?.WorksShift || data?.WorksShift.length === 0) && (
+                  <div className="px-4 py-2.5">Chưa có loại ca làm việc.</div>
+                )}
+              </>
+            )}
+          </div>
+        }
+      >
+        <div
+          onClick={() => setVisible(prev => !prev)}
+          className="flex items-center gap-1.5 my-1 text-sm font-normal cursor-pointer font-number text-primary"
+        >
+          Chọn nhanh loại ca <ChevronDownIcon className="w-3.5" />
+        </div>
+      </Tooltip>
+    </div>
+  )
+}
+
+const EmployeeRow = memo(({ field, control, index, remove, setValue }) => {
   let { Stocks } = useAuth()
   const getStockByName = StocksID => {
     let index = Stocks && Stocks.findIndex(x => x.ID === StocksID)
@@ -61,6 +231,26 @@ const EmployeeRow = memo(({ field, control, index, remove }) => {
     <tr>
       <td className="sticky left-0 px-4 py-4 text-sm z-[999] font-medium bg-white max-w-[250px] min-w-[250px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
         <div>{field.UserName}</div>
+        <QuickShiftTypeTooltip
+          User={field}
+          onChange={({ WorksShift, NGAY_NGHI_CO_DINH }) => {
+            const daysOff = (NGAY_NGHI_CO_DINH || '')
+              .split('.')
+              .map(day => day.trim().toUpperCase())
+            const weekdays = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+
+            field.Dates.forEach((date, i) => {
+              const isDayOff = daysOff.includes(
+                weekdays[moment(date.Date).day()]
+              )
+              setValue(
+                `Data.Users[${index}].Dates[${i}].WorkShiftType`,
+                isDayOff ? '' : WorksShift,
+                { shouldDirty: true, shouldValidate: true }
+              )
+            })
+          }}
+        />
         {!field.isDelete && field.StockID !== field.UserStockID && (
           <div className="mt-1 text-[13px] font-light text-danger flex gap-2">
             Khác điểm : {getStockByName(field.UserStockID)}
@@ -172,7 +362,7 @@ function ShiftWork(props) {
 
   const { cong_ca } = useRoles(['cong_ca'])
 
-  const { control, handleSubmit, reset, watch } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       ID: 0,
       Data: {
@@ -582,7 +772,7 @@ function ShiftWork(props) {
       }
     })
   }
-
+  console.log(watch())
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
       <LoadingComponentFull
@@ -689,6 +879,7 @@ function ShiftWork(props) {
                       index={index}
                       control={control}
                       remove={remove}
+                      setValue={setValue}
                     />
                   ))}
                 </>
