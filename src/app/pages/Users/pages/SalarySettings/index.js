@@ -312,14 +312,14 @@ function SalarySettings(props) {
             </div>
             <div className="relative px-5 py-5">
               <div className="w-full">
-                <div className="overflow-x-auto border border-[#eee] relative h-full rounded-lg">
+                <div className="relative max-h-[calc(100vh-15rem)] overflow-auto rounded-lg border border-[#eee] [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[110] [&_thead_th]:bg-[#f8f8f8]">
                   <table className="min-w-full border-separate border-spacing-0 font-number">
-                    <thead className="bg-[#f8f8f8] z-[10] border-b border-b-[#eee]">
+                    <thead className="sticky top-0 z-[110] bg-[#f8f8f8] border-b border-b-[#eee]">
                       <tr>
-                        <th className="py-3.5 px-4 font-semibold text-center min-w-[70px] max-w-[70px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                        <th className="py-3.5 px-4 font-semibold text-center min-w-[70px] max-w-[70px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px] z-[200]">
                           STT
                         </th>
-                        <th className="sticky left-0 bg-[#f8f8f8] z-[100] py-3.5 px-4 font-semibold text-left min-w-[300px] max-w-[300px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                        <th className="sticky left-0 !z-[200] bg-[#f8f8f8] py-3.5 px-4 font-semibold text-left min-w-[300px] max-w-[300px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Họ tên
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[280px] max-w-[280px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
