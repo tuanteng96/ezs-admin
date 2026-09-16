@@ -514,14 +514,10 @@ function PickerBusiness({ children, initialValues }) {
                                 field: { ref, ...field },
                                 fieldState
                               }) => (
-                                <InputNumber
-                                  onValueChange={val => {
-                                    field.onChange(val.value)
-                                  }}
-                                  allowLeadingZeros
-                                  allowNegative={false}
+                                <Input
                                   placeholder="Nhập mã"
                                   value={field.value}
+                                  {...field}
                                 />
                               )}
                             />
@@ -550,14 +546,10 @@ function PickerBusiness({ children, initialValues }) {
                                     field: { ref, ...field },
                                     fieldState
                                   }) => (
-                                    <InputNumber
-                                      onValueChange={val => {
-                                        field.onChange(val.value)
-                                      }}
-                                      allowLeadingZeros
-                                      allowNegative={false}
+                                    <Input
                                       placeholder="Nhập giá trị"
                                       value={field.value}
+                                      {...field}
                                     />
                                   )}
                                 />
@@ -575,14 +567,10 @@ function PickerBusiness({ children, initialValues }) {
                                     field: { ref, ...field },
                                     fieldState
                                   }) => (
-                                    <InputNumber
-                                      onValueChange={val => {
-                                        field.onChange(val.value)
-                                      }}
-                                      allowLeadingZeros
-                                      allowNegative={false}
+                                    <Input
                                       placeholder="Nhập giá trị"
                                       value={field.value}
+                                      {...field}
                                     />
                                   )}
                                 />
