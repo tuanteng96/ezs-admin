@@ -94,9 +94,10 @@ const QuickShiftTypeTooltip = ({ User, onChange }) => {
     queryKey: [overlayClassName, User?.ID, visible],
     queryFn: async () => {
       const { data } = await ConfigAPI.getName('calamviecconfig')
-      let { data: configs } = await SettingsAPI.getSalarySettings({
-        StockID: User.UserStockID,
-        Mon: moment(User.Dates[0].Date).format('MM/YYYY')
+      let { data: configs } = await SettingsAPI.getSalarySettings2({
+        userStockID: User.UserStockID,
+        mon: moment(User.Dates[0].Date).format('MM/YYYY'),
+        UserID: User?.UserID
       })
       let result = []
       let rs = []
@@ -122,12 +123,14 @@ const QuickShiftTypeTooltip = ({ User, onChange }) => {
           }
         }
       }
+
       if (configs?.data?.lst && configs?.data?.lst.length > 0) {
         NGAY_NGHI_CO_DINH =
           configs?.data?.lst.find(
-            x => x.UserID === User?.ID && x.Name === 'NGAY_NGHI_CO_DINH'
+            x => x.UserID === User?.UserID && x.Name === 'NGAY_NGHI_CO_DINH'
           )?.ValueText || ''
       }
+
       return {
         WorksShift: rs || [],
         NGAY_NGHI_CO_DINH
@@ -772,7 +775,7 @@ function ShiftWork(props) {
       }
     })
   }
-  console.log(watch())
+
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
       <LoadingComponentFull

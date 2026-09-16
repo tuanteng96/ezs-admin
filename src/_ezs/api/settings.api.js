@@ -28,6 +28,8 @@ const SettingsAPI = {
     http.get(
       `/api/v3/common?cmd=UserSalaryConfigSave&mon=&userStockID=${StockID}&mon=${Mon}`
     ),
+  getSalarySettings2: body =>
+    http.post(`/api/v3/common?cmd=UserSalaryConfigLst`, JSON.stringify(body)),
   saveSalarySettings: body =>
     http.post(`/api/v3/common?cmd=UserSalaryConfigSave`, body),
   getMemberGroups: body =>
