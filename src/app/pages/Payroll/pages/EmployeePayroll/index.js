@@ -25,6 +25,38 @@ registerLocale('vi', vi)
 
 let SUM_ALL_PENDING_OR_NOPENDING = true
 
+let NGUONG_TNCN = [
+  {
+    Min: 0,
+    Max: 10000000,
+    Value: 0,
+    PercentDifference: 5
+  },
+  {
+    Min: 10000000,
+    Max: 30000000,
+    Value: 500000,
+    PercentDifference: 10
+  },
+  {
+    Min: 30000000,
+    Max: 60000000,
+    Value: 2500000,
+    PercentDifference: 20
+  },
+  {
+    Min: 60000000,
+    Max: 100000000,
+    Value: 8500000,
+    PercentDifference: 30
+  },
+  {
+    Min: 100000000,
+    Value: 20500000,
+    PercentDifference: 35
+  }
+]
+
 function EmployeePayroll(props) {
   const { CrStocks } = useAuth()
   const { csluong_bangluong } = useRoles(['csluong_bangluong'])
@@ -56,9 +88,108 @@ function EmployeePayroll(props) {
         chamcongthang: 1
       })
 
-      return data?.data
-        ? { ...data?.data, HOAN_UNG: Math.abs(data?.data?.TON_TAM_UNG) }
-        : null
+      let newItem = {
+        ...data?.data,
+        HOAN_UNG: Math.abs(data?.data?.TON_TAM_UNG)
+      }
+
+      if (GlobalConfig?.Admin?.bang_luong_nang_cao) {
+        let LUONG_DU_KIEN_ = LUONG_DU_KIEN(newItem)
+
+        newItem['DONG_BHXH'] = 0
+
+        newItem['GIAM_TRU_GIA_CANH'] = 0
+
+        newItem['NGUONG_THUE'] = 0
+
+        if (
+          newItem?.User?.Address &&
+          newItem?.User?.Address?.toUpperCase() === 'CHÍNH THỨC'
+        ) {
+          newItem['DONG_BHXH'] =
+            (getValueConfig(newItem?.UserSalaryConfig || [], 'LUONG_NOP_BHXH') *
+              10.5) /
+            100
+        }
+
+        if (
+          getValueConfig(
+            newItem?.UserSalaryConfig || [],
+            'WORKING_STATUS',
+            ''
+          ) !== 0 &&
+          newItem?.User?.Address &&
+          newItem?.User?.Address?.toUpperCase() === 'CHÍNH THỨC'
+        ) {
+          newItem['GIAM_TRU_GIA_CANH'] = getValueConfig(
+            newItem?.UserSalaryConfig || [],
+            'GIAM_TRU_GIA_CANH'
+          )
+
+          newItem['NGUONG_THUE'] = 15500000
+        }
+
+        newItem['THU_NHAP_CHIU_THUE'] =
+          LUONG_DU_KIEN_ -
+          newItem['NGUONG_THUE'] -
+          newItem['DONG_BHXH'] -
+          newItem['GIAM_TRU_GIA_CANH']
+
+        if (newItem['THU_NHAP_CHIU_THUE'] < 0) {
+          newItem['THU_NHAP_CHIU_THUE'] = 0
+        }
+
+        newItem['THUE_THU_NHAP_CA_NHAN'] = 0
+
+        if (
+          getValueConfig(
+            newItem?.UserSalaryConfig || [],
+            'WORKING_STATUS',
+            ''
+          ) !== 0 &&
+          newItem?.User?.Address &&
+          newItem?.User?.Address?.toUpperCase() === 'CHÍNH THỨC'
+        ) {
+          const NGUONG_TNCN_CURRENT = NGUONG_TNCN.find(
+            item =>
+              newItem['THU_NHAP_CHIU_THUE'] > item.Min &&
+              (item.Max ? newItem['THU_NHAP_CHIU_THUE'] <= item.Max : true)
+          )
+          if (NGUONG_TNCN_CURRENT) {
+            newItem['THUE_THU_NHAP_CA_NHAN'] =
+              NGUONG_TNCN_CURRENT.Value +
+              (newItem['THU_NHAP_CHIU_THUE'] - NGUONG_TNCN_CURRENT.Min) *
+                (NGUONG_TNCN_CURRENT.PercentDifference / 100)
+          }
+        } else {
+          if (newItem['THU_NHAP_CHIU_THUE'] < 5000000) {
+            newItem['THUE_THU_NHAP_CA_NHAN'] = 0
+          } else {
+            newItem['THUE_THU_NHAP_CA_NHAN'] =
+              (newItem['THU_NHAP_CHIU_THUE'] * 10) / 100
+          }
+        }
+        newItem['LUONG_THUC_NHAN'] =
+          LUONG_DU_KIEN_ -
+          newItem['DONG_BHXH'] -
+          newItem['THUE_THU_NHAP_CA_NHAN']
+
+        newItem['GIU_LUONG'] = getValueConfig(
+          newItem?.UserSalaryConfig || [],
+          'GIU_LUONG',
+          ''
+        )
+
+        if (newItem['GIU_LUONG'] <= 100) {
+          newItem['GIU_LUONG'] =
+            (newItem['LUONG_THUC_NHAN'] * newItem['GIU_LUONG']) / 100
+        }
+
+        newItem['THUC_TRA_DU_KIEN'] =
+          newItem['LUONG_THUC_NHAN'] - newItem['GIU_LUONG']
+      }
+
+      return newItem
     },
     keepPreviousData: true,
     enabled: Boolean(filters.UserID && filters.Mon)
@@ -114,6 +245,15 @@ function EmployeePayroll(props) {
     enabled: Boolean(data?.BonusSales && data?.BonusSales.length > 0)
   })
 
+  const getValueConfig = (dataConfig, nameConfig, initial = 0) => {
+    if (!dataConfig) return initial
+    const index = dataConfig.findIndex(item => item.Name === nameConfig)
+    if (index > -1) {
+      return dataConfig[index].Value
+    }
+    return initial
+  }
+
   const onSubmit = values => {
     setFilters({
       ...values,
@@ -125,52 +265,59 @@ function EmployeePayroll(props) {
 
   let isSalaryPayed = data?.CHI_LUONG_TAT_CA?.some(x => x.IsSalaryEndPay)
 
-  let SUM1 = () => {
-    if (!data) return 0
-    var n = 0
-    n += data?.CHAM_CONG_TINH_LUONG
-      ? data?.LUONG_CHAM_CONG || 0
-      : data?.LUONG_CO_BAN || 0
-    n += data?.PHU_CAP || 0
+  let SUM1 = params => {
+    const salaryData = params ?? data
+
+    if (!salaryData) return 0
+
+    let n = 0
+
+    n += salaryData.CHAM_CONG_TINH_LUONG
+      ? salaryData.LUONG_CHAM_CONG || 0
+      : salaryData.LUONG_CO_BAN || 0
+
+    n += salaryData.PHU_CAP || 0
+
     return n
   }
 
-  let LUONG_DU_KIEN = () => {
-    var n = 0
+  const LUONG_DU_KIEN = params => {
+    const salaryData = params ?? data
+
+    if (!salaryData) return 0
+
+    const isSalaryPayed = salaryData.CHI_LUONG_TAT_CA?.some(
+      x => x.IsSalaryEndPay
+    )
+
     if (isSalaryPayed) {
-      return formatArray.sumTotalKey(data?.CHI_LUONG_TAT_CA, 'Value')
+      return formatArray.sumTotalKey(salaryData.CHI_LUONG_TAT_CA, 'Value')
     }
-    n += SUM1()
 
-    n += data?.SalaryServices
-      ? formatArray.sumTotalKey(
-          data.SalaryServices.filter(z => {
-            return SUM_ALL_PENDING_OR_NOPENDING || !z.IsPending
-          }),
-          'Value'
-        )
-      : 0
+    let value = SUM1(salaryData)
 
-    n += formatArray.sumTotalKey(data?.BonusSales, 'Value')
+    value += formatArray.sumTotalKey(
+      salaryData.SalaryServices?.filter(
+        item => SUM_ALL_PENDING_OR_NOPENDING || !item.IsPending
+      ),
+      'Value'
+    )
 
-    n += formatArray.sumTotalKey(data?.Bonus, 'Value')
+    value += formatArray.sumTotalKey(salaryData.BonusSales, 'Value')
+    value += formatArray.sumTotalKey(salaryData.Bonus, 'Value')
 
-    n -= formatArray.sumTotalKey(data?.NGAY_NGHI, 'Value')
+    value -= formatArray.sumTotalKey(salaryData.NGAY_NGHI, 'Value')
+    value -= formatArray.sumTotalKey(salaryData.PHAT, 'Value')
 
-    n -= formatArray.sumTotalKey(data?.PHAT, 'Value')
-
-    n += data?.KpiTourResult ? data?.KpiTourResult.Value : 0
+    value += salaryData.KpiTourResult?.Value || 0
 
     if (GlobalConfig?.Admin?.kpi2) {
-      n += data?.Kpi2Result?.Value || 0
+      value += salaryData.Kpi2Result?.Value || 0
     } else {
-      if (data?.THUONG_HOA_HONG_DOANH_SO) {
-        var rn = data?.THUONG_HOA_HONG_DOANH_SO
-        if (rn?.Value) n += rn.Value
-      }
+      value += salaryData.THUONG_HOA_HONG_DOANH_SO?.Value || 0
     }
 
-    return n
+    return value
   }
 
   let GIU_LUONG = () => {
@@ -196,6 +343,10 @@ function EmployeePayroll(props) {
           0
         )
       : LUONG_DU_KIEN() - GIU_LUONG() - DA_TRA()
+
+    if (GlobalConfig?.Admin?.bang_luong_nang_cao) {
+      v = data?.THUC_TRA_DU_KIEN - (data?.HOAN_UNG || 0) - DA_TRA()
+    }
     v = Math.round(v)
     return v
   }
@@ -987,6 +1138,34 @@ function EmployeePayroll(props) {
                     {formatString.formatVND(LUONG_DU_KIEN())}
                   </div>
                 </div>
+                {GlobalConfig?.Admin?.bang_luong_nang_cao && (
+                  <>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">BHXH (10.5%)</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(data?.DONG_BHXH)}
+                      </div>
+                    </div>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Giảm trừ gia cảnh</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(data?.GIAM_TRU_GIA_CANH)}
+                      </div>
+                    </div>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Thu nhập chịu thuế</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(data?.THU_NHAP_CHIU_THUE)}
+                      </div>
+                    </div>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Thuế thu nhập cá nhân</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(data?.THUE_THU_NHAP_CA_NHAN)}
+                      </div>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
                   <div className="text-gray-800">Giữ lương</div>
                   <div className="font-medium">

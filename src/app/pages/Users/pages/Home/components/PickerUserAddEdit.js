@@ -105,6 +105,21 @@ const OptionsContract3 = [
   }
 ]
 
+const OptionsContract4 = [
+  {
+    value: 'Chính thức',
+    label: 'Chính thức'
+  },
+  {
+    value: 'Thử việc',
+    label: 'Thử việc'
+  },
+  {
+    value: 'Cộng tác viên',
+    label: 'Cộng tác viên'
+  }
+]
+
 const schemaAddEdit = yup
   .object({
     fn: yup.string().required('Vui lòng nhập tên'),
@@ -777,7 +792,8 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                 GlobalConfig?.Admin
                                   ?.Nola_chinhsachluongchitiet ||
                                 GlobalConfig?.Admin
-                                  ?.queen_chinhsachluongchitiet) && (
+                                  ?.queen_chinhsachluongchitiet ||
+                                GlobalConfig?.Admin?.bang_luong_nang_cao) && (
                                 <div className="mb-4 last:mb-0">
                                   <div>Loại hợp đồng</div>
                                   <div className="mt-1">
@@ -801,6 +817,12 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
                                             ?.queen_chinhsachluongchitiet
                                         ) {
                                           Options = OptionsContract2
+                                        }
+                                        if (
+                                          GlobalConfig?.Admin
+                                            ?.bang_luong_nang_cao
+                                        ) {
+                                          Options = OptionsContract4
                                         }
                                         return (
                                           <Select

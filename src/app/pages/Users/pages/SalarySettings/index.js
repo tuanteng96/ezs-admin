@@ -312,7 +312,7 @@ function SalarySettings(props) {
             </div>
             <div className="relative px-5 py-5">
               <div className="w-full">
-                <div className="relative max-h-[calc(100vh-15rem)] overflow-auto rounded-lg border border-[#eee] [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[110] [&_thead_th]:bg-[#f8f8f8]">
+                <div className="relative min-h-[calc(100vh-15rem)] max-h-[calc(100vh-15rem)] overflow-auto rounded-lg border border-[#eee] [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[110] [&_thead_th]:bg-[#f8f8f8]">
                   <table className="min-w-full border-separate border-spacing-0 font-number">
                     <thead className="sticky top-0 z-[110] bg-[#f8f8f8] border-b border-b-[#eee]">
                       <tr>
@@ -343,6 +343,20 @@ function SalarySettings(props) {
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Số tháng giữ lương
                         </th>
+                        {GlobalConfig?.Admin?.bang_luong_nang_cao && (
+                          <>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Lương BHXH
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Giảm trừ gia cảnh
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Trạng thái
+                            </th>
+                          </>
+                        )}
+
                         {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
                           GlobalConfig?.Admin?.Nola_chinhsachluongchitiet) && (
                           <>
@@ -793,6 +807,97 @@ function SalarySettings(props) {
                                 )}
                               />
                             </td>
+
+                            {GlobalConfig?.Admin?.bang_luong_nang_cao && (
+                              <>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.LUONG_NOP_BHXH`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số tiền"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.GIAM_TRU_GIA_CANH`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số tiền"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className='className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"'>
+                                  <Controller
+                                    name={`Users[${index}].Setting.WORKING_STATUS`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <Select
+                                        className="select-control"
+                                        classNamePrefix="select"
+                                        options={OptionsStatus || []}
+                                        value={OptionsStatus.filter(
+                                          x =>
+                                            String(x.value) ===
+                                            String(field.value)
+                                        )}
+                                        onChange={val =>
+                                          field.onChange(val?.value || '')
+                                        }
+                                        placeholder="Chọn"
+                                        noOptionsMessage={() =>
+                                          'Không có dữ liệu'
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                              </>
+                            )}
 
                             {(GlobalConfig?.Admin?.chinhsachluongchitiet ||
                               GlobalConfig?.Admin
