@@ -91,7 +91,7 @@ const PayrollSetupTooltip = ({ User, filters, title, name, queryKey }) => {
         },
         Name: name
       })
-      return data
+      return data ? data.filter(x => x.Value > 0) : []
     },
     enabled: visible
   })
@@ -124,24 +124,33 @@ const PayrollSetupTooltip = ({ User, filters, title, name, queryKey }) => {
         }}
         overlay={
           <div className="px-4 py-3.5 bg-white rounded dark:bg-dark-light shadow-lg dark:text-graydark-800 max-w-[350px] w-[350px]">
-            <div className="mb-4 font-medium text-black uppercase">
+            <div className="font-medium text-black uppercase">
               {title} - {User.FullName}
             </div>
             {isLoading && <div>Đang tải ...</div>}
             {!isLoading && (
               <>
-                {data &&
-                  data.map((item, index) => (
-                    <div
-                      className="flex justify-between pb-3 mb-3 border-b last:pb-0 last:mb-0 last:border-0 font-number border-separator"
-                      key={index}
-                    >
-                      <div className="flex-1 min-w-0">{item?.StockTitle}</div>
-                      <div className="font-semibold text-black w-[150px] text-right">
-                        {formatString.formatVND(Math.abs(item.Value))}
-                      </div>
-                    </div>
-                  ))}
+                {data && data.length > 0 && (
+                  <div className="mt-4">
+                    {data &&
+                      data.map((item, index) => (
+                        <div
+                          className="flex justify-between pb-3 mb-3 border-b last:pb-0 last:mb-0 last:border-0 font-number border-separator"
+                          key={index}
+                        >
+                          <div className="flex-1 min-w-0">
+                            {item?.StockTitle}
+                          </div>
+                          <div className="font-semibold text-black w-[150px] text-right">
+                            {formatString.formatVND(Math.abs(item.Value))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+                {(!data || data.length === 0) && (
+                  <div className="mt-4">(Trống)</div>
+                )}
               </>
             )}
           </div>
@@ -515,28 +524,28 @@ function PayrollReports(props) {
         ),
         className: '!font-number'
       },
-      {
-        key: 'LUONG_CA_CAI_DAT',
-        title: 'Lương ca cài đặt',
-        dataKey: 'LUONG_CA_CAI_DAT',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.LUONG_CA_CAI_DAT),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
-      {
-        key: 'LUONG_CA_EXTRA',
-        title: 'Thưởng KH chọn',
-        dataKey: 'LUONG_CA_EXTRA',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.LUONG_CA_EXTRA),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
+      // {
+      //   key: 'LUONG_CA_CAI_DAT',
+      //   title: 'Lương ca cài đặt',
+      //   dataKey: 'LUONG_CA_CAI_DAT',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.LUONG_CA_CAI_DAT),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'LUONG_CA_EXTRA',
+      //   title: 'Thưởng KH chọn',
+      //   dataKey: 'LUONG_CA_EXTRA',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.LUONG_CA_EXTRA),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
       {
         key: 'LUONG_CA',
         title: 'Lương Tour',
@@ -562,61 +571,61 @@ function PayrollReports(props) {
         ),
         className: '!font-number'
       },
-      {
-        key: 'HOA_HONG_Sanpham',
-        title: 'HH Sản phẩm',
-        dataKey: 'HOA_HONG_Sanpham',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.HOA_HONG_Sanpham),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
-      {
-        key: 'HOA_HONG_Dichvu',
-        title: 'HH Dịch vụ',
-        dataKey: 'HOA_HONG_Dichvu',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.HOA_HONG_Dichvu),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
-      {
-        key: 'HOA_HONG_Thetien',
-        title: 'HH Thẻ tiền',
-        dataKey: 'HOA_HONG_Thetien',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.HOA_HONG_Thetien),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
-      {
-        key: 'HOA_HONG_NVL',
-        title: 'HH NVL',
-        dataKey: 'HOA_HONG_NVL',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.HOA_HONG_NVL),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
-      {
-        key: 'HOA_HONG_Phuphi',
-        title: 'HH Phụ phí',
-        dataKey: 'HOA_HONG_Phuphi',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(rowData.HOA_HONG_Phuphi),
-        width: 180,
-        sortable: false,
-        hidden: Number(filters.Shows) === 0,
-        className: '!font-number'
-      },
+      // {
+      //   key: 'HOA_HONG_Sanpham',
+      //   title: 'HH Sản phẩm',
+      //   dataKey: 'HOA_HONG_Sanpham',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.HOA_HONG_Sanpham),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'HOA_HONG_Dichvu',
+      //   title: 'HH Dịch vụ',
+      //   dataKey: 'HOA_HONG_Dichvu',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.HOA_HONG_Dichvu),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'HOA_HONG_Thetien',
+      //   title: 'HH Thẻ tiền',
+      //   dataKey: 'HOA_HONG_Thetien',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.HOA_HONG_Thetien),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'HOA_HONG_NVL',
+      //   title: 'HH NVL',
+      //   dataKey: 'HOA_HONG_NVL',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.HOA_HONG_NVL),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'HOA_HONG_Phuphi',
+      //   title: 'HH Phụ phí',
+      //   dataKey: 'HOA_HONG_Phuphi',
+      //   cellRenderer: ({ rowData }) =>
+      //     formatString.formatVND(rowData.HOA_HONG_Phuphi),
+      //   width: 180,
+      //   sortable: false,
+      //   hidden: Number(filters.Shows) === 0,
+      //   className: '!font-number'
+      // },
       {
         key: 'HOA_HONG',
         title: 'Hoa Hồng',
@@ -790,7 +799,7 @@ function PayrollReports(props) {
         sortable: false,
         footerRenderer: () => (
           <span className="text-[15px] font-number">
-            {formatString.formatVND(data?.Sum?.THUC_TRA_DU_KIEN)}
+            {/* {formatString.formatVND(data?.Sum?.THUC_TRA_DU_KIEN)} */}
           </span>
         ),
         className: '!font-number'
@@ -825,10 +834,10 @@ function PayrollReports(props) {
         sortable: false,
         footerRenderer: () => (
           <span className="text-[15px] font-number text-success">
-            {formatString.formatVND(
+            {/* {formatString.formatVND(
               data?.Sum?.THUC_TRA_DU_KIEN -
                 (data?.Sum?.TAM_UNG - data?.Sum?.HOAN_UNG)
-            )}
+            )} */}
           </span>
         ),
         className: '!font-number'
