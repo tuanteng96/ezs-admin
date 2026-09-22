@@ -646,11 +646,11 @@ function PayrollReports(props) {
         key: 'DOANH_SO_THANG',
         title: 'Doanh số',
         exportFooterValue: sum => sum?.DOANH_SO_THANG ?? '',
-        exportValue: rowData => rowData.DOANH_SO,
+        exportValue: rowData => rowData.DOANH_SO_THANG,
         dataKey: 'DOANH_SO_THANG',
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-between w-full">
-            <div>{formatString.formatVND(rowData.DOANH_SO)}</div>
+            <div>{formatString.formatVND(rowData.DOANH_SO_THANG)}</div>
             <PayrollSetupTooltip
               filters={filters}
               User={rowData.Staff}
