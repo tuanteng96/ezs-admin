@@ -18,8 +18,41 @@ import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 
 import { registerLocale } from 'react-datepicker'
 import { vi } from 'date-fns/locale'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 registerLocale('vi', vi)
+
+let NGUONG_TNCN = [
+  {
+    Min: 0,
+    Max: 10000000,
+    Value: 0,
+    PercentDifference: 5
+  },
+  {
+    Min: 10000000,
+    Max: 30000000,
+    Value: 500000,
+    PercentDifference: 10
+  },
+  {
+    Min: 30000000,
+    Max: 60000000,
+    Value: 2500000,
+    PercentDifference: 20
+  },
+  {
+    Min: 60000000,
+    Max: 100000000,
+    Value: 8500000,
+    PercentDifference: 30
+  },
+  {
+    Min: 100000000,
+    Value: 20500000,
+    PercentDifference: 35
+  }
+]
 
 const PayrollSetupTooltip = ({ User, filters, title, name, queryKey }) => {
   let [visible, setVisible] = useState(false)
@@ -125,6 +158,7 @@ const PayrollSetupTooltip = ({ User, filters, title, name, queryKey }) => {
 
 function PayrollReports(props) {
   const { CrStocks, Stocks } = useAuth()
+  const { GlobalConfig } = useLayout()
   const { csluong_bangluong } = useRoles(['csluong_bangluong'])
 
   const [filters, setFilters] = useState({
@@ -150,10 +184,94 @@ function PayrollReports(props) {
             Mon: filters.Mon,
             StockID: filters.StockID === '0' ? '' : filters.StockID,
             Items: data?.result?.Items
-              ? data?.result?.Items.map(x => ({
-                  ...x,
-                  ID: x?.Staff?.ID
-                }))
+              ? data?.result?.Items.map(x => {
+                  let newItem = { ...x, IDs: x?.Staff?.ID }
+                  if (GlobalConfig?.Admin?.bang_luong_nang_cao) {
+                    newItem['DONG_BHXH'] = 0
+
+                    newItem['GIAM_TRU_GIA_CANH'] = 0
+
+                    newItem['NGUONG_THUE'] = 0
+
+                    if (
+                      x?.Staff?.Address &&
+                      x?.Staff?.Address?.toUpperCase() === 'CHÍNH THỨC'
+                    ) {
+                      newItem['DONG_BHXH'] =
+                        ((x?.TrackValue?.Config?.Values?.LUONG_NOP_BHXH || 0) *
+                          10.5) /
+                        100
+                    }
+
+                    if (
+                      x?.TrackValue?.Config?.Values?.WORKING_STATUS !== 0 &&
+                      x?.Staff?.Address &&
+                      x?.Staff?.Address?.toUpperCase() === 'CHÍNH THỨC'
+                    ) {
+                      newItem['GIAM_TRU_GIA_CANH'] =
+                        x?.TrackValue?.Config?.Values?.GIAM_TRU_GIA_CANH || 0
+
+                      newItem['NGUONG_THUE'] = 15500000
+                    }
+
+                    newItem['THU_NHAP_CHIU_THUE'] =
+                      x.LUONG_DU_KIEN -
+                      newItem['NGUONG_THUE'] -
+                      newItem['DONG_BHXH'] -
+                      newItem['GIAM_TRU_GIA_CANH']
+
+                    if (newItem['THU_NHAP_CHIU_THUE'] < 0) {
+                      newItem['THU_NHAP_CHIU_THUE'] = 0
+                    }
+
+                    newItem['THUE_THU_NHAP_CA_NHAN'] = 0
+
+                    if (
+                      x?.TrackValue?.Config?.Values?.WORKING_STATUS !== 0 &&
+                      x?.Staff?.Address &&
+                      x?.Staff?.Address?.toUpperCase() === 'CHÍNH THỨC'
+                    ) {
+                      const NGUONG_TNCN_CURRENT = NGUONG_TNCN.find(
+                        item =>
+                          newItem['THU_NHAP_CHIU_THUE'] > item.Min &&
+                          (item.Max
+                            ? newItem['THU_NHAP_CHIU_THUE'] <= item.Max
+                            : true)
+                      )
+                      if (NGUONG_TNCN_CURRENT) {
+                        newItem['THUE_THU_NHAP_CA_NHAN'] =
+                          NGUONG_TNCN_CURRENT.Value +
+                          (newItem['THU_NHAP_CHIU_THUE'] -
+                            NGUONG_TNCN_CURRENT.Min) *
+                            (NGUONG_TNCN_CURRENT.PercentDifference / 100)
+                      }
+                    } else {
+                      if (newItem['THU_NHAP_CHIU_THUE'] < 5000000) {
+                        newItem['THUE_THU_NHAP_CA_NHAN'] = 0
+                      } else {
+                        newItem['THUE_THU_NHAP_CA_NHAN'] =
+                          (newItem['THU_NHAP_CHIU_THUE'] * 10) / 100
+                      }
+                    }
+                    newItem['LUONG_THUC_NHAN'] =
+                      x?.LUONG_DU_KIEN -
+                      newItem['DONG_BHXH'] -
+                      newItem['THUE_THU_NHAP_CA_NHAN']
+
+                    newItem['GIU_LUONG'] =
+                      x?.TrackValue?.Config?.Values?.GIU_LUONG || 0
+
+                    if (newItem['GIU_LUONG'] <= 100) {
+                      newItem['GIU_LUONG'] =
+                        (newItem['LUONG_THUC_NHAN'] * newItem['GIU_LUONG']) /
+                        100
+                    }
+
+                    newItem['THUC_TRA_DU_KIEN'] =
+                      newItem['LUONG_THUC_NHAN'] - newItem['GIU_LUONG']
+                  }
+                  return newItem
+                })
               : []
           }
         : null
@@ -170,6 +288,8 @@ function PayrollReports(props) {
       {
         key: 'index',
         title: 'STT',
+        exportValue: (_, rowIndex) =>
+          filters.Ps * (filters.Pi - 1) + rowIndex + 1,
         dataKey: 'index',
         cellRenderer: ({ rowIndex }) =>
           filters.Ps * (filters.Pi - 1) + (rowIndex + 1),
@@ -182,6 +302,7 @@ function PayrollReports(props) {
       {
         key: 'Id',
         title: 'ID',
+        exportValue: rowData => rowData?.Staff?.ID ?? '',
         dataKey: 'Id',
         cellRenderer: ({ rowData }) => `${rowData.Staff?.ID}`,
         width: 100,
@@ -202,6 +323,10 @@ function PayrollReports(props) {
       {
         key: 'DiemQL',
         title: 'Cơ sở',
+        exportValue: rowData =>
+          rowData?.DiemQL?.length
+            ? rowData.DiemQL.map(stock => stock.StockTitle).join(', ')
+            : 'Chưa xác định',
         dataKey: 'DiemQL',
         cellRenderer: ({ rowData }) => (
           <Text tooltipMaxWidth={300}>
@@ -215,12 +340,47 @@ function PayrollReports(props) {
         className: '!font-number'
       },
       {
+        key: 'Staff.Address',
+        title: 'Loại hợp đồng',
+        dataKey: 'Staff.Address',
+        width: 180,
+        sortable: false,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
+        key: 'TINH_TRANG',
+        title: 'Tình trạng',
+        exportValue: rowData =>
+          rowData?.TrackValue?.Config?.Values?.WORKING_STATUS === 0
+            ? 'Đã nghỉ'
+            : 'Hoạt động',
+        dataKey: 'TINH_TRANG',
+        cellRenderer: ({ rowData }) => {
+          if (rowData?.TrackValue?.Config?.Values?.WORKING_STATUS === 0) {
+            return <>Đã nghỉ</>
+          }
+          return <>Hoạt động</>
+        },
+        width: 180,
+        sortable: false,
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
         key: 'LUONG_CHAM_CONG',
         title: 'Lương chấm công',
+        exportValue: rowData =>
+          rowData?.TrackValue?.WorkQty ===
+          rowData?.TrackValue?.Config?.Values?.NGAY_CONG
+            ? rowData?.TrackValue?.Config?.Values?.LUONG
+            : rowData?.TrackValue?.WorkQty * rowData?.NGAY_LUONG_CO_BAN,
         dataKey: 'LUONG_CHAM_CONG',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(
-            rowData?.TrackValue?.WorkQty * rowData?.NGAY_LUONG_CO_BAN
+            rowData?.TrackValue?.WorkQty ===
+              rowData?.TrackValue?.Config?.Values?.NGAY_CONG
+              ? rowData?.TrackValue?.Config?.Values?.LUONG
+              : rowData?.TrackValue?.WorkQty * rowData?.NGAY_LUONG_CO_BAN
           ),
         width: 180,
         sortable: false,
@@ -229,6 +389,8 @@ function PayrollReports(props) {
       {
         key: 'DI_SOM_VE_MUON',
         title: 'Đi sớm, Về muộn',
+        exportValue: rowData =>
+          rowData?.TrackValue?.DI_SOM + rowData?.TrackValue?.VE_MUON,
         dataKey: 'LUONG_CHAM_CONG',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(
@@ -241,6 +403,8 @@ function PayrollReports(props) {
       {
         key: 'DI_SOM_VE_MUON',
         title: 'Đi muộn, Về sớm',
+        exportValue: rowData =>
+          -Math.abs(rowData?.TrackValue?.DI_MUON + rowData?.TrackValue?.VE_SOM),
         dataKey: 'LUONG_CHAM_CONG',
         cellRenderer: ({ rowData }) =>
           rowData?.TrackValue?.DI_MUON + rowData?.TrackValue?.VE_SOM > 0
@@ -258,11 +422,28 @@ function PayrollReports(props) {
       {
         key: 'PHU_CAP_NGAY',
         title: 'Phụ cấp ngày',
+        exportValue: rowData =>
+          GlobalConfig?.Admin?.phu_cap_ngay_cong2
+            ? (rowData?.TrackValue?.WorkQtyAllowance || 0) *
+                (rowData?.TRO_CAP_NGAY || 0) +
+              (rowData?.TrackValue?.WorkQtyAllowance2 || 0) *
+                ((rowData?.TRO_CAP_NGAY || 0) / 2)
+            : (rowData?.TrackValue?.WorkQtyAllowance || 0) *
+              rowData?.TRO_CAP_NGAY,
         dataKey: 'PHU_CAP_NGAY',
-        cellRenderer: ({ rowData }) =>
-          formatString.formatVND(
+        cellRenderer: ({ rowData }) => {
+          if (GlobalConfig?.Admin?.phu_cap_ngay_cong2) {
+            return formatString.formatVND(
+              (rowData?.TrackValue?.WorkQtyAllowance || 0) *
+                (rowData?.TRO_CAP_NGAY || 0) +
+                (rowData?.TrackValue?.WorkQtyAllowance2 || 0) *
+                  ((rowData?.TRO_CAP_NGAY || 0) / 2)
+            )
+          }
+          return formatString.formatVND(
             (rowData?.TrackValue?.WorkQtyAllowance || 0) * rowData?.TRO_CAP_NGAY
-          ),
+          )
+        },
         width: 180,
         sortable: false,
         className: '!font-number'
@@ -464,6 +645,8 @@ function PayrollReports(props) {
       {
         key: 'DOANH_SO_THANG',
         title: 'Doanh số',
+        exportFooterValue: sum => sum?.DOANH_SO_THANG ?? '',
+        exportValue: rowData => rowData.DOANH_SO,
         dataKey: 'DOANH_SO_THANG',
         cellRenderer: ({ rowData }) => (
           <div className="flex justify-between w-full">
@@ -517,6 +700,72 @@ function PayrollReports(props) {
         className: '!font-number'
       },
       {
+        key: 'DONG_BHXH',
+        title: 'BHXH (10.5%)',
+        dataKey: 'DONG_BHXH',
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.DONG_BHXH),
+        width: 180,
+        sortable: false,
+        exportFooterValue: () => '',
+        footerRenderer: () => <span className="text-[15px] font-number"></span>,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
+        key: 'GIAM_TRU_GIA_CANH',
+        title: 'Giảm trừ gia cảnh',
+        dataKey: 'GIAM_TRU_GIA_CANH',
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.GIAM_TRU_GIA_CANH),
+        width: 180,
+        sortable: false,
+        exportFooterValue: () => '',
+        footerRenderer: () => <span className="text-[15px] font-number"></span>,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
+        key: 'THU_NHAP_CHIU_THUE',
+        title: 'Thu nhập chịu thuế',
+        dataKey: 'THU_NHAP_CHIU_THUE',
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.THU_NHAP_CHIU_THUE),
+        width: 180,
+        sortable: false,
+        exportFooterValue: () => '',
+        footerRenderer: () => <span className="text-[15px] font-number"></span>,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
+        key: 'THUE_THU_NHAP_CA_NHAN',
+        title: 'Thuế thu nhập cá nhân',
+        dataKey: 'THUE_THU_NHAP_CA_NHAN',
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.THUE_THU_NHAP_CA_NHAN),
+        width: 200,
+        sortable: false,
+        exportFooterValue: () => '',
+        footerRenderer: () => <span className="text-[15px] font-number"></span>,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
+        key: 'LUONG',
+        title: 'Lương',
+        exportValue: rowData => rowData.LUONG_THUC_NHAN,
+        dataKey: 'LUONG',
+        cellRenderer: ({ rowData }) =>
+          formatString.formatVND(rowData.LUONG_THUC_NHAN),
+        width: 180,
+        sortable: false,
+        exportFooterValue: () => '',
+        footerRenderer: () => <span className="text-[15px] font-number"></span>,
+        className: '!font-number',
+        hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
+      },
+      {
         key: 'GIU_LUONG',
         title: 'Giữ lương',
         dataKey: 'GIU_LUONG',
@@ -549,6 +798,7 @@ function PayrollReports(props) {
       {
         key: 'TAM_UNG',
         title: 'Tạm ứng',
+        exportValue: rowData => rowData?.TAM_UNG - rowData?.HOAN_UNG,
         dataKey: 'TAM_UNG',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData?.TAM_UNG - rowData?.HOAN_UNG),
@@ -564,6 +814,8 @@ function PayrollReports(props) {
       {
         key: 'Phai_Tra_Nhan_Vien',
         title: 'Phải trả nhân viên',
+        exportValue: rowData =>
+          rowData.THUC_TRA_DU_KIEN - (rowData.TAM_UNG - rowData.HOAN_UNG),
         dataKey: 'Phai_Tra_Nhan_Vien',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(
@@ -611,7 +863,7 @@ function PayrollReports(props) {
         className: '!font-number'
       }
     ], // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters, data]
+    [filters, data, GlobalConfig]
   )
 
   const headerRenderer = ({ cells, columns, headerIndex }) => {
@@ -667,120 +919,33 @@ function PayrollReports(props) {
               (sheet, workbook) => {
                 workbook.suspendPaint()
                 workbook.suspendEvent()
-                let Head = [
-                  'STT',
-                  'ID',
-                  'TÊN NHÂN VIÊN',
-                  'CƠ SỞ',
-                  'LƯƠNG CHẤM CÔNG',
-                  'ĐI SỚM, VỀ MUỘN',
-                  'ĐI MUỘN, VỀ SỚM',
-                  'PHỤ CẤP NGÀY',
-                  'LƯƠNG CHÍNH SÁCH',
-                  'PHỤ CẤP',
-                  /*"NGÀY NGHỈ",*/
-                  'THƯỞNG',
-                  'PHẠT',
-                  'LƯƠNG CÀI ĐẶT',
-                  'THƯỞNG KH CHỌN',
-                  'LƯƠNG CA',
-                  'HH SẢN PHẨM',
-                  'HH DỊCH VỤ',
-                  'HH THẺ TIỀN',
-                  'HH NVL',
-                  'HH PHỤ PHÍ',
-                  'HOA HỒNG',
-                  'DOANH SỐ',
-                  'KPI',
-                  'THU NHẬP DỰ KIẾN',
-                  'GIỮ LƯƠNG',
-                  'THỰC TRẢ DỰ KIẾN',
-                  'TẠM ỨNG',
-                  'PHẢI TRẢ NHÂN VIÊN',
-                  'ĐÃ TRẢ',
-                  'TỒN GIỮ LƯƠNG'
-                ]
-
-                let Response = [Head]
-
-                for (let [index, item] of (data?.Items || []).entries()) {
-                  const stock = item.DiemQL
-                    ? item.DiemQL.map(e => e.StockTitle).join(', ')
-                    : ''
-                  var idStaff = item.Staff['ID']
-                  var nameStaff = item.Staff['FullName']
-
-                  let newArray = [
-                    index + 1,
-                    '#' + idStaff,
-                    nameStaff,
-                    stock,
-                    item?.TrackValue?.WorkQty * item?.NGAY_LUONG_CO_BAN,
-                    item?.TrackValue?.DI_SOM + item?.TrackValue?.VE_MUON,
-                    item?.TrackValue?.DI_MUON + item?.TrackValue?.VE_SOM > 0
-                      ? (item?.TrackValue?.DI_MUON + item?.TrackValue?.VE_SOM) *
-                        -1
-                      : item?.TrackValue?.DI_MUON + item?.TrackValue?.VE_SOM,
-                    (item?.TrackValue?.WorkQtyAllowance || 0) *
-                      item?.TRO_CAP_NGAY,
-                    item.LUONG_CHAM_CONG,
-                    item.PHU_CAP,
-                    /*item.TRU_NGAY_NGHI,*/
-                    item.THUONG,
-                    item.TRU_PHAT,
-                    item.LUONG_CA_CAI_DAT,
-                    item.LUONG_CA_EXTRA,
-                    item.LUONG_CA,
-                    item.HOA_HONG_Sanpham,
-                    item.HOA_HONG_Dichvu,
-                    item.HOA_HONG_Thetien,
-                    item.HOA_HONG_NVL,
-                    item.HOA_HONG_Phuphi,
-                    item.HOA_HONG,
-                    item.DOANH_SO_THANG,
-                    item.KPI_Hoa_hong,
-                    item.LUONG_DU_KIEN,
-                    item.GIU_LUONG,
-                    item.THUC_TRA_DU_KIEN,
-                    item.TAM_UNG - item.HOAN_UNG,
-                    item.THUC_TRA_DU_KIEN - (item.TAM_UNG - item.HOAN_UNG),
-                    item.DA_TRA,
-                    item.TON_GIU_LUONG
-                  ]
-
-                  Response.push(newArray)
+                const exportColumns = columns.filter(column => !column.hidden)
+                const getExportValue = (column, rowData, rowIndex) => {
+                  const value = column.exportValue
+                    ? column.exportValue(rowData, rowIndex)
+                    : column.dataKey
+                        .split('.')
+                        .reduce((value, key) => value?.[key], rowData)
+                  return value ?? ''
                 }
-
-                let { Sum } = data
-                const FooterTable = [
-                  'Tổng',
-                  '',
-                  '',
-                  '',
-                  Sum.LUONG_CHAM_CONG,
-                  Sum.PHU_CAP,
-                  /*ngayNghi,*/
-                  Sum.THUONG,
-                  Sum.TRU_PHAT,
-                  '',
-                  '',
-                  Sum.LUONG_CA_EXTRA,
-                  '',
-                  '',
-                  '',
-                  '',
-                  '',
-                  Sum.HOA_HONG,
-                  Sum.DOANH_SO_THANG,
-                  Sum.KPI_Hoa_hong,
-                  Sum.LUONG_DU_KIEN,
-                  Sum.GIU_LUONG,
-                  Sum.THUC_TRA_DU_KIEN,
-                  Sum.TAM_UNG - Sum.HOAN_UNG,
-                  Sum.THUC_TRA_DU_KIEN - (Sum.TAM_UNG - Sum.HOAN_UNG),
-                  Sum.DA_TRA,
-                  Sum.TON_GIU_LUONG
+                const Head = exportColumns.map(column => column.title)
+                const Response = [
+                  Head,
+                  ...(data?.Items || []).map((item, index) =>
+                    exportColumns.map(column =>
+                      getExportValue(column, item, index)
+                    )
+                  )
                 ]
+
+                const FooterTable = exportColumns.map(column => {
+                  if (column.key === 'index') return 'Tổng'
+                  if (!column.footerRenderer) return ''
+                  if (column.exportFooterValue) {
+                    return column.exportFooterValue(data?.Sum)
+                  }
+                  return getExportValue(column, data?.Sum || {})
+                })
                 Response.push(FooterTable)
 
                 let TotalRow = Response.length
@@ -877,19 +1042,19 @@ function PayrollReports(props) {
                     window.GC.Spread.Sheets.SheetArea.viewport
                   )
 
-                for (let i = 4; i < TotalColumn; i++) {
-                  workbook.getActiveSheet().autoFitColumn(i)
-                }
-
                 for (let rowIndex = 3; rowIndex < TotalRow + 2; rowIndex++) {
                   for (
                     let columnIndex = 4;
                     columnIndex < TotalColumn;
                     columnIndex++
                   ) {
-                    workbook
-                      .getActiveSheet()
-                      .setFormatter(rowIndex, columnIndex, '#,##0')
+                    if (
+                      typeof Response[rowIndex - 2][columnIndex] === 'number'
+                    ) {
+                      workbook
+                        .getActiveSheet()
+                        .setFormatter(rowIndex, columnIndex, '#,##0')
+                    }
                   }
                 }
 
@@ -901,6 +1066,19 @@ function PayrollReports(props) {
                   .getActiveSheet()
                   .getRange(TotalRow + 1, 0, 1, TotalColumn)
                   .font('bold 13pt Arial')
+
+                // Measure formatted numbers with the final font before exporting.
+                for (let i = 4; i < TotalColumn; i++) {
+                  sheet.autoFitColumn(i)
+                  sheet.setColumnWidth(
+                    i,
+                    Math.max(
+                      exportColumns[i].width || 180,
+                      sheet.getColumnWidth(i) + 24
+                    ),
+                    window.GC.Spread.Sheets.SheetArea.viewport
+                  )
+                }
 
                 window.top?.toastr?.remove()
                 setIsExcel(false)

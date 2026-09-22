@@ -1134,9 +1134,7 @@ function EmployeePayroll(props) {
                   <>
                     <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
                       <div className="text-gray-800">Loại hợp đồng</div>
-                      <div className="font-medium">
-                        {data?.User?.Address}
-                      </div>
+                      <div className="font-medium">{data?.User?.Address}</div>
                     </div>
                     <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
                       <div className="text-gray-800">Tình trạng</div>
