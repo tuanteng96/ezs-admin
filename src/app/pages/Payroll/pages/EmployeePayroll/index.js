@@ -1130,6 +1130,28 @@ function EmployeePayroll(props) {
                 </div>
               </div>
               <div className="p-4">
+                {GlobalConfig?.Admin?.bang_luong_nang_cao && (
+                  <>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Loại hợp đồng</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(data?.User?.Address)}
+                      </div>
+                    </div>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Tình trạng</div>
+                      <div className="font-medium">
+                        {getValueConfig(
+                          data?.UserSalaryConfig || [],
+                          'WORKING_STATUS',
+                          ''
+                        ) === 0
+                          ? 'Đã nghỉ'
+                          : 'Hoạt động'}
+                      </div>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
                   <div className="text-gray-800">
                     {isSalaryPayed ? 'Tổng lương' : 'Lương dự kiến'}

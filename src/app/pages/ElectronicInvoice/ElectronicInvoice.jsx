@@ -3234,6 +3234,17 @@ function ElectronicInvoice(props) {
           'NHÂN VIÊN XUẤT HOÁ ĐƠN'
         ]
 
+        if (filters.osInvoice === '1') {
+          Head = [
+            'ID',
+            'GIÁ TRỊ',
+            'KHÁCH HÀNG',
+            'SỐ ĐIỆN THOẠI',
+            'MÃ HOÁ ĐƠN',
+            'NHÂN VIÊN XUẤT HOÁ ĐƠN'
+          ]
+        }
+
         let Response = [Head]
 
         for (let item of rs?.lst) {
@@ -3267,6 +3278,22 @@ function ElectronicInvoice(props) {
             item?.UserInfo &&
               item?.UserInfo.map(x => `${x?.FullName || ''}`).join(', ')
           ]
+
+          if (filters.osInvoice === '1') {
+            newArray = [
+              item.ID,
+              item.TM,
+              item?.InvoiceInfo
+                ? `${item.SenderName} (${CTYs.join(' - ')})`
+                : item.SenderName,
+              item.SenderPhone,
+              item?.InvoiceIDStatus === 'done' && item.InvoiceID
+                ? item.InvoiceID.split(';')[0]
+                : '',
+              item?.UserInfo &&
+                item?.UserInfo.map(x => `${x?.FullName || ''}`).join(', ')
+            ]
+          }
           Response.push(newArray)
         }
 
@@ -3279,7 +3306,9 @@ function ElectronicInvoice(props) {
         workbook
           .getActiveSheet()
           .getCell(0, 0)
-          .value('Hoá đơn điện tử (21/03/2025 - 31/03/2025)')
+          .value(
+            `Hoá đơn điện tử ngày ${moment(filters.From).format('DD_MM_YYYY')}`
+          )
         workbook.getActiveSheet().getCell(0, 0).font('18pt Arial')
 
         workbook
