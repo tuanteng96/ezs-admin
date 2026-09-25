@@ -46,7 +46,8 @@ function TourKPIConfig(props) {
       TourKPIConfig: {
         Condts: [],
         Type: 1
-      }
+      },
+      KPI_CHI_TIEU_THAO_TAC: []
     }
   })
 
@@ -68,26 +69,49 @@ function TourKPIConfig(props) {
     name: 'TourKPIConfig.Condts'
   })
 
+  const {
+    fields: fieldsCTTT,
+    append: appendCTTT,
+    remove: removeCTTT
+  } = useFieldArray({
+    control,
+    name: 'KPI_CHI_TIEU_THAO_TAC'
+  })
+
   let { isLoading, refetch } = useQuery({
     queryKey: ['TourKPIConfig'],
     queryFn: async () => {
       let { data } = await SettingsAPI.getKPIConfigs()
-      let { data: rsKPI } = await ConfigAPI.getName('kpi_tour')
+      let { data: rsKPI } = await ConfigAPI.getName(
+        'kpi_tour,kpichitieuthaotac'
+      )
       let TourKPIConfig = {
         Condts: [], //{From: 1, To: 50, Value: 0}
         Type: 1
       }
 
+      let KPI_CHI_TIEU_THAO_TAC = []
+
       if (rsKPI?.data && rsKPI?.data.length > 0) {
-        let newKPI = rsKPI?.data[0]?.Value
+        let newKPI = rsKPI?.data?.find(x => x.Name === 'kpi_tour')?.Value
         newKPI = newKPI ? JSON.parse(newKPI) : null
         if (newKPI) {
           TourKPIConfig = newKPI
         }
+        //
+        let newKPI_CHI_TIEU = rsKPI?.data?.find(
+          x => x.Name === 'kpichitieuthaotac'
+        )?.Value
+        newKPI_CHI_TIEU = newKPI_CHI_TIEU ? JSON.parse(newKPI_CHI_TIEU) : []
+        if (newKPI_CHI_TIEU) {
+          KPI_CHI_TIEU_THAO_TAC = newKPI_CHI_TIEU
+        }
       }
+
       return {
         SalarySettings: data?.data,
-        TourKPIConfig
+        TourKPIConfig,
+        KPI_CHI_TIEU_THAO_TAC
       }
     },
     onSuccess: rs => {
@@ -137,6 +161,20 @@ function TourKPIConfig(props) {
       updateMutation.mutate(
         {
           name: 'kpi_tour',
+          body: newValues
+        },
+        {
+          onSuccess: () => {
+            toast.success('Lưu thay đổi thành công.')
+          }
+        }
+      )
+    } else if (submitSource === 'KPI_CHI_TIEU_THAO_TAC') {
+      let newValues = values.KPI_CHI_TIEU_THAO_TAC
+
+      updateMutation.mutate(
+        {
+          name: 'kpichitieuthaotac',
           body: newValues
         },
         {
@@ -739,6 +777,216 @@ function TourKPIConfig(props) {
                                     ? 'Thưởng Tour'
                                     : 'KPI Tour'}
                                 </span>
+                              </span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-5 bg-white border rounded-lg border-separator last:mb-0">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-separator">
+              <div className="text-xl font-extrabold ">Chỉ tiêu thao tác</div>
+              <Button
+                type="submit"
+                loading={updateMutation.isLoading}
+                disabled={updateMutation.isLoading || isLoading}
+                className={clsx(
+                  'relative flex items-center justify-center h-12 px-4 font-semibold text-white transition rounded bg-primary hover:bg-primaryhv focus:outline-none focus:shadow-none disabled:opacity-70'
+                )}
+                onClick={() => {
+                  submitSourceRef.current = 'KPI_CHI_TIEU_THAO_TAC'
+                }}
+              >
+                Lưu thay đổi
+              </Button>
+            </div>
+            <div className="px-5 py-5">
+              <div className="w-full">
+                <div className="overflow-x-auto border border-[#eee] relative h-full rounded-lg">
+                  <table className="min-w-full border-separate border-spacing-0">
+                    <thead className="bg-[#f8f8f8] z-[10] border-b border-b-[#eee]">
+                      <tr>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Chỉ tiêu từ
+                        </th>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Chỉ tiêu đến
+                        </th>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Mỗi ca được thưởng / phạt (%)
+                        </th>
+                        <th className="py-3.5 px-4 font-semibold min-w-[70px] max-w-[70px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px] text-center">
+                          #
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {isLoading && (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div role="status">
+                                <svg
+                                  aria-hidden="true"
+                                  className="text-gray-300 w-7 animate-spin fill-primary"
+                                  viewBox="0 0 100 101"
+                                  fill="none"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                >
+                                  <path
+                                    d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                    fill="currentColor"
+                                  />
+                                  <path
+                                    d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                    fill="currentFill"
+                                  />
+                                </svg>
+                                <span className="sr-only">Loading...</span>
+                              </div>
+
+                              <div>Đang tải dữ liệu ...</div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      {fieldsCTTT &&
+                        fieldsCTTT.map((item, index) => (
+                          <tr key={item.id}>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`KPI_CHI_TIEU_THAO_TAC[${index}].ValueFrom`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <div className="relative">
+                                    <InputNumber
+                                      placeholder="Nhập giá trị"
+                                      thousandSeparator={true}
+                                      allowNegative={false}
+                                      value={field.value}
+                                      onValueChange={val =>
+                                        field.onChange(
+                                          typeof val.floatValue === 'undefined'
+                                            ? val.value
+                                            : val.floatValue
+                                        )
+                                      }
+                                      errorMessageForce={fieldState?.invalid}
+                                      errorMessage={fieldState?.error?.message}
+                                    />
+                                  </div>
+                                )}
+                              />
+                            </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`KPI_CHI_TIEU_THAO_TAC[${index}].ValueTo`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <div className="relative">
+                                    <InputNumber
+                                      placeholder="Nhập giá trị"
+                                      thousandSeparator={true}
+                                      allowNegative={false}
+                                      value={field.value}
+                                      onValueChange={val =>
+                                        field.onChange(
+                                          typeof val.floatValue === 'undefined'
+                                            ? val.value
+                                            : val.floatValue
+                                        )
+                                      }
+                                      errorMessageForce={fieldState?.invalid}
+                                      errorMessage={fieldState?.error?.message}
+                                    />
+                                  </div>
+                                )}
+                              />
+                            </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <Controller
+                                name={`KPI_CHI_TIEU_THAO_TAC[${index}].Percent`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <div className="relative">
+                                    <InputNumber
+                                      placeholder="Nhập giá trị"
+                                      thousandSeparator={false}
+                                      allowNegative={true}
+                                      value={field.value}
+                                      onValueChange={val =>
+                                        field.onChange(
+                                          typeof val.floatValue === 'undefined'
+                                            ? val.value
+                                            : val.floatValue
+                                        )
+                                      }
+                                      isAllowed={({ floatValue, value }) =>
+                                        floatValue <= 100 || value === ''
+                                      }
+                                      errorMessageForce={fieldState?.invalid}
+                                      errorMessage={fieldState?.error?.message}
+                                    />
+                                    <div className="absolute top-0 right-0 flex items-center justify-center w-12 h-full text-gray-400 pointer-events-none">
+                                      %
+                                    </div>
+                                  </div>
+                                )}
+                              />
+                            </td>
+                            <td className="py-3.5 px-4 bg-white max-w-[70px] min-w-[70px] w-[70px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                              <div className="flex justify-center">
+                                <button
+                                  onClick={() => removeCTTT(index)}
+                                  type="button"
+                                  className="flex items-center h-12 px-3 rounded cursor-pointer text-danger hover:text-white bg-dangerlight hover:bg-dangerhv"
+                                >
+                                  <TrashIcon className="w-5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"
+                        >
+                          <div className="flex justify-end">
+                            <button
+                              disabled={isLoading}
+                              className="flex items-center justify-center px-3 text-sm text-white border rounded-full h-11 bg-success disabled:opacity-70"
+                              type="button"
+                              onClick={() => {
+                                appendCTTT({
+                                  Percent: '',
+                                  ValueFrom: '',
+                                  ValueTo: ''
+                                })
+                              }}
+                            >
+                              <PlusCircleIcon className="w-5" />
+                              <span className="pl-1.5">
+                                Thêm cấu hình hệ số
                               </span>
                             </button>
                           </div>
