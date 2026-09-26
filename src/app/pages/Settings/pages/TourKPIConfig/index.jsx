@@ -95,8 +95,10 @@ function TourKPIConfig(props) {
       if (rsKPI?.data && rsKPI?.data.length > 0) {
         let newKPI = rsKPI?.data?.find(x => x.Name === 'kpi_tour')?.Value
         newKPI = newKPI ? JSON.parse(newKPI) : null
+
         if (newKPI) {
-          TourKPIConfig = newKPI
+          TourKPIConfig.Type = newKPI?.Type || 1
+          TourKPIConfig.Condts = newKPI?.Condts || []
         }
         //
         let newKPI_CHI_TIEU = rsKPI?.data?.find(
