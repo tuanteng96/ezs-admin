@@ -23,6 +23,7 @@ import * as yup from 'yup'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import {
+  SelectBedType,
   SelectCategoryProds,
   SelectStatusGenerate,
   SelectStocks
@@ -144,7 +145,8 @@ function PickerRootAddEdit({
       BonusExtra: '',
       Status: '',
       TourSalaryRatio: '',
-      PriceTranfer: ''
+      PriceTranfer: '',
+      Rels: ''
     },
     resolver: yupResolver(schemaAddEdit)
   })
@@ -379,6 +381,15 @@ function PickerRootAddEdit({
           'PhotoList',
           data?.PhotoList ? data?.PhotoList.map(x => ({ image: x })) : []
         )
+        setValue(
+          'Rels',
+          data?.Rels
+            ? data?.Rels.split(',').map(x => ({
+                label: x,
+                value: x
+              }))
+            : null
+        )
       }
     },
     enabled: Boolean(visible && initialValues?.ID)
@@ -438,7 +449,8 @@ function PickerRootAddEdit({
       ContextJSON: JSON.stringify({
         IsNail: values?.IsNail || false
       }),
-      ProcessBookDay: ''
+      ProcessBookDay: '',
+      Rels: values?.Rels ? values?.Rels.map(x => x.value).toString() : ''
     }
 
     if (AutoScheduleConfig?.Type) {
@@ -1160,6 +1172,45 @@ function PickerRootAddEdit({
                                 </div>
                               </div>
                               <div className="flex flex-col gap-4">
+                                <div>
+                                  <div className="font-number">Loại giường</div>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name={`Rels`}
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field },
+                                        fieldState
+                                      }) => (
+                                        <SelectBedType
+                                          isMulti
+                                          isClearable
+                                          menuPortalTarget={document.body}
+                                          menuPosition="fixed"
+                                          styles={{
+                                            menuPortal: base => ({
+                                              ...base,
+                                              zIndex: 9999
+                                            })
+                                          }}
+                                          onChange={val => {
+                                            field.onChange(val)
+                                          }}
+                                          value={field?.value}
+                                          className="select-control"
+                                          classNamePrefix="select"
+                                          placeholder="Chọn loại giường"
+                                          noOptionsMessage={() =>
+                                            'Không có dữ liệu'
+                                          }
+                                          components={{
+                                            Option: CustomOption
+                                          }}
+                                        />
+                                      )}
+                                    />
+                                  </div>
+                                </div>
                                 <div>
                                   <div className="font-number">
                                     Cách tính / Giá Cost
