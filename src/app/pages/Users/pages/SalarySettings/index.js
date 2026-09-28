@@ -122,7 +122,10 @@ function SalarySettings(props) {
             let ItemsConfig = lst.filter(k => k.UserID === x.ID)
             if (ItemsConfig && ItemsConfig.length > 0) {
               for (let config of ItemsConfig) {
-                if (config.Name === 'NGAY_NGHI_CO_DINH') {
+                if (
+                  config.Name === 'NGAY_NGHI_CO_DINH' ||
+                  config.Name === 'NGAY_KY_HOP_DONG'
+                ) {
                   obj.Setting[config.Name] = config.ValueText
                 } else {
                   obj.Setting[config.Name] = config.Value
@@ -220,8 +223,12 @@ function SalarySettings(props) {
     bodyFormData.append('mon', moment(newValues.Mon).format('MM/YYYY'))
 
     updateMutation.mutate(bodyFormData, {
-      onSuccess: () => {
-        toast.success('Cập nhật thành công.')
+      onSuccess: rs => {
+        if (rs?.data?.error) {
+          toast.error(rs?.data?.error || 'Xảy ra lỗi.')
+        } else {
+          toast.success('Cập nhật thành công.')
+        }
       }
     })
   }
@@ -350,9 +357,6 @@ function SalarySettings(props) {
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Giảm trừ gia cảnh
-                            </th>
-                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                              Trạng thái
                             </th>
                           </>
                         )}
@@ -868,34 +872,6 @@ function SalarySettings(props) {
                                     )}
                                   />
                                 </td>
-                                <td className='className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"'>
-                                  <Controller
-                                    name={`Users[${index}].Setting.WORKING_STATUS`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <Select
-                                        className="select-control"
-                                        classNamePrefix="select"
-                                        options={OptionsStatus || []}
-                                        value={OptionsStatus.filter(
-                                          x =>
-                                            String(x.value) ===
-                                            String(field.value)
-                                        )}
-                                        onChange={val =>
-                                          field.onChange(val?.value || '')
-                                        }
-                                        placeholder="Chọn"
-                                        noOptionsMessage={() =>
-                                          'Không có dữ liệu'
-                                        }
-                                      />
-                                    )}
-                                  />
-                                </td>
                               </>
                             )}
 
@@ -1137,7 +1113,7 @@ function SalarySettings(props) {
                                       <Input
                                         {...field}
                                         value={field.value}
-                                        placeholder="Nhập giá trị (MM-YYYY)"
+                                        placeholder="Nhập (MM.YYYY)"
                                       />
                                     )}
                                   />

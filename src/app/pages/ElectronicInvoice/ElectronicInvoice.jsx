@@ -399,8 +399,10 @@ function ElectronicInvoice(props) {
               amount_in_words: window.to_vietnamese(
                 formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
               ),
-              returnXml: 1,
-              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              returnXml: InvoiceConfig?.InvoiceActive?.isDraft ? 0 : 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.isDraft
+                ? 0
+                : InvoiceConfig?.InvoiceActive?.SignType,
               currency: 'VND'
             }
           } else {
@@ -491,8 +493,10 @@ function ElectronicInvoice(props) {
               amount_in_words: window.to_vietnamese(
                 formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
               ),
-              returnXml: 1,
-              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              returnXml: InvoiceConfig?.InvoiceActive?.isDraft ? 0 : 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.isDraft
+                ? 0
+                : InvoiceConfig?.InvoiceActive?.SignType,
               currency: 'VND'
             }
           }
@@ -588,7 +592,9 @@ function ElectronicInvoice(props) {
                 (lookupInvoice?.data?.result?.data?.sohoadon ||
                   syncInvoice?.data?.result?.data?.no) +
                 ';' +
-                syncInvoice?.data?.result?.data?.code_cqt +
+                (lookupInvoice?.data?.result?.data?.sohoadon === '00000000'
+                  ? 'DRAFT'
+                  : syncInvoice?.data?.result?.data?.code_cqt) +
                 ';' +
                 syncInvoice?.data?.result?.data?.id_attr +
                 ';' +
@@ -648,7 +654,9 @@ function ElectronicInvoice(props) {
                   (lookupInvoice?.data?.result?.data?.sohoadon ||
                     syncInvoice?.data?.result?.data?.no) +
                   ';' +
-                  syncInvoice?.data?.result?.data?.code_cqt +
+                  (lookupInvoice?.data?.result?.data?.sohoadon === '00000000'
+                    ? 'DRAFT'
+                    : syncInvoice?.data?.result?.data?.code_cqt) +
                   ';' +
                   syncInvoice?.data?.result?.data?.id_attr +
                   ';' +
@@ -1899,8 +1907,10 @@ function ElectronicInvoice(props) {
               amount_in_words: window.to_vietnamese(
                 formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
               ),
-              returnXml: 1,
-              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              returnXml: InvoiceConfig?.InvoiceActive?.isDraft ? 0 : 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.isDraft
+                ? 0
+                : InvoiceConfig?.InvoiceActive?.SignType,
               currency: 'VND'
             }
           } else {
@@ -1991,8 +2001,10 @@ function ElectronicInvoice(props) {
               amount_in_words: window.to_vietnamese(
                 formatArray.sumTotalKey(bill.Items, 'Thanh_toanVAT')
               ),
-              returnXml: 1,
-              autoSign: InvoiceConfig?.InvoiceActive?.SignType,
+              returnXml: InvoiceConfig?.InvoiceActive?.isDraft ? 0 : 1,
+              autoSign: InvoiceConfig?.InvoiceActive?.isDraft
+                ? 0
+                : InvoiceConfig?.InvoiceActive?.SignType,
               currency: 'VND'
             }
           }
@@ -2087,7 +2099,9 @@ function ElectronicInvoice(props) {
                 (lookupInvoice?.data?.result?.data?.sohoadon ||
                   syncInvoice?.data?.result?.data?.no) +
                 ';' +
-                syncInvoice?.data?.result?.data?.code_cqt +
+                (lookupInvoice?.data?.result?.data?.sohoadon === '00000000'
+                  ? 'DRAFT'
+                  : syncInvoice?.data?.result?.data?.code_cqt) +
                 ';' +
                 syncInvoice?.data?.result?.data?.id_attr +
                 ';' +
@@ -2147,7 +2161,9 @@ function ElectronicInvoice(props) {
                   (lookupInvoice?.data?.result?.data?.sohoadon ||
                     syncInvoice?.data?.result?.data?.no) +
                   ';' +
-                  syncInvoice?.data?.result?.data?.code_cqt +
+                  (lookupInvoice?.data?.result?.data?.sohoadon === '00000000'
+                    ? 'DRAFT'
+                    : syncInvoice?.data?.result?.data?.code_cqt) +
                   ';' +
                   syncInvoice?.data?.result?.data?.id_attr +
                   ';' +
@@ -2625,7 +2641,7 @@ function ElectronicInvoice(props) {
                         }
 
                         const parts = rowData.InvoiceID.split(';')
-                        if (parts.some(x => x === 'DRAFT')) {
+                        if (parts.some(x => x === 'DRAFT' && x === 'HDMISA')) {
                           onUnPreviewInvoice(rowData)
                           return
                         }

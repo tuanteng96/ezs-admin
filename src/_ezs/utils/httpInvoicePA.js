@@ -49,7 +49,12 @@ class HttpInvoicePA {
     // Add response interceptor
     this.instance.interceptors.response.use(
       async ({ data, config, ...response }) => {
-        if (data?.error && this.reloadCount < 3) {
+        if (
+          (data?.error ||
+            data?.result?.error ||
+            data?.result?.status === 404) &&
+          this.reloadCount < 3
+        ) {
           this.reloadCount = this.reloadCount + 1
           const originalRequest = config
           let newData = originalRequest.data

@@ -397,6 +397,8 @@ function PickerSettings({ children }) {
                       value: x.InvSeriesWeb
                     }
                   : ''
+              } else {
+                delete obj.InvSeriesWeb
               }
               return obj
             })
