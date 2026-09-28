@@ -30,6 +30,7 @@ import * as yup from 'yup'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import {
+  SelectBedType,
   SelectCategoryProds,
   SelectMeasure,
   SelectStatusGenerate,
@@ -212,7 +213,8 @@ let defaultValues = {
     IsRootPublic: true,
     SaleDecs: '',
     TourSalaryRatio: '',
-    PriceTranfer: ''
+    PriceTranfer: '',
+    Rels: ''
   }
 }
 
@@ -728,7 +730,10 @@ function PickerAddEdit({ children, initialValues }) {
       KpiType: values?.KpiType?.value || '',
       ContextJSON: {
         IsNail: values?.Roots?.IsNail || false
-      }
+      },
+      Rels: values?.Roots?.Rels
+        ? values?.Roots?.Rels.map(x => x.value).toString()
+        : ''
     }
 
     if (values?.Roots?.AutoScheduleConfig?.Type) {
@@ -2757,6 +2762,49 @@ function PickerAddEdit({ children, initialValues }) {
                                                       value: '-1'
                                                     }
                                                   ]}
+                                                />
+                                              )}
+                                            />
+                                          </div>
+                                        </div>
+                                        <div>
+                                          <div className="font-number">
+                                            Loại giường
+                                          </div>
+                                          <div className="mt-1">
+                                            <Controller
+                                              name={`Roots.Rels`}
+                                              control={control}
+                                              render={({
+                                                field: { ref, ...field },
+                                                fieldState
+                                              }) => (
+                                                <SelectBedType
+                                                  isMulti
+                                                  isClearable
+                                                  menuPortalTarget={
+                                                    document.body
+                                                  }
+                                                  menuPosition="fixed"
+                                                  styles={{
+                                                    menuPortal: base => ({
+                                                      ...base,
+                                                      zIndex: 9999
+                                                    })
+                                                  }}
+                                                  onChange={val => {
+                                                    field.onChange(val)
+                                                  }}
+                                                  value={field?.value}
+                                                  className="select-control"
+                                                  classNamePrefix="select"
+                                                  placeholder="Chọn loại giường"
+                                                  noOptionsMessage={() =>
+                                                    'Không có dữ liệu'
+                                                  }
+                                                  components={{
+                                                    Option: CustomOption
+                                                  }}
                                                 />
                                               )}
                                             />
