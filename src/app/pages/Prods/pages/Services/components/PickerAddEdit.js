@@ -2767,49 +2767,53 @@ function PickerAddEdit({ children, initialValues }) {
                                             />
                                           </div>
                                         </div>
-                                        <div>
-                                          <div className="font-number">
-                                            Loại giường
+                                        {GlobalConfig?.Admin
+                                          ?.isRooms_nang_cao && (
+                                          <div>
+                                            <div className="font-number">
+                                              Tags giường
+                                            </div>
+                                            <div className="mt-1">
+                                              <Controller
+                                                name={`Roots.Rels`}
+                                                control={control}
+                                                render={({
+                                                  field: { ref, ...field },
+                                                  fieldState
+                                                }) => (
+                                                  <SelectBedType
+                                                    isMulti
+                                                    isClearable
+                                                    menuPortalTarget={
+                                                      document.body
+                                                    }
+                                                    menuPosition="fixed"
+                                                    styles={{
+                                                      menuPortal: base => ({
+                                                        ...base,
+                                                        zIndex: 9999
+                                                      })
+                                                    }}
+                                                    onChange={val => {
+                                                      field.onChange(val)
+                                                    }}
+                                                    value={field?.value}
+                                                    className="select-control"
+                                                    classNamePrefix="select"
+                                                    placeholder="Chọn tags giường"
+                                                    noOptionsMessage={() =>
+                                                      'Không có dữ liệu'
+                                                    }
+                                                    components={{
+                                                      Option: CustomOption
+                                                    }}
+                                                  />
+                                                )}
+                                              />
+                                            </div>
                                           </div>
-                                          <div className="mt-1">
-                                            <Controller
-                                              name={`Roots.Rels`}
-                                              control={control}
-                                              render={({
-                                                field: { ref, ...field },
-                                                fieldState
-                                              }) => (
-                                                <SelectBedType
-                                                  isMulti
-                                                  isClearable
-                                                  menuPortalTarget={
-                                                    document.body
-                                                  }
-                                                  menuPosition="fixed"
-                                                  styles={{
-                                                    menuPortal: base => ({
-                                                      ...base,
-                                                      zIndex: 9999
-                                                    })
-                                                  }}
-                                                  onChange={val => {
-                                                    field.onChange(val)
-                                                  }}
-                                                  value={field?.value}
-                                                  className="select-control"
-                                                  classNamePrefix="select"
-                                                  placeholder="Chọn loại giường"
-                                                  noOptionsMessage={() =>
-                                                    'Không có dữ liệu'
-                                                  }
-                                                  components={{
-                                                    Option: CustomOption
-                                                  }}
-                                                />
-                                              )}
-                                            />
-                                          </div>
-                                        </div>
+                                        )}
+
                                         <div>
                                           <div className="font-number">
                                             Hệ số dịch vụ

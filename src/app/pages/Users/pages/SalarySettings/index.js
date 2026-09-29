@@ -122,11 +122,23 @@ function SalarySettings(props) {
             let ItemsConfig = lst.filter(k => k.UserID === x.ID)
             if (ItemsConfig && ItemsConfig.length > 0) {
               for (let config of ItemsConfig) {
-                if (
-                  config.Name === 'NGAY_NGHI_CO_DINH' ||
-                  config.Name === 'NGAY_KY_HOP_DONG'
-                ) {
-                  obj.Setting[config.Name] = config.ValueText
+                // if (
+                //   config.Name === 'NGAY_NGHI_CO_DINH' ||
+                //   config.Name === 'NGAY_KY_HOP_DONG'
+                // ) {
+                //   obj.Setting[config.Name] = config.ValueText
+                // } else if (config.Name === 'WORKING_STATUS') {
+                //   obj.Setting[config.Name] = config.ValueText || '1'
+                // } else {
+                //   obj.Setting[config.Name] = config.Value
+                // }
+
+                if (config.ValueText) {
+                  if (config.Name === 'WORKING_STATUS') {
+                    obj.Setting[config.Name] = config.ValueText || '1'
+                  } else {
+                    obj.Setting[config.Name] = config.ValueText
+                  }
                 } else {
                   obj.Setting[config.Name] = config.Value
                 }
@@ -471,6 +483,14 @@ function SalarySettings(props) {
                                     }
                                     placeholder="Chọn cấp bậc"
                                     noOptionsMessage={() => 'Không có dữ liệu'}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={{
+                                      menuPortal: base => ({
+                                        ...base,
+                                        zIndex: 9999
+                                      })
+                                    }}
                                   />
                                 )}
                               />
@@ -536,6 +556,14 @@ function SalarySettings(props) {
                                         noOptionsMessage={() =>
                                           'Không có dữ liệu'
                                         }
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          menuPortal: base => ({
+                                            ...base,
+                                            zIndex: 9999
+                                          })
+                                        }}
                                       />
                                     )}
                                   />
@@ -1048,6 +1076,14 @@ function SalarySettings(props) {
                                         noOptionsMessage={() =>
                                           'Không có dữ liệu'
                                         }
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          menuPortal: base => ({
+                                            ...base,
+                                            zIndex: 9999
+                                          })
+                                        }}
                                       />
                                     )}
                                   />

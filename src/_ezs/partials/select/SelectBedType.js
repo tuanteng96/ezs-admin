@@ -1,40 +1,56 @@
 import React from 'react'
-import Select from 'react-select'
-import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import { AsyncPaginate } from 'react-select-async-paginate'
+import ConfigAPI from 'src/_ezs/api/config'
 
 const SelectBedType = ({ ...props }) => {
-  const { GlobalConfig } = useLayout()
+  async function loadOptions(search, loadedOptions, { page }) {
+    let { data } = await ConfigAPI.getName('room_nang_Cao')
 
-  let data = GlobalConfig?.Admin?.ds_loai_giuong
-    ? GlobalConfig?.Admin?.ds_loai_giuong.split(',').map(x => ({
-        label: x,
-        value: x
-      }))
-    : [
-        {
-          value: 'Giường đơn',
-          label: 'Giường đơn'
-        },
-        {
-          value: 'Giường đôi',
-          label: 'Giường đôi'
-        },
-        {
-          value: 'Giường tầng',
-          label: 'Giường tầng'
-        },
-        {
-          value: 'Giường cỡ King',
-          label: 'Giường cỡ King'
-        }
-      ]
+    let bedTypes = []
+
+    if (data?.data && data?.data.length > 0) {
+      let bedTypesJSON =
+        data?.data?.find(x => x.Name === 'room_nang_Cao') || null
+
+      let bedTypesParse = bedTypesJSON?.ValueText
+        ? JSON.parse(bedTypesJSON?.ValueText)
+        : null
+
+      bedTypes =
+        bedTypesParse?.BedTypes && Array.isArray(bedTypesParse?.BedTypes)
+          ? bedTypesParse?.BedTypes.map(x => ({
+              label: x,
+              value: x
+            }))
+          : []
+    }
+    return {
+      options: bedTypes || [],
+      hasMore: false,
+      additional: {
+        page: 1
+      }
+    }
+  }
+
   return (
     <div>
-      <Select
+      <AsyncPaginate
+        loadOptions={loadOptions}
+        additional={{
+          page: 1
+        }}
         classNamePrefix="select"
-        options={data}
-        placeholder="Chọn loại giường"
+        placeholder="Chọn tags giường"
         noOptionsMessage={() => 'Không có dữ liệu'}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+        styles={{
+          menuPortal: base => ({
+            ...base,
+            zIndex: 9999
+          })
+        }}
         {...props}
       />
     </div>
