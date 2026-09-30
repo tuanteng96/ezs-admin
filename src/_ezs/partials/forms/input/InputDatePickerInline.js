@@ -28,6 +28,7 @@ const InputDatePickerInline = ({
   iconClassName,
   onChange,
   placeholderText,
+  placement = 'bottom',
   ...props
 }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -35,7 +36,7 @@ const InputDatePickerInline = ({
   const { x, y, refs, context } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
-    placement: 'bottom',
+    placement,
     middleware: [
       offset(8),
       flip(),

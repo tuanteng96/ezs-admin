@@ -27,6 +27,7 @@ import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import Tooltip from 'rc-tooltip'
 import ConfigAPI from 'src/_ezs/api/config'
 import clsx from 'clsx'
+import { InputDatePickerInline } from 'src/_ezs/partials/forms'
 
 registerLocale('vi', vi)
 
@@ -166,7 +167,7 @@ const QuickShiftTypeTooltip = ({ User, onChange }) => {
           }
         }}
         overlay={
-          <div className="font-number border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2 max-w-[250px] w-[250px]">
+          <div className="font-number border-[#e5e5e5] border bg-white shadow-lg rounded-lg py-2 max-w-[250px] w-[250px] max-h-[200px] overflow-auto">
             {isLoading && <div className="px-4 py-2.5">Đang tải ...</div>}
             {!isLoading && (
               <>
@@ -670,6 +671,134 @@ function ShiftWork(props) {
     }
   })
 
+  const cloneMutation = useMutation({
+    mutationFn: async payload => {
+      const currentMon = payload?.Mon
+      const currentStock = CrStocks
+      const currentConfig = GlobalConfig
+
+      // 1. Gọi API lấy Roster
+      const rosterRes = await SettingsAPI.getRoster({
+        pi: 1,
+        ps: 500,
+        filter: {
+          Status: '',
+          Mon: moment(currentMon).format('YYYY-MM'),
+          StockID: currentStock?.ID
+        }
+      })
+      const rawData =
+        rosterRes?.data?.items?.length > 0 ? rosterRes?.data?.items[0] : null
+
+      // 2. Gọi API lấy danh sách Users
+      let UsersRs = null
+      if (!currentConfig?.Admin?.roster_nv_dv) {
+        const res = await UsersAPI.listFull({ StockID: currentStock?.ID })
+        UsersRs = res?.data
+      } else {
+        const res = await UsersAPI.listService({ StockID: currentStock?.ID })
+        UsersRs = res?.data
+      }
+
+      // 3. Chuẩn hóa danh sách Users & Lists
+      const rawUsers = UsersRs?.data ? UsersRs.data : []
+
+      const Users = rawUsers
+        .map(x => ({
+          ...x,
+          source: {
+            FullName: x.source.FullName,
+            StockID: x.source.StockID,
+            ID: x.source.ID,
+            DeviceIDs: x.source.DeviceIDs
+          }
+        }))
+        .filter(x => x.groupid === x.source.StockID)
+
+      const Lists = rawUsers.map(x => ({
+        ...x,
+        source: {
+          FullName: x.source.FullName,
+          StockID: x.source.StockID,
+          ID: x.source.ID,
+          DeviceIDs: x.source.DeviceIDs
+        }
+      }))
+
+      // 4. Xử lý logic tạo ra object kết quả cho `reset`
+      if (rawData) {
+        let newUser = [...(rawData?.Data?.Users || [])]
+
+        for (let user of Users) {
+          let index = newUser.findIndex(x => user.id === x.UserID)
+          if (index > -1) {
+            newUser[index].UserName = user.text
+          } else {
+            newUser.unshift({
+              Dates: getDaysOfMonthFromDate(currentMon),
+              UserID: user.id,
+              UserName: user.text,
+              UserStockID: user.source.StockID,
+              StockID: user.groupid
+            })
+          }
+        }
+
+        newUser = newUser
+          .map(x => {
+            let newObj = {
+              ...x,
+              PositionIndex: x?.UserStockID === x?.StockID ? 0 : 1
+            }
+            let index = Lists.findIndex(o => o.id === x.UserID)
+
+            newObj['isDelete'] = index === -1
+            return newObj
+          })
+          .sort((a, b) => a.PositionIndex - b.PositionIndex)
+
+        const seen = new Set()
+        newUser = newUser.filter(item => {
+          if (seen.has(item.UserID)) return false
+          seen.add(item.UserID)
+          return true
+        })
+
+        // Trả về object reset hoàn chỉnh khi có dữ liệu Roster
+        return {
+          ...rawData,
+          Data: {
+            ...rawData.Data,
+            Users: newUser
+          }
+        }
+      } else {
+        // Trả về object reset mặc định khi không có dữ liệu Roster
+        return {
+          ID: 0,
+          Data: {
+            Users:
+              Users && Users.length > 0
+                ? Users.map(x => ({
+                    Dates: getDaysOfMonthFromDate(currentMon),
+                    UserID: x.id,
+                    UserName: x.text,
+                    UserStockID: x.source.StockID,
+                    StockID: x.groupid
+                  }))
+                : []
+          },
+          Status: 1,
+          Desc: '',
+          Title: '',
+          CreateDate: new Date(),
+          Mon: moment(currentMon).format('YYYY-MM'),
+          StockID: currentStock?.ID
+        }
+      }
+    }
+  })
+
   const onSubmit = values => {
     let newValues = {
       ...values,
@@ -776,6 +905,41 @@ function ShiftWork(props) {
     })
   }
 
+  const onCloneShiftWork = e => {
+    Swal.fire({
+      customClass: {
+        confirmButton: 'bg-success'
+      },
+      title: 'Xác nhận sao chép ?',
+      html: `Bạn chắc chắn muốn sao chép dữ liệu cài đặt có sẳn tại tháng ${moment(
+        e
+      ).format('MM-YYYY')}? Dữ liệu chỉ sao chép và chưa được lưu.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Thực hiện',
+      cancelButtonText: 'Đóng',
+      reverseButtons: true,
+      showLoaderOnConfirm: true,
+      preConfirm: async () => {
+        const data = await cloneMutation.mutateAsync({
+          Mon: e
+        })
+        return data
+      },
+      allowOutsideClick: () => !Swal.isLoading()
+    }).then(result => {
+      if (result.isConfirmed) {
+        reset({
+          ...result?.value,
+          Status: 1
+        })
+        window?.top?.toastr?.success('', 'Sao chép thành công.', {
+          timeOut: 800
+        })
+      }
+    })
+  }
+
   return (
     <div className="relative h-full bg-white dark:bg-dark-app">
       <LoadingComponentFull
@@ -787,7 +951,7 @@ function ShiftWork(props) {
         className="flex flex-col h-full gap-5 px-5 pt-5 pb-5 mx-auto"
         autoComplete="off"
       >
-        <div className="flex">
+        <div className="flex justify-between">
           <div className="relative">
             <InputDatePicker
               placeholderText="Chọn tháng"
@@ -812,6 +976,25 @@ function ShiftWork(props) {
               <CalendarDaysIcon className="w-6" />
             </div>
           </div>
+          <InputDatePickerInline
+            className="relative flex items-center h-12 px-4 transition bg-gray-100 rounded hover:bg-gray-200"
+            iconClassName="w-5 transition ml-2"
+            // value={field.value}
+            // selected={field.value}
+            showMonthYearPicker
+            showFourColumnMonthYearPicker
+            dateFormat="MM/yyyy"
+            locale="vi"
+            placeholderText="Sao chép từ tháng khác"
+            onChange={(e, close) => {
+              onCloneShiftWork(e)
+              close()
+            }}
+            placement="bottom-start"
+            filterDate={date =>
+              !moment(date).isSame(moment(filters.Mon), 'month')
+            }
+          />
         </div>
         <div
           className="overflow-x-auto border border-[#eee] relative grow"
