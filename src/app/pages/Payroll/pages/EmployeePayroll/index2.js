@@ -79,6 +79,11 @@ function EmployeePayroll2(props) {
         Name: 'LUONG_DONG_BH'
       })
 
+      let LUONG_NOP_BHXH = getValueByName({
+        Items: newObj?.UserSalaryConfig,
+        Name: 'LUONG_NOP_BHXH'
+      })
+
       newObj['DOANH_SO_THANG'] = formatArray.sumTotalKey(
         newObj?.DOANH_SO,
         'Value'
@@ -286,7 +291,7 @@ function EmployeePayroll2(props) {
         newObj['TIEN_BANG']
 
       newObj['TIEN_TRA_BHXH'] = Math.floor(
-        ((LUONG_BHXH || 0) * (newObj['TI_LE_DONG_BH'] || 0)) / 100
+        ((LUONG_NOP_BHXH || 0) * (newObj['TI_LE_DONG_BH'] || 0)) / 100
       )
 
       newObj['THUE_TNCN'] =

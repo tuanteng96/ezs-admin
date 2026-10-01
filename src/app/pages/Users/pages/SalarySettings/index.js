@@ -345,7 +345,9 @@ function SalarySettings(props) {
                           Cấp bậc
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                          Lương cơ bản
+                          {GlobalConfig?.Admin?.queen_chinhsachluongchitiet
+                            ? 'Lương thoả thuận'
+                            : 'Lương cơ bản'}
                         </th>
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Tính tổng công theo
@@ -423,7 +425,10 @@ function SalarySettings(props) {
                               Chỉ tiêu tháng
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                              Lương đóng bảo hiểm
+                              Lương cơ bản
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Lương nộp BHXH
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               % đóng bảo hiểm
@@ -1257,7 +1262,36 @@ function SalarySettings(props) {
                                       <InputNumber
                                         thousandSeparator={true}
                                         value={field.value}
-                                        placeholder="Nhập lương đóng BH"
+                                        placeholder="Nhập lương cơ bản"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[220px] min-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.LUONG_NOP_BHXH`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số tiền"
                                         onValueChange={val =>
                                           field.onChange(
                                             typeof val.floatValue ===
