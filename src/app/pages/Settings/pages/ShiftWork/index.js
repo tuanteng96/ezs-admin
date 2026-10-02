@@ -229,7 +229,7 @@ const EmployeeRow = memo(({ field, control, index, remove, setValue }) => {
   let { Stocks } = useAuth()
   const getStockByName = StocksID => {
     let index = Stocks && Stocks.findIndex(x => x.ID === StocksID)
-    return index > -1 ? Stocks[index].Title : 'Chưa xác định'
+    return index > -1 ? Stocks[index].Title : 'Cơ sở hệ thống'
   }
   return (
     <tr>
@@ -256,17 +256,20 @@ const EmployeeRow = memo(({ field, control, index, remove, setValue }) => {
           }}
         />
         {!field.isDelete && field.StockID !== field.UserStockID && (
-          <div className="mt-1 text-[13px] font-light text-danger flex gap-2">
+          <div className="mt-1 text-[13px] font-light text-danger flex gap-2 italic">
             Khác điểm : {getStockByName(field.UserStockID)}
           </div>
         )}
 
-        {field.isDelete && (
+        {(field.isDelete ||
+          field.isChangeStock ||
+          field.StockID !== field.UserStockID) && (
           <>
-            <div className="mt-1 text-[13px] font-light text-warning flex gap-2">
+            <div className="mt-1 text-[13px] font-light text-warning flex gap-2 italic">
               <ExclamationTriangleIcon className="w-5" />
-              Đã xoá hoặc chuyển cơ sở
+              Đã xoá hoặc chuyển cơ sở !
             </div>
+
             <div
               className="text-danger text-[12px] mt-1 cursor-pointer"
               onClick={() => remove(index)}
@@ -494,6 +497,10 @@ function ShiftWork(props) {
               ...x,
               PositionIndex: x?.UserStockID === x?.StockID ? 0 : 1
             }
+
+            let hasChangeStock = Users.findIndex(o => o.id === x.UserID)
+            newObj.isChangeStock = hasChangeStock === -1 ? true : false
+
             let index = Lists.findIndex(o => o.id === x.UserID)
 
             if (index === -1) newObj['isDelete'] = true
@@ -750,6 +757,10 @@ function ShiftWork(props) {
               ...x,
               PositionIndex: x?.UserStockID === x?.StockID ? 0 : 1
             }
+
+            let hasChangeStock = Users.findIndex(o => o.id === x.UserID)
+            newObj.isChangeStock = hasChangeStock === -1 ? true : false
+
             let index = Lists.findIndex(o => o.id === x.UserID)
 
             newObj['isDelete'] = index === -1
