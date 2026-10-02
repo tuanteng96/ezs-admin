@@ -10,7 +10,7 @@ const SelectUserParams = ({
 }) => {
   async function loadOptions(search, loadedOptions, { page }) {
     let { data } = await UsersAPI.listParams({
-      key: search,
+      q: search,
       ...params
     })
 
