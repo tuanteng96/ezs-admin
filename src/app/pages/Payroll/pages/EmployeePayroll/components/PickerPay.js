@@ -28,13 +28,14 @@ function PickerPay({
 
   const [visible, setVisible] = useState(false)
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, watch, setValue } = useForm({
     defaultValues: {
       cmd: 'salary',
       userid: UserID,
       mon: moment(Mon).format('MM/YYYY'),
       pay_salary: '1',
       methodid: '1',
+      IsSalaryEndPay: 0,
       desc: '',
       SUM_ALL_PENDING_OR_NOPENDING: SUM_ALL_PENDING_OR_NOPENDING ? 1 : 0,
       HOAN_UNG_NGAY: TON_TAM_UNG,
@@ -52,6 +53,7 @@ function PickerPay({
         mon: moment(Mon).format('MM/YYYY'),
         pay_salary: '1',
         methodid: '1',
+        IsSalaryEndPay: 0,
         desc: '',
         SUM_ALL_PENDING_OR_NOPENDING: SUM_ALL_PENDING_OR_NOPENDING ? 1 : 0,
         HOAN_UNG_NGAY: TON_TAM_UNG,
@@ -75,13 +77,28 @@ function PickerPay({
     }
   })
 
+  const { HOAN_UNG_NGAY } = watch()
+
+  let LUONG_SAU_HOAN_UNG =
+    (LUONG || 0) + ((TON_TAM_UNG || 0) - (HOAN_UNG_NGAY || 0))
+
   const onSubmit = values => {
-    updateMutation.mutate(values, {
-      onSuccess: data => {
-        toast.success('Thanh toán lương thành công.')
-        onHide()
+    updateMutation.mutate(
+      {
+        ...values,
+        SalaryInput:
+          values.SalaryInput < LUONG_SAU_HOAN_UNG
+            ? values.SalaryInput
+            : LUONG_SAU_HOAN_UNG,
+        IsSalaryEndPay: values.SalaryInput === LUONG_SAU_HOAN_UNG ? 1 : 0
+      },
+      {
+        onSuccess: data => {
+          toast.success('Thanh toán lương thành công.')
+          onHide()
+        }
       }
-    })
+    )
   }
 
   const handleSubmitWithoutPropagation = e => {
@@ -158,13 +175,19 @@ function PickerPay({
                               thousandSeparator={true}
                               value={field.value}
                               placeholder="Nhập số tiền"
-                              onValueChange={val =>
+                              onValueChange={val => {
                                 field.onChange(
                                   typeof val.floatValue === 'undefined'
                                     ? val?.value
                                     : val?.floatValue
                                 )
-                              }
+                                setValue(
+                                  'SalaryInput',
+                                  (LUONG || 0) +
+                                    ((TON_TAM_UNG || 0) -
+                                      (val?.floatValue || 0))
+                                )
+                              }}
                               allowNegative={false}
                             />
                           )}
@@ -179,7 +202,7 @@ function PickerPay({
                       <div className="font-number">
                         (Lương phải trả
                         <span className="pl-1 font-semibold text-danger">
-                          {formatString.formatVND(LUONG)}
+                          {formatString.formatVND(LUONG_SAU_HOAN_UNG)}
                         </span>
                         )
                       </div>
@@ -195,7 +218,7 @@ function PickerPay({
                             placeholder="Nhập số tiền"
                             isAllowed={({ floatValue }) =>
                               typeof floatValue === 'undefined' ||
-                              floatValue <= Number(LUONG || 0)
+                              floatValue <= Number(LUONG_SAU_HOAN_UNG || 0)
                             }
                             onValueChange={val =>
                               field.onChange(

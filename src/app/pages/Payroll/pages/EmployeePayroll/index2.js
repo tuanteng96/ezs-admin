@@ -318,7 +318,7 @@ function EmployeePayroll2(props) {
   }
 
   let Order = useQuery({
-    queryKey: ['EmployeePayrollOrder', { data: data?.BonusSales }],
+    queryKey: ['EmployeePayroll', { data: data?.BonusSales }],
     queryFn: async () => {
       let oiid = []
       let oid = []

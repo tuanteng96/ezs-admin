@@ -71,7 +71,7 @@ function EmployeePayroll3(props) {
   })
 
   let { data, isFetching } = useQuery({
-    queryKey: ['EmployeePayroll3', filters],
+    queryKey: ['EmployeePayroll', filters],
     queryFn: async () => {
       let { data } = await UsersAPI.userSalary({
         cmd: 'salary',
