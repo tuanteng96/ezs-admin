@@ -103,7 +103,12 @@ const getTotalWorkingMinutes = list => {
   }, 0)
 }
 
-const splitWorkTrackDates = (Dates = [], dayoffs = '', onlyPassed = false) => {
+const splitWorkTrackDates = (
+  Dates = [],
+  dayoffs = '',
+  onlyPassed = false,
+  Rosters = []
+) => {
   const weekMap = {
     CN: 0,
     T2: 1,
@@ -118,6 +123,15 @@ const splitWorkTrackDates = (Dates = [], dayoffs = '', onlyPassed = false) => {
     .split('.')
     .map(x => weekMap[x.trim().toUpperCase()])
     .filter(x => x !== undefined)
+
+  // Chỉ dùng ngày nghỉ theo Rosters khi dayoffs là null
+  const useRosters = dayoffs === null
+
+  const rosterDateSet = new Set(
+    useRosters && Array.isArray(Rosters)
+      ? Rosters.map(item => moment(item.Date).format('YYYY-MM-DD'))
+      : []
+  )
 
   const isApproved = workOff => {
     return (
@@ -140,8 +154,18 @@ const splitWorkTrackDates = (Dates = [], dayoffs = '', onlyPassed = false) => {
     noWorkTrack = noWorkTrack.filter(item => moment(item.Date).isBefore(today))
   }
 
-  // Không WorkTrack + bỏ ngày nghỉ cố định
+  /*
+   * Không WorkTrack + bỏ ngày nghỉ:
+   * - dayoffs là null: bỏ những ngày nằm trong Rosters
+   * - dayoffs khác null: bỏ ngày nghỉ cố định theo dayoffs
+   */
   const noWorkTrackExcludeDayoffs = noWorkTrack.filter(item => {
+    const date = moment(item.Date).format('YYYY-MM-DD')
+
+    if (useRosters) {
+      return !rosterDateSet.has(date)
+    }
+
     const day = moment(item.Date).day()
 
     return !dayoffNumbers.includes(day)

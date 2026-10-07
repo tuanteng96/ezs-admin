@@ -19,6 +19,7 @@ import { Switch } from '@headlessui/react'
 import WorksheetAPI from 'src/_ezs/api/workshee.api'
 import { DatetimeHelpers } from 'src/_ezs/utils/DatetimeHelpers'
 import { PickerPay } from './components'
+import SettingsAPI from 'src/_ezs/api/settings.api'
 
 registerLocale('vi', vi)
 
@@ -55,6 +56,8 @@ let NGUONG_TNCN = [
 ]
 
 function LeaveDeductionTooltip({ title, groups, dailySalary, total }) {
+  if (!(Number(total) > 0)) return null
+
   return (
     <Tooltip
       showArrow={false}
@@ -139,6 +142,26 @@ function EmployeePayroll3(props) {
         UserID: filters.UserID?.value || ''
       })
 
+      let { data: rsRoster } = await SettingsAPI.getRoster({
+        pi: 1,
+        filter: {
+          Mon: moment(filters.Mon).startOf('month').format('YYYY-MM'),
+          Status: '',
+          StockID: filters.StockID
+        }
+      })
+
+      let UsersRoster = null
+
+      if (rsRoster?.items && rsRoster?.items.length > 0) {
+        if (
+          rsRoster?.items[0]?.Status &&
+          rsRoster?.items[0]?.Data?.Users?.length > 0
+        ) {
+          UsersRoster = rsRoster?.items[0]?.Data?.Users
+        }
+      }
+
       let WorkOfMonth = Object.values(
         (workmonths?.list || []).reduce((acc, item) => {
           if (!acc[item.UserID]) {
@@ -176,7 +199,9 @@ function EmployeePayroll3(props) {
       }
 
       let newObj = {
-        ...(data?.data || {})
+        ...(data?.data || {}),
+        Rosters:
+          UsersRoster?.find(k => k.UserID === data?.data?.User?.ID)?.Dates || []
       }
 
       newObj['LUONG_CB'] = getValueByName({
@@ -202,8 +227,13 @@ function EmployeePayroll3(props) {
 
       newObj['WorkTrackDates'] = DatetimeHelpers.splitWorkTrackDates(
         WorkOfMonth?.Dates,
-        newObj['NGAY_NGHI_CO_DINH'],
-        true
+        null, // dayoff
+        true,
+        newObj?.Rosters
+          ? newObj.Rosters.filter(
+              x => !x?.WorkShiftType || x?.WorkShiftType.length === 0
+            )
+          : []
       )
 
       newObj['TI_LE_DONG_BH'] = getValueByName({

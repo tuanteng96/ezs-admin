@@ -74,10 +74,10 @@ function EmployeePayroll2(props) {
 
       let newObj = { ...(data?.data || {}) }
 
-      let LUONG_BHXH = getValueByName({
-        Items: newObj?.UserSalaryConfig,
-        Name: 'LUONG_DONG_BH'
-      })
+      // let LUONG_BHXH = getValueByName({
+      //   Items: newObj?.UserSalaryConfig,
+      //   Name: 'LUONG_DONG_BH'
+      // })
 
       let LUONG_NOP_BHXH = getValueByName({
         Items: newObj?.UserSalaryConfig,
