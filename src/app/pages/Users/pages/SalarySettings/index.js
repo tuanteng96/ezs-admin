@@ -35,11 +35,11 @@ let OptionsWorks = [
 let OptionsStatus = [
   {
     label: 'Hoạt động',
-    value: '1'
+    value: 1
   },
   {
     label: 'Đã nghỉ',
-    value: '0'
+    value: 0
   }
 ]
 
@@ -114,7 +114,7 @@ function SalarySettings(props) {
               NGAY_CONG: 0,
               CHECK_WORK_TYPE: 'NGAY_NGHI',
               CHECK_ALLOWANCE_TYPE: 'THEO_THANG',
-              WORKING_STATUS: '1'
+              WORKING_STATUS: 1
             }
           }))
           .map(x => {
@@ -135,7 +135,7 @@ function SalarySettings(props) {
 
                 if (config.ValueText) {
                   if (config.Name === 'WORKING_STATUS') {
-                    obj.Setting[config.Name] = config.ValueText || '1'
+                    obj.Setting[config.Name] = config.Value
                   } else {
                     obj.Setting[config.Name] = config.ValueText
                   }
@@ -767,11 +767,12 @@ function SalarySettings(props) {
                                     classNamePrefix="select"
                                     options={OptionsStatus || []}
                                     value={OptionsStatus.filter(
-                                      x =>
-                                        String(x.value) === String(field.value)
+                                      x => x.value === field.value
                                     )}
                                     onChange={val =>
-                                      field.onChange(val?.value || '')
+                                      field.onChange(
+                                        val?.value >= 0 ? val?.value : ''
+                                      )
                                     }
                                     placeholder="Chọn"
                                     noOptionsMessage={() => 'Không có dữ liệu'}
