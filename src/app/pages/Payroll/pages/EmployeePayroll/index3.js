@@ -54,6 +54,58 @@ let NGUONG_TNCN = [
   }
 ]
 
+function LeaveDeductionTooltip({ title, groups, dailySalary, total }) {
+  return (
+    <Tooltip
+      showArrow={false}
+      overlayClassName=""
+      placement="left"
+      trigger={['click', 'hover', 'focus']}
+      overlay={
+        <div className="px-4 py-3.5 bg-white rounded dark:bg-dark-light shadow-lg text-gray-800 dark:text-graydark-800 max-w-[calc(100vw-32px)] w-[320px] max-h-[300px] overflow-y-auto text-left font-number">
+          <div className="mb-3 font-semibold">{title}</div>
+          {groups.map(({ title, dates, multiplier }) => (
+            <div key={title} className="pb-3 mb-3 border-b border-separator">
+              <div className="font-medium">
+                {title}: {dates.length} ngày
+              </div>
+              <div className="mt-1 text-sm break-words">
+                {dates.length
+                  ? dates
+                      .map(item => moment(item.Date).format('DD/MM/YYYY'))
+                      .join(', ')
+                  : 'Không có ngày nghỉ'}
+              </div>
+              <div className="mt-1 text-sm">
+                {dates.length} × {formatString.formatVND(dailySalary)} ×{' '}
+                {multiplier} ={' '}
+                {formatString.formatVND(
+                  dates.length * (dailySalary || 0) * multiplier
+                )}
+              </div>
+            </div>
+          ))}
+          <div className="flex justify-between gap-2 font-semibold">
+            <span>Tổng trừ</span>
+            <span>{formatString.formatVND(total)}</span>
+          </div>
+        </div>
+      }
+      align={{
+        offset: [-9, 0]
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`Chi tiết ${title.toLowerCase()}`}
+        className="flex items-center justify-center rounded w-7 h-7 text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <InformationCircleIcon className="w-5 h-5" />
+      </button>
+    </Tooltip>
+  )
+}
+
 function EmployeePayroll3(props) {
   const { CrStocks, Stocks } = useAuth()
   const { csluong_bangluong } = useRoles(['csluong_bangluong'])
@@ -757,18 +809,64 @@ function EmployeePayroll3(props) {
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
                   <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
-                    Nghĩ trừ lương có phép
+                    Nghỉ trừ lương có phép
                   </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium gap-1">
                     {formatString.formatVND(data?.NGHI_TRU_LUONG)}
+                    <LeaveDeductionTooltip
+                      title="Nghỉ trừ lương có phép"
+                      dailySalary={data?.LUONG_NGAY_CONG}
+                      total={data?.NGHI_TRU_LUONG}
+                      groups={[
+                        {
+                          title: 'Nghỉ thường — ngày thường (T2–T6)',
+                          dates: data?.WorkTrackDates?.weekdayLeave || [],
+                          multiplier: 1
+                        },
+                        {
+                          title: 'Nghỉ thường — cuối tuần (T7, CN)',
+                          dates: data?.WorkTrackDates?.weekendLeave || [],
+                          multiplier: 2
+                        },
+                        {
+                          title: 'Nghỉ có phép — ngày thường (T2–T6)',
+                          dates:
+                            data?.WorkTrackDates?.weekdayPermittedLeave || [],
+                          multiplier: 1
+                        },
+                        {
+                          title: 'Nghỉ có phép — cuối tuần (T7, CN)',
+                          dates:
+                            data?.WorkTrackDates?.weekendPermittedLeave || [],
+                          multiplier: 1
+                        }
+                      ]}
+                    />
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
                   <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
-                    Nghĩ trừ lương không phép
+                    Nghỉ trừ lương không phép
                   </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium gap-1">
                     {formatString.formatVND(data?.NGHI_TRU_LUONG_NOT_PHEP)}
+                    <LeaveDeductionTooltip
+                      title="Nghỉ trừ lương không phép"
+                      dailySalary={data?.LUONG_NGAY_CONG}
+                      total={data?.NGHI_TRU_LUONG_NOT_PHEP}
+                      groups={[
+                        {
+                          title: 'Ngày thường (T2–T6)',
+                          dates: data?.WorkTrackDates?.weekdayNoLeave || [],
+                          multiplier: 2
+                        },
+                        {
+                          title: 'Cuối tuần (T7, CN)',
+                          dates: data?.WorkTrackDates?.weekendNoLeave || [],
+                          multiplier: 4
+                        }
+                      ]}
+                    />
                   </div>
                 </div>
               </div>

@@ -364,6 +364,9 @@ function SalarySettings(props) {
                         <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                           Số tháng giữ lương
                         </th>
+                        <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                          Trạng thái
+                        </th>
                         {GlobalConfig?.Admin?.bang_luong_nang_cao && (
                           <>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
@@ -392,9 +395,6 @@ function SalarySettings(props) {
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Giảm trừ gia cảnh
-                            </th>
-                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                              Trạng thái
                             </th>
                           </>
                         )}
@@ -664,96 +664,6 @@ function SalarySettings(props) {
                                   />
                                 )}
                               />
-                              {/* <div className="flex gap-2">
-                                <div className="w-[120px]">
-                                  <Controller
-                                    name={`Users[${index}].Setting.CHECK_ALLOWANCE_TYPE`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <Select
-                                        className="select-control"
-                                        classNamePrefix="select"
-                                        options={OptionsAllowance || []}
-                                        value={OptionsAllowance.filter(
-                                          x => x.value === field.value
-                                        )}
-                                        onChange={val =>
-                                          field.onChange(val?.value || '')
-                                        }
-                                        placeholder="Chọn loại"
-                                        noOptionsMessage={() =>
-                                          'Không có dữ liệu'
-                                        }
-                                      />
-                                    )}
-                                  />
-                                </div>
-                                <div className="flex-1">
-                                  {Users[index]?.Setting
-                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_THANG' && (
-                                    <Controller
-                                      name={`Users[${index}].Setting.PHU_CAP`}
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <InputNumber
-                                          thousandSeparator={true}
-                                          value={field.value}
-                                          placeholder="Số tiền"
-                                          onValueChange={val =>
-                                            field.onChange(
-                                              typeof val.floatValue ===
-                                                'undefined'
-                                                ? val?.value
-                                                : val.floatValue
-                                            )
-                                          }
-                                          allowNegative={false}
-                                          isAllowed={({ floatValue }) =>
-                                            floatValue === undefined ||
-                                            floatValue >= 0
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  )}
-                                  {Users[index]?.Setting
-                                    ?.CHECK_ALLOWANCE_TYPE === 'THEO_NGAY' && (
-                                    <Controller
-                                      name={`Users[${index}].Setting.PHU_CAP_NGAY`}
-                                      control={control}
-                                      render={({
-                                        field: { ref, ...field },
-                                        fieldState
-                                      }) => (
-                                        <InputNumber
-                                          thousandSeparator={true}
-                                          value={field.value}
-                                          placeholder="Số tiền"
-                                          onValueChange={val =>
-                                            field.onChange(
-                                              typeof val.floatValue ===
-                                                'undefined'
-                                                ? val?.value
-                                                : val.floatValue
-                                            )
-                                          }
-                                          allowNegative={false}
-                                          isAllowed={({ floatValue }) =>
-                                            floatValue === undefined ||
-                                            floatValue >= 0
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  )}
-                                </div>
-                              </div> */}
                             </td>
                             <td className="py-3.5 px-4 bg-white max-w-[180px] min-w-[180px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                               <Controller
@@ -840,6 +750,39 @@ function SalarySettings(props) {
                                       floatValue === undefined ||
                                       floatValue >= 0
                                     }
+                                  />
+                                )}
+                              />
+                            </td>
+                            <td className='className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"'>
+                              <Controller
+                                name={`Users[${index}].Setting.WORKING_STATUS`}
+                                control={control}
+                                render={({
+                                  field: { ref, ...field },
+                                  fieldState
+                                }) => (
+                                  <Select
+                                    className="select-control"
+                                    classNamePrefix="select"
+                                    options={OptionsStatus || []}
+                                    value={OptionsStatus.filter(
+                                      x =>
+                                        String(x.value) === String(field.value)
+                                    )}
+                                    onChange={val =>
+                                      field.onChange(val?.value || '')
+                                    }
+                                    placeholder="Chọn"
+                                    noOptionsMessage={() => 'Không có dữ liệu'}
+                                    menuPortalTarget={document.body}
+                                    menuPosition="fixed"
+                                    styles={{
+                                      menuPortal: base => ({
+                                        ...base,
+                                        zIndex: 9999
+                                      })
+                                    }}
                                   />
                                 )}
                               />
@@ -1053,42 +996,6 @@ function SalarySettings(props) {
                                           floatValue === undefined ||
                                           floatValue >= 0
                                         }
-                                      />
-                                    )}
-                                  />
-                                </td>
-                                <td className='className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0"'>
-                                  <Controller
-                                    name={`Users[${index}].Setting.WORKING_STATUS`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <Select
-                                        className="select-control"
-                                        classNamePrefix="select"
-                                        options={OptionsStatus || []}
-                                        value={OptionsStatus.filter(
-                                          x =>
-                                            String(x.value) ===
-                                            String(field.value)
-                                        )}
-                                        onChange={val =>
-                                          field.onChange(val?.value || '')
-                                        }
-                                        placeholder="Chọn"
-                                        noOptionsMessage={() =>
-                                          'Không có dữ liệu'
-                                        }
-                                        menuPortalTarget={document.body}
-                                        menuPosition="fixed"
-                                        styles={{
-                                          menuPortal: base => ({
-                                            ...base,
-                                            zIndex: 9999
-                                          })
-                                        }}
                                       />
                                     )}
                                   />
