@@ -1613,7 +1613,7 @@ function EmployeePayroll(props) {
                           <div className="flex-1 min-w-0 px-4 py-3 font-number">
                             <div>
                               <div className="flex gap-1.5">
-                                {item.ProdTitle}
+                                {item.ProdTitle || item?.MethodTitle}
                                 <Tooltip
                                   showArrow={false}
                                   overlayClassName=""
@@ -1621,7 +1621,11 @@ function EmployeePayroll(props) {
                                   trigger={['hover']}
                                   overlay={
                                     <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
-                                      <div>#{item.ID}</div>
+                                      <div>
+                                        {item?.OrderServiceID
+                                          ? `#${item.ID}`
+                                          : `Lớp (${item?.ClassID})`}
+                                      </div>
                                       <div className="font-medium">
                                         {item.ConvertTitle ||
                                           item.Root2Title ||

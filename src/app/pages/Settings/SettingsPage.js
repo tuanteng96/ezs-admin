@@ -16,6 +16,7 @@ const BusinessEstablishment = lazy(() =>
   import('./pages/BusinessEstablishment')
 )
 const OrderCommissionBonus = lazy(() => import('./pages/OrderCommissionBonus'))
+const ConfigurationGlobal = lazy(() => import('./pages/ConfigurationGlobal'))
 
 function SettingsPage(props) {
   const { kpi_doanhso, kho, kpi_luongtour } = useRoles([
@@ -111,6 +112,14 @@ function SettingsPage(props) {
         element={
           <SuspensedView>
             <OrderCommissionBonus />
+          </SuspensedView>
+        }
+      />
+      <Route
+        path="configuration-global"
+        element={
+          <SuspensedView>
+            <ConfigurationGlobal />
           </SuspensedView>
         }
       />
