@@ -192,7 +192,15 @@ function EmployeePayroll3(props) {
         }
 
         return { ...item, Info: newInfo }
-      })
+      }).filter(
+        item =>
+          !(
+            item?.Info?.WorkToday?.Title?.includes('CTV:') ||
+            item?.Info?.WorkToday?.value?.includes('CTV-THEO-GIO') ||
+            item?.Info?.WorkToday?.SubTitle?.includes('CTV:') ||
+            item?.Info?.WorkToday?.label?.includes('CTV:')
+          )
+      )
 
       newObj.TrackValue ??= {}
       newObj.TrackValue['DI_MUON_DS'] = WorksList.filter(

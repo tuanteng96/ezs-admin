@@ -98,20 +98,16 @@ function EmployeePayroll(props) {
         let WorksList = newItem?.TrackValue?.List || []
         newItem.TrackValue ??= {}
         newItem.TrackValue['DI_MUON_DS'] = WorksList.filter(
-          x => x?.Info?.['DI_MUON'] !== undefined && x?.Info?.['DI_MUON']?.Value
+          x => typeof x?.Info?.['DI_MUON']?.Value !== 'undefined'
         )
         newItem.TrackValue['DI_SOM_DS'] = WorksList.filter(
-          x => x?.Info?.['DI_SOM'] !== undefined && x?.Info?.['DI_SOM']?.Value
+          x => typeof x?.Info?.['DI_SOM']?.Value !== 'undefined'
         )
         newItem.TrackValue['VE_MUON_DS'] = WorksList.filter(
-          x =>
-            x?.Info?.CheckOut?.['VE_MUON'] !== undefined &&
-            x?.Info?.CheckOut?.['VE_MUON']?.Value
+          x => typeof x?.Info?.CheckOut?.['VE_MUON']?.Value !== 'undefined'
         )
         newItem.TrackValue['VE_SOM_DS'] = WorksList.filter(
-          x =>
-            x?.Info?.CheckOut?.['VE_SOM'] !== undefined &&
-            x?.Info?.CheckOut?.['VE_SOM']?.Value
+          x => typeof x?.Info?.CheckOut?.['VE_SOM']?.Value !== 'undefined'
         )
       }
 
