@@ -1303,8 +1303,8 @@ function EmployeePayroll2(props) {
                 Tạm ứng
               </div>
               <div>
-                {data?.TAM_UNG && data?.TAM_UNG?.length > 0 ? (
-                  data?.TAM_UNG.map((item, index) => (
+                {data?.TAM_UNGs && data?.TAM_UNGs?.length > 0 ? (
+                  data?.TAM_UNGs.map((item, index) => (
                     <div
                       className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
                       key={index}
@@ -1328,7 +1328,7 @@ function EmployeePayroll2(props) {
                   <div className="px-4 py-3 text-gray-800">Tổng</div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
                     {formatString.formatVND(
-                      Math.abs(formatArray.sumTotalKey(data?.TAM_UNG, 'Value'))
+                      Math.abs(formatArray.sumTotalKey(data?.TAM_UNGs, 'Value'))
                     )}
                   </div>
                 </div>

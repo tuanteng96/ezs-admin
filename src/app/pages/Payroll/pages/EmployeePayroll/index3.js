@@ -18,7 +18,12 @@ import { vi } from 'date-fns/locale'
 import { Switch } from '@headlessui/react'
 import WorksheetAPI from 'src/_ezs/api/workshee.api'
 import { DatetimeHelpers } from 'src/_ezs/utils/DatetimeHelpers'
-import { PickerPay } from './components'
+import {
+  AttendanceDetails,
+  LeaveDeductionTooltip,
+  OvertimeOffDetails,
+  PickerPay
+} from './components'
 import SettingsAPI from 'src/_ezs/api/settings.api'
 
 registerLocale('vi', vi)
@@ -54,60 +59,6 @@ let NGUONG_TNCN = [
     PercentDifference: 35
   }
 ]
-
-function LeaveDeductionTooltip({ title, groups, dailySalary, total }) {
-  if (!(Number(total) > 0)) return null
-
-  return (
-    <Tooltip
-      showArrow={false}
-      overlayClassName=""
-      placement="left"
-      trigger={['click', 'hover', 'focus']}
-      overlay={
-        <div className="px-4 py-3.5 bg-white rounded dark:bg-dark-light shadow-lg text-gray-800 dark:text-graydark-800 max-w-[calc(100vw-32px)] w-[320px] max-h-[300px] overflow-y-auto text-left font-number">
-          <div className="mb-3 font-semibold">{title}</div>
-          {groups.map(({ title, dates, multiplier }) => (
-            <div key={title} className="pb-3 mb-3 border-b border-separator">
-              <div className="font-medium">
-                {title}: {dates.length} ngày
-              </div>
-              <div className="mt-1 text-sm break-words">
-                {dates.length
-                  ? dates
-                      .map(item => moment(item.Date).format('DD/MM/YYYY'))
-                      .join(', ')
-                  : 'Không có ngày nghỉ'}
-              </div>
-              <div className="mt-1 text-sm">
-                {dates.length} × {formatString.formatVND(dailySalary)} ×{' '}
-                {multiplier} ={' '}
-                {formatString.formatVND(
-                  dates.length * (dailySalary || 0) * multiplier
-                )}
-              </div>
-            </div>
-          ))}
-          <div className="flex justify-between gap-2 font-semibold">
-            <span>Tổng trừ</span>
-            <span>{formatString.formatVND(total)}</span>
-          </div>
-        </div>
-      }
-      align={{
-        offset: [-9, 0]
-      }}
-    >
-      <button
-        type="button"
-        aria-label={`Chi tiết ${title.toLowerCase()}`}
-        className="flex items-center justify-center rounded w-7 h-7 text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-      >
-        <InformationCircleIcon className="w-5 h-5" />
-      </button>
-    </Tooltip>
-  )
-}
 
 function EmployeePayroll3(props) {
   const { CrStocks, Stocks } = useAuth()
@@ -200,9 +151,78 @@ function EmployeePayroll3(props) {
 
       let newObj = {
         ...(data?.data || {}),
+        TrackValue: data?.data?.TrackValue
+          ? {
+              ...data?.data?.TrackValue,
+              List: data?.data?.TrackValue?.List
+                ? data?.data?.TrackValue?.List?.sort(
+                    (x, y) =>
+                      moment(x.CheckIn).valueOf() - moment(y.CheckIn).valueOf()
+                  )
+                : []
+            }
+          : null,
         Rosters:
           UsersRoster?.find(k => k.UserID === data?.data?.User?.ID)?.Dates || []
       }
+
+      let WorksListRatio = newObj?.TrackValue?.List || []
+
+      let WorksList = WorksListRatio.map(item => {
+        const info = item?.Info
+        const ratio = Number(info?.Ratio?.ratio)
+        if (!Number.isFinite(ratio) || ratio <= 0) return item
+
+        const divideValues = (values, keys) => {
+          const result = { ...values }
+          for (const key of keys) {
+            if (values[key]) {
+              result[key] = {
+                ...values[key],
+                Value: Number(values[key].Value || 0) / ratio
+              }
+            }
+          }
+          return result
+        }
+
+        const newInfo = divideValues(info, ['WorkToday', 'DI_MUON', 'DI_SOM'])
+        if (info.CheckOut) {
+          newInfo.CheckOut = divideValues(info.CheckOut, ['VE_MUON', 'VE_SOM'])
+        }
+
+        return { ...item, Info: newInfo }
+      })
+
+      newObj.TrackValue ??= {}
+      newObj.TrackValue['DI_MUON_DS'] = WorksList.filter(
+        x => typeof x?.Info?.['DI_MUON']?.Value !== 'undefined'
+      )
+      newObj.TrackValue['DI_SOM_DS'] = WorksList.filter(
+        x => typeof x?.Info?.['DI_SOM']?.Value !== 'undefined'
+      )
+      newObj.TrackValue['VE_MUON_DS'] = WorksList.filter(
+        x => typeof x?.Info?.CheckOut?.['VE_MUON']?.Value !== 'undefined'
+      )
+      newObj.TrackValue['VE_SOM_DS'] = WorksList.filter(
+        x => typeof x?.Info?.CheckOut?.['VE_SOM']?.Value !== 'undefined'
+      )
+
+      const sumTrackValue = key =>
+        (newObj.TrackValue?.[`${key}_DS`] || []).reduce((sum, item) => {
+          const info = key.startsWith('VE_') ? item?.Info?.CheckOut : item?.Info
+          return sum + Math.abs(Number(info?.[key]?.Value || 0))
+        }, 0)
+
+      newObj.TrackValue['DI_MUON'] = sumTrackValue('DI_MUON')
+      newObj.TrackValue['VE_SOM'] = sumTrackValue('VE_SOM')
+      newObj.TrackValue['DI_SOM'] = sumTrackValue('DI_SOM')
+      newObj.TrackValue['VE_MUON'] = sumTrackValue('VE_MUON')
+
+      newObj['DI_MUON_VE_SOM'] =
+        newObj.TrackValue['DI_MUON'] + newObj.TrackValue['VE_SOM']
+      newObj['DI_SOM_VE_MUON'] =
+        newObj.TrackValue['DI_SOM'] + newObj.TrackValue['VE_MUON']
 
       newObj['LUONG_CB'] = getValueByName({
         Items: newObj?.UserSalaryConfig,
@@ -296,14 +316,6 @@ function EmployeePayroll3(props) {
         Name: 'GIAM_TRU_GIA_CANH'
       })
 
-      newObj['DI_MUON_VE_SOM'] = Math.round(
-        newObj?.TrackValue.DI_MUON + newObj?.TrackValue.VE_SOM
-      )
-
-      newObj['DI_SOM_VE_MUON'] = Math.round(
-        newObj?.TrackValue.DI_SOM + newObj?.TrackValue.VE_MUON
-      )
-
       newObj['NGHI_TRU_LUONG'] = 0
       newObj['NGHI_TRU_LUONG_NOT_PHEP'] = 0
 
@@ -333,20 +345,57 @@ function EmployeePayroll3(props) {
         2
 
       newObj['TANG_CA_OFF'] = 0
+      newObj['LUONG_GIO_TANG_CA_OFF'] = 0
+
       if (newObj?.User?.WorkTimeSetting) {
         let WorkTimeSetting = JSON.parse(newObj?.User?.WorkTimeSetting)
         if (Number(WorkTimeSetting?.SalaryHours) > 0) {
+          newObj['LUONG_GIO_TANG_CA_OFF'] = Number(WorkTimeSetting.SalaryHours)
           newObj['TANG_CA_OFF'] =
             (TOTAL_TIME_CTV / 60) * WorkTimeSetting?.SalaryHours
         }
       }
 
-      let NGAY_CONG_LE =
-        newObj?.TrackValue?.WorkQtyRatio - newObj?.TrackValue?.WorkQtyAllowance
-      if (NGAY_CONG_LE < 0) NGAY_CONG_LE = 0
-      newObj['NGAY_CONG_LE'] = NGAY_CONG_LE
+      newObj['TANG_CA_LE_DS'] = newObj?.TrackValue?.List
+        ? newObj?.TrackValue?.List?.filter(x => x?.Info?.Ratio)
+        : []
 
-      newObj['TANG_CA_LE'] = newObj['NGAY_CONG_LE'] * newObj['LUONG_NGAY_CONG']
+      newObj['TANG_CA_LE'] = 0
+
+      for (let item of newObj['TANG_CA_LE_DS']) {
+        if (item?.Info?.Ratio?.ratio) {
+          let Ratio = Number(item?.Info?.WorkToday?.Value || 0)
+          if (
+            item?.Info?.WorkToday?.Title?.includes('CTV:') ||
+            item?.Info?.WorkToday?.value?.includes('CTV-THEO-GIO') ||
+            item?.Info?.WorkToday?.SubTitle?.includes('CTV:') ||
+            item?.Info?.WorkToday?.label?.includes('CTV:')
+          ) {
+            const checkIn = moment(item.CheckIn)
+            const checkOut = moment(item.CheckOut)
+
+            newObj['TANG_CA_LE'] +=
+              (checkOut.diff(checkIn, 'minutes') / 60) *
+              (newObj['LUONG_GIO_TANG_CA_OFF'] || 0) *
+              Ratio
+          } else {
+            newObj['TANG_CA_LE'] +=
+              (Ratio - Number(item?.Info?.WorkToday?.Value || 0) / Ratio) *
+              newObj['LUONG_NGAY_CONG']
+
+            if (item?.Info?.['DI_SOM']?.Value) {
+              newObj['TANG_CA_LE'] += Number(
+                item?.Info?.['DI_SOM']?.Value / Ratio
+              )
+            }
+            if (item?.Info?.CheckOut?.['VE_MUON']?.Value) {
+              newObj['TANG_CA_LE'] += Number(
+                item?.Info?.CheckOut?.['VE_MUON']?.Value / Ratio
+              )
+            }
+          }
+        }
+      }
 
       newObj['X2'] =
         newObj['LUONG_CB'] +
@@ -803,46 +852,69 @@ function EmployeePayroll3(props) {
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
-                    Đi sớm, về sớm
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
+                    Đi muộn, về sớm
+                    <AttendanceDetails
+                      title="Đi muộn, về sớm"
+                      totalLabel="Tổng trừ"
+                      trackValue={data?.TrackValue}
+                      groups={[
+                        { key: 'DI_MUON', title: 'Đi muộn' },
+                        { key: 'VE_SOM', title: 'Về sớm' }
+                      ]}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(data?.DI_MUON_VE_SOM)}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
-                    Đi muộn, về muộn
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
+                    Đi sớm, về muộn
+                    <AttendanceDetails
+                      title="Đi sớm, về muộn"
+                      totalLabel="Tổng cộng"
+                      trackValue={data?.TrackValue}
+                      groups={[
+                        { key: 'DI_SOM', title: 'Đi sớm' },
+                        { key: 'VE_MUON', title: 'Về muộn' }
+                      ]}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(data?.DI_SOM_VE_MUON)}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Tăng ca OFF
+                    <OvertimeOffDetails
+                      items={data?.TrackValue?.CTV || []}
+                      hourlySalary={data?.LUONG_GIO_TANG_CA_OFF || 0}
+                      total={data?.TANG_CA_OFF || 0}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(data?.TANG_CA_OFF)}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Tăng ca lễ
+                    <AttendanceDetails
+                      title="Tăng ca lễ"
+                      totalLabel="Tổng cộng"
+                      trackValue={data}
+                      groups={[{ key: 'TANG_CA_LE', title: 'Tăng ca lễ' }]}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(data?.TANG_CA_LE)}
-                    {data?.NGAY_CONG_LE > 0 && (
-                      <span className="pl-1">({data?.NGAY_CONG_LE})</span>
-                    )}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Nghỉ trừ lương có phép
-                  </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium gap-1">
-                    {formatString.formatVND(data?.NGHI_TRU_LUONG)}
                     <LeaveDeductionTooltip
                       title="Nghỉ trừ lương có phép"
                       dailySalary={data?.LUONG_NGAY_CONG}
@@ -873,13 +945,13 @@ function EmployeePayroll3(props) {
                       ]}
                     />
                   </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {formatString.formatVND(data?.NGHI_TRU_LUONG)}
+                  </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Nghỉ trừ lương không phép
-                  </div>
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium gap-1">
-                    {formatString.formatVND(data?.NGHI_TRU_LUONG_NOT_PHEP)}
                     <LeaveDeductionTooltip
                       title="Nghỉ trừ lương không phép"
                       dailySalary={data?.LUONG_NGAY_CONG}
@@ -897,6 +969,9 @@ function EmployeePayroll3(props) {
                         }
                       ]}
                     />
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {formatString.formatVND(data?.NGHI_TRU_LUONG_NOT_PHEP)}
                   </div>
                 </div>
               </div>

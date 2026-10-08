@@ -16,11 +16,12 @@ import { useAuth } from 'src/_ezs/core/Auth'
 function PickerPay({
   children,
   AN_HOAN_UNG = false,
-  TON_TAM_UNG,
+  TON_TAM_UNG = 0,
   LUONG,
   Mon,
   UserID,
-  SUM_ALL_PENDING_OR_NOPENDING
+  SUM_ALL_PENDING_OR_NOPENDING,
+  GIU_LUONG = 0
 }) {
   const queryClient = useQueryClient()
 
@@ -83,14 +84,21 @@ function PickerPay({
     (LUONG || 0) + ((TON_TAM_UNG || 0) - (HOAN_UNG_NGAY || 0))
 
   const onSubmit = values => {
+    let SalaryInput = values.SalaryInput
+    let IsSalaryEndPay = SalaryInput === LUONG_SAU_HOAN_UNG ? 1 : 0
+
+    if (IsSalaryEndPay) {
+      SalaryInput += GIU_LUONG
+    }
+
+    SalaryInput += values?.HOAN_UNG_NGAY || 0
+
     updateMutation.mutate(
       {
         ...values,
-        SalaryInput:
-          values.SalaryInput < LUONG_SAU_HOAN_UNG
-            ? values.SalaryInput
-            : LUONG_SAU_HOAN_UNG,
-        IsSalaryEndPay: values.SalaryInput === LUONG_SAU_HOAN_UNG ? 1 : 0
+        SalaryInput,
+        SalaryInput1: SalaryInput,
+        IsSalaryEndPay
       },
       {
         onSuccess: data => {

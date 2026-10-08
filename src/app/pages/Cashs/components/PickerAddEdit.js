@@ -48,7 +48,10 @@ let defaultValues = {
 function PickerAddEdit({ children, data, initialValues }) {
   const { CrStocks } = useAuth()
   const { TagCash, setActive, active } = useCashs()
-  const { adminTools_byStock } = useRoles(['adminTools_byStock'])
+  const { adminTools_byStock, thu_chi } = useRoles([
+    'adminTools_byStock',
+    'thu_chi'
+  ])
 
   const [visible, setVisible] = useState(false)
 
@@ -282,7 +285,7 @@ function PickerAddEdit({ children, data, initialValues }) {
                       render={({ field: { ref, ...field }, fieldState }) => (
                         <SelectStocks
                           isClearable={false}
-                          //StockRoles={pos_mng.StockRoles}
+                          StockRoles={thu_chi?.StockRoles || []}
                           value={field.value}
                           onChange={val => field.onChange(val?.value || '')}
                           className="select-control"

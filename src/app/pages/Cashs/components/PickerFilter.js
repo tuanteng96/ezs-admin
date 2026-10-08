@@ -11,17 +11,18 @@ import {
   SelectUserAdmin
 } from 'src/_ezs/partials/select'
 import { Input } from 'src/_ezs/partials/forms'
-import { useAuth } from 'src/_ezs/core/Auth'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import clsx from 'clsx'
 import Select from 'react-select'
 import { useCashs } from '../CashsContext'
+import { useRoles } from 'src/_ezs/hooks/useRoles'
 
 function PickerFilter({ children, initialValues, onChange }) {
   const [visible, setVisible] = useState(false)
-  let { auth } = useAuth()
 
   const { TagCash } = useCashs()
+
+  const { thu_chi } = useRoles(['thu_chi'])
 
   const onHide = () => {
     setVisible(false)
@@ -169,11 +170,12 @@ function PickerFilter({ children, initialValues, onChange }) {
                             <SelectStocks
                               isClearable={false}
                               StockRoles={
-                                auth?.Stocks
-                                  ? auth?.Stocks.map(x => ({
-                                      label:
-                                        x.ID === 778 ? 'Tất cả cơ sở' : x.Title,
-                                      value: x.ID
+                                thu_chi?.StockRolesAll
+                                  ? thu_chi?.StockRolesAll.map(x => ({
+                                      label: !x.value
+                                        ? 'Tất cả cơ sở'
+                                        : x.Title,
+                                      value: x.value || 778
                                     }))
                                   : []
                               }

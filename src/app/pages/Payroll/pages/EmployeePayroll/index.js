@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import moment from 'moment'
 import Tooltip from 'rc-tooltip'
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import UsersAPI from 'src/_ezs/api/users.api'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -18,7 +18,7 @@ import { registerLocale } from 'react-datepicker'
 import { vi } from 'date-fns/locale'
 import OrdersAPI from 'src/_ezs/api/orders'
 import { Switch } from '@headlessui/react'
-import { PickerPay } from './components'
+import { AttendanceDetails, PickerPay } from './components'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 
 registerLocale('vi', vi)
@@ -58,6 +58,7 @@ let NGUONG_TNCN = [
 ]
 
 function EmployeePayroll(props) {
+  const summaryRef = useRef(null)
   const { CrStocks } = useAuth()
   const { csluong_bangluong } = useRoles(['csluong_bangluong'])
 
@@ -91,6 +92,27 @@ function EmployeePayroll(props) {
       let newItem = {
         ...data?.data,
         HOAN_UNG: Math.abs(data?.data?.TON_TAM_UNG)
+      }
+
+      if (newItem?.TrackValue) {
+        let WorksList = newItem?.TrackValue?.List || []
+        newItem.TrackValue ??= {}
+        newItem.TrackValue['DI_MUON_DS'] = WorksList.filter(
+          x => x?.Info?.['DI_MUON'] !== undefined && x?.Info?.['DI_MUON']?.Value
+        )
+        newItem.TrackValue['DI_SOM_DS'] = WorksList.filter(
+          x => x?.Info?.['DI_SOM'] !== undefined && x?.Info?.['DI_SOM']?.Value
+        )
+        newItem.TrackValue['VE_MUON_DS'] = WorksList.filter(
+          x =>
+            x?.Info?.CheckOut?.['VE_MUON'] !== undefined &&
+            x?.Info?.CheckOut?.['VE_MUON']?.Value
+        )
+        newItem.TrackValue['VE_SOM_DS'] = WorksList.filter(
+          x =>
+            x?.Info?.CheckOut?.['VE_SOM'] !== undefined &&
+            x?.Info?.CheckOut?.['VE_SOM']?.Value
+        )
       }
 
       if (GlobalConfig?.Admin?.bang_luong_nang_cao) {
@@ -195,6 +217,27 @@ function EmployeePayroll(props) {
     enabled: Boolean(filters.UserID && filters.Mon)
   })
 
+  useLayoutEffect(() => {
+    if (!summaryRef.current) return
+
+    const updateHeight = () => {
+      const element = summaryRef.current
+      if (element) {
+        element.style.maxHeight = `${Math.max(
+          0,
+          window.innerHeight - element.getBoundingClientRect().top - 16
+        )}px`
+      }
+    }
+    updateHeight()
+    window.addEventListener('resize', updateHeight)
+    window.addEventListener('scroll', updateHeight, true)
+    return () => {
+      window.removeEventListener('resize', updateHeight)
+      window.removeEventListener('scroll', updateHeight, true)
+    }
+  }, [data])
+
   let Order = useQuery({
     queryKey: ['EmployeePayrollOrder', { data: data?.BonusSales }],
     queryFn: async () => {
@@ -290,9 +333,9 @@ function EmployeePayroll(props) {
       x => x.IsSalaryEndPay
     )
 
-    if (isSalaryPayed) {
-      return formatArray.sumTotalKey(salaryData.CHI_LUONG_TAT_CA, 'Value')
-    }
+    // if (isSalaryPayed) {
+    //   return formatArray.sumTotalKey(salaryData.CHI_LUONG_TAT_CA, 'Value')
+    // }
 
     let value = SUM1(salaryData)
 
@@ -309,12 +352,14 @@ function EmployeePayroll(props) {
     value -= formatArray.sumTotalKey(salaryData.NGAY_NGHI, 'Value')
     value -= formatArray.sumTotalKey(salaryData.PHAT, 'Value')
 
-    value += salaryData.KpiTourResult?.Value || 0
+    if (!isSalaryPayed) {
+      value += salaryData.KpiTourResult?.Value || 0
 
-    if (GlobalConfig?.Admin?.kpi2) {
-      value += salaryData.Kpi2Result?.Value || 0
-    } else {
-      value += salaryData.THUONG_HOA_HONG_DOANH_SO?.Value || 0
+      if (GlobalConfig?.Admin?.kpi2) {
+        value += salaryData.Kpi2Result?.Value || 0
+      } else {
+        value += salaryData.THUONG_HOA_HONG_DOANH_SO?.Value || 0
+      }
     }
 
     return value
@@ -510,6 +555,17 @@ function EmployeePayroll(props) {
     return Total
   }
 
+  const attendanceSalary =
+    data?.TrackValue?.WorkQty === data?.NGAY_CONG
+      ? data?.LUONG_CO_BAN_THANG || 0
+      : (data?.TrackValue?.WorkQty || 0) * (data?.NGAY_LUONG_CO_BAN || 0)
+  const dailyAllowance =
+    (data?.TrackValue?.WorkQtyAllowance || 0) * (data?.TRO_CAP_NGAY || 0) +
+    (GlobalConfig?.Admin?.phu_cap_ngay_cong2
+      ? (data?.TrackValue?.WorkQtyAllowance2 || 0) *
+        ((data?.TRO_CAP_NGAY || 0) / 2)
+      : 0)
+
   const exportEmpPayrollTable = () => {
     if (!data) return
 
@@ -545,8 +601,6 @@ function EmployeePayroll(props) {
 
       if (!items.length) {
         pushRow([emptyText, '', '', ''], { info: true })
-        pushRow(['', '', '', ''], { spacer: true })
-        return
       }
 
       items.forEach(item => {
@@ -593,7 +647,26 @@ function EmployeePayroll(props) {
             : 'Chưa thanh toán đủ lương',
           meta: 'Số lần chi lương',
           value: data?.CHI_LUONG_TAT_CA?.length || 0
-        }
+        },
+        ...(GlobalConfig?.Admin?.bang_luong_nang_cao
+          ? [
+              {
+                title: 'Loại hợp đồng',
+                description: data?.User?.Address || ''
+              },
+              {
+                title: 'Tình trạng',
+                description:
+                  getValueConfig(
+                    data?.UserSalaryConfig || [],
+                    'WORKING_STATUS',
+                    ''
+                  ) === 0
+                    ? 'Đã nghỉ'
+                    : 'Hoạt động'
+              }
+            ]
+          : [])
       ]
     })
 
@@ -601,11 +674,35 @@ function EmployeePayroll(props) {
       title: 'Tổng quan lương',
       items: [
         {
-          title: isSalaryPayed ? 'Tổng lương' : 'Lương dự kiến',
+          title: 'Lương dự kiến',
           description: 'Tổng thu nhập dự kiến trong kỳ',
           meta: '',
           value: LUONG_DU_KIEN()
         },
+        ...(GlobalConfig?.Admin?.bang_luong_nang_cao
+          ? [
+              { title: 'BHXH (10.5%)', value: data?.DONG_BHXH || 0 },
+              {
+                title: 'Giảm trừ gia cảnh',
+                value: data?.GIAM_TRU_GIA_CANH || 0
+              },
+              {
+                title: 'Thu nhập chịu thuế',
+                value: data?.THU_NHAP_CHIU_THUE || 0
+              },
+              {
+                title: 'Thuế thu nhập cá nhân',
+                value: data?.THUE_THU_NHAP_CA_NHAN || 0
+              },
+              {
+                title: 'Lương thực nhận',
+                value:
+                  LUONG_DU_KIEN() -
+                  (data?.DONG_BHXH || 0) -
+                  (data?.THUE_THU_NHAP_CA_NHAN || 0)
+              }
+            ]
+          : []),
         {
           title: 'Giữ lương',
           description: 'Khoản lương đang giữ lại',
@@ -619,7 +716,7 @@ function EmployeePayroll(props) {
           value: Math.abs(data?.TON_TAM_UNG || 0)
         },
         {
-          title: 'Đã trả',
+          title: isSalaryPayed ? 'Đã thanh toán lương' : 'Đã trả',
           description: 'Tổng tiền lương đã chi',
           meta: '',
           value: DA_TRA()
@@ -666,8 +763,11 @@ function EmployeePayroll(props) {
           title: 'Lương chấm công',
           description: `Ngày công thực tế: ${data?.TrackValue?.WorkQty || 0}`,
           meta: '',
-          value:
-            (data?.TrackValue?.WorkQty || 0) * (data?.NGAY_LUONG_CO_BAN || 0)
+          value: attendanceSalary
+        },
+        {
+          title: 'Số công đã chấm',
+          value: data?.TrackValue?.WorkQty || 0
         },
         {
           title: 'Đi sớm, về muộn',
@@ -695,9 +795,7 @@ function EmployeePayroll(props) {
             data?.TRO_CAP_NGAY || 0
           )}`,
           meta: '',
-          value:
-            (data?.TrackValue?.WorkQtyAllowance || 0) *
-            (data?.TRO_CAP_NGAY || 0)
+          value: dailyAllowance
         },
         {
           title: 'Phụ cấp',
@@ -819,10 +917,10 @@ function EmployeePayroll(props) {
         meta: moment(item.CreateDate).format('HH:mm DD/MM/YYYY'),
         value: item?.Value || 0
       })),
-      total: formatArray.sumTotalKey(data?.BonusSales, 'Value')
+      total: formatArray.sumTotalKey(data?.DOANH_SO, 'Value')
     })
 
-    if (!isSalaryPayed) {
+    if (!data?.CHI_LUONG || data?.CHI_LUONG.length === 0) {
       const kpiItems = []
 
       if (
@@ -848,7 +946,11 @@ function EmployeePayroll(props) {
         })
       }
 
-      if (GlobalConfig?.Admin?.kpi2 && data?.Kpi2Result?.ItemList) {
+      if (
+        GlobalConfig?.Admin?.kpi2 &&
+        data?.Kpi2Result?.Config &&
+        data?.Kpi2Result?.ItemList
+      ) {
         data?.Kpi2Result?.ItemList.forEach(item => {
           kpiItems.push({
             title: item?.Dieukien || 'KPI',
@@ -871,12 +973,11 @@ function EmployeePayroll(props) {
         })
       }
 
-      if (kpiItems.length > 0) {
-        pushSection({
-          title: 'KPI doanh số - KPI tour',
-          items: kpiItems
-        })
-      }
+      pushSection({
+        title: 'KPI doanh số - KPI tour',
+        items: kpiItems,
+        total: SumTotalKPI()
+      })
     }
 
     ExcelHepers.dataToExcel(
@@ -1104,7 +1205,10 @@ function EmployeePayroll(props) {
       {data && (
         <div className="flex gap-4 mt-4">
           <div className="w-[370px]">
-            <div className="sticky bg-white rounded-lg top-4">
+            <div
+              ref={summaryRef}
+              className="sticky flex flex-col bg-white rounded-lg top-4"
+            >
               <div className="flex items-center gap-4 px-4 py-3.5 rounded-t-lg bg-primarylight">
                 <div className="w-14">
                   <div className="aspect-square overflow-hidden bg-[#f9fafc] rounded-full relative border-[2px] border-white">
@@ -1129,7 +1233,7 @@ function EmployeePayroll(props) {
                   <div>{moment(filters.Mon).format('MM/YYYY')}</div>
                 </div>
               </div>
-              <div className="p-4">
+              <div className="p-4 overflow-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent scrollbar-thumb-rounded">
                 {GlobalConfig?.Admin?.bang_luong_nang_cao && (
                   <>
                     <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
@@ -1151,9 +1255,7 @@ function EmployeePayroll(props) {
                   </>
                 )}
                 <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
-                  <div className="text-gray-800">
-                    {isSalaryPayed ? 'Tổng lương' : 'Lương dự kiến'}
-                  </div>
+                  <div className="text-gray-800">Lương dự kiến</div>
                   <div className="font-medium">
                     {formatString.formatVND(LUONG_DU_KIEN())}
                   </div>
@@ -1182,6 +1284,16 @@ function EmployeePayroll(props) {
                       <div className="text-gray-800">Thuế thu nhập cá nhân</div>
                       <div className="font-medium">
                         {formatString.formatVND(data?.THUE_THU_NHAP_CA_NHAN)}
+                      </div>
+                    </div>
+                    <div className="flex justify-between pb-3 mb-3 border-b font-number last:mb-0 last:pb-0 last:border-0 border-b-separator">
+                      <div className="text-gray-800">Lương thực nhận</div>
+                      <div className="font-medium">
+                        {formatString.formatVND(
+                          LUONG_DU_KIEN() -
+                            (data?.DONG_BHXH || 0) -
+                            (data?.THUE_THU_NHAP_CA_NHAN || 0)
+                        )}
                       </div>
                     </div>
                   </>
@@ -1275,6 +1387,7 @@ function EmployeePayroll(props) {
 
               <div className="px-4 py-3.5 flex gap-2">
                 <PickerPay
+                  GIU_LUONG={GIU_LUONG()}
                   TON_TAM_UNG={Math.abs(data?.TON_TAM_UNG)}
                   LUONG={CON_LAI()}
                   UserID={data?.User?.ID}
@@ -1438,11 +1551,7 @@ function EmployeePayroll(props) {
                     Lương chấm công
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                    {formatString.formatVND(
-                      data?.TrackValue?.WorkQty === data?.NGAY_CONG
-                        ? data?.LUONG_CO_BAN_THANG
-                        : data?.TrackValue?.WorkQty * data?.NGAY_LUONG_CO_BAN
-                    )}
+                    {formatString.formatVND(attendanceSalary)}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
@@ -1454,8 +1563,17 @@ function EmployeePayroll(props) {
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Đi sớm, Về muộn
+                    <AttendanceDetails
+                      title="Đi sớm, Về muộn"
+                      totalLabel="Tổng cộng"
+                      trackValue={data?.TrackValue}
+                      groups={[
+                        { key: 'DI_SOM', title: 'Đi sớm' },
+                        { key: 'VE_MUON', title: 'Về muộn' }
+                      ]}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {formatString.formatVND(
@@ -1464,8 +1582,17 @@ function EmployeePayroll(props) {
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
-                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                  <div className="flex items-center flex-1 min-w-0 gap-1 px-4 py-3 text-gray-800">
                     Đi muộn, Về sớm
+                    <AttendanceDetails
+                      title="Đi muộn, Về sớm"
+                      totalLabel="Tổng trừ"
+                      trackValue={data?.TrackValue}
+                      groups={[
+                        { key: 'DI_MUON', title: 'Đi muộn' },
+                        { key: 'VE_SOM', title: 'Về sớm' }
+                      ]}
+                    />
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
                     {data?.TrackValue?.DI_MUON + data?.TrackValue?.VE_SOM > 0
@@ -1484,17 +1611,7 @@ function EmployeePayroll(props) {
                     Phụ cấp ngày
                   </div>
                   <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                    {GlobalConfig?.Admin?.phu_cap_ngay_cong2
-                      ? formatString.formatVND(
-                          (data?.TrackValue?.WorkQtyAllowance || 0) *
-                            (data?.TRO_CAP_NGAY || 0) +
-                            (data?.TrackValue?.WorkQtyAllowance2 || 0) *
-                              ((data?.TRO_CAP_NGAY || 0) / 2)
-                        )
-                      : formatString.formatVND(
-                          (data?.TrackValue?.WorkQtyAllowance || 0) *
-                            data?.TRO_CAP_NGAY
-                        )}
+                    {formatString.formatVND(dailyAllowance)}
                   </div>
                 </div>
                 <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
