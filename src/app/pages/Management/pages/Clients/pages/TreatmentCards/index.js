@@ -152,30 +152,17 @@ function TreatmentCards(props) {
           )
         }
       },
-      // {
-      //   key: 'NgayMua',
-      //   title: 'Ngày mua / Ngày hết hạn',
-      //   dataKey: 'NgayMua',
-      //   cellRenderer: ({ rowData }) => (
-      //     <div>
-      //       <div>
-      //         Ngày mua :{' '}
-      //         <span className="italic">
-      //           {moment(rowData.NgayMua).format('DD-MM-YYYY')}
-      //         </span>
-      //       </div>
-      //       <div className="mt-px">
-      //         HSD :{' '}
-      //         <span className="italic">
-      //           {moment(rowData.NgayHetHan).format('DD-MM-YYYY')}
-      //         </span>
-      //       </div>
-      //     </div>
-      //   ),
-      //   width: 200,
-      //   sortable: false,
-      //   className: '!font-number'
-      // },
+      {
+        key: 'NgayHetHan',
+        title: 'Ngày hết hạn',
+        dataKey: 'NgayHetHan',
+        cellRenderer: ({ rowData }) => (
+          <div>{moment(rowData.NgayHetHan).format('DD-MM-YYYY')}</div>
+        ),
+        width: 150,
+        sortable: false,
+        className: '!font-number'
+      },
 
       // {
       //   key: 'SoLuong',
@@ -196,13 +183,13 @@ function TreatmentCards(props) {
       // },
       {
         key: 'so_buoi_con',
-        title: 'Số buổi còn',
+        title: 'Buổi còn',
         dataKey: 'so_buoi_con',
         width: 120,
         sortable: false,
         cellRenderer: ({ rowData }) =>
           (rowData.Tong_buoi || 0) - (rowData.Da_su_dung || 0),
-        className: '!font-number'
+        className: '!font-number font-semibold'
       },
       {
         key: 'Tong_buoi',
