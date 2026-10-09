@@ -54,8 +54,8 @@ function ManagementClients(props) {
   window.top.refetchBirthdays = refetchBirthdays
 
   return (
-    <div className="flex flex-col h-full min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
-      <div className="flex items-center justify-between mb-5">
+    <div className="flex flex-col w-full h-full min-w-0 min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
+      <div className="flex flex-col gap-4 mb-4 shrink-0 xl:flex-row xl:items-center xl:justify-between xl:mb-5">
         <div>
           <nav className="flex" aria-label="Breadcrumb">
             <ol className="inline-flex items-center space-x-1 md:space-x-2">
@@ -78,42 +78,25 @@ function ManagementClients(props) {
             </ol>
           </nav>
         </div>
-        <div className="flex items-center gap-2 font-number">
+        <div className="flex items-center w-full min-w-0 gap-2 pb-1 overflow-x-auto xl:w-auto font-number">
           <NavLink
             to=""
             end
             className={() =>
               clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                 isClientsView ? 'font-semibold bg-white' : 'text-gray-800'
               )
             }
           >
             Khách hàng
           </NavLink>
-          <NavLink
-            onClick={() => {
-              refetchBirthdays(true)
-              window?.top?.mbirth_open?.()
-            }}
-            className={({ isActive }) =>
-              clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]'
-              )
-            }
-          >
-            Sinh nhật hôm nay
-            {Birthdays?.length > 0 && (
-              <div className="ml-2 px-1.5 pt-px text-[11px] leading-4 rounded-lg text-white font-number bg-danger font-bold border border-white">
-                {Birthdays?.length}
-              </div>
-            )}
-          </NavLink>
+
           <NavLink
             to="debt-schedule"
             className={({ isActive }) =>
               clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                 isActive ? 'bg-white font-semibold' : 'text-gray-800'
               )
             }
@@ -128,7 +111,7 @@ function ManagementClients(props) {
             }}
             className={() =>
               clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                 isDebtView ? 'font-semibold bg-white' : 'text-gray-800'
               )
             }
@@ -139,7 +122,7 @@ function ManagementClients(props) {
             to="treatment-cards"
             className={({ isActive }) =>
               clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                 isActive ? 'bg-white font-semibold' : 'text-gray-800'
               )
             }
@@ -150,16 +133,34 @@ function ManagementClients(props) {
             to="customer-notes"
             className={({ isActive }) =>
               clsx(
-                'inline-flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
                 isActive ? 'bg-white font-semibold' : 'text-gray-800'
               )
             }
           >
             Ghi chú
           </NavLink>
+          <NavLink
+            onClick={() => {
+              refetchBirthdays(true)
+              window?.top?.mbirth_open?.()
+            }}
+            className={({ isActive }) =>
+              clsx(
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]'
+              )
+            }
+          >
+            Sinh nhật
+            {Birthdays?.length > 0 && (
+              <div className="ml-2 px-1.5 pt-px text-[11px] leading-4 rounded-lg text-white font-number bg-danger font-bold border border-white">
+                {Birthdays?.length}
+              </div>
+            )}
+          </NavLink>
         </div>
       </div>
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-w-0 min-h-0">
         <Outlet />
       </div>
     </div>

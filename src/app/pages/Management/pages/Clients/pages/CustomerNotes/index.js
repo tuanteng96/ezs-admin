@@ -73,7 +73,8 @@ function CustomerNotes(props) {
           : null,
         IsNoti: filters?.IsNoti || '',
         Pi: pageParam,
-        MemberID: filters.MemberID?.value || ''
+        MemberID: filters.MemberID?.value || '',
+        StockID: filters?.StockID === '-1' ? '' : filters?.StockID
       })
 
       return !rs?.data?.error
@@ -235,13 +236,13 @@ function CustomerNotes(props) {
   let { StockID } = watch()
 
   return (
-    <div className="flex flex-1 min-h-0 gap-5 col grow">
+    <div className="flex flex-col flex-1 min-w-0 min-h-0 gap-4 overflow-y-auto lg:flex-row lg:gap-5 lg:overflow-hidden">
       <form
         autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] h-full py-5"
+        className="flex flex-col w-full min-w-0 shrink-0 lg:w-[320px] xl:w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] lg:h-full py-4 lg:py-5"
       >
-        <div className="border-b border-[#e2e8f0] flex items-end gap-1.5 pb-4 px-5 justify-between">
+        <div className="border-b border-[#e2e8f0] flex flex-wrap items-center gap-2 pb-4 px-4 lg:px-5 justify-between">
           <div className="flex  text-primary gap-1.5">
             <FunnelIcon className="w-5" />
             <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
@@ -250,9 +251,9 @@ function CustomerNotes(props) {
             {data?.pages?.[0]?.Total} kết quả
           </div>
         </div>
-        <div className="p-5 overflow-auto grow">
-          <div className="flex flex-col gap-4">
-            <div>
+        <div className="p-4 lg:p-5 lg:overflow-auto lg:grow">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="min-w-0">
               <div className="font-number">Từ ngày</div>
               <div className="mt-1">
                 <Controller
@@ -276,7 +277,7 @@ function CustomerNotes(props) {
                 />
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-number">Đến ngày</div>
               <div className="mt-1">
                 <Controller
@@ -301,15 +302,18 @@ function CustomerNotes(props) {
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <div className="mb-px text-sm">Cơ sở / Chi nhánh</div>
               <Controller
                 name={`StockID`}
                 control={control}
                 render={({ field: { ref, ...field }, fieldState }) => (
                   <SelectStocks
-                    isClearable={false}
-                    StockRoles={
+                    isClearable={pos_mng?.IsStocks}
+                    StockRoles={(pos_mng?.IsStocks
+                      ? [{ label: 'Tất cả cơ sở', value: '-1' }]
+                      : []
+                    ).concat(
                       pos_mng?.StockRoles
                         ? pos_mng?.StockRoles.map(x => ({
                             ...x,
@@ -317,7 +321,7 @@ function CustomerNotes(props) {
                             value: x.ID
                           }))
                         : []
-                    }
+                    )}
                     value={field.value}
                     onChange={val => field.onChange(val?.value || '')}
                     className="select-control"
@@ -334,10 +338,10 @@ function CustomerNotes(props) {
               />
             </div>
 
-            <div>
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <div className="font-number">Thời gian nhắc lịch</div>
-              <div className="grid grid-cols-2 gap-3.5 mt-1">
-                <div>
+              <div className="grid grid-cols-1 gap-3.5 mt-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <div className="min-w-0">
                   <Controller
                     name="NotiDateFrom"
                     control={control}
@@ -361,7 +365,7 @@ function CustomerNotes(props) {
                     )}
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <Controller
                     name="NotiDateTo"
                     control={control}
@@ -387,7 +391,7 @@ function CustomerNotes(props) {
                 </div>
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <div>Trạng thái</div>
               <div className="mt-1">
                 <Controller
@@ -418,7 +422,7 @@ function CustomerNotes(props) {
                 />
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="mb-px text-sm">Khách hàng</div>
               <Controller
                 name="MemberID"
@@ -444,7 +448,7 @@ function CustomerNotes(props) {
             </div>
           </div>
         </div>
-        <div className="px-5 border-t border-[#e2e8f0] pt-4">
+        <div className="px-4 lg:px-5 border-t border-[#e2e8f0] pt-4">
           <button
             disabled={isFetching}
             type="submit"
@@ -478,7 +482,7 @@ function CustomerNotes(props) {
         </div>
       </form>
       <ReactBaseTable
-        wrapClassName="grow border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
+        wrapClassName="flex-1 min-w-0 min-h-[320px] shrink-0 lg:min-h-0 lg:shrink border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
         rowKey="ID"
         columns={columns}
         data={Lists || []}

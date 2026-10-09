@@ -484,7 +484,14 @@ function ClientsHome(props) {
           <div className="flex justify-center w-full">
             <div
               onClick={() => {
-                window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.ID}`
+                const searchParams = new URLSearchParams(location.search)
+                const typeAdvanced =
+                  Number(searchParams.get('TypeAdvanced')) || ''
+                if (typeAdvanced === 4) {
+                  window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.ID}:event:debts`
+                } else {
+                  window.top.location.href = `/admin/?mdl=store&act=sell#mp:${rowData?.ID}`
+                }
               }}
               className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
             >
@@ -498,8 +505,7 @@ function ClientsHome(props) {
         frozen: 'right'
       }
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [location.search]
   )
 
   let { TypeAdvanced, CreateDate, BirthDate } = watch()
@@ -600,13 +606,13 @@ function ClientsHome(props) {
   }
 
   return (
-    <div className="flex flex-1 min-h-0 gap-5 col grow">
+    <div className="flex flex-col flex-1 min-w-0 min-h-0 gap-4 overflow-y-auto lg:flex-row lg:gap-5 lg:overflow-hidden">
       <form
         autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] h-full py-5"
+        className="flex flex-col w-full min-w-0 shrink-0 lg:w-[320px] xl:w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] lg:h-full py-4 lg:py-5"
       >
-        <div className="border-b border-[#e2e8f0] flex items-end gap-1.5 pb-4 px-5 justify-between">
+        <div className="border-b border-[#e2e8f0] flex flex-wrap items-center gap-2 pb-4 px-4 lg:px-5 justify-between">
           <div className="flex  text-primary gap-1.5">
             <FunnelIcon className="w-5" />
             <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
@@ -615,8 +621,8 @@ function ClientsHome(props) {
             {data?.pages?.[0]?.Total} kết quả
           </div>
         </div>
-        <div className="p-5 overflow-auto grow">
-          <div className="flex flex-col gap-4">
+        <div className="p-4 lg:p-5 lg:overflow-auto lg:grow">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 [&>*]:min-w-0">
             <div>
               <div className="mb-px text-sm">Từ khóa tìm kiếm</div>
               <div>
@@ -734,7 +740,7 @@ function ClientsHome(props) {
                 />
               </div>
               {BirthDate?.value === 'custom' && (
-                <div className="grid grid-cols-3 gap-3 mt-3">
+                <div className="grid grid-cols-3 gap-3 mt-3 [&>*]:min-w-0">
                   <div>
                     <div>
                       <Controller
@@ -866,7 +872,7 @@ function ClientsHome(props) {
                 />
               </div>
               {CreateDate?.value === 'custom' && (
-                <div className="grid grid-cols-2 gap-3 mt-3">
+                <div className="grid grid-cols-1 gap-3 mt-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>*]:min-w-0">
                   <Controller
                     name="CreateDateFrom"
                     control={control}
@@ -940,7 +946,7 @@ function ClientsHome(props) {
                       >
                         <div
                           className={clsx(
-                            'w-[22px] h-[22px] rounded group-hover:bg-white relative',
+                            'w-[22px] h-[22px] shrink-0 rounded group-hover:bg-white relative',
                             field.value === item.value
                               ? '!bg-primary'
                               : 'bg-gray-200'
@@ -1197,7 +1203,7 @@ function ClientsHome(props) {
                                 <div className="text-sm">
                                   Khoảng giá trị chi tiêu
                                 </div>
-                                <div className="grid grid-cols-2 gap-3 mt-1">
+                                <div className="grid grid-cols-1 gap-3 mt-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>*]:min-w-0">
                                   <Controller
                                     name="OrderAmountsFrom"
                                     control={control}
@@ -1253,7 +1259,7 @@ function ClientsHome(props) {
                                 <div className="text-sm">
                                   Khoảng giá trị công nợ
                                 </div>
-                                <div className="grid grid-cols-2 gap-3 mt-1">
+                                <div className="grid grid-cols-1 gap-3 mt-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 [&>*]:min-w-0">
                                   <Controller
                                     name="OrderAmountsPayableFrom"
                                     control={control}
@@ -1390,7 +1396,7 @@ function ClientsHome(props) {
             />
           </div>
         </div>
-        <div className="px-5 border-t border-[#e2e8f0] pt-4">
+        <div className="px-4 lg:px-5 border-t border-[#e2e8f0] pt-4">
           <button
             disabled={isFetching}
             type="submit"
@@ -1424,7 +1430,7 @@ function ClientsHome(props) {
         </div>
       </form>
       <ReactBaseTable
-        wrapClassName="grow border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
+        wrapClassName="flex-1 min-w-0 min-h-[320px] shrink-0 lg:min-h-0 lg:shrink border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
         rowKey="ID"
         columns={columns}
         data={Lists || []}

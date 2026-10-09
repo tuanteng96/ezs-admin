@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom'
 
 function ManagementOrders(props) {
   return (
-    <div className="flex flex-col h-full min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
-      <div className="flex items-end justify-between mb-5">
+    <div className="flex flex-col w-full h-full min-w-0 min-h-0 sm:p-5 p-4 max-w-[1920px] mx-auto font-number">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 shrink-0 sm:mb-5">
         <div>
           <nav className="flex" aria-label="Breadcrumb">
             <ol className="inline-flex items-center space-x-1 md:space-x-2">
@@ -29,32 +29,8 @@ function ManagementOrders(props) {
             </ol>
           </nav>
         </div>
-        {/* <div className="flex items-center gap-2 font-number">
-          <NavLink
-            to=""
-            className={({ isActive }) =>
-              clsx(
-                'rounded h-12 px-4 flex items-center hover:bg-primary hover:text-white transition-all font-medium shadow',
-                isActive ? 'bg-primary text-white' : 'bg-white text-gray-800'
-              )
-            }
-          >
-            Khách hàng
-          </NavLink>
-          <NavLink
-            to="1"
-            className={({ isActive }) =>
-              clsx(
-                'rounded h-12 px-4 flex items-center hover:bg-primary hover:text-white transition-all font-medium shadow',
-                isActive ? 'bg-primary text-white' : 'bg-white text-gray-800'
-              )
-            }
-          >
-            Sinh nhật hôm nay
-          </NavLink>
-        </div> */}
       </div>
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-w-0 min-h-0">
         <Outlet />
       </div>
     </div>

@@ -29,8 +29,8 @@ function DebtPaymentSchedule(props) {
   const [filters, setFilters] = useState({
     Days: '',
     StockID: '',
-    From: new Date(),
-    To: new Date(),
+    From: moment().startOf('month').toDate(),
+    To: moment().endOf('month').toDate(),
     Pi: 1,
     Ps: 20
   })
@@ -39,8 +39,8 @@ function DebtPaymentSchedule(props) {
     defaultValues: {
       Days: '',
       StockID: CrStocks?.ID,
-      From: new Date(),
-      To: new Date()
+      From: moment().startOf('month').toDate(),
+      To: moment().endOf('month').toDate()
     }
   })
 
@@ -51,6 +51,7 @@ function DebtPaymentSchedule(props) {
         ...filters,
         From: filters.From ? moment(filters.From).format('YYYY-MM-DD') : null,
         To: filters.To ? moment(filters.To).format('YYYY-MM-DD') : null,
+        StockID: filters?.StockID === '-1' ? '' : filters?.StockID,
         Pi: pageParam
       })
 
@@ -79,35 +80,26 @@ function DebtPaymentSchedule(props) {
   const columns = useMemo(
     () => [
       // {
-      //   key: 'ID',
-      //   title: 'ID đơn hàng',
-      //   dataKey: 'ID',
-      //   width: 120,
+      //   key: 'CreateDate',
+      //   title: 'Ngày tạo',
+      //   dataKey: 'CreateDate',
+      //   width: 220,
       //   sortable: false,
-      //   className: '!font-number'
-      //   //align: 'center',
-      // },
-      {
-        key: 'CreateDate',
-        title: 'Ngày tạo',
-        dataKey: 'CreateDate',
-        width: 220,
-        sortable: false,
-        className: '!font-number',
-        flexGrow: 1,
-        cellRenderer: ({ rowData }) => (
-          <div className="w-full">
-            <div>#{rowData?.ID}</div>
-            <div>{moment(rowData?.CreateDate).format('DD/MM/YYYY')}</div>
+      //   className: '!font-number',
+      //   flexGrow: 1,
+      //   cellRenderer: ({ rowData }) => (
+      //     <div className="w-full">
+      //       <div>#{rowData?.ID}</div>
+      //       <div>{moment(rowData?.CreateDate).format('DD/MM/YYYY')}</div>
 
-            <div className="italic">
-              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                {rowData?.Stock?.Title}
-              </Text>
-            </div>
-          </div>
-        )
-      },
+      //       <div className="italic">
+      //         <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
+      //           {rowData?.Stock?.Title}
+      //         </Text>
+      //       </div>
+      //     </div>
+      //   )
+      // },
       {
         key: 'Member.FullName',
         title: 'Tên khách hàng',
@@ -136,88 +128,39 @@ function DebtPaymentSchedule(props) {
         key: 'Detail',
         title: 'Chi tiết đơn hàng',
         cellRenderer: ({ rowData }) => {
-          let MetaJSON = rowData?.MetaJSON
-            ? JSON.parse(rowData?.MetaJSON)
-            : null
-          if (MetaJSON?.oi && MetaJSON.oi.length > 0) {
-            return (
-              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                {MetaJSON.oi.map(x => `${x.name} (x${x.qty})`).join(', ')}
-              </Text>
-            )
-          }
-          return <div></div>
+          return (
+            <div>
+              <div>#{rowData?.ID}</div>
+              {(() => {
+                let MetaJSON = rowData?.MetaJSON
+                  ? JSON.parse(rowData?.MetaJSON)
+                  : null
+                if (MetaJSON?.oi && MetaJSON.oi.length > 0) {
+                  return (
+                    <Text
+                      tooltipClassName="uppercase"
+                      className="italic"
+                      tooltipMaxWidth={280}
+                    >
+                      {MetaJSON.oi.map(x => `${x.name} (x${x.qty})`).join(', ')}
+                    </Text>
+                  )
+                }
+                return <></>
+              })()}
+            </div>
+          )
         },
         dataKey: 'Detail',
-        width: 360,
+        width: 310,
         sortable: false,
         className: '!font-number'
       },
-      {
-        key: 'ToPay',
-        title: 'Giá trị',
-        dataKey: 'ToPay',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.ToPay)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'TM/CK/QT',
-        title: 'Thanh toán',
-        dataKey: 'TM/CK/QT',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.CPayedReal)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'VI/THE_TIEN',
-        title: 'Ví / Thẻ tiền',
-        dataKey: 'VI/THE_TIEN',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.MPayed)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      // {
-      //   key: 'KHAU_TRU',
-      //   title: 'Khấu trừ',
-      //   dataKey: 'KHAU_TRU',
-      //   width: 150,
-      //   cellRenderer: ({ rowData }) => {
-      //     return (
-      //       <div className="font-semibold">
-      //         {formatString.formatVND(rowData?.CPayed - rowData?.CPayedReal)}
-      //       </div>
-      //     )
-      //   },
-      //   sortable: false,
-      //   className: '!font-number'
-      // },
       {
         key: 'NO',
         title: 'Nợ',
         dataKey: 'NO',
-        width: 150,
+        width: 145,
         cellRenderer: ({ rowData }) => {
           return (
             <div className="flex items-center justify-between w-full">
@@ -256,6 +199,84 @@ function DebtPaymentSchedule(props) {
         className: '!font-number'
       },
       {
+        key: 'DayToPay',
+        title: 'Lịch thanh toán',
+        dataKey: 'DayToPay',
+        width: 150,
+        cellRenderer: ({ rowData }) => {
+          return (
+            <div className="font-semibold">
+              {rowData?.DayToPay
+                ? moment(rowData?.DayToPay).format('DD/MM/YYYY')
+                : ''}
+            </div>
+          )
+        },
+        sortable: false,
+        className: '!font-number'
+      },
+      // {
+      //   key: 'ToPay',
+      //   title: 'Giá trị',
+      //   dataKey: 'ToPay',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.ToPay)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'TM/CK/QT',
+      //   title: 'Thanh toán',
+      //   dataKey: 'TM/CK/QT',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.CPayedReal)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'VI/THE_TIEN',
+      //   title: 'Ví / Thẻ tiền',
+      //   dataKey: 'VI/THE_TIEN',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.MPayed)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'KHAU_TRU',
+      //   title: 'Khấu trừ',
+      //   dataKey: 'KHAU_TRU',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.CPayed - rowData?.CPayedReal)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+
+      {
         key: 'Desc',
         title: 'Ghi chú',
         dataKey: 'Desc',
@@ -263,112 +284,112 @@ function DebtPaymentSchedule(props) {
         sortable: false,
         className: '!font-number'
       },
-      {
-        key: 'TotalValueTotalProdValue',
-        title: 'Nguyên giá',
-        dataKey: 'TotalValueTotalProdValue',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-medium">
-              {formatString.formatVND(
-                rowData?.TotalValue > rowData?.TotalProdValue
-                  ? rowData?.TotalValue
-                  : rowData?.TotalProdValue
-              )}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'TotalSale',
-        title: 'Giảm giá',
-        dataKey: 'TotalSale',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          let NG =
-            rowData?.TotalValue > rowData?.TotalProdValue
-              ? rowData?.TotalValue
-              : rowData?.TotalProdValue
-          return (
-            <div className="font-medium">
-              {formatString.formatVND(NG - rowData?.TotalValue)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'TotalValue',
-        title: 'Tổng tiền',
-        dataKey: 'TotalValue',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-medium">
-              {formatString.formatVND(rowData?.TotalValue)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'VCode',
-        title: 'Mã giảm giá',
-        dataKey: 'VCode',
-        width: 150,
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'VC_GIAM',
-        title: 'Voucher Giảm',
-        dataKey: 'VC_GIAM',
-        width: 180,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.TotalValue - rowData?.ToMoney)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'CustomeDiscount',
-        title: 'Giảm giá cả đơn',
-        dataKey: 'CustomeDiscount',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.CustomeDiscount)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
-      {
-        key: 'ToPay',
-        title: 'Cần thanh toán',
-        dataKey: 'ToPay',
-        width: 150,
-        cellRenderer: ({ rowData }) => {
-          return (
-            <div className="font-semibold">
-              {formatString.formatVND(rowData?.ToPay)}
-            </div>
-          )
-        },
-        sortable: false,
-        className: '!font-number'
-      },
+      // {
+      //   key: 'TotalValueTotalProdValue',
+      //   title: 'Nguyên giá',
+      //   dataKey: 'TotalValueTotalProdValue',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-medium">
+      //         {formatString.formatVND(
+      //           rowData?.TotalValue > rowData?.TotalProdValue
+      //             ? rowData?.TotalValue
+      //             : rowData?.TotalProdValue
+      //         )}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'TotalSale',
+      //   title: 'Giảm giá',
+      //   dataKey: 'TotalSale',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     let NG =
+      //       rowData?.TotalValue > rowData?.TotalProdValue
+      //         ? rowData?.TotalValue
+      //         : rowData?.TotalProdValue
+      //     return (
+      //       <div className="font-medium">
+      //         {formatString.formatVND(NG - rowData?.TotalValue)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'TotalValue',
+      //   title: 'Tổng tiền',
+      //   dataKey: 'TotalValue',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-medium">
+      //         {formatString.formatVND(rowData?.TotalValue)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'VCode',
+      //   title: 'Mã giảm giá',
+      //   dataKey: 'VCode',
+      //   width: 150,
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'VC_GIAM',
+      //   title: 'Voucher Giảm',
+      //   dataKey: 'VC_GIAM',
+      //   width: 180,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.TotalValue - rowData?.ToMoney)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'CustomeDiscount',
+      //   title: 'Giảm giá cả đơn',
+      //   dataKey: 'CustomeDiscount',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.CustomeDiscount)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
+      // {
+      //   key: 'Payment',
+      //   title: 'Cần thanh toán',
+      //   dataKey: 'Payment',
+      //   width: 150,
+      //   cellRenderer: ({ rowData }) => {
+      //     return (
+      //       <div className="font-semibold">
+      //         {formatString.formatVND(rowData?.ToPay)}
+      //       </div>
+      //     )
+      //   },
+      //   sortable: false,
+      //   className: '!font-number'
+      // },
       {
         key: '#',
         title: '',
@@ -407,13 +428,13 @@ function DebtPaymentSchedule(props) {
   }
 
   return (
-    <div className="flex flex-1 min-h-0 gap-5 col grow">
+    <div className="flex flex-col flex-1 min-w-0 min-h-0 gap-4 overflow-y-auto lg:flex-row lg:gap-5 lg:overflow-hidden">
       <form
         autoComplete="off"
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] h-full py-5"
+        className="flex flex-col w-full min-w-0 shrink-0 lg:w-[320px] xl:w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] lg:h-full py-4 lg:py-5"
       >
-        <div className="border-b border-[#e2e8f0] flex items-end gap-1.5 pb-4 px-5 justify-between">
+        <div className="border-b border-[#e2e8f0] flex flex-wrap items-center gap-2 pb-4 px-4 lg:px-5 justify-between">
           <div className="flex  text-primary gap-1.5">
             <FunnelIcon className="w-5" />
             <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
@@ -422,9 +443,9 @@ function DebtPaymentSchedule(props) {
             {data?.pages?.[0]?.Total} kết quả
           </div>
         </div>
-        <div className="p-5 overflow-auto grow">
-          <div className="flex flex-col gap-4">
-            <div>
+        <div className="p-4 lg:p-5 lg:overflow-auto lg:grow">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="min-w-0">
               <div className="font-number">Từ ngày</div>
               <div className="mt-1">
                 <Controller
@@ -448,7 +469,7 @@ function DebtPaymentSchedule(props) {
                 />
               </div>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-number">Đến ngày</div>
               <div className="mt-1">
                 <Controller
@@ -491,15 +512,18 @@ function DebtPaymentSchedule(props) {
                 />
               </div>
             </div> */}
-            <div>
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <div className="mb-px text-sm">Cơ sở / Chi nhánh</div>
               <Controller
                 name={`StockID`}
                 control={control}
                 render={({ field: { ref, ...field }, fieldState }) => (
                   <SelectStocks
-                    isClearable={false}
-                    StockRoles={
+                    isClearable={pos_mng?.IsStocks}
+                    StockRoles={(pos_mng?.IsStocks
+                      ? [{ label: 'Tất cả cơ sở', value: '-1' }]
+                      : []
+                    ).concat(
                       pos_mng?.StockRoles
                         ? pos_mng?.StockRoles.map(x => ({
                             ...x,
@@ -507,7 +531,7 @@ function DebtPaymentSchedule(props) {
                             value: x.ID
                           }))
                         : []
-                    }
+                    )}
                     value={field.value}
                     onChange={val => field.onChange(val?.value || '')}
                     className="select-control"
@@ -525,7 +549,7 @@ function DebtPaymentSchedule(props) {
             </div>
           </div>
         </div>
-        <div className="px-5 border-t border-[#e2e8f0] pt-4">
+        <div className="px-4 lg:px-5 border-t border-[#e2e8f0] pt-4">
           <button
             disabled={isFetching}
             type="submit"
@@ -559,7 +583,7 @@ function DebtPaymentSchedule(props) {
         </div>
       </form>
       <ReactBaseTable
-        wrapClassName="grow border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
+        wrapClassName="flex-1 min-w-0 min-h-[320px] shrink-0 lg:min-h-0 lg:shrink border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
         rowKey="ID"
         columns={columns}
         data={Lists || []}
