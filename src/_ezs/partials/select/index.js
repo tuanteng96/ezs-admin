@@ -53,6 +53,7 @@ import { SelectInvoiceCompany } from './SelectInvoiceCompany'
 import { SelectBanksConfig } from './SelectBanksConfig'
 import { SelectInventoryTags } from './SelectInventoryTags'
 import { SelectBedType } from './SelectBedType'
+import { SelectProdsParams } from './SelectProdsParams '
 
 export {
   SelectDistrictsOtp,
@@ -109,5 +110,6 @@ export {
   SelectInvoiceCompany,
   SelectBanksConfig,
   SelectInventoryTags,
-  SelectBedType
+  SelectBedType,
+  SelectProdsParams
 }

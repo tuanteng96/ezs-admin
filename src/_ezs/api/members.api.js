@@ -90,6 +90,9 @@ const MembersAPI = {
   getOrdersManage: data => {
     return http.post(`/api/v6/pos26@orders`, JSON.stringify(data))
   },
+  getTreatmentCardsManage: data => {
+    return http.post(`/api/v3/r23/dich-vu/ton-dich-vu`, JSON.stringify(data))
+  },
   getOrdersDebt: data => {
     return http.post(`/api/v3/order23@indays`, JSON.stringify(data))
   },
