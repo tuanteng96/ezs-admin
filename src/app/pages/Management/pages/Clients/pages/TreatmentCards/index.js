@@ -21,12 +21,20 @@ import Text from 'react-texty'
 
 const TypesOptions = [
   {
-    label: 'Sử dụng hết',
+    label: 'Dịch vụ hết buổi',
     value: 'Het'
   },
   {
-    label: 'Còn',
+    label: 'Dịch vụ còn buổi',
     value: 'Con'
+  },
+  {
+    label: 'Dịch vụ còn buổi hết hạn',
+    value: 'Conbuoihethan'
+  },
+  {
+    label: 'Dịch vụ bảo hành',
+    value: 'Baohanh'
   }
 ]
 
@@ -395,7 +403,7 @@ function TreatmentCards(props) {
               <div className="mb-px text-sm">Thời gian</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 <Controller
-                  name="DateEnd"
+                  name="DateStart"
                   control={control}
                   render={({ field: { ref, ...field }, fieldState }) => (
                     <InputDatePicker
@@ -409,7 +417,7 @@ function TreatmentCards(props) {
                   )}
                 />
                 <Controller
-                  name="DateStart"
+                  name="DateEnd"
                   control={control}
                   render={({ field: { ref, ...field }, fieldState }) => (
                     <InputDatePicker

@@ -28,9 +28,9 @@ function DebtPaymentSchedule(props) {
 
   const [filters, setFilters] = useState({
     Days: '',
-    StockID: '',
-    From: moment().startOf('month').toDate(),
-    To: moment().endOf('month').toDate(),
+    StockID: CrStocks?.ID,
+    From: moment().toDate(),
+    To: moment().add(30, 'days').toDate(),
     Pi: 1,
     Ps: 20
   })
@@ -39,8 +39,8 @@ function DebtPaymentSchedule(props) {
     defaultValues: {
       Days: '',
       StockID: CrStocks?.ID,
-      From: moment().startOf('month').toDate(),
-      To: moment().endOf('month').toDate()
+      From: moment().toDate(),
+      To: moment().add(30, 'days').toDate()
     }
   })
 

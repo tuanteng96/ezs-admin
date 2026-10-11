@@ -130,6 +130,17 @@ function ManagementClients(props) {
             Thẻ liệu trình
           </NavLink>
           <NavLink
+            to="money-cards"
+            className={({ isActive }) =>
+              clsx(
+                'inline-flex items-center shrink-0 min-h-[44px] gap-2 px-3.5 py-2 whitespace-nowrap text-sm text-slate-700 border border-[#e2e8f0] rounded-lg hover:bg-slate-50 transition shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]',
+                isActive ? 'bg-white font-semibold' : 'text-gray-800'
+              )
+            }
+          >
+            Thẻ tiền
+          </NavLink>
+          <NavLink
             to="customer-notes"
             className={({ isActive }) =>
               clsx(

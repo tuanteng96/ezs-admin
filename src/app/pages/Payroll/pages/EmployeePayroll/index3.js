@@ -371,8 +371,9 @@ function EmployeePayroll3(props) {
       newObj['TANG_CA_LE'] = 0
 
       for (let item of newObj['TANG_CA_LE_DS']) {
-        if (item?.Info?.Ratio?.ratio) {
-          let Ratio = Number(item?.Info?.WorkToday?.Value || 0)
+        const Ratio = Number(item?.Info?.Ratio?.ratio)
+        if (Number.isFinite(Ratio) && Ratio > 0) {
+          let WorkTodayValue = Number(item?.Info?.WorkToday?.Value || 0)
           if (
             item?.Info?.WorkToday?.Title?.includes('CTV:') ||
             item?.Info?.WorkToday?.value?.includes('CTV-THEO-GIO') ||
@@ -388,18 +389,16 @@ function EmployeePayroll3(props) {
               Ratio
           } else {
             newObj['TANG_CA_LE'] +=
-              (Ratio - Number(item?.Info?.WorkToday?.Value || 0) / Ratio) *
+              (WorkTodayValue - WorkTodayValue / Ratio) *
               newObj['LUONG_NGAY_CONG']
 
             if (item?.Info?.['DI_SOM']?.Value) {
-              newObj['TANG_CA_LE'] += Number(
-                item?.Info?.['DI_SOM']?.Value / Ratio
-              )
+              const value = Number(item.Info['DI_SOM'].Value)
+              newObj['TANG_CA_LE'] += value - value / Ratio
             }
             if (item?.Info?.CheckOut?.['VE_MUON']?.Value) {
-              newObj['TANG_CA_LE'] += Number(
-                item?.Info?.CheckOut?.['VE_MUON']?.Value / Ratio
-              )
+              const value = Number(item.Info.CheckOut['VE_MUON'].Value)
+              newObj['TANG_CA_LE'] += value - value / Ratio
             }
           }
         }

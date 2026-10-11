@@ -96,8 +96,8 @@ importers:
         specifier: ^18.2.0
         version: 18.3.1
       react-base-table:
-        specifier: ^1.13.4
-        version: 1.13.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 2.1.0
+        version: 2.1.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-datepicker:
         specifier: ^4.10.0
         version: 4.25.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -5468,11 +5468,11 @@ packages:
     resolution: {integrity: sha512-sZ41cxiU5llIB003yxxQBYrARBqe0repqPTTYBTmMqTz9szeBbE37BehCE891NZsmdZqqP+xWKdT3eo3vOzN8w==}
     engines: {node: '>=14'}
 
-  react-base-table@1.13.5:
-    resolution: {integrity: sha512-THzOQ2gbhVYLFl+GT04vcGDSU+zwcNJ6bZ6GKy+xEByH80V3GOFu7/aw94xMcsoQzuc6kYY6dr5sUKF9ED98YQ==}
+  react-base-table@2.1.0:
+    resolution: {integrity: sha512-L/bcrX2F6BQSB9AWUQuyS0sn9/QPlTLf9+f6aODOUrNO9Kzdxy5NAbXU4scJ5UrH4ZOkw+W8TCY79TD1Ho84Zw==}
     peerDependencies:
-      react: ^16.0.0 || ^17.0.0
-      react-dom: ^16.0.0 || ^17.0.0
+      react: '>= 17.0.2 < 20'
+      react-dom: '>= 17.0.2 < 20'
 
   react-datepicker@4.25.0:
     resolution: {integrity: sha512-zB7CSi44SJ0sqo8hUQ3BF1saE/knn7u25qEMTO1CQGofY1VAKahO8k9drZtp0cfW1DMfoYLR3uSY1/uMvbEzbg==}
@@ -13078,11 +13078,11 @@ snapshots:
       regenerator-runtime: 0.13.11
       whatwg-fetch: 3.6.20
 
-  react-base-table@1.13.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  react-base-table@2.1.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       '@babel/runtime': 7.29.7
       classnames: 2.5.1
-      memoize-one: 5.2.1
+      memoize-one: 6.0.0
       prop-types: 15.8.1
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)

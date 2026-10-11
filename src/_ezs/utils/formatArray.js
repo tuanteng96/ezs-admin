@@ -4,8 +4,9 @@ import { formatString } from './formatString'
 export const formatArray = {
   useInfiniteQuery: (page, key = 'data') => {
     let newPages = []
-    if (!page || !page[0]) return newPages
+    if (!Array.isArray(page)) return newPages
     for (let items of page) {
+      if (!Array.isArray(items?.[key])) continue
       for (let x of items[key]) {
         newPages.push(x)
       }
