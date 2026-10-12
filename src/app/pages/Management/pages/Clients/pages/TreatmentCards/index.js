@@ -85,7 +85,10 @@ function TreatmentCards(props) {
       lastPage.Pi === lastPage.pCount ? undefined : lastPage.Pi + 1
   })
 
-  const Lists = formatArray.useInfiniteQuery(data?.pages, 'Items')
+  const Lists = useMemo(
+    () => formatArray.useInfiniteQuery(data?.pages, 'Items'),
+    [data?.pages]
+  )
 
   const columns = useMemo(
     () => [
@@ -95,18 +98,21 @@ function TreatmentCards(props) {
         dataKey: 'Member.FullName',
         width: 250,
         cellRenderer: ({ rowData }) => {
+          let MemberInfo = rowData?.MemberInfo
+            ? JSON.parse(rowData?.MemberInfo)
+            : null
           return (
-            <div>
+            <div className="w-full">
               <div className="mb-1 font-semibold cursor-pointer font-number">
                 <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
-                  {rowData?.SenderName}
+                  {MemberInfo?.FullName}
                 </Text>
               </div>
               <div className="flex gap-1 text-[13px]">
                 <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
-                  #{rowData?.SenderID}
+                  #{MemberInfo?.ID}
                   <div className="w-1 h-1 rounded-full bg-primary"></div>
-                  {rowData?.SenderPhone}
+                  {MemberInfo?.MobilePhone}
                 </div>
               </div>
             </div>
@@ -229,41 +235,47 @@ function TreatmentCards(props) {
         key: 'Cong_no',
         title: 'Công nợ',
         dataKey: 'Cong_no',
-        cellRenderer: ({ rowData }) => (
-          <div className="flex items-center justify-between w-full gap-2">
-            <span>{formatString.formatVND(rowData.Cong_no)}</span>
-            <Tooltip
-              placement="top"
-              trigger={['click']}
-              overlay={
-                <div className="min-w-[260px] rounded-sm bg-white text-black shadow-lg dark:bg-dark-light dark:text-dark-gray font-number">
-                  {[
-                    ['Tổng tiền', rowData.Tong_tien],
-                    ['Đã thanh toán', rowData.Da_Thanh_toan],
-                    ['Ví', rowData.Vi],
-                    ['Thẻ tiền', rowData.The_tien]
-                  ].map(([title, value]) => (
-                    <div
-                      key={title}
-                      className="flex justify-between gap-5 px-4 py-3 font-medium border-b border-gray-200 last:border-b-0"
-                    >
-                      <span>{title}</span>
-                      <span>{formatString.formatVND(value)}</span>
-                    </div>
-                  ))}
-                </div>
-              }
-            >
-              <button
-                type="button"
-                aria-label="Xem chi tiết công nợ"
-                className="inline-flex items-center justify-center p-1 rounded text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+        cellRenderer: ({ rowData }) => {
+          let MemberInfo = rowData?.MemberInfo
+            ? JSON.parse(rowData?.MemberInfo)
+            : null
+          if (MemberInfo?.ID !== rowData?.SenderID) return <></>
+          return (
+            <div className="flex items-center justify-between w-full gap-2">
+              <span>{formatString.formatVND(rowData.Cong_no)}</span>
+              <Tooltip
+                placement="top"
+                trigger={['click']}
+                overlay={
+                  <div className="min-w-[260px] rounded-sm bg-white text-black shadow-lg dark:bg-dark-light dark:text-dark-gray font-number">
+                    {[
+                      ['Tổng tiền', rowData.Tong_tien],
+                      ['Đã thanh toán', rowData.Da_Thanh_toan],
+                      ['Ví', rowData.Vi],
+                      ['Thẻ tiền', rowData.The_tien]
+                    ].map(([title, value]) => (
+                      <div
+                        key={title}
+                        className="flex justify-between gap-5 px-4 py-3 font-medium border-b border-gray-200 last:border-b-0"
+                      >
+                        <span>{title}</span>
+                        <span>{formatString.formatVND(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                }
               >
-                <InformationCircleIcon className="w-5 h-5" />
-              </button>
-            </Tooltip>
-          </div>
-        ),
+                <button
+                  type="button"
+                  aria-label="Xem chi tiết công nợ"
+                  className="inline-flex items-center justify-center p-1 rounded text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <InformationCircleIcon className="w-5 h-5" />
+                </button>
+              </Tooltip>
+            </div>
+          )
+        },
         width: 180,
         sortable: false,
         className: '!font-number'

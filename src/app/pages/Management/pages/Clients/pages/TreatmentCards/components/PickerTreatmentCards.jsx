@@ -1,18 +1,27 @@
 import React, { useMemo, useState } from 'react'
 import { FloatingPortal } from '@floating-ui/react'
-import { XMarkIcon } from '@heroicons/react/24/outline'
+import { InformationCircleIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useQuery } from '@tanstack/react-query'
 import { AnimatePresence, m } from 'framer-motion'
 import moment from 'moment'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 import { useAuth } from 'src/_ezs/core/Auth'
+import Text from 'react-texty'
+import Tooltip from 'rc-tooltip'
+import { getTreatmentCardDetails } from './treatmentCardSummary'
 
 function PickerTreatmentCards({ rowData, children }) {
   const { Stocks } = useAuth()
   const [visible, setVisible] = useState(false)
+  const [showOtherMembers, setShowOtherMembers] = useState(false)
 
-  const onHide = () => setVisible(false)
+  const onHide = () => {
+    setShowOtherMembers(false)
+    setVisible(false)
+  }
+
+  let MemberInfo = rowData?.MemberInfo ? JSON.parse(rowData?.MemberInfo) : null
 
   const { data, isLoading } = useQuery({
     queryKey: ['PickerTreatmentCards', { ...rowData }],
@@ -28,139 +37,132 @@ function PickerTreatmentCards({ rowData, children }) {
     enabled: visible
   })
 
-  const summary = useMemo(
-    () =>
-      (data || []).reduce(
-        (totals, service) => {
-          totals.total += 1
-          if (Number(service.IsPending) === 1) {
-            totals.deleted += 1
-          } else if (
-            service.MemberID &&
-            rowData?.SenderID &&
-            Number(service.MemberID) !== Number(rowData.SenderID)
-          ) {
-            totals.transferred += 1
-          } else if (service.Status === 'done') {
-            totals.used += 1
-          } else {
-            totals.remaining += 1
-          }
-          return totals
-        },
-        { total: 0, used: 0, deleted: 0, transferred: 0, remaining: 0 }
-      ),
-    [data, rowData?.SenderID]
+  const { items, summary, otherMembers } = useMemo(
+    () => getTreatmentCardDetails(data, MemberInfo?.ID, rowData?.SenderID),
+    [data, MemberInfo?.ID, rowData?.SenderID]
   )
 
   const columns = useMemo(
     () => [
       {
-        key: 'ID',
-        title: 'ID buổi',
-        dataKey: 'ID',
-        width: 90,
-        sortable: false,
-        className: '!font-number'
-      },
-      {
         key: 'OrderTitle',
-        title: 'Tên thẻ',
+        title: 'Tên thẻ / Dịch vụ gốc',
         dataKey: 'OrderTitle',
-        width: 220,
+        width: 360,
         sortable: false,
         className: '!font-number',
-        cellRenderer: ({ rowData }) => rowData.OrderTitle
-      },
-      {
-        key: 'RootTitle',
-        title: 'Tên dịch vụ gốc',
-        dataKey: 'RootTitle',
-        width: 250,
-        sortable: false,
-        cellRenderer: ({ rowData }) => rowData.RootTitle2 || rowData.RootTitle,
-        className: '!font-number'
+        cellRenderer: ({ rowData }) => (
+          <div className="w-full">
+            <div className="mb-1 font-semibold cursor-pointer font-number">
+              <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
+                {rowData.OrderTitle}
+              </Text>
+            </div>
+            <div className="flex gap-1 text-[13px]">
+              <div className="inline-flex items-center gap-2 px-2 rounded text-primary bg-primarylight">
+                #{rowData.ID}
+                <div className="w-1 h-1 rounded-full bg-primary"></div>
+                {rowData.RootTitle2 || rowData.RootTitle}
+              </div>
+            </div>
+          </div>
+        )
       },
       {
         key: 'Status',
-        title: 'Trạng thái',
+        title: 'Trạng thái / Nhân viên',
         dataKey: 'Status',
-        width: 160,
+        width: 280,
         sortable: false,
-        cellRenderer: ({ cellData }) =>
-          ({ doing: 'Đang thực hiện', done: 'Hoàn thành' }[cellData] || ''),
-        className: '!font-number'
-      },
-      {
-        key: 'BookDate',
-        title: 'Ngày dùng',
-        dataKey: 'BookDate',
-        width: 160,
-        sortable: false,
-        cellRenderer: ({ rowData }) =>
-          rowData.Status === 'done' &&
-          rowData.BookDate &&
-          moment(rowData.BookDate).isValid()
-            ? moment(rowData.BookDate).format('DD-MM-YYYY')
-            : '',
-        className: '!font-number'
-      },
-      {
-        key: 'SalaryJSON',
-        title: 'Nhân viên',
-        dataKey: 'SalaryJSON',
-        width: 220,
-        sortable: false,
-        cellRenderer: ({ cellData }) => {
-          let employees = cellData
+        className: '!font-number',
+        cellRenderer: ({ rowData }) => {
+          let employees = rowData.SalaryJSON
           if (typeof employees === 'string') {
             try {
               employees = JSON.parse(employees)
             } catch {
-              return ''
+              employees = null
             }
           }
-          return Array.isArray(employees?.salaryList)
+          const employeeNames = Array.isArray(employees?.salaryList)
             ? employees.salaryList
                 .map(employee => employee.UserFullName || employee.StaffName)
                 .filter(Boolean)
                 .join(', ')
             : ''
-        },
-        className: '!font-number'
+
+          return (
+            <div className="w-full">
+              {rowData.Status && (
+                <div className="mb-1">
+                  Trạng thái:{' '}
+                  <span className="italic">
+                    {{ doing: 'Đang thực hiện', done: 'Đã sử dụng' }[
+                      rowData.Status
+                    ] || ''}
+                  </span>
+                </div>
+              )}
+              {employeeNames && (
+                <div>
+                  Nhân viên : <span className="italic">{employeeNames}</span>
+                </div>
+              )}
+            </div>
+          )
+        }
       },
       {
-        key: 'StockID',
-        title: 'Cơ sở',
-        dataKey: 'StockID',
-        width: 180,
+        key: 'BookDate',
+        title: 'Ngày dùng / Cơ sở',
+        dataKey: 'BookDate',
+        width: 220,
         sortable: false,
-        cellRenderer: ({ rowData }) =>
-          Stocks?.find(stock => Number(stock.ID) === Number(rowData.StockID))
-            ?.Title ||
-          rowData.StockTitle ||
-          '',
-        className: '!font-number'
+        className: '!font-number',
+        cellRenderer: ({ rowData }) => (
+          <div className="w-full">
+            {rowData.Status === 'done' &&
+            rowData.BookDate &&
+            moment(rowData.BookDate).isValid() ? (
+              <div className="mb-1">
+                {moment(rowData.BookDate).format('DD-MM-YYYY')}
+              </div>
+            ) : (
+              ''
+            )}
+
+            <div className="italic">
+              {Stocks?.find(
+                stock => Number(stock.ID) === Number(rowData.StockID)
+              )?.Title ||
+                rowData.StockTitle ||
+                ''}
+            </div>
+          </div>
+        )
       },
       {
         key: 'Other',
         title: 'Khác',
         width: 280,
         sortable: false,
-        cellRenderer: ({ rowData: service }) => (
-          <div className="italic">
-            {Number(service.IsPending) === 1 && <div>Đã xóa</div>}
-            {service.MemberID &&
-              rowData?.SenderID &&
-              Number(service.MemberID) !== Number(rowData.SenderID) && (
-                <div>Đã chuyển nhượng (ID khách nhận: {service.MemberID})</div>
-              )}
-          </div>
-        ),
+        cellRenderer: ({ rowData: service }) => {
+          return (
+            <div className="italic">
+              {service.MemberID &&
+                rowData?.SenderID &&
+                Number(service.MemberID) !== Number(rowData.SenderID) && (
+                  <div>
+                    Đã chuyển từ {rowData?.SenderID} - {rowData?.SenderName}
+                  </div>
+                )}
+            </div>
+          )
+        },
         className: '!font-number'
       }
     ],
-    [Stocks, rowData?.SenderID]
+    [Stocks, rowData]
   )
 
   return (
@@ -190,7 +192,7 @@ function PickerTreatmentCards({ rowData, children }) {
                 <div className="flex flex-col w-full h-full">
                   <div className="flex items-center justify-between px-4 py-4 border-b lg:px-6 border-separator dark:border-dark-separator">
                     <div className="w-10/12 text-xl font-bold truncate lg:text-2xl dark:text-graydark-800">
-                      {rowData?.SenderName} ({rowData?.MaDichVu} -{' '}
+                      {MemberInfo?.FullName} ({rowData?.MaDichVu} -{' '}
                       {rowData?.Ten_dich_vu})
                     </div>
                     <div
@@ -201,51 +203,83 @@ function PickerTreatmentCards({ rowData, children }) {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-4 px-4 pt-4 lg:px-6">
-                    <dl
-                      className="flex flex-wrap items-center flex-1 min-w-0 gap-2 font-number"
+                    <div
+                      className="flex-1 min-w-0 space-y-px italic font-number"
                       aria-live="polite"
                       aria-busy={isLoading}
                     >
-                      {[
-                        [
-                          'Tổng số buổi dịch vụ',
-                          summary.total,
-                          'bg-gray-200 text-gray-700 dark:bg-dark-light dark:text-graydark-800'
-                        ],
-                        [
-                          'Đã dùng',
-                          summary.used,
-                          'bg-successlight text-successhv dark:bg-dark-successlight dark:text-success'
-                        ],
-                        [
-                          'Đã xóa',
-                          summary.deleted,
-                          'bg-dangerlight text-dangerhv dark:bg-danger/20 dark:text-danger'
-                        ],
-                        [
-                          'Đã chuyển nhượng',
-                          summary.transferred,
-                          'bg-warninglight text-warning dark:bg-warning/20'
-                        ],
-                        [
-                          'Còn lại',
-                          summary.remaining,
-                          'bg-primarylight text-primaryhv dark:bg-dark-primarylight dark:text-primary'
-                        ]
-                      ].map(([label, value, className]) => (
-                        <div
-                          key={label}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded ${className}`}
-                        >
-                          <dt className="text-xs font-medium whitespace-nowrap">
-                            {label}
-                          </dt>
-                          <dd className="text-xs font-bold tabular-nums">
-                            {isLoading ? '...' : value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                      <div>
+                        Khách hàng <b>{MemberInfo?.FullName}</b>
+                      </div>
+                      <div>
+                        Tổng số buổi :{' '}
+                        <span className="font-bold tabular-nums">
+                          {isLoading ? '...' : summary.total}
+                        </span>
+                        {' / Đã dùng : '}
+                        <span className="font-bold tabular-nums">
+                          {isLoading ? '...' : summary.used}
+                        </span>
+                        {' / Đã xoá : '}
+                        <span className="font-bold tabular-nums">
+                          {isLoading ? '...' : summary.deleted}
+                        </span>
+                        {' / Còn : '}
+                        <span className="font-bold tabular-nums">
+                          {isLoading ? '...' : summary.remaining}
+                        </span>
+                        {otherMembers.length > 0 && (
+                          <Tooltip
+                            placement="bottomLeft"
+                            trigger={['click']}
+                            visible={showOtherMembers}
+                            onVisibleChange={setShowOtherMembers}
+                            overlayStyle={{ zIndex: 1020 }}
+                            overlay={
+                              <div className="w-[380px] max-w-[calc(100vw-2rem)] max-h-[60vh] overflow-y-auto rounded-sm bg-white text-black shadow-lg dark:bg-dark-light dark:text-dark-gray font-number">
+                                {otherMembers.map(member => (
+                                  <div
+                                    key={member.ID}
+                                    className="px-4 py-3 border-b border-separator dark:border-dark-separator last:border-b-0"
+                                  >
+                                    <div>
+                                      Khách hàng{' '}
+                                      <b className="font-semibold">
+                                        {member.FullName} (#{member.ID})
+                                      </b>
+                                    </div>
+                                    <div className="text-[14px] italic mt-px text-gray-900">
+                                      Tổng số buổi :{' '}
+                                      <b>{member.summary.total}</b> / Đã dùng :{' '}
+                                      <b>{member.summary.used}</b> / Đã xoá :{' '}
+                                      <b>{member.summary.deleted}</b> / Còn :{' '}
+                                      <b>{member.summary.remaining}</b>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            }
+                          >
+                            <button
+                              type="button"
+                              aria-label="Xem tổng buổi của các khách hàng khác"
+                              aria-expanded={showOtherMembers}
+                              onKeyDown={event => {
+                                if (event.key === 'Escape') {
+                                  setShowOtherMembers(false)
+                                }
+                              }}
+                              className="inline-flex items-center justify-center p-1 ml-1 align-middle rounded text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                            >
+                              <InformationCircleIcon
+                                className="w-5 h-5"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </Tooltip>
+                        )}
+                      </div>
+                    </div>
                     {rowData?.SenderID && (
                       <div
                         onClick={() => {
@@ -262,7 +296,7 @@ function PickerTreatmentCards({ rowData, children }) {
                     paginationClassName="flex items-center justify-between w-full px-4 pb-4 lg:px-6 lg:pb-6"
                     rowKey="ID"
                     columns={columns}
-                    data={data || []}
+                    data={items}
                     rowClassName="min-h-[76px]"
                     estimatedRowHeight={76}
                     emptyRenderer={() =>
