@@ -1,7 +1,8 @@
 import {
   InformationCircleIcon,
   FunnelIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
+  ArrowRightIcon
 } from '@heroicons/react/24/outline'
 import React, { useMemo, useState } from 'react'
 import Select from 'react-select'
@@ -18,6 +19,7 @@ import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatString } from 'src/_ezs/utils/formatString'
 import Tooltip from 'rc-tooltip'
 import Text from 'react-texty'
+import { PickerTreatmentCards } from './components'
 
 const TypesOptions = [
   {
@@ -275,7 +277,7 @@ function TreatmentCards(props) {
         width: 180,
         sortable: false,
         className: '!font-number'
-      }
+      },
 
       // {
       //   key: 'Da_Thanh_toan',
@@ -334,6 +336,26 @@ function TreatmentCards(props) {
       //   sortable: false,
       //   className: '!font-number'
       // },
+      {
+        key: '#',
+        title: '',
+        dataKey: '#',
+        cellRenderer: ({ rowData }) => (
+          <PickerTreatmentCards rowData={rowData}>
+            {({ open }) => (
+              <div className="flex justify-center w-full" onClick={open}>
+                <div className="flex items-center justify-center transition rounded-lg cursor-pointer border-[#d3d3d3] border px-2.5 h-10 text-[14px] font-medium hover:bg-[#f5f5f5] shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]">
+                  <ArrowRightIcon className="w-5" />
+                </div>
+              </div>
+            )}
+          </PickerTreatmentCards>
+        ),
+        headerClassName: 'justify-center',
+        width: 90,
+        sortable: false,
+        frozen: 'right'
+      }
     ],
     [Stocks]
   )
