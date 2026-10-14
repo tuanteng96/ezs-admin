@@ -2641,7 +2641,11 @@ function ElectronicInvoice(props) {
                         }
 
                         const parts = rowData.InvoiceID.split(';')
-                        if (parts.some(x => x === 'DRAFT' && x === 'HDMISA')) {
+
+                        if (
+                          parts.includes('DRAFT') &&
+                          parts.includes('HDMISA')
+                        ) {
                           onUnPreviewInvoice(rowData)
                           return
                         }
