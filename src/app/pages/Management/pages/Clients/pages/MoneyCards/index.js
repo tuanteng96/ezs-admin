@@ -277,7 +277,7 @@ function MoneyCards(props) {
               />
             </div>
             <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-              <div className="mb-px text-sm">Thời gian</div>
+              <div className="mb-px text-sm">Theo ngày mua</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 <Controller
                   name="DateStart"

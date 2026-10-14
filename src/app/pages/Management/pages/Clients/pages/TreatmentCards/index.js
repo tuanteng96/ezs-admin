@@ -102,7 +102,12 @@ function TreatmentCards(props) {
             ? JSON.parse(rowData?.MemberInfo)
             : null
           return (
-            <div className="w-full">
+            <div
+              className="w-full"
+              onClick={() => {
+                window.top.location.href = `/admin/?mdl=store&act=sell#mp:${MemberInfo?.ID}`
+              }}
+            >
               <div className="mb-1 font-semibold cursor-pointer font-number">
                 <Text tooltipClassName="uppercase" tooltipMaxWidth={280}>
                   {MemberInfo?.FullName}
@@ -434,7 +439,7 @@ function TreatmentCards(props) {
               />
             </div>
             <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-              <div className="mb-px text-sm">Thời gian</div>
+              <div className="mb-px text-sm">Theo ngày mua</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                 <Controller
                   name="DateStart"

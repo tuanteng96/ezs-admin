@@ -31,7 +31,6 @@ function PickerTreatmentCards({ rowData, children }) {
         OrderID: rowData?.OrderID,
         OrderItemID: rowData?.OrderItemID
       })
-
       return rs?.data?.lst || []
     },
     enabled: visible
@@ -296,7 +295,7 @@ function PickerTreatmentCards({ rowData, children }) {
                     paginationClassName="flex items-center justify-between w-full px-4 pb-4 lg:px-6 lg:pb-6"
                     rowKey="ID"
                     columns={columns}
-                    data={items}
+                    data={items.filter(x => Number(x.IsPending) !== 1)}
                     rowClassName="min-h-[76px]"
                     estimatedRowHeight={76}
                     emptyRenderer={() =>
