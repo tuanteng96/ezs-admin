@@ -944,12 +944,28 @@ function ServicesPage(props) {
 
                     <div className="relative z-10 flex items-center justify-end flex-1 gap-2 pr-4">
                       <div className="flex gap-2 font-number">
-                        {/* {item.PhacDo && (
-                          <div className="bg-[#f4f4f5] border border-[#ebebee] px-2.5 h-9 rounded text-[#1b1718] flex items-center gap-1.5">
-                            <ListBulletIcon className="w-5" />
-                            Phác đồ
-                          </div>
-                        )} */}
+                        {(() => {
+                          let ContextJSON = item.ContextJSON
+                            ? JSON.parse(item.ContextJSON)
+                            : null
+                          if (ContextJSON?.IsNail) return <></>
+                          return (
+                            <PickerCombosAddEdit RootActive={item}>
+                              {({ open }) => {
+                                return (
+                                  <div
+                                    onClick={open}
+                                    className="text-sm cursor-pointer border-primary text-primary bg-white border px-3 h-10 rounded-lg flex items-center gap-1.5 transition-all"
+                                  >
+                                    <PlusCircleIcon className="w-5" />
+                                    Tạo thẻ
+                                  </div>
+                                )
+                              }}
+                            </PickerCombosAddEdit>
+                          )
+                        })()}
+
                         {item.Bonus > 0 && (
                           <PickerRootAddEdit
                             initialValues={item}

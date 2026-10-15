@@ -156,7 +156,7 @@ let defaultValues = {
   BonusExtra: ''
 }
 
-function PickerCombosAddEdit({ children, initialValues }) {
+function PickerCombosAddEdit({ children, initialValues, RootActive }) {
   const [visible, setVisible] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
@@ -292,6 +292,20 @@ function PickerCombosAddEdit({ children, initialValues }) {
         Type: SubActive || '',
         Types: MenuActive?.ID
       })
+      if (RootActive) {
+        setValue('Combo[0].Id', {
+          ...RootActive,
+          label: `${RootActive.Title} (DV)`,
+          value: RootActive.ID
+        })
+        setValue('Combo[0].qty', 1)
+        setValue('Combo[0].isService', RootActive.IsService ? 1 : 0)
+        setValue('Type', {
+          label: RootActive.TypeTitle,
+          value: RootActive.Types
+        })
+        setActiveStep(1)
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible])
@@ -772,7 +786,7 @@ function PickerCombosAddEdit({ children, initialValues }) {
                   <div
                     className="flex items-center justify-center h-full pr-4 cursor-pointer"
                     onClick={() => {
-                      if (activeStep === 0 || initialValues?.ID) {
+                      if (activeStep === 0 || initialValues?.ID || RootActive) {
                         onHide()
                       } else {
                         setActiveStep(0)
