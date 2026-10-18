@@ -1,3 +1,4 @@
+import ManagementFilter from 'src/app/pages/Management/components/ManagementFilter'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -18,7 +19,6 @@ import {
   CheckIcon,
   MagnifyingGlassIcon
 } from '@heroicons/react/24/outline'
-import { FunnelIcon } from '@heroicons/react/24/solid'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import MembersAPI from 'src/_ezs/api/members.api'
@@ -607,20 +607,10 @@ function ClientsHome(props) {
 
   return (
     <div className="flex flex-col flex-1 min-w-0 min-h-0 gap-4 overflow-y-auto lg:flex-row lg:gap-5 lg:overflow-hidden">
-      <form
-        autoComplete="off"
+      <ManagementFilter
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col w-full min-w-0 shrink-0 lg:w-[320px] xl:w-[370px] bg-white border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] lg:h-full py-4 lg:py-5"
+        total={data?.pages?.[0]?.Total}
       >
-        <div className="border-b border-[#e2e8f0] flex flex-wrap items-center gap-2 pb-4 px-4 lg:px-5 justify-between">
-          <div className="flex  text-primary gap-1.5">
-            <FunnelIcon className="w-5" />
-            <div className="font-semibold uppercase">Bộ lọc tìm kiếm</div>
-          </div>
-          <div className="text-sm font-medium text-gray-600 font-number">
-            {data?.pages?.[0]?.Total} kết quả
-          </div>
-        </div>
         <div className="p-4 lg:p-5 lg:overflow-auto lg:grow">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 [&>*]:min-w-0">
             <div>
@@ -1428,7 +1418,7 @@ function ClientsHome(props) {
             Tìm kiếm ngay
           </button>
         </div>
-      </form>
+      </ManagementFilter>
       <ReactBaseTable
         wrapClassName="flex-1 min-w-0 min-h-[320px] shrink-0 lg:min-h-0 lg:shrink border border-[#e2e8f0] rounded-lg shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] overflow-hidden"
         rowKey="ID"
