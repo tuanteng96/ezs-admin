@@ -5,6 +5,7 @@ import { useAuth } from 'src/_ezs/core/Auth'
 import Text from 'react-texty'
 import { Input } from 'src/_ezs/partials/forms'
 import {
+  SelectMembers,
   SelectProds,
   SelectStocks,
   SelectTagOrder
@@ -24,7 +25,6 @@ import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatString } from 'src/_ezs/utils/formatString'
 import moment from 'moment'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
 import { toast } from 'react-toastify'
 import Tooltip from 'rc-tooltip'
 
@@ -790,8 +790,6 @@ function OrdersHome(props) {
                     isClearable
                     value={field.value}
                     onChange={val => field.onChange(val)}
-                    isSome={true}
-                    //isMulti
                     className="select-control"
                     menuPortalTarget={document.body}
                     menuPosition="fixed"

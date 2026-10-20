@@ -401,6 +401,9 @@ function SalarySettings(props) {
 
                         {GlobalConfig?.Admin?.Nola_chinhsachluongchitiet && (
                           <>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Thuế thu nhập cá nhân
+                            </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Ngày nghỉ cố định
                             </th>
@@ -1006,6 +1009,35 @@ function SalarySettings(props) {
                             {GlobalConfig?.Admin
                               ?.Nola_chinhsachluongchitiet && (
                               <>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.THUE_TNCN`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={true}
+                                        value={field.value}
+                                        placeholder="Nhập số tiền"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
                                 <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                                   <Controller
                                     name={`Users[${index}].Setting.NGAY_NGHI_CO_DINH`}

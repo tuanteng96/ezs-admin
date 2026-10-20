@@ -8,7 +8,7 @@ import { SelectCampaign, SelectClientGroup } from 'src/_ezs/partials/select'
 import clsx from 'clsx'
 import Select from 'react-select'
 import { Input } from 'src/_ezs/partials/forms'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import { SelectMembers } from 'src/_ezs/partials/select'
 
 const options = [
   {

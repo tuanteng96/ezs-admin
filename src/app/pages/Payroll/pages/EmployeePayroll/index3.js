@@ -28,37 +28,37 @@ import SettingsAPI from 'src/_ezs/api/settings.api'
 
 registerLocale('vi', vi)
 
-let NGUONG_TNCN = [
-  {
-    Min: 0,
-    Max: 10000000,
-    Value: 0,
-    PercentDifference: 5
-  },
-  {
-    Min: 10000000,
-    Max: 30000000,
-    Value: 500000,
-    PercentDifference: 10
-  },
-  {
-    Min: 30000000,
-    Max: 60000000,
-    Value: 2500000,
-    PercentDifference: 20
-  },
-  {
-    Min: 60000000,
-    Max: 100000000,
-    Value: 8500000,
-    PercentDifference: 30
-  },
-  {
-    Min: 100000000,
-    Value: 20500000,
-    PercentDifference: 35
-  }
-]
+// let NGUONG_TNCN = [
+//   {
+//     Min: 0,
+//     Max: 10000000,
+//     Value: 0,
+//     PercentDifference: 5
+//   },
+//   {
+//     Min: 10000000,
+//     Max: 30000000,
+//     Value: 500000,
+//     PercentDifference: 10
+//   },
+//   {
+//     Min: 30000000,
+//     Max: 60000000,
+//     Value: 2500000,
+//     PercentDifference: 20
+//   },
+//   {
+//     Min: 60000000,
+//     Max: 100000000,
+//     Value: 8500000,
+//     PercentDifference: 30
+//   },
+//   {
+//     Min: 100000000,
+//     Value: 20500000,
+//     PercentDifference: 35
+//   }
+// ]
 
 function EmployeePayroll3(props) {
   const { CrStocks, Stocks } = useAuth()
@@ -431,20 +431,23 @@ function EmployeePayroll3(props) {
       newObj['LUONG_CHIU_THUE_TNCN'] =
         newObj['LUONG_CHIU_THUE_TNCN'] > 0 ? newObj['LUONG_CHIU_THUE_TNCN'] : 0
 
-      let THUE_TNCN = 0
+      let THUE_TNCN = getValueByName({
+        Items: newObj?.UserSalaryConfig,
+        Name: 'THUE_TNCN'
+      })
 
-      const NGUONG_TNCN_CURRENT = NGUONG_TNCN.find(
-        item =>
-          newObj['LUONG_CHIU_THUE_TNCN'] > item.Min &&
-          (item.Max ? newObj['LUONG_CHIU_THUE_TNCN'] <= item.Max : true)
-      )
+      // const NGUONG_TNCN_CURRENT = NGUONG_TNCN.find(
+      //   item =>
+      //     newObj['LUONG_CHIU_THUE_TNCN'] > item.Min &&
+      //     (item.Max ? newObj['LUONG_CHIU_THUE_TNCN'] <= item.Max : true)
+      // )
 
-      if (NGUONG_TNCN_CURRENT) {
-        THUE_TNCN =
-          NGUONG_TNCN_CURRENT.Value +
-          (newObj['LUONG_CHIU_THUE_TNCN'] - NGUONG_TNCN_CURRENT.Min) *
-            (NGUONG_TNCN_CURRENT.PercentDifference / 100)
-      }
+      // if (NGUONG_TNCN_CURRENT) {
+      //   THUE_TNCN =
+      //     NGUONG_TNCN_CURRENT.Value +
+      //     (newObj['LUONG_CHIU_THUE_TNCN'] - NGUONG_TNCN_CURRENT.Min) *
+      //       (NGUONG_TNCN_CURRENT.PercentDifference / 100)
+      // }
 
       newObj['THUE_TNCN'] = THUE_TNCN
 

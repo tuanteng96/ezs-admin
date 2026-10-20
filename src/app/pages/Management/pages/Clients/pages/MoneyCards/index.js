@@ -17,7 +17,7 @@ import moment from 'moment'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatString } from 'src/_ezs/utils/formatString'
 import Text from 'react-texty'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import { SelectMembers } from 'src/_ezs/partials/select'
 
 const TypesOptions = [
   {

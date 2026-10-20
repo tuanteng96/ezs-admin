@@ -8,7 +8,7 @@ import { FloatingPortal } from '@floating-ui/react'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import { SelectStocks } from 'src/_ezs/partials/select'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import { SelectMembers } from 'src/_ezs/partials/select'
 import Select from 'react-select'
 
 const OptionsStatus = [

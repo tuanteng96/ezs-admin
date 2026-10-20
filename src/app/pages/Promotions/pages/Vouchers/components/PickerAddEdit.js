@@ -25,7 +25,7 @@ import PromotionsAPI from 'src/_ezs/api/promotions.api'
 import moment from 'moment'
 import { toast } from 'react-toastify'
 import Select from 'react-select'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import { SelectMembers } from 'src/_ezs/partials/select'
 import Tooltip from 'rc-tooltip'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 

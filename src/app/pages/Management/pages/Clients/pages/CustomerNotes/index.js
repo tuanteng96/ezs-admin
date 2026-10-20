@@ -15,7 +15,7 @@ import { SelectStocks } from 'src/_ezs/partials/select'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
-import { SelectMembers } from 'src/_ezs/partials/select/SelectMembers'
+import { SelectMembers } from 'src/_ezs/partials/select'
 import Select from 'react-select'
 import clsx from 'clsx'
 

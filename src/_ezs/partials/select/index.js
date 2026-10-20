@@ -54,6 +54,8 @@ import { SelectBanksConfig } from './SelectBanksConfig'
 import { SelectInventoryTags } from './SelectInventoryTags'
 import { SelectBedType } from './SelectBedType'
 import { SelectProdsParams } from './SelectProdsParams '
+import { SelectMembersFind } from './SelectMembersFind'
+import { SelectMembers } from './SelectMembers'
 
 export {
   SelectDistrictsOtp,
@@ -111,5 +113,7 @@ export {
   SelectBanksConfig,
   SelectInventoryTags,
   SelectBedType,
-  SelectProdsParams
+  SelectProdsParams,
+  SelectMembersFind,
+  SelectMembers
 }
