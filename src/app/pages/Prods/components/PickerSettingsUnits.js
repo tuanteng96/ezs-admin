@@ -1,7 +1,12 @@
 import React, { useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
-import { PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
-import { useFieldArray, useForm } from 'react-hook-form'
+import {
+  MagnifyingGlassIcon,
+  PlusIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline'
+import { useFieldArray, useForm, useWatch } from 'react-hook-form'
+import { Input } from 'src/_ezs/partials/forms/input/Input'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -10,6 +15,7 @@ import { toast } from 'react-toastify'
 
 function PickerSettingsUnits({ children }) {
   const [visible, setVisible] = useState(false)
+  const [search, setSearch] = useState('')
 
   const onHide = () => {
     setVisible(false)
@@ -22,6 +28,14 @@ function PickerSettingsUnits({ children }) {
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'Units' })
+  const units = useWatch({ control, name: 'Units' })
+  const filteredUnits = fields
+    .map((unit, index) => ({ unit, index }))
+    .filter(({ index }) =>
+      (units[index]?.Title || '')
+        .toLowerCase()
+        .includes(search.trim().toLowerCase())
+    )
 
   const updateMutation = useMutation({
     mutationFn: async body => {
@@ -79,7 +93,10 @@ function PickerSettingsUnits({ children }) {
   return (
     <>
       {children({
-        open: () => setVisible(true)
+        open: () => {
+          setSearch('')
+          setVisible(true)
+        }
       })}
       <AnimatePresence>
         {visible && (
@@ -118,8 +135,23 @@ function PickerSettingsUnits({ children }) {
                     </div>
                   </div>
                   <div className="relative flex flex-col min-h-0 pb-5 overflow-hidden grow">
-                    <div className="grid content-start grid-cols-3 min-h-0 gap-3 p-5 overflow-y-auto grow">
-                      {fields.map((unit, index) => (
+                    <div className="px-5 pt-5 shrink-0">
+                      <div className="relative">
+                        <MagnifyingGlassIcon
+                          className="absolute z-10 w-5 h-5 pointer-events-none left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                          aria-hidden="true"
+                        />
+                        <Input
+                          aria-label="Tìm kiếm đơn vị"
+                          placeholder="Tìm kiếm đơn vị"
+                          className="pl-11 !bg-white dark:!bg-white dark:!text-gray-800"
+                          value={search}
+                          onChange={event => setSearch(event.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <div className="grid content-start min-h-0 grid-cols-3 gap-3 p-5 overflow-y-auto grow">
+                      {filteredUnits.map(({ unit, index }) => (
                         <div
                           key={unit.id}
                           className="inline-flex items-center min-w-0 gap-1 py-1 pl-3 pr-1 text-gray-700 bg-gray-100 border border-gray-200 rounded-lg focus-within:border-primary dark:bg-dark-light dark:border-dark-separator dark:text-white"
@@ -145,19 +177,28 @@ function PickerSettingsUnits({ children }) {
                           </button>
                         </div>
                       ))}
+                      {filteredUnits.length === 0 && search.trim() && (
+                        <div className="col-span-3 py-4 text-sm text-center text-muted">
+                          Không tìm thấy đơn vị
+                        </div>
+                      )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => append({ Title: '' })}
-                      disabled={
-                        isLoading || isFetching || updateMutation.isLoading
-                      }
-                      className="flex items-center justify-center shrink-0 gap-2 mx-5 px-5 py-2.5 text-gray-600 transition border border-gray-300 border-dashed rounded-full bg-gray-50 hover:bg-gray-100 hover:border-gray-400 disabled:opacity-50 dark:bg-dark-light dark:border-dark-separator dark:text-white"
-                    >
-                      <PlusIcon className="w-5 h-5" aria-hidden="true" />
-                      Thêm mới đơn vị
-                    </button>
-
+                    <div className="px-5 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch('')
+                          append({ Title: '' })
+                        }}
+                        disabled={
+                          isLoading || isFetching || updateMutation.isLoading
+                        }
+                        className="w-full flex items-center justify-center shrink-0 gap-2 py-2.5 text-gray-600 transition border border-gray-300 border-dashed rounded-full bg-gray-50 hover:bg-gray-100 hover:border-gray-400 disabled:opacity-50 dark:bg-dark-light dark:border-dark-separator dark:text-white"
+                      >
+                        <PlusIcon className="w-5 h-5" aria-hidden="true" />
+                        Thêm mới đơn vị
+                      </button>
+                    </div>
                     {(isLoading || isFetching) && (
                       <div className="absolute top-0 left-0 flex items-center justify-center w-full h-full bg-white/90">
                         <div role="status">
