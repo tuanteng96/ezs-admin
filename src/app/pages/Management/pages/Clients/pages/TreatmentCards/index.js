@@ -189,7 +189,25 @@ function TreatmentCards(props) {
         sortable: false,
         className: '!font-number'
       },
-
+      {
+        key: 'Ngaydungcuoi',
+        title: 'Ngày dùng cuối',
+        dataKey: 'Ngaydungcuoi',
+        width: 160,
+        sortable: false,
+        className: '!font-number',
+        cellRenderer: ({ rowData }) => {
+          return (
+            <div>
+              {rowData?.Ngaydungcuoi ? (
+                moment(rowData?.Ngaydungcuoi).format('DD/MM/YYYY')
+              ) : (
+                <></>
+              )}
+            </div>
+          )
+        }
+      },
       // {
       //   key: 'SoLuong',
       //   title: 'Số lượng',

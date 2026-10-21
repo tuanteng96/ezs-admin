@@ -85,11 +85,11 @@ const NotVisitedOptions = [
   {
     label: 'Trên 1 năm chưa quay lại',
     value: 365
+  },
+  {
+    label: 'Tự nhập',
+    value: 'custom'
   }
-  //   {
-  //     label: 'Tùy chọn ngày',
-  //     value: 'custom'
-  //   }
 ]
 
 let TypeAdvancedOptions = [
@@ -172,6 +172,7 @@ function ClientsHome(props) {
       OrderAmountsPayableTo: '',
 
       LongDay: '', // số ngày lâu ko đến làm dịch vụ, mua hàng
+      Laukoden_type: '',
 
       TypeAdvanced: ''
     }),
@@ -207,6 +208,8 @@ function ClientsHome(props) {
       OrderAmountsPayableTo: '',
 
       LongDay: '', // số ngày lâu ko đến làm dịch vụ, mua hàng
+      LongDayCustom: '',
+      Laukoden_type: '',
 
       TypeAdvanced: ''
     }),
@@ -508,7 +511,7 @@ function ClientsHome(props) {
     [location.search]
   )
 
-  let { TypeAdvanced, CreateDate, BirthDate } = watch()
+  let { TypeAdvanced, CreateDate, BirthDate, LongDay } = watch()
 
   const onSubmit = values => {
     let newValues = {
@@ -600,7 +603,11 @@ function ClientsHome(props) {
         .toString()
     }
 
-    newValues['LongDay'] = values?.LongDay?.value || ''
+    newValues['LongDay'] =
+      values?.LongDay?.value === 'custom'
+        ? Number(values.LongDayCustom) || ''
+        : values?.LongDay?.value || ''
+    newValues['Laukoden_type'] = values?.Laukoden_type?.value ?? ''
 
     setFilters(newValues)
   }
@@ -924,7 +931,9 @@ function ClientsHome(props) {
                             'OrderAmountsTo',
                             'OrderAmountsPayableFrom',
                             'OrderAmountsPayableTo',
-                            'LongDay'
+                            'LongDay',
+                            'LongDayCustom',
+                            'Laukoden_type'
                           ]) {
                             setValue(key, '')
                           }
@@ -1330,6 +1339,81 @@ function ClientsHome(props) {
                                     />
                                   )}
                                 />
+                              </div>
+                              {LongDay?.value === 'custom' && (
+                                <div>
+                                  <label
+                                    htmlFor="LongDayCustom"
+                                    className="text-sm"
+                                  >
+                                    Số ngày chưa quay lại
+                                  </label>
+                                  <div className="mt-1">
+                                    <Controller
+                                      name="LongDayCustom"
+                                      control={control}
+                                      render={({
+                                        field: { ref, ...field }
+                                      }) => (
+                                        <InputNumber
+                                          id="LongDayCustom"
+                                          name={field.name}
+                                          value={field.value}
+                                          onBlur={field.onBlur}
+                                          onValueChange={({ floatValue }) =>
+                                            field.onChange(floatValue ?? '')
+                                          }
+                                          decimalScale={0}
+                                          allowNegative={false}
+                                          isAllowed={({ floatValue }) =>
+                                            floatValue === undefined ||
+                                            floatValue >= 1
+                                          }
+                                          inputMode="numeric"
+                                          required
+                                          placeholder="Nhập số ngày"
+                                        />
+                                      )}
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                              <div>
+                                <label
+                                  htmlFor="Laukoden_type"
+                                  className="text-sm"
+                                >
+                                  Loại
+                                </label>
+                                <div className="mt-1">
+                                  <Controller
+                                    name="Laukoden_type"
+                                    control={control}
+                                    render={({ field: { ref, ...field } }) => (
+                                      <Select
+                                        inputId="Laukoden_type"
+                                        options={[
+                                          { label: 'Mua hàng', value: 0 },
+                                          { label: 'Làm dịch vụ', value: 1 }
+                                        ]}
+                                        classNamePrefix="select"
+                                        placeholder="Chọn loại"
+                                        isClearable
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                        className="select-control"
+                                        menuPortalTarget={document.body}
+                                        menuPosition="fixed"
+                                        styles={{
+                                          menuPortal: base => ({
+                                            ...base,
+                                            zIndex: 9999
+                                          })
+                                        }}
+                                      />
+                                    )}
+                                  />
+                                </div>
                               </div>
                               {/* <div className="grid grid-cols-2 gap-3">
                                 <Controller
