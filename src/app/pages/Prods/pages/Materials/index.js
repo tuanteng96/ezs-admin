@@ -3,6 +3,7 @@ import {
   ChevronRightIcon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
+  ScaleIcon,
   PlusIcon,
   TrashIcon
 } from '@heroicons/react/24/outline'
@@ -23,6 +24,7 @@ import { PickerAddEdit, PickerFilter } from './components'
 import {
   PickerCatalogue,
   PickerSettingsCommission,
+  PickerSettingsUnits,
   PickerSettingsImages
 } from '../../components'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
@@ -589,7 +591,9 @@ function MaterialsPage(props) {
           </PickerFilter>
         </div>
         <div>
-          <PickerProvider keys={['materials', 'brand', 'commission', 'images']}>
+          <PickerProvider
+            keys={['materials', 'brand', 'commission', 'images', 'units']}
+          >
             {pickers => (
               <>
                 <PickerCatalogue TypeOf="NVL">
@@ -622,6 +626,12 @@ function MaterialsPage(props) {
                     return null
                   }}
                 </PickerSettingsImages>
+                <PickerSettingsUnits>
+                  {({ open }) => {
+                    pickers.bind('units', open)
+                    return null
+                  }}
+                </PickerSettingsUnits>
                 <Tooltip
                   showArrow={false}
                   overlayClassName=""
@@ -755,6 +765,25 @@ function MaterialsPage(props) {
                           <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
                         </svg>
                         Cài đặt hình ảnh
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (ReadApp_type?.hasRight) {
+                            pickers.open('units')
+                          } else {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          }
+                        }}
+                        className="group w-full gap-3 text-[14px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        <ScaleIcon
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                        Cài đặt đơn vị
                       </button>
                     </div>
                   }

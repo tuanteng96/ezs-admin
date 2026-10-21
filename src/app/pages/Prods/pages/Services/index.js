@@ -9,6 +9,7 @@ import {
   CreditCardIcon,
   EllipsisVerticalIcon,
   MagnifyingGlassIcon,
+  ScaleIcon,
   PlusCircleIcon,
   TrashIcon,
   XCircleIcon
@@ -37,6 +38,7 @@ import {
 import {
   PickerCatalogue,
   PickerSettingsCommission,
+  PickerSettingsUnits,
   PickerSettingsImages,
   PickerSettingsTourSalary
 } from '../../components'
@@ -662,7 +664,9 @@ function ServicesPage(props) {
           </PickerFilter>
         </div>
         <div>
-          <PickerProvider keys={['service', 'commission', 'tour', 'images']}>
+          <PickerProvider
+            keys={['service', 'commission', 'tour', 'images', 'units']}
+          >
             {pickers => (
               <>
                 <PickerCatalogue TypeOf="DV">
@@ -701,6 +705,12 @@ function ServicesPage(props) {
                     return null
                   }}
                 </PickerSettingsImages>
+                <PickerSettingsUnits>
+                  {({ open }) => {
+                    pickers.bind('units', open)
+                    return null
+                  }}
+                </PickerSettingsUnits>
                 <Tooltip
                   showArrow={false}
                   overlayClassName=""
@@ -817,6 +827,25 @@ function ServicesPage(props) {
                           <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
                         </svg>
                         Cài đặt hình ảnh
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (ReadApp_type?.hasRight) {
+                            pickers.open('units')
+                          } else {
+                            toast.error(
+                              'Bạn không có quyền truy cập chức năng này.'
+                            )
+                          }
+                        }}
+                        className="group w-full gap-3 text-[14px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        <ScaleIcon
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                        Cài đặt đơn vị
                       </button>
                     </div>
                   }
