@@ -333,6 +333,10 @@ html.dark {
     background-color: #ffffff;
 }
 
+.BaseTable-bordered-footer .BaseTable__footer {
+    outline: 1px solid var(--tabel-bs-border-color);
+}
+
 .BaseTable__resizing-line {
     cursor: col-resize;
     position: absolute;

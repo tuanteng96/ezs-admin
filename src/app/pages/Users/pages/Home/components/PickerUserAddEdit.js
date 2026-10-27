@@ -331,7 +331,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
     bodyFormData.append('fn', values?.fn)
     bodyFormData.append('pwd', values?.pwd)
     bodyFormData.append('usn', values?.usn)
-    bodyFormData.append('order', values?.order)
+    bodyFormData.append('order', values?.order || 0)
     bodyFormData.append('chk', '')
     bodyFormData.append('unchk', '')
     bodyFormData.append('SoCaYeuCau', values?.SoCaYeuCau || '')

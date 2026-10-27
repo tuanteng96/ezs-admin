@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Input, InputNumber } from 'src/_ezs/partials/forms'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import { SelectCategories } from 'src/_ezs/partials/select'
@@ -134,7 +134,7 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
 
   const [filters, setFilters] = useState({
     pi: 1,
-    ps: 10000,
+    ps: 20,
     key: '',
     types: '',
     setTour: 1,
@@ -142,9 +142,13 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
     includeRoot: 1
   })
 
+  const keepChildren = Number(filters.types) === 890
+
   const [levels, setLevels] = useState([])
 
-  const { handleSubmit, reset, control } = useForm({
+  const previousDataRef = useRef(null)
+
+  const { handleSubmit, reset, control, getValues } = useForm({
     defaultValues: {
       Items: []
     }
@@ -170,15 +174,26 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
   }, [visible, Type])
 
   useEffect(() => {
+    previousDataRef.current = null
     reset({ Items: [] })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters])
 
-  const { isLoading, isFetching, refetch } = useQuery({
-    queryKey: ['ListProdTours', filters],
-    queryFn: async () => {
+  const {
+    data,
+    dataUpdatedAt,
+    isLoading,
+    isFetching,
+    isFetchingNextPage,
+    refetch,
+    fetchNextPage,
+    hasNextPage
+  } = useInfiniteQuery({
+    queryKey: ['ListProdTours', filters, keepChildren],
+    queryFn: async ({ pageParam = 1 }) => {
       const { data } = await ProdsAPI.getListProd24({
-        ...filters
+        ...filters,
+        pi: pageParam
       })
 
       let newList = []
@@ -189,16 +204,17 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
             (item.Children || []).map(child => child.ID)
           )
         )
-
-        let newLists = data.list
-          .filter(item => !childIds.has(item.ID))
-          .flatMap(item => [
+        let newLists = data.list.filter(item => !childIds.has(item.ID))
+        if (!keepChildren) {
+          newLists = newLists.flatMap(item => [
             item,
             ...(item.Children || []).map(child => ({
               ...child,
               isChild: true
             }))
           ])
+        }
+
         for (let x of newLists) {
           let newBonusJSON =
             x.BonusJSON && x.BonusJSON !== 'null'
@@ -260,17 +276,37 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
 
       return {
         ...data,
-        list: newList
+        list: newList,
+        nextPage: pageParam < Number(data.pcount) ? pageParam + 1 : undefined
       }
     },
-    onSuccess: data => {
-      reset({
-        Items: data?.list || []
-      })
-      setLevels(data.levels ? data.levels : [])
-    },
+    getNextPageParam: lastPage => lastPage.nextPage,
     enabled: visible
   })
+
+  useEffect(() => {
+    if (!data) return
+
+    const previousData = previousDataRef.current
+    const isLoadingMore =
+      previousData &&
+      data.pages[0] === previousData.pages[0] &&
+      data.pages.length > previousData.pages.length
+    const currentItems = new Map(
+      (isLoadingMore ? getValues('Items') : []).map(item => [item.ID, item])
+    )
+    const items = new Map()
+    data.pages.forEach(page => {
+      page.list.forEach(item => {
+        if (!items.has(item.ID)) {
+          items.set(item.ID, currentItems.get(item.ID) || item)
+        }
+      })
+    })
+    reset({ Items: [...items.values()] })
+    setLevels(data.pages[0]?.levels || [])
+    previousDataRef.current = data
+  }, [data, dataUpdatedAt, getValues, reset])
 
   const updateMutation = useMutation({
     mutationFn: async body => {
@@ -632,14 +668,30 @@ function PickerSettingsTourSalary({ children, Type, invalidateQueries }) {
 
             <div className="flex flex-col w-full px-6 pb-6 mx-auto max-w-[1440px] grow">
               <ReactBaseTable
-                loading={isLoading || isFetching}
+                className="BaseTable-bordered-footer"
+                loading={isLoading || (isFetching && !isFetchingNextPage)}
                 wrapClassName="grow bg-white dark:bg-dark-app rounded BaseTable-expand-hidden"
                 rowKey="id"
                 columns={columns}
                 data={fields || []}
                 rowHeight={78}
-                // onEndReachedThreshold={1}
-                // onEndReached={fetchNextPage}
+                footerHeight={isFetchingNextPage ? 48 : 0}
+                footerRenderer={() => (
+                  <div
+                    role="status"
+                    className="flex items-center justify-center w-full h-full gap-2.5 bg-white text-sm font-medium text-gray-600 dark:bg-dark-aside dark:text-gray-300"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-4 h-4 border-2 rounded-full border-primary/20 border-t-primary animate-spin motion-reduce:animate-none"
+                    />
+                    <span>Đang tải thêm...</span>
+                  </div>
+                )}
+                onEndReachedThreshold={300}
+                onEndReached={() => {
+                  if (hasNextPage && !isFetching) fetchNextPage()
+                }}
                 frozenData={
                   !isLoading
                     ? [

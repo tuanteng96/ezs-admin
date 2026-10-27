@@ -50,7 +50,13 @@ const EditableCell = ({ rowData }) => {
     if (rowData.filters) {
       values = {
         KpiType: val ? val.value : 0,
-        updatebyFilter: rowData.filters
+        updatebyFilter: {
+          ...rowData.filters,
+          KpiType:
+            rowData.filters?.KpiType?.value !== ''
+              ? rowData.filters?.KpiType?.value
+              : ''
+        }
       }
       Swal.fire({
         customClass: {
