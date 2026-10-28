@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef } from 'react'
+import React, { Fragment, useCallback, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import Table, { AutoResizer } from 'react-base-table'
 import Text from 'react-texty'
@@ -34,15 +34,32 @@ function ReactBaseTable({
   emptyRenderer,
   onChange,
   pagination,
+  scrollPositionRef,
   wrapStyle = {},
   paginationClassName = 'flex items-center justify-between w-full mt-4',
   ...props
 }) {
   const tableRef = useRef(null)
+  const scrollReadyRef = useRef(false)
+
+  const setTableRef = useCallback(
+    table => {
+      tableRef.current = table
+      scrollReadyRef.current = false
+      if (table) {
+        // AutoResizer may mount the table after this wrapper's effects have run.
+        if (scrollPositionRef) {
+          table.scrollToPosition(scrollPositionRef.current)
+        }
+        scrollReadyRef.current = true
+      }
+    },
+    [scrollPositionRef]
+  )
 
   useEffect(() => {
-    tableRef?.current?.scrollToRow(0, 'start')
-  }, [pageOffset])
+    if (!scrollPositionRef) tableRef.current?.scrollToRow(0, 'start')
+  }, [pageOffset, scrollPositionRef])
 
   const TableCell = ({ className, cellData }) => (
     <Text tooltipMaxWidth={280} className={className}>
@@ -64,7 +81,17 @@ function ReactBaseTable({
             <Table
               fixed
               {...props}
-              ref={tableRef}
+              onScroll={position => {
+                // Ignore the initial scroll event while restoring a remounted table.
+                if (scrollPositionRef && scrollReadyRef.current) {
+                  scrollPositionRef.current = {
+                    scrollLeft: position.scrollLeft,
+                    scrollTop: position.scrollTop
+                  }
+                }
+                props.onScroll?.(position)
+              }}
+              ref={setTableRef}
               rowKey={rowKey}
               width={width}
               height={height}

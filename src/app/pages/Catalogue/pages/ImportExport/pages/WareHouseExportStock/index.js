@@ -37,6 +37,7 @@ import { formatString } from 'src/_ezs/utils/formatString'
 
 function WareHouseExportStock(props) {
   const navigate = useNavigate()
+  const scrollPositionRef = useRef({ scrollLeft: 0, scrollTop: 0 })
   const { pathname, state, search } = useLocation()
   const { id } = useParams()
   const { xuat_nhap_diem, xuat_nhap_ten_slg, adminTools_byStock } = useRoles([
@@ -1138,6 +1139,7 @@ function WareHouseExportStock(props) {
             >
               <ReactBaseTable
                 key={JSON.stringify(watchForm.items.length)}
+                scrollPositionRef={scrollPositionRef}
                 wrapClassName="p-4 lg:p-6 grow bg-white dark:bg-dark-app rounded h-[70vh] md:h-auto"
                 rowKey="id"
                 columns={columns}
