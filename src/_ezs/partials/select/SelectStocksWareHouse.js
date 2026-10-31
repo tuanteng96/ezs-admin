@@ -17,18 +17,22 @@ const SelectStocksWareHouse = ({
         label: x.ID === 778 ? 'Kho tổng' : x.Title
       }))
     : []
+  const options = [...allOption, ...(StockRoles || Stocks)]
   return (
     <div>
       <Select
         value={
           isMulti
             ? value
-            : Stocks.filter(x => Number(x.value) === Number(value))
+            : options.filter(
+                x =>
+                  value !== null &&
+                  value !== undefined &&
+                  String(x.value) === String(value)
+              )
         }
         classNamePrefix="select"
-        options={
-          StockRoles ? [...allOption, ...StockRoles] : [...allOption, ...Stocks]
-        }
+        options={options}
         placeholder="Chọn cơ sở"
         noOptionsMessage={() => 'Không có dữ liệu'}
         isMulti={isMulti}

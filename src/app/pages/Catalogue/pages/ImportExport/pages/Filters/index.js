@@ -26,6 +26,8 @@ import { Input } from 'src/_ezs/partials/forms'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import { InputDatePicker } from 'src/_ezs/partials/forms/input/InputDatePicker'
 import moment from 'moment'
+import useQueryParams from 'src/_ezs/hooks/useQueryParams'
+import { useAuth } from 'src/_ezs/core/Auth'
 
 const perfectScrollbarOptions = {
   wheelSpeed: 2,
@@ -56,6 +58,8 @@ const ListPayStatus = [
 
 function InventoryFilters(props) {
   const { search, state, pathname } = useLocation()
+  const queryParams = useQueryParams()
+  const { CrStocks } = useAuth()
   const navigate = useNavigate()
   const { setType } = useOutletContext()
 
@@ -71,17 +75,36 @@ function InventoryFilters(props) {
     })
   )
 
+  const tags = queryParams.Tags ?? state?.queryConfig?.Tags ?? ''
+  const defaultValues = {
+    ...state?.queryConfig,
+    ...queryParams,
+    StockID:
+      queryParams.StockID ?? state?.queryConfig?.StockID ?? CrStocks?.ID ?? '',
+    Key: state?.key ? '' : queryParams.Key ?? state?.queryConfig?.Key ?? '',
+    ProdID:
+      'ProdID' in queryParams
+        ? queryParams.ProdID
+          ? { value: queryParams.ProdID, label: queryParams.ProdTitle || '' }
+          : ''
+        : state?.queryConfig?.ProdID || '',
+    From:
+      'From' in queryParams
+        ? queryParams.From
+          ? moment(queryParams.From, 'YYYY-MM-DD').toDate()
+          : ''
+        : state?.queryConfig?.From || '',
+    To:
+      'To' in queryParams
+        ? queryParams.To
+          ? moment(queryParams.To, 'YYYY-MM-DD').toDate()
+          : ''
+        : state?.queryConfig?.To || '',
+    Tags: tags ? tags.split(',').map(value => ({ label: value, value })) : ''
+  }
   const { control, handleSubmit } = useForm({
-    defaultValues: {
-      ...state?.queryConfig,
-      Key: state?.key ? '' : state?.queryConfig?.Key || '',
-      Tags: state?.queryConfig?.Tags
-        ? state?.queryConfig?.Tags.split(',').map(x => ({
-            label: x,
-            value: x
-          }))
-        : ''
-    }
+    defaultValues,
+    values: defaultValues
   })
 
   const onSubmit = values => {
