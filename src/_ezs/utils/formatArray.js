@@ -2,6 +2,16 @@ import moment from 'moment'
 import { formatString } from './formatString'
 
 export const formatArray = {
+  getNextPageParam: page => {
+    const current = Number(page?.Pi ?? page?.pi)
+    const total = Number(page?.PCount ?? page?.pcount)
+    return Number.isInteger(current) &&
+      Number.isInteger(total) &&
+      current > 0 &&
+      current < total
+      ? current + 1
+      : undefined
+  },
   useInfiniteQuery: (page, key = 'data') => {
     let newPages = []
     if (!Array.isArray(page)) return newPages

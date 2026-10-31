@@ -84,37 +84,37 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
 
   let StockName = indexStock > -1 ? Stocks[indexStock]?.Title : 'Kho tổng'
 
-  const { data, isLoading, fetchNextPage, refetch } = useInfiniteQuery({
-    queryKey: ['WarehouseScale', queryConfig],
-    queryFn: async ({ pageParam = 1 }) => {
-      let newQueryConfig = {
-        cmd: queryConfig.cmd,
-        Pi: pageParam,
-        Ps: 5000,
-        manus: queryConfig.manus,
-        to: queryConfig?.to,
-        '(filter)Only': queryConfig.Only,
-        '(filter)RootTypeID': queryConfig.RootTypeID,
-        '(filter)StockID': queryConfig.StockID,
-        '(filter)key': queryConfig.Key,
-        '(filter)NotDelv': queryConfig.NotDelv,
-        '(filter)IsPublic': queryConfig.IsPublic ? true : false,
-        Qty: 0,
-        cankho: 1
-      }
-      if (!queryConfig.IsPublic) {
-        delete newQueryConfig['(filter)IsPublic']
-      }
-      let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
-      return data?.data
-    },
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1,
-    enabled: visible,
-    cacheTime: 0,
-    staleTime: 0,
-    keepPreviousData: true
-  })
+  const { data, isLoading, fetchNextPage, refetch, hasNextPage, isFetching } =
+    useInfiniteQuery({
+      queryKey: ['WarehouseScale', queryConfig],
+      queryFn: async ({ pageParam = 1 }) => {
+        let newQueryConfig = {
+          cmd: queryConfig.cmd,
+          Pi: pageParam,
+          Ps: 5000,
+          manus: queryConfig.manus,
+          to: queryConfig?.to,
+          '(filter)Only': queryConfig.Only,
+          '(filter)RootTypeID': queryConfig.RootTypeID,
+          '(filter)StockID': queryConfig.StockID,
+          '(filter)key': queryConfig.Key,
+          '(filter)NotDelv': queryConfig.NotDelv,
+          '(filter)IsPublic': queryConfig.IsPublic ? true : false,
+          Qty: 0,
+          cankho: 1
+        }
+        if (!queryConfig.IsPublic) {
+          delete newQueryConfig['(filter)IsPublic']
+        }
+        let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
+        return data?.data
+      },
+      getNextPageParam: formatArray.getNextPageParam,
+      enabled: visible,
+      cacheTime: 0,
+      staleTime: 0,
+      keepPreviousData: true
+    })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
 
@@ -683,7 +683,11 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
                       )
                     }
                     onEndReachedThreshold={1}
-                    onEndReached={fetchNextPage}
+                    onEndReached={() => {
+                      if (hasNextPage && !isFetching) {
+                        fetchNextPage({ cancelRefetch: false })
+                      }
+                    }}
                     //isPreviousData={isPreviousData}
                     loading={isLoading}
                   />

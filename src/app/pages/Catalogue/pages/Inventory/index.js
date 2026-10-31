@@ -148,6 +148,7 @@ function Inventory(props) {
     fetchNextPage,
     refetch,
     isFetching,
+    hasNextPage,
     isFetchingNextPage
   } = useInfiniteQuery({
     queryKey: ['ListInventory', queryConfig],
@@ -178,8 +179,7 @@ function Inventory(props) {
       let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
       return data?.data ? { ...data?.data } : null
     },
-    getNextPageParam: lastPage =>
-      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1
+    getNextPageParam: formatArray.getNextPageParam
   })
 
   const Lists = useMemo(
@@ -535,7 +535,11 @@ function Inventory(props) {
         }
         loading={isLoading || isFetchingNextPage}
         onEndReachedThreshold={1}
-        onEndReached={fetchNextPage}
+        onEndReached={() => {
+          if (hasNextPage && !isFetching) {
+            fetchNextPage({ cancelRefetch: false })
+          }
+        }}
         // isPreviousData={isPreviousData}
         // loading={isLoading || isPreviousData}
         // pageCount={data?.PCount}

@@ -22,23 +22,23 @@ function PickerInventoryAlmost({ queryConfig }) {
     Key: ''
   })
 
-  const { data, isLoading, fetchNextPage } = useInfiniteQuery({
-    queryKey: ['InventoryAlmost', filters],
-    queryFn: async ({ pageParam = 1 }) => {
-      let { data } = await WarehouseAPI.getListInventoryAlmost({
-        ...filters,
-        RootTypeID: '794,3298',
-        Pi: pageParam
-      })
-      return data?.data
-    },
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1,
-    cacheTime: 0,
-    staleTime: 0,
-    keepPreviousData: true,
-    enabled: visible
-  })
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetching } =
+    useInfiniteQuery({
+      queryKey: ['InventoryAlmost', filters],
+      queryFn: async ({ pageParam = 1 }) => {
+        let { data } = await WarehouseAPI.getListInventoryAlmost({
+          ...filters,
+          RootTypeID: '794,3298',
+          Pi: pageParam
+        })
+        return data?.data
+      },
+      getNextPageParam: formatArray.getNextPageParam,
+      cacheTime: 0,
+      staleTime: 0,
+      keepPreviousData: true,
+      enabled: visible
+    })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
 
@@ -186,7 +186,11 @@ function PickerInventoryAlmost({ queryConfig }) {
                       )
                     }
                     onEndReachedThreshold={1}
-                    onEndReached={fetchNextPage}
+                    onEndReached={() => {
+                      if (hasNextPage && !isFetching) {
+                        fetchNextPage({ cancelRefetch: false })
+                      }
+                    }}
                     //isPreviousData={isPreviousData}
                     loading={isLoading}
                   />

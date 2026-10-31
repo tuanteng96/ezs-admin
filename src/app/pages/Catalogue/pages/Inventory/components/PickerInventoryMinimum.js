@@ -57,28 +57,28 @@ function PickerInventoryMinimum({ children }) {
     }
   }, [visible])
 
-  const { data, isLoading, fetchNextPage } = useInfiniteQuery({
-    queryKey: ['InventoryAlmost', filters],
-    queryFn: async ({ pageParam = 1 }) => {
-      let newQueryConfig = {
-        ...filters,
-        types:
-          filters.types && filters.types.length > 0
-            ? filters.types.toString()
-            : '794,3298',
-        pi: pageParam
-      }
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetching } =
+    useInfiniteQuery({
+      queryKey: ['InventoryAlmost', filters],
+      queryFn: async ({ pageParam = 1 }) => {
+        let newQueryConfig = {
+          ...filters,
+          types:
+            filters.types && filters.types.length > 0
+              ? filters.types.toString()
+              : '794,3298',
+          pi: pageParam
+        }
 
-      let { data } = await ProdsAPI.getListProd24(newQueryConfig)
-      return data
-    },
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.pi === lastPage.pcount ? undefined : lastPage.ps + 1,
-    cacheTime: 0,
-    staleTime: 0,
-    keepPreviousData: true,
-    enabled: visible
-  })
+        let { data } = await ProdsAPI.getListProd24(newQueryConfig)
+        return data
+      },
+      getNextPageParam: formatArray.getNextPageParam,
+      cacheTime: 0,
+      staleTime: 0,
+      keepPreviousData: true,
+      enabled: visible
+    })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
 
@@ -320,7 +320,11 @@ function PickerInventoryMinimum({ children }) {
                       )
                     }
                     onEndReachedThreshold={1}
-                    onEndReached={fetchNextPage}
+                    onEndReached={() => {
+                      if (hasNextPage && !isFetching) {
+                        fetchNextPage({ cancelRefetch: false })
+                      }
+                    }}
                     //isPreviousData={isPreviousData}
                     loading={isLoading}
                   />
