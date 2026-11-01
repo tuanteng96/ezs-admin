@@ -396,7 +396,7 @@ function PickerRootAddEdit({
   })
 
   const LevelsMaterials = useQuery({
-    queryKey: ['LevelsMaterials'],
+    queryKey: ['LevelsMaterials', initialValues?.ID || 0],
     queryFn: async () => {
       const { data } = await ProdsAPI.getLevelProdId(initialValues?.ID || 0)
 
@@ -413,6 +413,8 @@ function PickerRootAddEdit({
         ul.some(x => x.Salary > 0)
       ) {
         setValue('_USERLEVEL', ul)
+      } else {
+        setValue('_USERLEVEL', '')
       }
     },
     enabled: visible
