@@ -143,32 +143,32 @@ const InvoiceOptions = [
 ]
 
 function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
-  async function loadOptions(search, loadedOptions, { page }) {
-    let ClientID = ''
-    let ClientSecret = ''
-    let taxcode = ''
-    let username = ''
-    let password = ''
+  let ClientID = ''
+  let ClientSecret = ''
+  let taxcode = ''
+  let username = ''
+  let password = ''
 
-    let rs = []
-
-    for (const key in item) {
-      if (key.includes('INVOICE_CLIENTID_HDMISA')) {
-        ClientID = item[key]
-      }
-      if (key.includes('INVOICE_CLIENTSECRET_HDMISA')) {
-        ClientSecret = item[key]
-      }
-      if (key.includes('INVOICE_TAXCODE_HDMISA')) {
-        taxcode = item[key]
-      }
-      if (key.includes('INVOICE_USERNAME_HDMISA')) {
-        username = item[key]
-      }
-      if (key.includes('INVOICE_PASSWORD_HDMISA')) {
-        password = item[key]
-      }
+  for (const key in item) {
+    if (key.includes('INVOICE_CLIENTID_HDMISA')) {
+      ClientID = item[key]
     }
+    if (key.includes('INVOICE_CLIENTSECRET_HDMISA')) {
+      ClientSecret = item[key]
+    }
+    if (key.includes('INVOICE_TAXCODE_HDMISA')) {
+      taxcode = item[key]
+    }
+    if (key.includes('INVOICE_USERNAME_HDMISA')) {
+      username = item[key]
+    }
+    if (key.includes('INVOICE_PASSWORD_HDMISA')) {
+      password = item[key]
+    }
+  }
+
+  async function loadOptions(search, loadedOptions, { page }) {
+    let rs = []
 
     if (isTemplateWeb) {
       let loginWeb = await InvoiceAPI.urlActionBase({
@@ -227,7 +227,7 @@ function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
         }
       } else {
         toast.error(
-          'Không thể lấy danh sách mẫu hoá đơn điện tử. Vui lòng kiểm tra lại thông tin hoá đơn.'
+          'Không thể lấy danh sách. Vui lòng kiểm tra lại thông tin các trường Client ID, Client Secret, Tax Code, Tài khoản và Mật khẩu.'
         )
       }
     } else {
@@ -316,6 +316,7 @@ function SelectInvSeries({ InvoiceActive, item, isTemplateWeb, ...props }) {
     <div>
       <AsyncPaginate
         debounceTimeout={600}
+        cacheUniqs={[ClientID, ClientSecret, taxcode, username, password]}
         loadOptions={loadOptions}
         additional={{
           page: 1
@@ -345,7 +346,7 @@ function PickerSettings({ children }) {
   let { InvoiceConfig } = useLayout()
   let { Stocks } = useAuth()
 
-  const { control, handleSubmit, watch, reset, getValues } = useForm({
+  const { control, handleSubmit, watch, reset, getValues, setValue } = useForm({
     defaultValues: {
       InvoiceTypes: []
     },
@@ -371,7 +372,7 @@ function PickerSettings({ children }) {
             }
           })
             .map(item => {
-              const newItem = { ...item }
+              const newItem = {}
               for (const key in item) {
                 if (key.includes('INVOICE_')) {
                   newItem[`${key.substring(key.indexOf('INVOICE_'))}`] =
@@ -860,8 +861,8 @@ function PickerSettings({ children }) {
                                   }) => (
                                     <SelectInvSeries
                                       isTemplateWeb={keyName === 'InvSeriesWeb'}
-                                      item={item}
-                                      InvoiceActive={item}
+                                      item={InvoiceTypes[index]}
+                                      InvoiceActive={InvoiceTypes[index]}
                                       className="select-control"
                                       isClearable
                                       value={field.value || null}
@@ -949,6 +950,34 @@ function PickerSettings({ children }) {
                                             placeholder="Nhập giá trị"
                                             value={field.value}
                                             {...field}
+                                            onChange={e => {
+                                              field.onChange(e)
+                                              if (
+                                                e.target.value !==
+                                                  field.value &&
+                                                item.Code === 'HDMISA' &&
+                                                [
+                                                  'INVOICE_CLIENTID_HDMISA',
+                                                  'INVOICE_CLIENTSECRET_HDMISA',
+                                                  'INVOICE_TAXCODE_HDMISA',
+                                                  'INVOICE_USERNAME_HDMISA',
+                                                  'INVOICE_PASSWORD_HDMISA'
+                                                ].includes(keyName)
+                                              ) {
+                                                for (const name of [
+                                                  'InvSeries',
+                                                  'InvSeriesWeb',
+                                                  'InvoiceTemplateID',
+                                                  'InvoiceWebTemplateID'
+                                                ]) {
+                                                  setValue(
+                                                    `InvoiceTypes[${index}][${name}]`,
+                                                    '',
+                                                    { shouldDirty: true }
+                                                  )
+                                                }
+                                              }
+                                            }}
                                           />
                                           {keyName === 'init_invoice' && (
                                             <div className="mt-1.5 text-[13px] text-gray-500">
