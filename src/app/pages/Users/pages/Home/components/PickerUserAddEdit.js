@@ -234,6 +234,7 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
   })
 
   const onHide = () => {
+    reset(undefined, { keepValues: true })
     setIsShowPwd(true)
     //
     setVisible(false)

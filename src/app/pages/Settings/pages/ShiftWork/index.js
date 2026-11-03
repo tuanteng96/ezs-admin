@@ -404,7 +404,7 @@ function ShiftWork(props) {
     })
   }, [containerRef, filters.Mon, CrStocks])
 
-  const { isLoading, refetch, data } = useQuery({
+  const { isLoading, refetch, data, isFetching } = useQuery({
     queryKey: ['ShiftWork', { Mon: filters.Mon, CrStocks, GlobalConfig }],
     queryFn: async () => {
       const data = await SettingsAPI.getRoster({
@@ -942,7 +942,22 @@ function ShiftWork(props) {
       if (result.isConfirmed) {
         reset({
           ...result?.value,
-          Status: 1
+          ID: data?.data?.ID || 0,
+          StockID: CrStocks?.ID,
+          CreateDate: null,
+          Status: 1,
+          Mon: filters.Mon ? moment(filters.Mon).format('YYYY-MM') : '',
+          Data: {
+            ...result?.value?.Data,
+            Users: result?.value?.Data?.Users?.map(x => ({
+              ...x,
+              Dates: getDaysOfMonthFromDate(filters.Mon).map((day, index) => ({
+                ...x.Dates?.[index],
+                Date: day.Date,
+                WorkShiftType: x.Dates?.[index]?.WorkShiftType ?? null
+              }))
+            }))
+          }
         })
         window?.top?.toastr?.success('', 'Sao chép thành công.', {
           timeOut: 800
@@ -955,7 +970,7 @@ function ShiftWork(props) {
     <div className="relative h-full bg-white dark:bg-dark-app">
       <LoadingComponentFull
         bgClassName="bg-white/40 z-[10000]"
-        loading={isLoading}
+        loading={isLoading || isFetching}
       />
       <form
         onSubmit={handleSubmit(onSubmit)}

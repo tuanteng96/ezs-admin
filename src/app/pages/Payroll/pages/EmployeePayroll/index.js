@@ -1852,62 +1852,88 @@ function EmployeePayroll(props) {
               {getBonusWrap({
                 Items: data?.BonusSales || [],
                 Key: 'SourceID'
-              }).map((item, index) => (
-                <div
-                  className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                  key={index}
-                >
-                  <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                    <div>
-                      {item.SourceID ? (
-                        <>
-                          {Order?.isFetching && <div>Đang tải ...</div>}
-                          {!Order?.isFetching && <div>{getSourceID(item)}</div>}
-                        </>
-                      ) : (
-                        <></>
-                      )}
-                      {item?.RevenueBonusDesc && (
-                        <div>{item?.RevenueBonusDesc}</div>
-                      )}
+              }).map((item, index) => {
+                const description = String(item.Desc || '')
+                const parts = description.split(';')
+                const descriptions = parts[0].includes('Kpi nhân viên')
+                  ? parts
+                      .slice(1)
+                      .map(line => line.trim())
+                      .filter(line => {
+                        const value = Number(
+                          line.split('=').pop().replace(/,/g, '')
+                        )
+                        return (
+                          line.includes('=') &&
+                          Number.isFinite(value) &&
+                          value !== 0
+                        )
+                      })
+                  : description
+                  ? [description]
+                  : []
+                return (
+                  <div
+                    className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
+                    key={index}
+                  >
+                    <div className="flex-1 min-w-0 px-4 py-3 font-number">
+                      <div>
+                        {item.SourceID ? (
+                          <>
+                            {Order?.isFetching && <div>Đang tải ...</div>}
+                            {!Order?.isFetching && (
+                              <div>{getSourceID(item)}</div>
+                            )}
+                          </>
+                        ) : (
+                          <></>
+                        )}
+                        {item?.RevenueBonusDesc && (
+                          <div>{item?.RevenueBonusDesc}</div>
+                        )}
 
-                      {item?.CustomType && <div>{item?.CustomType}</div>}
-                      {item?.IsPending && <div>Chưa duyệt</div>}
+                        {item?.CustomType && <div>{item?.CustomType}</div>}
+                        {item?.IsPending && <div>Chưa duyệt</div>}
+                      </div>
+                    </div>
+
+                    <div className="border-l border-separator w-[250px] px-4 py-3 font-number flex items-center gap-1.5">
+                      {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
+                      {descriptions.length > 0 && (
+                        <Tooltip
+                          overlayClassName="text-white dark:text-dark-light"
+                          placement="top"
+                          trigger={['hover']}
+                          overlay={
+                            <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] font-number">
+                              {descriptions.map((line, i) => (
+                                <div
+                                  className="mb-1 break-words whitespace-pre-wrap"
+                                  key={i}
+                                >
+                                  {line}
+                                </div>
+                              ))}
+                            </div>
+                          }
+                          align={{
+                            offset: [9, 0]
+                          }}
+                        >
+                          <div className="cursor-pointer">
+                            <InformationCircleIcon className="w-5 text-warning" />
+                          </div>
+                        </Tooltip>
+                      )}
+                    </div>
+
+                    <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                      {formatString.formatVND(item?.Value)}
                     </div>
                   </div>
-
-                  <div className="border-l border-separator w-[250px] px-4 py-3 font-number flex items-center gap-1.5">
-                    {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
-                    {item?.Desc && (
-                      <Tooltip
-                        overlayClassName="text-white dark:text-dark-light"
-                        placement="top"
-                        trigger={['hover']}
-                        overlay={
-                          <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] font-number">
-                            {item?.Desc?.split(';').map((line, i) => (
-                              <div className="mb-1" key={i}>
-                                {line}
-                              </div>
-                            ))}
-                          </div>
-                        }
-                        align={{
-                          offset: [9, 0]
-                        }}
-                      >
-                        <div className="cursor-pointer">
-                          <InformationCircleIcon className="w-5 text-warning" />
-                        </div>
-                      </Tooltip>
-                    )}
-                  </div>
-
-                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                    {formatString.formatVND(item?.Value)}
-                  </div>
-                </div>
-              ))}
+                )
+              })}
               <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
                 <div className="px-4 py-3 font-semibold text-gray-800 uppercase">
                   Tổng
@@ -2067,68 +2093,24 @@ function EmployeePayroll(props) {
                   {!GlobalConfig?.Admin?.kpi2 &&
                     data?.THUONG_HOA_HONG_DOANH_SO?.Value &&
                     data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList &&
-                    data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList.map(
-                      (item, index) => (
-                        <div
-                          className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                          key={index}
-                        >
-                          <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                            <div className="mb-1">
-                              Loại: {item?.Type === 0 ? 'Chung' : item?.Type}
-                              /Tổng: {formatString.formatVND(item?.TotalValue)}
-                            </div>
-                            <div className="italic text-gray-700">
-                              {formatString.formatVND(item?.From)} -{' '}
-                              {formatString.formatVND(item?.To)}/
-                              {item?.Bonus > 100
-                                ? formatString.formatVND(item?.Bonus)
-                                : item?.Bonus + '%'}
-                            </div>
-                          </div>
-                          <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                            {formatString.formatVND(item?.Value)}
-                          </div>
-                        </div>
-                      )
-                    )}
-
-                  {GlobalConfig?.Admin?.kpi2 &&
-                    data?.Kpi2Result?.Config &&
-                    data?.Kpi2Result?.ItemList &&
-                    data?.Kpi2Result?.ItemList.map((item, index) => (
+                    data?.THUONG_HOA_HONG_DOANH_SO?.ApplyList?.filter(
+                      x => x?.Value
+                    ).map((item, index) => (
                       <div
                         className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
                         key={index}
                       >
                         <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                          <div className="mb-1">{item?.Dieukien}</div>
-                          <div className="italic text-gray-700">
-                            {item?.CachTinh}
+                          <div className="mb-1">
+                            Loại: {item?.Type === 0 ? 'Chung' : item?.Type}
+                            /Tổng: {formatString.formatVND(item?.TotalValue)}
                           </div>
-                        </div>
-                        <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
-                          {formatString.formatVND(item?.BonusValue)}
-                        </div>
-                      </div>
-                    ))}
-
-                  {data?.KpiTourResult &&
-                    [data?.KpiTourResult].map((item, index) => (
-                      <div
-                        className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
-                        key={index}
-                      >
-                        <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                          <div className="mb-1">KPI Tour</div>
                           <div className="italic text-gray-700">
-                            {item?.KpiTour?.Condts &&
-                              item?.KpiTour?.Condts.map((k, i) => (
-                                <span key={i}>
-                                  {i === 0 ? '' : ','}
-                                  {k.From} - {k.To}: {k.CalValue}
-                                </span>
-                              ))}
+                            {formatString.formatVND(item?.From)} -{' '}
+                            {formatString.formatVND(item?.To)}/
+                            {item?.Bonus > 100
+                              ? formatString.formatVND(item?.Bonus)
+                              : item?.Bonus + '%'}
                           </div>
                         </div>
                         <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
@@ -2136,6 +2118,54 @@ function EmployeePayroll(props) {
                         </div>
                       </div>
                     ))}
+
+                  {GlobalConfig?.Admin?.kpi2 &&
+                    data?.Kpi2Result?.Config &&
+                    data?.Kpi2Result?.ItemList &&
+                    data?.Kpi2Result?.ItemList?.filter(x => x?.BonusValue).map(
+                      (item, index) => (
+                        <div
+                          className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
+                          key={index}
+                        >
+                          <div className="flex-1 min-w-0 px-4 py-3 font-number">
+                            <div className="mb-1">{item?.Dieukien}</div>
+                            <div className="italic text-gray-700">
+                              {item?.CachTinh}
+                            </div>
+                          </div>
+                          <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                            {formatString.formatVND(item?.BonusValue)}
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                  {data?.KpiTourResult &&
+                    [data?.KpiTourResult]
+                      .filter(x => x?.Value)
+                      .map((item, index) => (
+                        <div
+                          className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out"
+                          key={index}
+                        >
+                          <div className="flex-1 min-w-0 px-4 py-3 font-number">
+                            <div className="mb-1">KPI Tour</div>
+                            <div className="italic text-gray-700">
+                              {item?.KpiTour?.Condts &&
+                                item?.KpiTour?.Condts.map((k, i) => (
+                                  <span key={i}>
+                                    {i === 0 ? '' : ','}
+                                    {k.From} - {k.To}: {k.CalValue}
+                                  </span>
+                                ))}
+                            </div>
+                          </div>
+                          <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                            {formatString.formatVND(item?.Value)}
+                          </div>
+                        </div>
+                      ))}
                 </div>
                 <div className="flex justify-between border-b border-separator bg-warninglight last:border-0 font-number">
                   <div className="px-4 py-3 font-semibold text-gray-800 uppercase">
