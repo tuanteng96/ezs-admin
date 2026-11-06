@@ -265,8 +265,10 @@ function PickerUserAddEdit({ children, initialValues, onClose }) {
 
         for (let key of data?.salaryConfig || []) {
           if (['NGAY_NGHI', 'NGAY_CONG'].includes(key.Name)) {
-            setValue('LOAI_TINH_LUONG', key.Name)
-            setValue('SO_NGAY', key.Value)
+            if (Number(key.Value) > 0) {
+              setValue('LOAI_TINH_LUONG', key.Name)
+              setValue('SO_NGAY', key.Value)
+            }
           } else if (knownKeys.includes(key.Name)) {
             setValue(key.Name, key.Value)
           } else {

@@ -21,6 +21,7 @@ import Swal from 'sweetalert2'
 import { FloatingPortal } from '@floating-ui/react'
 import { formatString } from 'src/_ezs/utils/formatString'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 const perfectScrollbarOptions = {
   wheelSpeed: 2,
@@ -41,6 +42,7 @@ function PickerAddCategories({
   ParentID = ''
 }) {
   const { ReadCate, ReadApp_type } = useRoles(['ReadCate', 'ReadApp_type'])
+  const { GlobalConfig } = useLayout()
 
   const [visible, setVisible] = useState(false)
 
@@ -59,6 +61,7 @@ function PickerAddCategories({
       ID: '',
       $type: TypeOf,
       Title: '',
+      TitleSEO: '',
       Thumbnail: '',
       Desc: '',
       IsPublic: 1
@@ -72,6 +75,7 @@ function PickerAddCategories({
         ID: '',
         $type: TypeOf,
         Title: '',
+        TitleSEO: '',
         Thumbnail: '',
         Desc: '',
         IsPublic: 1
@@ -94,6 +98,7 @@ function PickerAddCategories({
           $type: TypeOf,
           ID: data.ID,
           Title: data.Title,
+          TitleSEO: data.TitleSEO || '',
           Thumbnail: data.Thumbnail,
           Desc: data.Desc,
           IsPublic: data.IsPublic
@@ -292,6 +297,32 @@ function PickerAddCategories({
                       />
                     </div>
                   </div>
+
+                  {GlobalConfig?.APP?.isMultiLanguageEnabled && (
+                    <div className="mb-3.5">
+                      <div className="font-medium">Tên danh mục (EN)</div>
+                      <div className="mt-1">
+                        <Controller
+                          name="TitleSEO"
+                          control={control}
+                          render={({
+                            field: { ref, ...field },
+                            fieldState
+                          }) => (
+                            <Input
+                              placeholder="e.g Tên danh mục (EN)"
+                              autoComplete="off"
+                              type="text"
+                              errorMessageForce={fieldState?.invalid}
+                              errorMessage={fieldState?.error?.message}
+                              {...field}
+                              disabled={!addMode && !ReadCate?.hasRight}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div className="mb-3.5">
                     <div className="font-medium">Mô tả</div>

@@ -18,10 +18,13 @@ import ProdsAPI from 'src/_ezs/api/prods.api'
 import { toast } from 'react-toastify'
 import Swal from 'sweetalert2'
 import clsx from 'clsx'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 function PickerConsumableMaterials({ children, item }) {
   const [visible, setVisible] = useState(false)
   const [hidden, setHidden] = useState(false)
+
+  const { GlobalConfig } = useLayout()
 
   const queryClient = useQueryClient()
 
@@ -141,7 +144,8 @@ function PickerConsumableMaterials({ children, item }) {
                       Params={{
                         cmd: 'prod',
                         includeSource: 1,
-                        cate_name: 'nvl',
+                        cate_name:
+                          GlobalConfig?.Admin?.nvl_cho_dich_vu || 'nvl',
                         _type: 'query'
                       }}
                       removes={[-1]}

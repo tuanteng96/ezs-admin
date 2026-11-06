@@ -764,7 +764,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
     }
     setSelectedIndex(2)
   }
-
+  console.log(watch())
   return (
     <>
       {children({
@@ -1074,14 +1074,150 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                                         thousandSeparator={true}
                                                         value={field.value}
                                                         placeholder="Nhập số tiền"
-                                                        onValueChange={val =>
+                                                        onValueChange={val => {
                                                           field.onChange(
                                                             typeof val?.floatValue !==
                                                               'undefined'
                                                               ? val.floatValue
                                                               : ''
                                                           )
-                                                        }
+
+                                                          if (
+                                                            initialServicesID
+                                                              ?.data?.ID &&
+                                                            GlobalConfig?.Admin
+                                                              ?.autoScaleSalaryOnPrice
+                                                          ) {
+                                                            const previousPrice =
+                                                              Number(
+                                                                field.value
+                                                              )
+                                                            const nextPrice =
+                                                              val?.floatValue
+
+                                                            if (
+                                                              previousPrice >
+                                                                0 &&
+                                                              nextPrice > 0
+                                                            ) {
+                                                              let {
+                                                                Bonus,
+                                                                _USERLEVEL
+                                                              } =
+                                                                methods.getValues()
+                                                              const inheritRoot =
+                                                                !isSalary &&
+                                                                !(
+                                                                  Number(
+                                                                    Bonus
+                                                                  ) > 0
+                                                                ) &&
+                                                                !hasSalaryFromUserLevels(
+                                                                  _USERLEVEL
+                                                                ) &&
+                                                                Roots?.data &&
+                                                                (Number(
+                                                                  Roots.data
+                                                                    .Bonus
+                                                                ) > 0 ||
+                                                                  hasSalaryFromUserLevels(
+                                                                    Roots.data
+                                                                      .ul
+                                                                  ))
+                                                              if (inheritRoot) {
+                                                                Bonus =
+                                                                  Roots.data
+                                                                    .Bonus
+                                                                _USERLEVEL =
+                                                                  Roots.data.ul.map(
+                                                                    level => ({
+                                                                      ...level,
+                                                                      ProdID:
+                                                                        initialValues?.ID ||
+                                                                        0
+                                                                    })
+                                                                  )
+                                                              }
+                                                              if (
+                                                                inheritRoot &&
+                                                                !hasSalaryFromUserLevels(
+                                                                  _USERLEVEL
+                                                                )
+                                                              )
+                                                                _USERLEVEL = []
+                                                              const scaleSalary =
+                                                                salary =>
+                                                                  Number(
+                                                                    (
+                                                                      (Number(
+                                                                        salary
+                                                                      ) /
+                                                                        previousPrice) *
+                                                                      nextPrice
+                                                                    ).toFixed(2)
+                                                                  )
+
+                                                              if (
+                                                                Array.isArray(
+                                                                  _USERLEVEL
+                                                                ) &&
+                                                                _USERLEVEL.length >
+                                                                  0
+                                                              ) {
+                                                                setValue(
+                                                                  'Bonus',
+                                                                  '',
+                                                                  {
+                                                                    shouldDirty: true
+                                                                  }
+                                                                )
+                                                              } else if (
+                                                                Number(Bonus) >
+                                                                  0 ||
+                                                                inheritRoot
+                                                              ) {
+                                                                setValue(
+                                                                  'Bonus',
+                                                                  scaleSalary(
+                                                                    Bonus || 0
+                                                                  ),
+                                                                  {
+                                                                    shouldDirty: true
+                                                                  }
+                                                                )
+                                                              }
+                                                              if (
+                                                                Array.isArray(
+                                                                  _USERLEVEL
+                                                                )
+                                                              ) {
+                                                                setValue(
+                                                                  '_USERLEVEL',
+                                                                  _USERLEVEL.map(
+                                                                    level => ({
+                                                                      ...level,
+                                                                      Salary:
+                                                                        Number(
+                                                                          level.Salary
+                                                                        ) > 0
+                                                                          ? scaleSalary(
+                                                                              level.Salary
+                                                                            )
+                                                                          : level.Salary
+                                                                    })
+                                                                  ),
+                                                                  {
+                                                                    shouldDirty: true
+                                                                  }
+                                                                )
+                                                              }
+                                                              if (inheritRoot)
+                                                                applyManualSalaryState(
+                                                                  true
+                                                                )
+                                                            }
+                                                          }
+                                                        }}
                                                       />
                                                     )}
                                                   />

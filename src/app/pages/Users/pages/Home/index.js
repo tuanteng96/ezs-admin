@@ -25,6 +25,7 @@ import { ImageLazy } from 'src/_ezs/partials/images'
 import { toAbsolutePath } from 'src/_ezs/utils/assetPath'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import MoresAPI from 'src/_ezs/api/mores.api'
+import useDebounce from 'src/_ezs/hooks/useDebounce'
 
 const perfectScrollbarOptions = {
   wheelSpeed: 2,
@@ -47,20 +48,24 @@ function Home(props) {
     Pi: 1,
     Ps: 20
   })
+  const debouncedFilters = useDebounce(filters, 500)
 
   const { data, isLoading, isFetching, refetch, fetchNextPage, hasNextPage } =
     useInfiniteQuery({
-      queryKey: ['ListUserRoles', filters],
+      queryKey: ['ListUserRoles', debouncedFilters],
       queryFn: async ({ pageParam = 1 }) => {
         let rs = await UsersAPI.listUsersRoles({
-          ...filters,
-          Key: filters?.Key || filters?.key || '',
+          ...debouncedFilters,
+          Key: debouncedFilters?.Key || debouncedFilters?.key || '',
           Status:
-            filters?.Status && filters?.Status.length > 0
-              ? filters?.Status
+            debouncedFilters?.Status && debouncedFilters?.Status.length > 0
+              ? debouncedFilters?.Status
               : [0, -1],
           Pi: pageParam,
-          StockIDs: filters?.StockIDs === '-1' ? [] : [filters.StockIDs]
+          StockIDs:
+            debouncedFilters?.StockIDs === '-1'
+              ? []
+              : [debouncedFilters.StockIDs]
         })
         return rs?.data
       },
