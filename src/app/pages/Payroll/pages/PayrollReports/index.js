@@ -174,7 +174,7 @@ function PayrollReports(props) {
     StockID: CrStocks?.ID || '',
     Mon: new Date(), // Ngày bắt đầu
     Pi: 1, // Trang hiện tại
-    Ps: 15, // Số lượng item
+    Ps: 1000, // Số lượng item
     Shows: '1'
   })
   const [isExcel, setIsExcel] = useState(false)
@@ -292,8 +292,8 @@ function PayrollReports(props) {
     defaultValues: filters
   })
 
-  const columns = useMemo(
-    () => [
+  const columns = useMemo(() => {
+    const reportColumns = [
       {
         key: 'index',
         title: 'STT',
@@ -376,8 +376,9 @@ function PayrollReports(props) {
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
       {
-        key: 'LUONG_CHAM_CONG',
+        key: 'LUONG_CHAM_CONG_THUC_TE',
         title: 'Lương chấm công',
+        autoSum: true,
         exportValue: rowData =>
           rowData?.TrackValue?.WorkQty ===
           rowData?.TrackValue?.Config?.Values?.NGAY_CONG
@@ -398,6 +399,7 @@ function PayrollReports(props) {
       {
         key: 'DI_SOM_VE_MUON',
         title: 'Đi sớm, Về muộn',
+        autoSum: true,
         exportValue: rowData =>
           rowData?.TrackValue?.DI_SOM + rowData?.TrackValue?.VE_MUON,
         dataKey: 'LUONG_CHAM_CONG',
@@ -410,8 +412,9 @@ function PayrollReports(props) {
         className: '!font-number'
       },
       {
-        key: 'DI_SOM_VE_MUON',
+        key: 'DI_MUON_VE_SOM',
         title: 'Đi muộn, Về sớm',
+        autoSum: true,
         exportValue: rowData =>
           -Math.abs(rowData?.TrackValue?.DI_MUON + rowData?.TrackValue?.VE_SOM),
         dataKey: 'LUONG_CHAM_CONG',
@@ -431,6 +434,7 @@ function PayrollReports(props) {
       {
         key: 'PHU_CAP_NGAY',
         title: 'Phụ cấp ngày',
+        autoSum: true,
         exportValue: rowData =>
           GlobalConfig?.Admin?.phu_cap_ngay_cong2
             ? (rowData?.TrackValue?.WorkQtyAllowance || 0) *
@@ -711,66 +715,61 @@ function PayrollReports(props) {
       {
         key: 'DONG_BHXH',
         title: 'BHXH (10.5%)',
+        autoSum: true,
         dataKey: 'DONG_BHXH',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.DONG_BHXH),
         width: 180,
         sortable: false,
-        exportFooterValue: () => '',
-        footerRenderer: () => <span className="text-[15px] font-number"></span>,
         className: '!font-number',
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
       {
         key: 'GIAM_TRU_GIA_CANH',
         title: 'Giảm trừ gia cảnh',
+        autoSum: true,
         dataKey: 'GIAM_TRU_GIA_CANH',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.GIAM_TRU_GIA_CANH),
         width: 180,
         sortable: false,
-        exportFooterValue: () => '',
-        footerRenderer: () => <span className="text-[15px] font-number"></span>,
         className: '!font-number',
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
       {
         key: 'THU_NHAP_CHIU_THUE',
         title: 'Thu nhập chịu thuế',
+        autoSum: true,
         dataKey: 'THU_NHAP_CHIU_THUE',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.THU_NHAP_CHIU_THUE),
         width: 180,
         sortable: false,
-        exportFooterValue: () => '',
-        footerRenderer: () => <span className="text-[15px] font-number"></span>,
         className: '!font-number',
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
       {
         key: 'THUE_THU_NHAP_CA_NHAN',
         title: 'Thuế thu nhập cá nhân',
+        autoSum: true,
         dataKey: 'THUE_THU_NHAP_CA_NHAN',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.THUE_THU_NHAP_CA_NHAN),
         width: 200,
         sortable: false,
-        exportFooterValue: () => '',
-        footerRenderer: () => <span className="text-[15px] font-number"></span>,
         className: '!font-number',
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
       {
         key: 'LUONG',
         title: 'Lương',
+        autoSum: true,
         exportValue: rowData => rowData.LUONG_THUC_NHAN,
         dataKey: 'LUONG',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.LUONG_THUC_NHAN),
         width: 180,
         sortable: false,
-        exportFooterValue: () => '',
-        footerRenderer: () => <span className="text-[15px] font-number"></span>,
         className: '!font-number',
         hidden: !GlobalConfig?.Admin?.bang_luong_nang_cao
       },
@@ -792,16 +791,12 @@ function PayrollReports(props) {
       {
         key: 'THUC_TRA_DU_KIEN',
         title: 'Thực trả dự kiến',
+        autoSum: true,
         dataKey: 'THUC_TRA_DU_KIEN',
         cellRenderer: ({ rowData }) =>
           formatString.formatVND(rowData.THUC_TRA_DU_KIEN),
         width: 180,
         sortable: false,
-        footerRenderer: () => (
-          <span className="text-[15px] font-number">
-            {/* {formatString.formatVND(data?.Sum?.THUC_TRA_DU_KIEN)} */}
-          </span>
-        ),
         className: '!font-number'
       },
       {
@@ -823,6 +818,7 @@ function PayrollReports(props) {
       {
         key: 'Phai_Tra_Nhan_Vien',
         title: 'Phải trả nhân viên',
+        autoSum: true,
         exportValue: rowData =>
           rowData.THUC_TRA_DU_KIEN - (rowData.TAM_UNG - rowData.HOAN_UNG),
         dataKey: 'Phai_Tra_Nhan_Vien',
@@ -832,14 +828,6 @@ function PayrollReports(props) {
           ),
         width: 200,
         sortable: false,
-        footerRenderer: () => (
-          <span className="text-[15px] font-number text-success">
-            {/* {formatString.formatVND(
-              data?.Sum?.THUC_TRA_DU_KIEN -
-                (data?.Sum?.TAM_UNG - data?.Sum?.HOAN_UNG)
-            )} */}
-          </span>
-        ),
         className: '!font-number'
       },
       {
@@ -871,9 +859,34 @@ function PayrollReports(props) {
         ),
         className: '!font-number'
       }
-    ], // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters, data, GlobalConfig]
-  )
+    ]
+
+    return reportColumns.map(column => {
+      if (!column.autoSum) return column
+
+      const total = (data?.Items || []).reduce((sum, rowData) => {
+        const value = column.exportValue
+          ? column.exportValue(rowData)
+          : rowData[column.dataKey]
+        return sum + (Number(value) || 0)
+      }, 0)
+
+      return {
+        ...column,
+        exportFooterValue: () => total,
+        footerRenderer: () => (
+          <span
+            className={clsx(
+              'text-[15px] font-number',
+              column.key === 'Phai_Tra_Nhan_Vien' && 'text-success'
+            )}
+          >
+            {formatString.formatVND(total)}
+          </span>
+        )
+      }
+    })
+  }, [filters, data, GlobalConfig])
 
   const headerRenderer = ({ cells, columns, headerIndex }) => {
     if (headerIndex === 0) {
