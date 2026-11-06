@@ -1148,14 +1148,20 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                                               const scaleSalary =
                                                                 salary =>
                                                                   Number(
-                                                                    (
-                                                                      (Number(
-                                                                        salary
-                                                                      ) /
-                                                                        previousPrice) *
-                                                                      nextPrice
-                                                                    ).toFixed(2)
-                                                                  )
+                                                                    salary
+                                                                  ) > 100
+                                                                    ? Number(
+                                                                        (
+                                                                          (Number(
+                                                                            salary
+                                                                          ) /
+                                                                            previousPrice) *
+                                                                          nextPrice
+                                                                        ).toFixed(
+                                                                          2
+                                                                        )
+                                                                      )
+                                                                    : salary
 
                                                               if (
                                                                 Array.isArray(
@@ -1173,7 +1179,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                                                 )
                                                               } else if (
                                                                 Number(Bonus) >
-                                                                  0 ||
+                                                                  100 ||
                                                                 inheritRoot
                                                               ) {
                                                                 setValue(
@@ -1199,7 +1205,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                                                       Salary:
                                                                         Number(
                                                                           level.Salary
-                                                                        ) > 0
+                                                                        ) > 100
                                                                           ? scaleSalary(
                                                                               level.Salary
                                                                             )
