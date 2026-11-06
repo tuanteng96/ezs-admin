@@ -166,6 +166,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
   const [isAdvance, setIsAdvance] = useState(false)
 
   let elRef = useRef()
+  const salaryPriceRef = useRef(0)
 
   let { MenuActive, SubActive } = useProds()
 
@@ -183,7 +184,8 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
 
   const { control, handleSubmit, reset, setValue, watch, setError } = methods
 
-  let { BonusSaleJSON, Combo, _USERLEVEL, OptionsInDays } = watch()
+  let { BonusSaleJSON, Combo, _USERLEVEL, OptionsInDays, PriceProduct } =
+    watch()
 
   const hasSalaryFromUserLevels = ul =>
     ul && ul.length > 0 ? ul.some(item => Number(item?.Salary || 0) > 0) : false
@@ -500,6 +502,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
 
         setValue('PriceBase', data?.PriceBase || '')
         setValue('PriceProduct', data?.PriceProduct || '')
+        salaryPriceRef.current = Number(data?.PriceProduct || 0)
         setValue('VAT', data?.VAT !== '' && data?.VAT !== null ? data?.VAT : '')
         setValue('TIP', data?.TIP || '')
         setValue(
@@ -623,6 +626,66 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
     },
     enabled: canLoadRoots
   })
+
+  const updateSalaryOnPrice = () => {
+    if (
+      initialServicesID?.data?.ID &&
+      GlobalConfig?.Admin?.autoScaleSalaryOnPrice
+    ) {
+      const previousPrice = Number(salaryPriceRef.current)
+      const nextPrice = Number(methods.getValues('PriceProduct'))
+
+      if (previousPrice > 0 && nextPrice > 0) {
+        let { Bonus, _USERLEVEL } = methods.getValues()
+        const inheritRoot =
+          !isSalary &&
+          !(Number(Bonus) > 0) &&
+          !hasSalaryFromUserLevels(_USERLEVEL) &&
+          Roots?.data &&
+          (Number(Roots.data.Bonus) > 0 ||
+            hasSalaryFromUserLevels(Roots.data.ul))
+        if (inheritRoot) {
+          Bonus = Roots.data.Bonus
+          _USERLEVEL = Roots.data.ul.map(level => ({
+            ...level,
+            ProdID: initialValues?.ID || 0
+          }))
+        }
+        if (inheritRoot && !hasSalaryFromUserLevels(_USERLEVEL)) _USERLEVEL = []
+        const scaleSalary = salary =>
+          Number(salary) > 100
+            ? Number(((Number(salary) / previousPrice) * nextPrice).toFixed(2))
+            : salary
+
+        if (Array.isArray(_USERLEVEL) && _USERLEVEL.length > 0) {
+          setValue('Bonus', '', {
+            shouldDirty: true
+          })
+        } else if (Number(Bonus) > 100 || inheritRoot) {
+          setValue('Bonus', scaleSalary(Bonus || 0), {
+            shouldDirty: true
+          })
+        }
+        if (Array.isArray(_USERLEVEL)) {
+          setValue(
+            '_USERLEVEL',
+            _USERLEVEL.map(level => ({
+              ...level,
+              Salary:
+                Number(level.Salary) > 100
+                  ? scaleSalary(level.Salary)
+                  : level.Salary
+            })),
+            {
+              shouldDirty: true
+            }
+          )
+        }
+        if (inheritRoot) applyManualSalaryState(true)
+        salaryPriceRef.current = nextPrice
+      }
+    }
+  }
 
   const addEditMutation = useMutation({
     mutationFn: async ({ bodyFormData }) => {
@@ -1059,8 +1122,33 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                               )}
                                             >
                                               <div>
-                                                <div className="font-number">
-                                                  Giá bán
+                                                <div className="flex flex-wrap items-center justify-between gap-x-2 font-number">
+                                                  <span>Giá bán</span>
+                                                  {initialServicesID?.data
+                                                    ?.ID &&
+                                                    GlobalConfig?.Admin
+                                                      ?.autoScaleSalaryOnPrice && (
+                                                      <button
+                                                        type="button"
+                                                        onClick={
+                                                          updateSalaryOnPrice
+                                                        }
+                                                        disabled={
+                                                          !(
+                                                            Number(
+                                                              PriceProduct
+                                                            ) > 0
+                                                          ) ||
+                                                          !(
+                                                            salaryPriceRef.current >
+                                                            0
+                                                          )
+                                                        }
+                                                        className="text-sm font-medium text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                                                      >
+                                                        Cập nhật lương nhân viên
+                                                      </button>
+                                                    )}
                                                 </div>
                                                 <div className="mt-1">
                                                   <Controller
@@ -1081,148 +1169,6 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
                                                               ? val.floatValue
                                                               : ''
                                                           )
-
-                                                          if (
-                                                            initialServicesID
-                                                              ?.data?.ID &&
-                                                            GlobalConfig?.Admin
-                                                              ?.autoScaleSalaryOnPrice
-                                                          ) {
-                                                            const previousPrice =
-                                                              Number(
-                                                                field.value
-                                                              )
-                                                            const nextPrice =
-                                                              val?.floatValue
-
-                                                            if (
-                                                              previousPrice >
-                                                                0 &&
-                                                              nextPrice > 0
-                                                            ) {
-                                                              let {
-                                                                Bonus,
-                                                                _USERLEVEL
-                                                              } =
-                                                                methods.getValues()
-                                                              const inheritRoot =
-                                                                !isSalary &&
-                                                                !(
-                                                                  Number(
-                                                                    Bonus
-                                                                  ) > 0
-                                                                ) &&
-                                                                !hasSalaryFromUserLevels(
-                                                                  _USERLEVEL
-                                                                ) &&
-                                                                Roots?.data &&
-                                                                (Number(
-                                                                  Roots.data
-                                                                    .Bonus
-                                                                ) > 0 ||
-                                                                  hasSalaryFromUserLevels(
-                                                                    Roots.data
-                                                                      .ul
-                                                                  ))
-                                                              if (inheritRoot) {
-                                                                Bonus =
-                                                                  Roots.data
-                                                                    .Bonus
-                                                                _USERLEVEL =
-                                                                  Roots.data.ul.map(
-                                                                    level => ({
-                                                                      ...level,
-                                                                      ProdID:
-                                                                        initialValues?.ID ||
-                                                                        0
-                                                                    })
-                                                                  )
-                                                              }
-                                                              if (
-                                                                inheritRoot &&
-                                                                !hasSalaryFromUserLevels(
-                                                                  _USERLEVEL
-                                                                )
-                                                              )
-                                                                _USERLEVEL = []
-                                                              const scaleSalary =
-                                                                salary =>
-                                                                  Number(
-                                                                    salary
-                                                                  ) > 100
-                                                                    ? Number(
-                                                                        (
-                                                                          (Number(
-                                                                            salary
-                                                                          ) /
-                                                                            previousPrice) *
-                                                                          nextPrice
-                                                                        ).toFixed(
-                                                                          2
-                                                                        )
-                                                                      )
-                                                                    : salary
-
-                                                              if (
-                                                                Array.isArray(
-                                                                  _USERLEVEL
-                                                                ) &&
-                                                                _USERLEVEL.length >
-                                                                  0
-                                                              ) {
-                                                                setValue(
-                                                                  'Bonus',
-                                                                  '',
-                                                                  {
-                                                                    shouldDirty: true
-                                                                  }
-                                                                )
-                                                              } else if (
-                                                                Number(Bonus) >
-                                                                  100 ||
-                                                                inheritRoot
-                                                              ) {
-                                                                setValue(
-                                                                  'Bonus',
-                                                                  scaleSalary(
-                                                                    Bonus || 0
-                                                                  ),
-                                                                  {
-                                                                    shouldDirty: true
-                                                                  }
-                                                                )
-                                                              }
-                                                              if (
-                                                                Array.isArray(
-                                                                  _USERLEVEL
-                                                                )
-                                                              ) {
-                                                                setValue(
-                                                                  '_USERLEVEL',
-                                                                  _USERLEVEL.map(
-                                                                    level => ({
-                                                                      ...level,
-                                                                      Salary:
-                                                                        Number(
-                                                                          level.Salary
-                                                                        ) > 100
-                                                                          ? scaleSalary(
-                                                                              level.Salary
-                                                                            )
-                                                                          : level.Salary
-                                                                    })
-                                                                  ),
-                                                                  {
-                                                                    shouldDirty: true
-                                                                  }
-                                                                )
-                                                              }
-                                                              if (inheritRoot)
-                                                                applyManualSalaryState(
-                                                                  true
-                                                                )
-                                                            }
-                                                          }
                                                         }}
                                                       />
                                                     )}
