@@ -61,6 +61,7 @@ function PickerBusiness({ children, initialValues }) {
       stock_save: 1,
       title: '',
       desc: '',
+      Thumbnail2: '',
       linkseo: '',
       id: 0,
       value: 1234,
@@ -117,6 +118,7 @@ function PickerBusiness({ children, initialValues }) {
         stock_save: 1,
         title: initialValues.Title,
         desc: initialValues?.Desc || '',
+        Thumbnail2: initialValues?.Thumbnail2 || '',
         linkseo: initialValues?.LinkSEO || '',
         id: initialValues.ID,
         value: initialValues?.Value || 1234,
@@ -238,6 +240,7 @@ function PickerBusiness({ children, initialValues }) {
     bodyFormData.append('stock_save', 1)
     bodyFormData.append('title', values.title)
     bodyFormData.append('desc', values.desc)
+    bodyFormData.append('Thumbnail2', values.Thumbnail2 || '')
     bodyFormData.append('linkseo', values.linkseo)
     bodyFormData.append('id', values.id || 0)
     bodyFormData.append('value', values.value)
@@ -447,6 +450,23 @@ function PickerBusiness({ children, initialValues }) {
                         />
                       </div>
                     </div>
+                    {GlobalConfig?.APP?.isMultiLanguageEnabled && (
+                      <div className="mb-4 last:mb-0">
+                        <div className="font-semibold">Địa chỉ (EN)</div>
+                        <div className="mt-1">
+                          <Controller
+                            name="Thumbnail2"
+                            control={control}
+                            render={({ field: { ref, ...field } }) => (
+                              <Input
+                                placeholder="Nhập địa chỉ (EN)"
+                                {...field}
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 gap-4 mb-4 md:grid-cols-2 last:mb-0">
                       <Controller
                         name="ProvinceID"
