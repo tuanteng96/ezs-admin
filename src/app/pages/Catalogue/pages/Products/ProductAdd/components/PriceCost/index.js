@@ -31,6 +31,7 @@ function PriceCost(props) {
                 errorMessage={fieldState?.error?.message}
               />
               <Tooltip
+                zIndex={1011}
                 overlayClassName="text-white dark:text-dark-light"
                 placement="top"
                 trigger={['click']}

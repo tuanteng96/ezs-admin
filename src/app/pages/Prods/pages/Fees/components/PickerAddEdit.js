@@ -1153,9 +1153,10 @@ function PickerAddEdit({ children, initialValues }) {
                                                     mới
                                                   </span>
                                                   <Tooltip
+                                                    zIndex={1004}
                                                     overlayClassName="text-white dark:text-dark-light"
                                                     placement="top"
-                                                    trigger={['hover']}
+                                                    trigger={['hover', 'click']}
                                                     overlay={
                                                       <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
                                                         Trường hợp KH mới - nhân
@@ -1215,9 +1216,10 @@ function PickerAddEdit({ children, initialValues }) {
                                               <div className="flex items-end font-number">
                                                 <span>Nhóm KPI</span>
                                                 <Tooltip
+                                                  zIndex={1004}
                                                   overlayClassName="text-white dark:text-dark-light"
                                                   placement="top"
-                                                  trigger={['hover']}
+                                                  trigger={['hover', 'click']}
                                                   overlay={
                                                     <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
                                                       Phân loại KPI cho NVL để

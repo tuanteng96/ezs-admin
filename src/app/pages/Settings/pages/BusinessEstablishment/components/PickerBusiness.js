@@ -822,10 +822,10 @@ function PickerBusiness({ children, initialValues }) {
                                     )}
                                   />
                                   <Tooltip
-                                    //visible={true}
+                                    zIndex={1004}
                                     overlayClassName="text-white dark:text-dark-light"
                                     placement="top"
-                                    trigger={['hover']}
+                                    trigger={['hover', 'click']}
                                     overlay={
                                       <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800">
                                         <img
@@ -841,9 +841,13 @@ function PickerBusiness({ children, initialValues }) {
                                       offset: [9, 0]
                                     }}
                                   >
-                                    <div className="flex items-center justify-center w-12 h-12 transition rounded-md cursor-pointer">
+                                    <button
+                                      type="button"
+                                      aria-label="Hướng dẫn thêm giờ mở cửa"
+                                      className="flex items-center justify-center w-12 h-12 transition rounded-md cursor-pointer"
+                                    >
                                       <QuestionMarkCircleIcon className="w-7 text-warning" />
-                                    </div>
+                                    </button>
                                   </Tooltip>
                                 </div>
                               </div>

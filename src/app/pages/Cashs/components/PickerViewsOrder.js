@@ -92,6 +92,7 @@ function PickerViewsOrder({ children, initialValues }) {
                   </PickerAddEdit>
 
                   <Tooltip
+                    zIndex={1004}
                     //visible={true}
                     showArrow={false}
                     overlayClassName="z-[1003]"
