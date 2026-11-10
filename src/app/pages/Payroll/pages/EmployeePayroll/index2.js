@@ -361,7 +361,22 @@ function EmployeePayroll2(props) {
         rs.SourceID = data?.data || []
       }
 
-      return rs
+      return {
+        ...rs,
+        SubSourceIDs: rs.SubSourceIDs.map(x => {
+          let SenderPhone = rs?.SourceID?.find(
+            y => y?.id === x?.source?.OrderID
+          )
+          let obj = {
+            ...x,
+            source: {
+              ...x.source,
+              SenderPhone: SenderPhone?.source?.SenderPhone || ''
+            }
+          }
+          return obj
+        })
+      }
     },
     keepPreviousData: true,
     enabled: Boolean(data?.BonusSales && data?.BonusSales.length > 0)
@@ -464,19 +479,20 @@ function EmployeePayroll2(props) {
     if (!isSwitch) {
       text = SubSource?.text || ''
     } else {
-      let SubSources = Order?.data?.SubSourceIDs?.filter(
+      let SubSources = (Order?.data?.SubSourceIDs || []).filter(
         x => x?.source?.OrderID === item.SourceID
       )
       text = SubSources.map(x => x?.text).join(', ')
     }
 
     return (
-      <div>
-        <div>Đơn hàng : #{SubSource?.source?.OrderID}</div>
-        <div className="mt-1 italic text-gray-700">
-          SP: {text} - KH: {SubSource?.suffix}
+      <>
+        <div className="text-[14px] text-gray-600">
+          Đơn hàng : #{SubSource?.source?.OrderID} - {SubSource?.suffix || '--'}{' '}
+          - {SubSource?.source?.SenderPhone || '--'}
         </div>
-      </div>
+        <div className="mt-1">SP: {text}</div>
+      </>
     )
   }
 
@@ -765,13 +781,12 @@ function EmployeePayroll2(props) {
                       key={index}
                     >
                       <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                        <div>
+                        <div className="text-[14px] text-gray-600">
                           Đơn hàng : #{item.OrderID} -{' '}
-                          {item?.Desc || 'Doanh số'}
+                          {item?.SenderName || '--'} -{' '}
+                          {item?.SenderPhone || '--'}
                         </div>
-                        <div className="mt-px italic text-gray-700">
-                          {item.ProdTitle}
-                        </div>
+                        <div className="mt-px">{item.ProdTitle}</div>
                       </div>
                       <div className="border-l border-separator w-[250px] px-4 py-3 font-number flex items-center">
                         {moment(item.CreateDate).format('HH:mm DD/MM/YYYY')}
@@ -893,43 +908,58 @@ function EmployeePayroll2(props) {
                           key={index}
                         >
                           <div className="flex-1 min-w-0 px-4 py-3 font-number">
-                            <div>
+                            <div className="text-[14px] text-gray-600">
+                              {item?.OrderServiceID ? (
+                                <>
+                                  Dịch vụ : #{item.OrderServiceID} -{' '}
+                                  {item?.Member?.FullName || '--'} -{' '}
+                                  {item?.Member?.MobilePhone || '--'}
+                                </>
+                              ) : (
+                                <>
+                                  Ngày{' '}
+                                  {moment(item.CreateDate).format('DD/MM/YYYY')}{' '}
+                                  - Lớp #{item?.ClassID}
+                                </>
+                              )}
+                            </div>
+                            <div className="mt-px">
                               <div className="flex gap-1.5">
-                                {item.ProdTitle}
-                                <Tooltip
-                                  showArrow={false}
-                                  overlayClassName=""
-                                  placement="top"
-                                  trigger={['hover']}
-                                  overlay={
-                                    <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
-                                      <div>#{item.ID}</div>
-                                      <div>
-                                        {item.ConvertTitle ||
-                                          item.Root2Title ||
-                                          item.RootTitle}
+                                {item.ProdTitle || item?.MethodTitle}
+                                {item.Desc || item?.OrderServiceID ? (
+                                  <Tooltip
+                                    showArrow={false}
+                                    overlayClassName=""
+                                    placement="top"
+                                    trigger={['hover']}
+                                    overlay={
+                                      <div className="px-4 py-4 bg-white rounded dark:bg-dark-light shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] w-[300px] font-number">
+                                        <div className="font-medium">
+                                          {item.ConvertTitle ||
+                                            item.Root2Title ||
+                                            item.RootTitle}
+                                        </div>
+                                        {item.Desc && (
+                                          <div className="italic">
+                                            {item.Desc}
+                                          </div>
+                                        )}
                                       </div>
+                                    }
+                                    align={{
+                                      offset: [9, 0]
+                                    }}
+                                  >
+                                    <div className="cursor-pointer">
+                                      <InformationCircleIcon className="w-5 text-warning" />
                                     </div>
-                                  }
-                                  align={{
-                                    offset: [9, 0]
-                                  }}
-                                >
-                                  <div className="cursor-pointer">
-                                    <InformationCircleIcon className="w-5 text-warning" />
-                                  </div>
-                                </Tooltip>
+                                  </Tooltip>
+                                ) : (
+                                  <></>
+                                )}
                               </div>
                             </div>
                             <div className="mt-1 italic">
-                              {item.Member && (
-                                <div className="text-gray-700">
-                                  {item.Member.FullName}/
-                                  {item.Member.MobilePhone}
-                                  /Buổi dv:
-                                  {item.OrderServiceID}
-                                </div>
-                              )}
                               {item.IsPending && <div>Chưa duyệt</div>}
                             </div>
                           </div>

@@ -1,6 +1,7 @@
 import {
   AdjustmentsVerticalIcon,
   BarsArrowDownIcon,
+  Cog6ToothIcon,
   EllipsisVerticalIcon,
   ExclamationCircleIcon,
   MagnifyingGlassIcon,
@@ -11,7 +12,12 @@ import React, { useMemo, useState } from 'react'
 import UsersAPI from 'src/_ezs/api/users.api'
 import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
-import { PickerFilter, PickerUserAddEdit, PickerUserInfo } from './components'
+import {
+  PickerFilter,
+  PickerUserAddEdit,
+  PickerUserInfo,
+  PickerSettingsLevels
+} from './components'
 import Swal from 'sweetalert2'
 import { toast } from 'react-toastify'
 import { useAuth } from 'src/_ezs/core/Auth'
@@ -591,20 +597,34 @@ function Home(props) {
                   )}
                 </PickerFilter>
               </div>
-              <div className="hidden md:block">
-                <button
-                  onClick={() =>
-                    (window.top.location.href =
-                      '/admin/?mdl20=user&act20=right2')
-                  }
-                  type="button"
-                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
-                >
-                  <span className="hidden pr-2 text-sm font-medium md:block font-number">
-                    Phân quyền
-                  </span>
-                  <BarsArrowDownIcon className="w-5" />
-                </button>
+              <div className="flex gap-2.5">
+                <div className="hidden md:block">
+                  <button
+                    onClick={() =>
+                      (window.top.location.href =
+                        '/admin/?mdl20=user&act20=right2')
+                    }
+                    type="button"
+                    className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+                  >
+                    <span className="hidden pr-2 text-sm font-medium md:block font-number">
+                      Phân quyền
+                    </span>
+                    <BarsArrowDownIcon className="w-5" />
+                  </button>
+                </div>
+                <PickerSettingsLevels>
+                  {({ open }) => (
+                    <button
+                      type="button"
+                      onClick={open}
+                      aria-label="Cài đặt cấp bậc"
+                      className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all w-11 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
+                    >
+                      <Cog6ToothIcon className="w-5" />
+                    </button>
+                  )}
+                </PickerSettingsLevels>
               </div>
             </div>
           </div>
