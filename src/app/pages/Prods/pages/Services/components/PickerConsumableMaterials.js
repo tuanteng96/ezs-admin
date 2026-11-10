@@ -18,7 +18,27 @@ import ProdsAPI from 'src/_ezs/api/prods.api'
 import { toast } from 'react-toastify'
 import Swal from 'sweetalert2'
 import clsx from 'clsx'
+import Tooltip from 'rc-tooltip'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+
+const HoverTip = ({ text, children }) =>
+  text ? (
+    <Tooltip
+      overlayClassName="text-white dark:text-dark-light"
+      overlayStyle={{ zIndex: 1004 }}
+      placement="top"
+      trigger={['hover']}
+      overlay={
+        <div className="px-3 py-2.5 bg-white dark:bg-dark-light rounded-sm shadow-lg text-gray-700 dark:text-graydark-800 max-w-[300px] text-center">
+          {text}
+        </div>
+      }
+    >
+      <div>{children}</div>
+    </Tooltip>
+  ) : (
+    children
+  )
 
 function PickerConsumableMaterials({ children, item }) {
   const [visible, setVisible] = useState(false)
@@ -136,7 +156,7 @@ function PickerConsumableMaterials({ children, item }) {
                 name={`Items[${actualIndex}].Product`}
                 control={control}
                 render={({ field: { ref, ...field }, fieldState }) => (
-                  <div>
+                  <HoverTip text={field.value?.Title || field.value?.label}>
                     <SelectProdSelect2
                       isDisabled={rowData.disabled}
                       placeholder="Chọn mặt hàng"
@@ -179,7 +199,7 @@ function PickerConsumableMaterials({ children, item }) {
                         }
                       }}
                     />
-                  </div>
+                  </HoverTip>
                 )}
               />
               {/* <div className="mb-1 font-medium">{rowData.Product?.Title}</div>
@@ -193,12 +213,14 @@ function PickerConsumableMaterials({ children, item }) {
         title: 'Mã',
         dataKey: 'Product.DynamicID',
         cellRenderer: ({ rowData }) => (
-          <Input
-            type="text"
-            value={rowData?.Product?.DynamicID || ''}
-            disabled
-            readOnly
-          />
+          <HoverTip text={rowData?.Product?.DynamicID}>
+            <Input
+              type="text"
+              value={rowData?.Product?.DynamicID || ''}
+              disabled
+              readOnly
+            />
+          </HoverTip>
         ),
         width: 150,
         sortable: false
