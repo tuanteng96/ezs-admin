@@ -1,3 +1,4 @@
+import PickerPrintBarcode from './PickerPrintBarcode'
 import PickerAddCategories from './PickerAddCategories'
 import PickerCatalogue from './PickerCatalogue'
 import PickerSettingsCommission from './PickerSettingsCommission'
@@ -7,6 +8,7 @@ import PickerSettingsUnits from './PickerSettingsUnits'
 import ProdsPhotoList from './ProdsPhotoList'
 
 export {
+  PickerPrintBarcode,
   PickerAddCategories,
   PickerCatalogue,
   PickerSettingsCommission,

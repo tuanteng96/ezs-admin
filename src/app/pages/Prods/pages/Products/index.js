@@ -22,6 +22,7 @@ import { useProds } from '../../ProdsLayout'
 import { PickerAddEdit, PickerFilter } from './components'
 import {
   PickerCatalogue,
+  PickerPrintBarcode,
   PickerSettingsCommission,
   PickerSettingsImages,
   PickerSettingsUnits
@@ -277,45 +278,6 @@ function ProductsPage(props) {
                             <path d="m15 5 4 4" />
                           </svg>
                           Chỉnh sửa sản phẩm
-                        </div>
-                        <div
-                          className="group w-full font-medium text-sm flex items-center gap-2 px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer hover:text-primary"
-                          onClick={() => {
-                            const params = new URLSearchParams({
-                              code: rowData.DynamicID,
-                              name: rowData.Title,
-                              price: rowData.PriceProduct
-                            })
-
-                            window.open(
-                              `/print.html?${params.toString()}`,
-                              '_blank'
-                            )
-                          }}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width={24}
-                            height={24}
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            data-lucide="scan-barcode"
-                            aria-hidden="true"
-                            className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
-                          >
-                            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-                            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-                            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-                            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-                            <path d="M8 7v10" />
-                            <path d="M12 7v10" />
-                            <path d="M17 7v10" />
-                          </svg>
-                          In mã vạch
                         </div>
                         <div
                           className="flex w-full gap-2 px-4 py-2.5 text-sm font-medium text-left transition cursor-pointer hover:bg-dangerlight text-danger"
@@ -592,7 +554,14 @@ function ProductsPage(props) {
         </div>
         <div>
           <PickerProvider
-            keys={['product', 'brand', 'commission', 'images', 'units']}
+            keys={[
+              'product',
+              'brand',
+              'commission',
+              'images',
+              'units',
+              'barcode'
+            ]}
           >
             {pickers => (
               <>
@@ -632,6 +601,12 @@ function ProductsPage(props) {
                     return null
                   }}
                 </PickerSettingsUnits>
+                <PickerPrintBarcode>
+                  {({ open }) => {
+                    pickers.bind('barcode', open)
+                    return null
+                  }}
+                </PickerPrintBarcode>
                 <Tooltip
                   showArrow={false}
                   overlayClassName=""
@@ -784,6 +759,36 @@ function ProductsPage(props) {
                           aria-hidden="true"
                         />
                         Cài đặt đơn vị
+                      </button>
+                      <hr className="h-px my-2 bg-gray-200 border-0" />
+                      <button
+                        type="button"
+                        onClick={() => pickers.open('barcode')}
+                        className="group w-full gap-3 text-[14px] flex items-center px-4 py-2.5 hover:bg-[#F4F6FA] dark:hover:bg-dark-light hover:text-primary font-inter transition cursor-pointer dark:hover:text-primary dark:text-white"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width={24}
+                          height={24}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          data-lucide="scan-barcode"
+                          aria-hidden="true"
+                          className="w-4 h-4 text-gray-400 transition-colors group-hover:text-primary"
+                        >
+                          <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                          <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                          <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                          <path d="M8 7v10" />
+                          <path d="M12 7v10" />
+                          <path d="M17 7v10" />
+                        </svg>
+                        In mã vạch
                       </button>
                     </div>
                   }

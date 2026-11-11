@@ -28,6 +28,8 @@
     "date-fns": "2.30.0",
     "emoji-picker-react": "^4.5.16",
     "framer-motion": "^10.10.0",
+    "jsbarcode": "^3.12.3",
+    "jspdf": "^4.2.1",
     "lodash-es": "^4.17.21",
     "moment": "^2.29.4",
     "perfect-scrollbar": "^1.5.5",

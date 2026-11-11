@@ -827,7 +827,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
     }
     setSelectedIndex(2)
   }
-  console.log(watch())
+
   return (
     <>
       {children({
