@@ -229,8 +229,8 @@ export default function PickerTaskPlan({ children, initialValues }) {
                             name: 'Type',
                             label: 'Loại',
                             options: [
-                              { value: 'CUNG_LAM', label: 'Cùng làm' },
-                              { value: 'VIEC_RIENG', label: 'Việc riêng' }
+                              { value: 'CUNG_LAM', label: 'Phối hợp' },
+                              { value: 'VIEC_RIENG', label: 'Độc lập' }
                             ]
                           },
                           {

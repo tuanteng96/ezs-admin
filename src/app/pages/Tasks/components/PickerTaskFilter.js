@@ -64,7 +64,7 @@ export default function PickerTaskFilter({
   const [visible, setVisible] = useState(false)
   const { CrStocks } = useAuth() || {}
   const { usertodo_usertodo } = useRoles('usertodo_usertodo')
-  const stockID = String(filters.StockID ?? '')
+  const stockID = String(filters.StockID ?? CrStocks?.ID ?? '')
   const title = filters.Title || ''
   const tags = filters.Tags || ''
   const receiverIDs = filters.ReceiverUserIDs || ''
@@ -285,7 +285,8 @@ export default function PickerTaskFilter({
                             value={field.value}
                             onBlur={field.onBlur}
                             onChange={option => {
-                              const nextStockID = String(option?.value ?? '')
+                              if (!option) return
+                              const nextStockID = String(option.value)
                               if (nextStockID === field.value) return
                               field.onChange(nextStockID)
                               setValue('ReceiverUserIDs', [], {
@@ -295,8 +296,8 @@ export default function PickerTaskFilter({
                             StockRoles={
                               usertodo_usertodo?.StockRolesSystem || []
                             }
-                            isClearable
-                            placeholder="Tất cả cơ sở"
+                            isClearable={false}
+                            placeholder="Chọn cơ sở"
                             className="select-control font-number"
                             classNamePrefix="select"
                             menuPosition="fixed"

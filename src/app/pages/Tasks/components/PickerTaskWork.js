@@ -19,7 +19,6 @@ import { SelectStocks } from 'src/_ezs/partials/select/SelectStocks'
 import { SelectUserParams } from 'src/_ezs/partials/select/SelectUserParams'
 import { SelectTaskTags } from 'src/_ezs/partials/select/SelectTaskTags'
 import TaskDetailsList, { createTaskDetail } from './TaskDetailsList'
-import TaskWeekDays from './TaskWeekDays'
 
 export const taskWorkSchema = yup
   .object({
@@ -49,6 +48,7 @@ export const createTaskWorkValues = stockID => ({
   UserID: 0,
   StockID: String(stockID || ''),
   CreateDate: moment().format('YYYY-MM-DD HH:mm:ss'),
+  DoneTime: '',
   Title: '',
   Desc: '',
   Note: '',
@@ -56,7 +56,6 @@ export const createTaskWorkValues = stockID => ({
   ReceiverUserIDs: [],
   FromDate: '',
   ToDate: '',
-  ApplyDayOfWeek: 'T2,T3,T4,T5,T6,T7',
   Type: 'CUNG_LAM',
   Status: 'CONG_KHAI',
   Tags: []
@@ -78,8 +77,7 @@ export default function PickerTaskWork({ children, initialValues }) {
   const open = () => {
     try {
       const values = { ...createTaskWorkValues(CrStocks?.ID), ...initialValues }
-      if (initialValues?.ID)
-        values.ApplyDayOfWeek = initialValues.ApplyDayOfWeek ?? ''
+      delete values.ApplyDayOfWeek
       if (!Array.isArray(values.Tags))
         values.Tags = String(values.Tags || '')
           .split(',')
@@ -117,18 +115,23 @@ export default function PickerTaskWork({ children, initialValues }) {
     const receiverIDs = Array.isArray(values.ReceiverUserIDs)
       ? values.ReceiverUserIDs.map(option => String(option.value))
       : String(values.ReceiverUserIDs || '').split(',')
+    const uniqueReceiverIDs = [
+      ...new Set(receiverIDs.map(id => id.trim()).filter(Boolean))
+    ]
     const body = {
       ...values,
       UserID: auth?.User?.ID,
       StockID: Number(values.StockID || 0),
       DetailJSON: JSON.stringify(values.DetailJSON),
       Tags: (values.Tags || []).map(option => option.value).join(','),
-      ReceiverUserIDs: [
-        ...new Set(receiverIDs.map(id => id.trim()).filter(Boolean))
-      ].join(',')
+      ReceiverUserIDs: uniqueReceiverIDs.join(',')
     }
     try {
-      const { data } = await ToDoAPI.edit({ arr: [body] })
+      const arr =
+        !body.ID && body.Type === 'VIEC_RIENG' && uniqueReceiverIDs.length > 0
+          ? uniqueReceiverIDs.map(id => ({ ...body, ReceiverUserIDs: id }))
+          : [body]
+      const { data } = await ToDoAPI.edit({ arr })
       if (data?.error) {
         toast.error(data.error)
         return
@@ -217,16 +220,11 @@ export default function PickerTaskWork({ children, initialValues }) {
                           { name: 'FromDate', label: 'Từ ngày', date: true },
                           { name: 'ToDate', label: 'Đến ngày', date: true },
                           {
-                            name: 'ApplyDayOfWeek',
-                            label: 'Thứ áp dụng',
-                            wide: true
-                          },
-                          {
                             name: 'Type',
                             label: 'Loại',
                             options: [
-                              { value: 'CUNG_LAM', label: 'Cùng làm' },
-                              { value: 'VIEC_RIENG', label: 'Việc riêng' }
+                              { value: 'CUNG_LAM', label: 'Phối hợp' },
+                              { value: 'VIEC_RIENG', label: 'Độc lập' }
                             ]
                           },
                           {
@@ -409,14 +407,6 @@ export default function PickerTaskWork({ children, initialValues }) {
                                           onChange={options =>
                                             field.onChange(options || [])
                                           }
-                                        />
-                                      ) : item.name === 'ApplyDayOfWeek' ? (
-                                        <TaskWeekDays
-                                          value={field.value}
-                                          name={field.name}
-                                          onChange={field.onChange}
-                                          onBlur={field.onBlur}
-                                          disabled={formState.isSubmitting}
                                         />
                                       ) : item.options ? (
                                         <Select

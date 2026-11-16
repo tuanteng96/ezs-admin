@@ -1,11 +1,21 @@
 import React, { useMemo } from 'react'
 import { TextClamp } from 'src/_ezs/partials/tooltip'
 import moment from 'moment'
+import { CheckCircleIcon, MinusCircleIcon } from '@heroicons/react/24/solid'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import TaskRowActions from './TaskRowActions'
 
-const types = { CUNG_LAM: 'Cùng làm', VIEC_RIENG: 'Việc riêng' }
+const types = { CUNG_LAM: 'Phối hợp', VIEC_RIENG: 'Độc lập' }
 const statuses = { CONG_KHAI: 'Đang áp dụng', NHAP: 'Chưa áp dụng' }
+const getDetails = value => {
+  try {
+    const details =
+      typeof value === 'string' ? JSON.parse(value || '[]') : value
+    return Array.isArray(details) ? details : []
+  } catch {
+    return []
+  }
+}
 const dateLabel = (value, withTime = false) =>
   value && moment(value).isValid()
     ? moment(value).format(withTime ? 'DD/MM/YYYY HH:mm' : 'DD/MM/YYYY')
@@ -26,47 +36,93 @@ export default function TaskTable({
         headerClassName: '!font-number',
         dataKey: 'Title',
         title,
-        width: 300,
+        width: 310,
         flexGrow: 1,
-        cellRenderer: ({ rowData }) => (
-          <div className="w-full min-w-0 font-number">
-            <TextClamp
-              text={rowData.Title || ''}
-              lines={1}
-              className="font-semibold"
-            />
-            <span
-              className={`inline-block px-2.5 py-1 mt-1 text-xs font-medium rounded ${
-                rowData.Status === 'CONG_KHAI'
-                  ? 'bg-successlight text-success dark:bg-dark-successlight'
-                  : 'bg-gray-100 text-gray-700 dark:bg-dark-light dark:text-dark-muted'
-              }`}
-            >
-              {statuses[rowData.Status] || rowData.Status || '—'}
-            </span>
-          </div>
-        )
+        cellRenderer: ({ rowData }) => {
+          const details = getDetails(rowData.DetailJSON)
+          const completed = details.filter(
+            item => item?.Status === 'completed'
+          ).length
+          const isCompleted = details.length > 0 && completed === details.length
+          return (
+            <div className="w-full min-w-0 font-number">
+              <div className="flex items-center gap-2 min-w-0">
+                <TextClamp
+                  text={rowData.Title || ''}
+                  lines={1}
+                  className="!w-auto min-w-0 font-semibold"
+                />
+                <span
+                  role="img"
+                  aria-label={statuses[rowData.Status] || rowData.Status || '—'}
+                  title={statuses[rowData.Status] || rowData.Status || '—'}
+                  className="shrink-0"
+                >
+                  {rowData.Status === 'CONG_KHAI' ? (
+                    <CheckCircleIcon
+                      className="w-4 h-4 text-success"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <MinusCircleIcon
+                      className="w-4 h-4 text-gray-400"
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                <span
+                  className={`inline-block px-2.5 py-1 text-xs font-medium rounded ${
+                    rowData.Type === 'VIEC_RIENG'
+                      ? 'bg-infolight text-info'
+                      : 'bg-primarylight text-primary dark:bg-dark-primarylight'
+                  }`}
+                >
+                  {types[rowData.Type] || rowData.Type || '—'}
+                </span>
+                {isAssigned && rowData.Status === 'CONG_KHAI' && (
+                  <span
+                    className={`inline-block px-2.5 py-1 text-xs font-medium rounded ${
+                      isCompleted
+                        ? 'bg-successlight text-success dark:bg-dark-successlight'
+                        : 'bg-warninglight text-warning'
+                    }`}
+                  >
+                    {isCompleted
+                      ? 'Hoàn thành'
+                      : `Đang thực hiện (${completed}/${details.length})`}
+                    {isCompleted &&
+                      rowData.DoneTime &&
+                      moment(rowData.DoneTime).isValid() && (
+                        <> · {dateLabel(rowData.DoneTime, true)}</>
+                      )}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        }
       },
       {
         key: 'Date',
         headerClassName: '!font-number',
-        title: 'Thời gian / Loại',
-        width: isAssigned ? 300 : 230,
+        title: 'Thời gian',
+        width: isAssigned ? 180 : 140,
         cellRenderer: ({ rowData }) => (
           <div className="w-full min-w-0 text-sm font-number">
             <div>
-              {dateLabel(rowData.FromDate, isAssigned)} –{' '}
-              {dateLabel(rowData.ToDate, isAssigned)}
+              {dateLabel(rowData.FromDate, isAssigned)}
+              {!(
+                rowData.FromDate &&
+                rowData.ToDate &&
+                moment(rowData.FromDate).isSame(rowData.ToDate, 'day')
+              ) && (
+                <span className="block mt-1">
+                  {dateLabel(rowData.ToDate, isAssigned)}
+                </span>
+              )}
             </div>
-            <span
-              className={`inline-block px-2.5 py-1 mt-1 text-xs font-medium rounded ${
-                rowData.Type === 'VIEC_RIENG'
-                  ? 'bg-infolight text-info'
-                  : 'bg-primarylight text-primary dark:bg-dark-primarylight'
-              }`}
-            >
-              {types[rowData.Type] || rowData.Type || '—'}
-            </span>
           </div>
         )
       },
@@ -78,19 +134,12 @@ export default function TaskTable({
         width: 300,
         flexShrink: 0,
         cellRenderer: ({ rowData }) => {
-          let details = []
-          try {
-            const value =
-              typeof rowData.DetailJSON === 'string'
-                ? JSON.parse(rowData.DetailJSON || '[]')
-                : rowData.DetailJSON
-            if (Array.isArray(value)) details = value
-          } catch {}
+          const details = getDetails(rowData.DetailJSON)
           const content = details
             .map(item => item?.Title)
             .filter(Boolean)
             .join(', ')
-          return <TextClamp text={content} lines={2} />
+          return <TextClamp text={content} lines={3} />
         }
       },
       {
@@ -106,7 +155,7 @@ export default function TaskTable({
                 .filter(Boolean)
                 .join(', ')
             : ''
-          return <TextClamp text={content} lines={2} />
+          return <TextClamp text={content} lines={3} />
         }
       },
       {

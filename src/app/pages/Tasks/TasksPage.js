@@ -19,6 +19,7 @@ import PickerTaskFilter, {
 } from './components/PickerTaskFilter'
 import TaskTable from './components/TaskTable'
 import { formatArray } from 'src/_ezs/utils/formatArray'
+import { useAuth } from 'src/_ezs/core/Auth'
 
 function TaskList({ title, isAssigned = false, filter, setFilter }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -72,7 +73,7 @@ function TaskList({ title, isAssigned = false, filter, setFilter }) {
 
   return (
     <section className="flex flex-col w-full h-full min-h-0 bg-white dark:bg-dark-aside">
-      <div className="flex flex-col w-full h-full min-h-0 max-w-[1155px] mx-auto p-4 sm:px-10 sm:py-8">
+      <div className="flex flex-col w-full h-full min-w-0 min-h-0 px-8 pt-8 pb-5 mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-5 shrink-0">
           <div>
             <nav aria-label="Breadcrumb" className="mb-1">
@@ -272,13 +273,16 @@ function TaskList({ title, isAssigned = false, filter, setFilter }) {
 }
 
 export default function TasksPage() {
+  const { CrStocks } = useAuth() || {}
   const [assignedFilter, setAssignedFilter] = useState(() => ({
     ...getToDoMonthRange(),
+    StockID: CrStocks?.ID,
     Pi: 1,
     Ps: 20
   }))
   const [planFilter, setPlanFilter] = useState(() => ({
     ...getToDoMonthRange(),
+    StockID: CrStocks?.ID,
     Pi: 1,
     Ps: 20
   }))
