@@ -1,5 +1,6 @@
 /* eslint-disable react/jsx-no-target-blank */
 
+import { mergeBonusSaleLevels } from 'src/app/pages/Prods/utils/mergeBonusSaleLevels'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   ArrowSmallLeftIcon,
@@ -298,6 +299,10 @@ function PickerAddEdit({ children, initialValues }) {
         let BonusSaleJSON_1 = data?.BonusSaleJSON_1
           ? JSON.parse(data.BonusSaleJSON_1)
           : null
+        BonusSaleJSON_1 = mergeBonusSaleLevels(
+          BonusSaleJSON_1,
+          data?.BonusSaleLevels
+        )
         if (BonusSaleJSON_1) {
           setValue(
             'BonusSaleJSON_1',

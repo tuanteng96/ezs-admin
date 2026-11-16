@@ -7,6 +7,7 @@ import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import ConfigAPI from 'src/_ezs/api/config'
+import UsersAPI from 'src/_ezs/api/users.api'
 import { toast } from 'react-toastify'
 
 function PickerSettingsLevels({ children }) {
@@ -26,11 +27,22 @@ function PickerSettingsLevels({ children }) {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'Levels' })
   const updateMutation = useMutation({
-    mutationFn: async body => {
+    mutationFn: async ({ body, changes }) => {
       let rs = await ConfigAPI.saveName({
         name: 'user.levels',
         body: body
       })
+
+      if (rs?.data?.error) throw new Error(rs.data.error)
+      for (const change of changes) {
+        if (change.type === 'add') continue
+        const result = await UsersAPI.updateLevel(
+          change.type === 'delete'
+            ? { from: change.name, remove: true }
+            : { from: change.from, to: change.to }
+        )
+        if (result?.data?.error) throw new Error(result.data.error)
+      }
 
       await refetch()
       await queryClient.invalidateQueries({ queryKey: ['ListLevels'] })
@@ -81,6 +93,7 @@ function PickerSettingsLevels({ children }) {
       }
       return [{ type: 'delete', name }]
     })
+
     levels.forEach(name => {
       if (
         !originalNames.has(name) &&
@@ -89,16 +102,17 @@ function PickerSettingsLevels({ children }) {
         changes.push({ type: 'add', name })
       }
     })
-    // console.log('user.levels changes', changes)
-    // return
     const newValues = levels.toString()
-    updateMutation.mutate(newValues, {
-      onSuccess: () => {
-        onHide()
-        toast.success('Lưu thay đổi thành công.')
-      },
-      onError: () => toast.error('Không thể lưu cấp bậc. Vui lòng thử lại.')
-    })
+    updateMutation.mutate(
+      { body: newValues, changes },
+      {
+        onSuccess: () => {
+          onHide()
+          toast.success('Lưu thay đổi thành công.')
+        },
+        onError: () => toast.error('Không thể lưu cấp bậc. Vui lòng thử lại.')
+      }
+    )
   }
 
   const handleSubmitWithoutPropagation = e => {

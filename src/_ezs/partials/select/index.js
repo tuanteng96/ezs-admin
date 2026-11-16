@@ -52,6 +52,7 @@ import { SelectClassifyReward } from './SelectClassifyReward'
 import { SelectInvoiceCompany } from './SelectInvoiceCompany'
 import { SelectBanksConfig } from './SelectBanksConfig'
 import { SelectInventoryTags } from './SelectInventoryTags'
+import { SelectTaskTags } from './SelectTaskTags'
 import { SelectBedType } from './SelectBedType'
 import { SelectProdsParams } from './SelectProdsParams '
 import { SelectMembersFind } from './SelectMembersFind'
@@ -112,6 +113,7 @@ export {
   SelectInvoiceCompany,
   SelectBanksConfig,
   SelectInventoryTags,
+  SelectTaskTags,
   SelectBedType,
   SelectProdsParams,
   SelectMembersFind,

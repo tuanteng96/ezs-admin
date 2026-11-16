@@ -1,5 +1,6 @@
 /* eslint-disable */
 
+import { mergeBonusSaleLevels } from 'src/app/pages/Prods/utils/mergeBonusSaleLevels'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   ArrowSmallLeftIcon,
@@ -516,6 +517,10 @@ function PickerNailsAddEdit({ children, initialValues }) {
         let BonusSaleJSON = data?.BonusSaleJSON
           ? JSON.parse(data.BonusSaleJSON)
           : null
+        BonusSaleJSON = mergeBonusSaleLevels(
+          BonusSaleJSON,
+          data?.BonusSaleLevels
+        )
         if (BonusSaleJSON && BonusSaleJSON?.some(x => x.Salary > 0)) {
           setValue('BonusSaleJSON', BonusSaleJSON)
         } else {

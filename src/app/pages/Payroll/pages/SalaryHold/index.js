@@ -49,7 +49,7 @@ function SalaryHold(props) {
     return 'Không'
   }
 
-  const deleteMutation = useMutation({
+  const paySalaryMutation = useMutation({
     mutationFn: body => UsersAPI.payKeepSalary(body)
   })
 
@@ -58,11 +58,11 @@ function SalaryHold(props) {
       let dataPost = {
         UserID: item.User.ID,
         Value: formatArray.sumTotalKey(item.Da_giu, 'Value'),
-        StockID: item.StockID,
+        StockID: filters.StockID,
         MethodID: method,
         Desc: 'Trả giữ lương'
       }
-      let data = await deleteMutation.mutateAsync(dataPost)
+      let data = await paySalaryMutation.mutateAsync(dataPost)
       await refetch()
       return { method, data: data }
     }
@@ -308,7 +308,10 @@ function SalaryHold(props) {
                                             return null
                                           }}
                                         </PickerHoldList>
-                                        <PickerHoldSalary User={item}>
+                                        <PickerHoldSalary
+                                          User={item}
+                                          StockID={filters.StockID}
+                                        >
                                           {({ open }) => {
                                             pickers.bind('HoldSalary', open)
                                             return null
@@ -366,19 +369,19 @@ function SalaryHold(props) {
                                           }}
                                         >
                                           <button
-                                            // disabled={
-                                            //   !item?.Giu_luong ||
-                                            //   (item.Da_tra &&
-                                            //     item.Da_tra.length > 0 &&
-                                            //     formatArray.sumTotalKey(
-                                            //       item.Da_giu,
-                                            //       'Value'
-                                            //     ) ===
-                                            //       formatArray.sumTotalKey(
-                                            //         item.Da_tra,
-                                            //         'Value'
-                                            //       ))
-                                            // }
+                                            disabled={
+                                              !item?.Giu_luong ||
+                                              (item.Da_tra &&
+                                                item.Da_tra.length > 0 &&
+                                                formatArray.sumTotalKey(
+                                                  item.Da_giu,
+                                                  'Value'
+                                                ) ===
+                                                  formatArray.sumTotalKey(
+                                                    item.Da_tra,
+                                                    'Value'
+                                                  ))
+                                            }
                                             type="button"
                                             className="flex items-center h-8 px-3 text-[13px] font-medium text-white rounded cursor-pointer bg-primary font-number hover:bg-primaryhv transition-bg gap-1.5 w-[110px] disabled:opacity-45"
                                           >

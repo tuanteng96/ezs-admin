@@ -24,29 +24,19 @@ export const formatArray = {
     return newPages
   },
   findNodeByName: (data, name) => {
-    let response = null
-    let findNameItem = tree => {
-      let result = null
-      if (tree.name === name || tree?.name_and_group === name) {
-        return tree
+    if (!Array.isArray(data) || !name) return null
+    const findByKey = (nodes, key) => {
+      for (const node of nodes) {
+        if (!node) continue
+        if (node[key] === name) return node
+        const found = Array.isArray(node.children)
+          ? findByKey(node.children, key)
+          : null
+        if (found) return found
       }
-
-      if (Array.isArray(tree.children) && tree.children.length > 0) {
-        tree.children.some(node => {
-          result = findNameItem(node)
-          return result
-        })
-      }
-      return result
+      return null
     }
-    if (!data) return null
-    for (let item of data) {
-      if (findNameItem(item)) {
-        response = findNameItem(item)
-        break
-      }
-    }
-    return response
+    return findByKey(data, 'name_and_group') || findByKey(data, 'name')
   },
   arrayMove: (array, oldIndex, newIndex) => {
     if (newIndex >= array.length) {

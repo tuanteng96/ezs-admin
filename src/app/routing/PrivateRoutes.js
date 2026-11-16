@@ -27,6 +27,7 @@ const ElectronicInvoicePage = lazy(() => import('../pages/ElectronicInvoice'))
 const PromotionsPage = lazy(() => import('../pages/Promotions'))
 const SearchPage = lazy(() => import('../pages/Search'))
 const UnauthorizedPage = lazy(() => import('../pages/Unauthorized'))
+const TasksPage = lazy(() => import('../pages/Tasks'))
 
 function PrivateRoutes(props) {
   const [searchParams] = useSearchParams()
@@ -39,7 +40,8 @@ function PrivateRoutes(props) {
     ReadCate,
     csluong_bangluong,
     promotion_member,
-    promotion
+    promotion,
+    usertodo_usertodo
   } = useRoles([
     'pos_mng',
     'notification',
@@ -49,7 +51,8 @@ function PrivateRoutes(props) {
     'ReadCate',
     'csluong_bangluong',
     'promotion_member',
-    'promotion'
+    'promotion',
+    'usertodo_usertodo'
   ])
 
   return (
@@ -59,6 +62,16 @@ function PrivateRoutes(props) {
           path="auth/*"
           element={<Navigate to={searchParams.get('prev') || '/dashboard'} />}
         />
+        <Route element={<RoleAccess roles={usertodo_usertodo.hasRight} />}>
+          <Route
+            path="tasks/*"
+            element={
+              <SuspensedView>
+                <TasksPage />
+              </SuspensedView>
+            }
+          />
+        </Route>
         <Route
           path="profile"
           element={

@@ -49,6 +49,17 @@ const getHasRole = (Roles, CrStocks) => {
     StockRolesAll: Roles?.IsAllStock
       ? [{ label: 'Hệ thống', value: 0 }, ...StockRoles]
       : StockRoles,
+    StockRolesSystem: Roles?.IsAllStock
+      ? [
+          {
+            label: 'Cơ sở tổng (Công ty)',
+            value: 778,
+            Title: 'Cơ sở tổng (Công ty)',
+            ID: 778
+          },
+          ...StockRoles
+        ]
+      : StockRoles,
     IsStocks: Roles?.IsAllStock || false
   }
 }

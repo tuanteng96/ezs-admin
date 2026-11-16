@@ -26,16 +26,16 @@ const schemaUpdate = yup
   })
   .required()
 
-function PickerHoldSalary({ children, User }) {
+function PickerHoldSalary({ children, User, StockID }) {
   const queryClient = useQueryClient()
 
-  const { CrStocks, auth } = useAuth()
+  const { auth } = useAuth()
 
   const [visible, setVisible] = useState(false)
 
   const { control, handleSubmit, reset } = useForm({
     defaultValues: {
-      StockID: CrStocks?.ID,
+      StockID,
       Value: '',
       Rel: ''
     },
@@ -45,7 +45,7 @@ function PickerHoldSalary({ children, User }) {
   useEffect(() => {
     if (visible) {
       reset({
-        StockID: CrStocks?.ID,
+        StockID,
         Value: '',
         Rel: ''
       })

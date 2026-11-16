@@ -1,3 +1,4 @@
+import { mergeBonusSaleLevels } from 'src/app/pages/Prods/utils/mergeBonusSaleLevels'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Input, InputNumber } from 'src/_ezs/partials/forms'
@@ -349,7 +350,10 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
           cellRenderer: ({ rowIndex, rowData }) => {
             let active = false
             if (!rowData?.filters) {
-              let BonusSaleJSON = JSON.parse(rowData.BonusSaleJSON)
+              let BonusSaleJSON = mergeBonusSaleLevels(
+                JSON.parse(rowData.BonusSaleJSON),
+                rowData.BonusSaleLevels
+              )
               if (
                 rowData.BonusSale > 0 &&
                 BonusSaleJSON &&
@@ -413,7 +417,10 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
           cellRenderer: ({ rowIndex, rowData }) => {
             let active = false
             if (!rowData?.filters) {
-              let BonusSaleJSON = JSON.parse(rowData.BonusSaleJSON)
+              let BonusSaleJSON = mergeBonusSaleLevels(
+                JSON.parse(rowData.BonusSaleJSON),
+                rowData.BonusSaleLevels
+              )
               if (
                 rowData.BonusSale > 0 &&
                 BonusSaleJSON &&
@@ -478,7 +485,10 @@ function PickerSettingsCommission({ children, Type, invalidateQueries }) {
           cellRenderer: ({ rowData, rowIndex }) => {
             let active = false
             if (!rowData?.filters) {
-              let BonusSaleJSON = JSON.parse(rowData.BonusSaleJSON)
+              let BonusSaleJSON = mergeBonusSaleLevels(
+                JSON.parse(rowData.BonusSaleJSON),
+                rowData.BonusSaleLevels
+              )
               if (
                 rowData.BonusSale > 0 &&
                 BonusSaleJSON &&

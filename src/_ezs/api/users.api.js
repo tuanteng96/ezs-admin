@@ -2,6 +2,8 @@ import http from 'src/_ezs/utils/http'
 import { formatObject } from '../utils/formatObject'
 
 const UsersAPI = {
+  updateLevel: params =>
+    http.get('/Api/v3/UserLevel', { params: { cmd: 'Update', ...params } }),
   listParams: params => {
     return http.get('/api/gl/select2', {
       params: params

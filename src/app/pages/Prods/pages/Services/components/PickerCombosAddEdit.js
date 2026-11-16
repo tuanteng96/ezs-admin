@@ -1,5 +1,6 @@
 /* eslint-disable react/jsx-no-target-blank */
 
+import { mergeBonusSaleLevels } from 'src/app/pages/Prods/utils/mergeBonusSaleLevels'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   ArrowSmallLeftIcon,
@@ -529,6 +530,10 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
               item => Object.keys(item).length > 0
             )
           : null
+        BonusSaleJSON = mergeBonusSaleLevels(
+          BonusSaleJSON,
+          data?.BonusSaleLevels
+        )
 
         if (
           BonusSaleJSON &&
