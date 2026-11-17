@@ -29,7 +29,7 @@ export const taskPlanSchema = yup
         Title: yup.string().trim().required('Vui lòng nhập tên công việc.')
       })
     ),
-    EndDate: yup
+    ToDate: yup
       .string()
       .test(
         'date-range',
@@ -55,7 +55,7 @@ export const createTaskPlanValues = stockID => ({
   ToDoSchedulerID: 0,
   ReceiverUserIDs: [],
   FromDate: '',
-  EndDate: '',
+  ToDate: '',
   ApplyDayOfWeek: 'T2,T3,T4,T5,T6,T7',
   Type: 'CUNG_LAM',
   DoneTime: '',
@@ -219,7 +219,7 @@ export default function PickerTaskPlan({ children, initialValues }) {
                             wide: true
                           },
                           { name: 'FromDate', label: 'Từ ngày', date: true },
-                          { name: 'EndDate', label: 'Đến ngày', date: true },
+                          { name: 'ToDate', label: 'Đến ngày', date: true },
                           {
                             name: 'ApplyDayOfWeek',
                             label: 'Thứ áp dụng',
@@ -474,8 +474,7 @@ export default function PickerTaskPlan({ children, initialValues }) {
                                                 : null
                                             }
                                             minDate={
-                                              item.name === 'EndDate' &&
-                                              fromDate
+                                              item.name === 'ToDate' && fromDate
                                                 ? moment(
                                                     fromDate,
                                                     'YYYY-MM-DD HH:mm:ss'
@@ -490,7 +489,7 @@ export default function PickerTaskPlan({ children, initialValues }) {
                                                 return
                                               }
                                               const selectedDate =
-                                                item.name === 'EndDate'
+                                                item.name === 'ToDate'
                                                   ? moment(date).endOf('day')
                                                   : moment(date).startOf('day')
                                               field.onChange(
@@ -498,17 +497,16 @@ export default function PickerTaskPlan({ children, initialValues }) {
                                                   'YYYY-MM-DD HH:mm:ss'
                                                 )
                                               )
-                                              const endDate =
-                                                getValues('EndDate')
+                                              const toDate = getValues('ToDate')
                                               if (
                                                 item.name === 'FromDate' &&
-                                                endDate &&
+                                                toDate &&
                                                 moment(
-                                                  endDate,
+                                                  toDate,
                                                   'YYYY-MM-DD HH:mm:ss'
                                                 ).isBefore(selectedDate, 'day')
                                               ) {
-                                                setValue('EndDate', '', {
+                                                setValue('ToDate', '', {
                                                   shouldDirty: true,
                                                   shouldValidate: true
                                                 })
