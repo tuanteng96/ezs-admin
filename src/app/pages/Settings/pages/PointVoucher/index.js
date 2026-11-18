@@ -1,28 +1,41 @@
-import React, { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import React, { useMemo, useState } from 'react'
 import { Button } from 'src/_ezs/partials/button'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import SettingsAPI from 'src/_ezs/api/settings.api'
 import { toast } from 'react-toastify'
-import { PencilIcon, TrashIcon } from '@heroicons/react/24/outline'
+import {
+  AdjustmentsVerticalIcon,
+  PencilIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { PickerAddEdit } from './components'
 import Swal from 'sweetalert2'
+import PickerFilter from './components/PickerFilter'
+
+const DEFAULT_TYPE = '0'
 
 function PointVoucher(props) {
-  const { data, isLoading, fetchNextPage, refetch } = useInfiniteQuery({
-    queryKey: ['ListSettingsPointVoucher'],
-    queryFn: async ({ pageParam = 1 }) => {
-      let { data } = await SettingsAPI.getPointVoucher({
-        Pi: pageParam,
-        Ps: 20
-      })
-      return data
-    },
-    getNextPageParam: (lastPage, pages) =>
-      lastPage.pi === lastPage.pcount ? undefined : lastPage.pi + 1,
-    keepPreviousData: true
+  const [{ type, timestamp }, setFilter] = useState({
+    type: DEFAULT_TYPE,
+    timestamp: 0
   })
+  const { data, isLoading, isFetching, hasNextPage, fetchNextPage, refetch } =
+    useInfiniteQuery({
+      queryKey: ['ListSettingsPointVoucher', type, timestamp],
+      queryFn: async ({ pageParam = 1 }) => {
+        let { data } = await SettingsAPI.getPointVoucher({
+          Pi: pageParam,
+          Ps: 20,
+          Type: type
+        })
+        return data
+      },
+      getNextPageParam: formatArray.getNextPageParam,
+      keepPreviousData: true
+    })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'items')
 
@@ -96,6 +109,15 @@ function PointVoucher(props) {
         sortable: false
       },
       {
+        key: 'Type',
+        title: 'Loại',
+        dataKey: 'Type',
+        width: 140,
+        sortable: false,
+        cellRenderer: ({ cellData }) =>
+          String(cellData) === '1' ? 'Đổi sao' : 'Đổi điểm'
+      },
+      {
         key: 'IsPublic',
         title: 'Trạng thái',
         dataKey: 'IsPublic',
@@ -149,47 +171,77 @@ function PointVoucher(props) {
 
   return (
     <div className="flex flex-col h-full p-4 mx-auto lg:px-8 lg:pt-8 lg:pb-5 max-w-7xl">
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div className="text-xl font-bold sm:text-3xl dark:text-white">
           Cài đặt đổi thưởng
         </div>
-        <div className="flex gap-4">
-          <div>
-            <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
-              <button
-                onClick={() =>
-                  (window.top.location.href =
-                    '/admin/?v2=clients/settings-point')
-                }
-                type="button"
-                className="px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+        <div className="flex flex-wrap max-w-full gap-4">
+          <div className="max-w-full overflow-x-auto">
+            <div className="flex -space-x-px overflow-x-auto whitespace-nowrap bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
+              <Link
+                to="/clients/settings-point"
+                className="flex items-center shrink-0 px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
               >
                 Cài đặt tích điểm
-              </button>
-              <button
-                onClick={() =>
-                  (window.top.location.href =
-                    '/admin/?v2=settings/point-voucher')
-                }
-                type="button"
-                className="px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
+              </Link>
+
+              <Link
+                to="/settings/point-voucher"
+                className="flex items-center shrink-0 px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
               >
                 Cài đặt đổi thưởng
-              </button>
+              </Link>
+              <Link
+                to="/settings/star-exchange"
+                className="flex items-center px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium whitespace-nowrap hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+              >
+                Cài đặt đổi sao
+              </Link>
             </div>
           </div>
 
-          <PickerAddEdit>
-            {({ open }) => (
-              <Button
-                onClick={open}
-                type="button"
-                className="relative flex items-center h-12 px-4 mr-2 font-medium text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
-              >
-                Thêm mới
-              </Button>
-            )}
-          </PickerAddEdit>
+          <div className="flex items-center gap-2">
+            <PickerFilter
+              initialValues={{ Type: type }}
+              onApply={({ Type }) => {
+                const now = Date.now()
+                setFilter(previous => ({
+                  type: Type,
+                  timestamp: Math.max(now, previous.timestamp + 1)
+                }))
+              }}
+            >
+              {({ open }) => (
+                <button
+                  type="button"
+                  onClick={open}
+                  aria-label="Bộ lọc"
+                  aria-haspopup="dialog"
+                  className={`flex items-center justify-center w-12 h-12 border rounded transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                    type !== DEFAULT_TYPE
+                      ? 'text-primary border-primary bg-primarylight'
+                      : 'text-gray-700 border-gray-300 hover:border-primary hover:text-primary dark:text-white dark:border-dark-separator'
+                  }`}
+                >
+                  <AdjustmentsVerticalIcon
+                    className="w-6 h-6"
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+            </PickerFilter>
+            <PickerAddEdit>
+              {({ open }) => (
+                <Button
+                  onClick={open}
+                  type="button"
+                  className="relative flex items-center h-12 px-4 font-medium text-white transition rounded shadow-lg bg-success hover:bg-successhv focus:outline-none focus:shadow-none disabled:opacity-70"
+                >
+                  Thêm mới
+                </Button>
+              )}
+            </PickerAddEdit>
+          </div>
         </div>
       </div>
       <ReactBaseTable
@@ -206,7 +258,10 @@ function PointVoucher(props) {
           )
         }
         onEndReachedThreshold={1}
-        onEndReached={fetchNextPage}
+        onEndReached={() => {
+          if (hasNextPage && !isFetching)
+            fetchNextPage({ cancelRefetch: false })
+        }}
         loading={isLoading}
       />
     </div>

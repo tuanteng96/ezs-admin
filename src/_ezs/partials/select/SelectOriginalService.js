@@ -2,7 +2,7 @@ import React from 'react'
 import { AsyncPaginate } from 'react-select-async-paginate'
 import ProdsAPI from 'src/_ezs/api/prods.api'
 
-function SelectOriginalService(props) {
+function SelectOriginalService({ removes = [], cacheUniqs = [], ...props }) {
   async function loadOptions(search, loadedOptions, { page }) {
     let { data } = await ProdsAPI.originalServices({
       key: search,
@@ -11,7 +11,9 @@ function SelectOriginalService(props) {
     })
     return {
       options: data?.lst
-        ? data?.lst.map(x => ({ ...x, label: x.Title, value: x.ID }))
+        ? data.lst
+            .filter(item => !removes.some(id => String(id) === String(item.ID)))
+            .map(x => ({ ...x, label: x.Title, value: x.ID }))
         : [],
       hasMore: data?.pcount ? page < data?.pcount : false,
       additional: {
@@ -25,6 +27,7 @@ function SelectOriginalService(props) {
       <AsyncPaginate
         debounceTimeout={500}
         loadOptions={loadOptions}
+        cacheUniqs={[...cacheUniqs, removes.map(String).join(',')]}
         additional={{
           page: 1
         }}

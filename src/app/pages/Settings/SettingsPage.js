@@ -11,6 +11,7 @@ const ExtraSalary = lazy(() => import('./pages/ExtraSalary'))
 const SalesKPI = lazy(() => import('./pages/SalesKPI'))
 const TourKPIConfig = lazy(() => import('./pages/TourKPIConfig'))
 const PointVoucher = lazy(() => import('./pages/PointVoucher'))
+const StarExchange = lazy(() => import('./pages/StarExchange'))
 const SalesKPIClassify = lazy(() => import('./pages/SalesKPI/SalesKPIClassify'))
 const BusinessEstablishment = lazy(() =>
   import('./pages/BusinessEstablishment')
@@ -67,6 +68,14 @@ function SettingsPage(props) {
         }
       />
 
+      <Route
+        path="star-exchange"
+        element={
+          <SuspensedView>
+            <StarExchange />
+          </SuspensedView>
+        }
+      />
       <Route element={<RoleAccess roles={kpi_doanhso.hasRight} />}>
         <Route
           path="sales-kpi"

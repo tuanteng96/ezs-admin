@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { m } from 'framer-motion'
 import { XMarkIcon } from '@heroicons/react/24/outline'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import {
   Checkbox,
   Input,
@@ -23,6 +23,10 @@ import { SelectProdSelect2 } from 'src/_ezs/partials/select'
 const optionsApply = [
   { label: 'Áp dụng kèm chương trình ưu đãi', value: 'NG,KM' },
   { label: 'Không áp dụng kèm chương trình ưu đãi', value: 'NG' }
+]
+const optionsType = [
+  { label: 'Đổi điểm', value: '0' },
+  { label: 'Đổi sao', value: '1' }
 ]
 
 const schemaAddEdit = yup
@@ -64,15 +68,19 @@ function PickerAddEdit({ children, data }) {
       Photo: '',
       IsPublic: true,
       Point: '',
+      Type: '0',
       Data: initialValues
     },
     resolver: yupResolver(schemaAddEdit)
   })
 
+  const type = useWatch({ control, name: 'Type' })
+
   useEffect(() => {
     if (visible && data) {
       reset({
         ...data,
+        Type: Number(data.Type) === 1 ? '1' : '0',
         Data: {
           ...initialValues,
           ...data.Data,
@@ -103,6 +111,7 @@ function PickerAddEdit({ children, data }) {
   const onSubmit = values => {
     let newValues = {
       ...values,
+      Type: Number(values.Type) === 1 ? '1' : '0',
       Data: values.Data
         ? {
             ...values.Data,
@@ -152,7 +161,7 @@ function PickerAddEdit({ children, data }) {
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="fixed inset-0 flex items-center justify-center z-[1003]"
+            className="fixed inset-0 flex items-center justify-center z-[1003] font-number"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()
@@ -186,7 +195,7 @@ function PickerAddEdit({ children, data }) {
                 <div className="p-5 overflow-auto grow">
                   <div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-semibold">Tên giải thưởng</div>
+                      <div>Tên giải thưởng</div>
                       <div className="mt-1">
                         <Controller
                           name="Title"
@@ -207,7 +216,7 @@ function PickerAddEdit({ children, data }) {
                       </div>
                     </div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-semibold">Mô tả</div>
+                      <div>Mô tả</div>
                       <div className="mt-1">
                         <Controller
                           name="Desc"
@@ -225,7 +234,7 @@ function PickerAddEdit({ children, data }) {
                       </div>
                     </div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-medium">Hình ảnh</div>
+                      <div>Hình ảnh</div>
                       <div className="mt-1">
                         <Controller
                           name="Photo"
@@ -245,7 +254,7 @@ function PickerAddEdit({ children, data }) {
                       </div>
                     </div>
                     <div className="mb-3.5 last:mb-0">
-                      <div className="font-semibold">Chi tiết</div>
+                      <div>Chi tiết</div>
                       <div className="mt-1">
                         <Controller
                           name="Detail"
@@ -259,13 +268,46 @@ function PickerAddEdit({ children, data }) {
                               value={field.value}
                               onChange={val => field.onChange(val)}
                               placeholder="Nhập chi tiết"
+                              minHeight={200}
+                            />
+                          )}
+                        />
+                      </div>
+                    </div>
+                    <div className="mb-3.5 last:mb-0">
+                      <label htmlFor="point-voucher-Type">Loại</label>
+                      <div className="mt-1">
+                        <Controller
+                          name="Type"
+                          control={control}
+                          render={({ field }) => (
+                            <Select
+                              isClearable
+                              inputId="point-voucher-Type"
+                              name={field.name}
+                              onBlur={field.onBlur}
+                              options={optionsType}
+                              value={optionsType.find(
+                                option => option.value === field.value
+                              )}
+                              onChange={option =>
+                                field.onChange(option?.value ?? '0')
+                              }
+                              className="select-control"
+                              classNamePrefix="select"
+                              placeholder="Chọn loại"
+                              menuPosition="fixed"
+                              menuPortalTarget={document.body}
+                              styles={{
+                                menuPortal: base => ({ ...base, zIndex: 9999 })
+                              }}
                             />
                           )}
                         />
                       </div>
                     </div>
                     <div className="mb-5 last:mb-0">
-                      <div className="font-semibold">Số điểm</div>
+                      <div>{String(type) === '1' ? 'Số sao' : 'Số điểm'}</div>
                       <div className="mt-1">
                         <Controller
                           name="Point"
@@ -339,7 +381,7 @@ function PickerAddEdit({ children, data }) {
                         </div>
                       </div>
                       <div className="flex justify-between mb-4 last:mb-0">
-                        <div>Loại</div>
+                        <div>Hình thức ưu đãi</div>
 
                         <div className="flex-1">
                           <Controller
