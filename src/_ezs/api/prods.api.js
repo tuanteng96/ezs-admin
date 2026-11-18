@@ -70,7 +70,9 @@ const ProdsAPI = {
     http.post(`/api/v3/prod24@KpiUpdate`, JSON.stringify(body)),
   originalServices: ({ pi = 1, ps = 20, key = '' }) =>
     http.get(
-      `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=${key}&stockid=`
+      `/api/v3/mbook?cmd=getroot&memberid=&ps=${ps}&pi=${pi}&key=${encodeURIComponent(
+        key
+      )}&stockid=`
     ),
   originalServices2: ({ key = '' }) =>
     http.get(

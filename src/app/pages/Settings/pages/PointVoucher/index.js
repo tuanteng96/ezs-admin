@@ -186,16 +186,17 @@ function PointVoucher(props) {
               </Link>
 
               <Link
+                to="/settings/star-exchange"
+                className="flex items-center shrink-0 px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+              >
+                Cài đặt đổi sao
+              </Link>
+              <Link
                 to="/settings/point-voucher"
+                aria-current="page"
                 className="flex items-center shrink-0 px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
               >
                 Cài đặt đổi thưởng
-              </Link>
-              <Link
-                to="/settings/star-exchange"
-                className="flex items-center px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium whitespace-nowrap hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
-              >
-                Cài đặt đổi sao
               </Link>
             </div>
           </div>

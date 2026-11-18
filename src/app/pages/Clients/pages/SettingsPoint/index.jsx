@@ -288,21 +288,22 @@ function SettingsPoint(props) {
           <div className="flex -space-x-px overflow-x-auto whitespace-nowrap bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg h-12">
             <Link
               to="/clients/settings-point"
+              aria-current="page"
               className="flex items-center shrink-0 px-3 border font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all border-primary bg-primary text-white border-r-primary"
             >
               Cài đặt tích điểm
+            </Link>
+            <Link
+              to="/settings/star-exchange"
+              className="flex items-center shrink-0 px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
+            >
+              Cài đặt đổi sao
             </Link>
             <Link
               to="/settings/point-voucher"
               className="flex items-center shrink-0 px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
             >
               Cài đặt đổi thưởng
-            </Link>
-            <Link
-              to="/settings/star-exchange"
-              className="flex items-center px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium whitespace-nowrap hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all"
-            >
-              Cài đặt đổi sao
             </Link>
           </div>
         </div>
