@@ -23,7 +23,7 @@ import {
   useFieldArray,
   useForm
 } from 'react-hook-form'
-import { Input, InputNumber } from 'src/_ezs/partials/forms'
+import { Checkbox, Input, InputNumber } from 'src/_ezs/partials/forms'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'react-toastify'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -83,6 +83,7 @@ let defaultValues = {
   IsDisplayPrice: 0,
   InDays: 365,
   IsMoney: false,
+  PhacDo: false,
   IsNVL: true,
   BonusSale2: '',
   DynamicID: '',
@@ -346,6 +347,7 @@ function PickerAddEdit({ children, initialValues }) {
         )
 
         setValue('IsPublic', data?.IsPublic && Number(data?.IsPublic) > 0)
+        setValue('PhacDo', [true, 1, '1', 'true'].includes(data.PhacDo))
 
         setValue('Status', data?.Status || '')
         setValue('Desc', data?.Desc || '')
@@ -1803,6 +1805,20 @@ function PickerAddEdit({ children, initialValues }) {
                                               />
                                             </div>
                                           </div>
+                                          <Controller
+                                            name="PhacDo"
+                                            control={control}
+                                            render={({
+                                              field: { ref, value, ...field }
+                                            }) => (
+                                              <Checkbox
+                                                {...field}
+                                                checked={value}
+                                                labelText="Tích nếu là tài sản cố định"
+                                                className="items-center font-number [&>.icon]:shrink-0 [&>input:focus-visible+.icon]:ring-2 [&>input:focus-visible+.icon]:ring-primary"
+                                              />
+                                            )}
+                                          />
                                         </div>
                                       </div>
                                     </div>

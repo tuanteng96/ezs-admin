@@ -102,7 +102,7 @@ function PickerInventoryMinimum({ children }) {
         { updates: [{ ID: rowData?.ID, StockMinQty: value }] },
         {
           onSuccess: () => {
-            console.log('done')
+            //console.log('done')
           },
           onSettled: () => {
             if (key) {
