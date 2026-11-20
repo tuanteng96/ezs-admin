@@ -2787,6 +2787,12 @@ function PickerAddEdit({ children, initialValues }) {
                                                   fieldState
                                                 }) => (
                                                   <SelectBedType
+                                                    configName={
+                                                      GlobalConfig?.Admin
+                                                        ?.isCalendarKaraoke
+                                                        ? 'room'
+                                                        : 'room_nang_Cao'
+                                                    }
                                                     isMulti
                                                     isClearable
                                                     menuPortalTarget={
