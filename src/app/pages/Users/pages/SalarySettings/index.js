@@ -57,6 +57,9 @@ let OptionsStatus = [
 function SalarySettings(props) {
   const { CrStocks } = useAuth()
   const { GlobalConfig } = useLayout()
+  const showTargets =
+    GlobalConfig?.Admin?.bang_luong_nang_cao ||
+    GlobalConfig?.Admin?.queen_chinhsachluongchitiet
 
   const { csluong_bangluong } = useRoles(['csluong_bangluong'])
 
@@ -417,16 +420,24 @@ function SalarySettings(props) {
                         )}
 
                         {GlobalConfig?.Admin?.queen_chinhsachluongchitiet && (
+                          <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                            Bậc
+                          </th>
+                        )}
+
+                        {showTargets && (
                           <>
-                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
-                              Bậc
-                            </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Chỉ tiêu thao tác
                             </th>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Chỉ tiêu tháng
                             </th>
+                          </>
+                        )}
+
+                        {GlobalConfig?.Admin?.queen_chinhsachluongchitiet && (
+                          <>
                             <th className="py-3.5 px-4 font-semibold text-left min-w-[220px] max-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
                               Lương cơ bản
                             </th>
@@ -1103,47 +1114,48 @@ function SalarySettings(props) {
                             )}
                             {GlobalConfig?.Admin
                               ?.queen_chinhsachluongchitiet && (
+                              <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                <Controller
+                                  name={`Users[${index}].Setting.BAC`}
+                                  control={control}
+                                  render={({
+                                    field: { ref, ...field },
+                                    fieldState
+                                  }) => (
+                                    <InputNumber
+                                      thousandSeparator={true}
+                                      value={field.value}
+                                      placeholder="Nhập bậc"
+                                      onValueChange={val =>
+                                        field.onChange(
+                                          typeof val.floatValue === 'undefined'
+                                            ? val?.value
+                                            : val.floatValue
+                                        )
+                                      }
+                                      allowNegative={false}
+                                      isAllowed={({ floatValue }) =>
+                                        floatValue === undefined ||
+                                        floatValue >= 0
+                                      }
+                                    />
+                                  )}
+                                />
+                              </td>
+                            )}
+
+                            {showTargets && (
                               <>
-                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
-                                  <Controller
-                                    name={`Users[${index}].Setting.BAC`}
-                                    control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
-                                      <InputNumber
-                                        thousandSeparator={true}
-                                        value={field.value}
-                                        placeholder="Nhập bậc"
-                                        onValueChange={val =>
-                                          field.onChange(
-                                            typeof val.floatValue ===
-                                              'undefined'
-                                              ? val?.value
-                                              : val.floatValue
-                                          )
-                                        }
-                                        allowNegative={false}
-                                        isAllowed={({ floatValue }) =>
-                                          floatValue === undefined ||
-                                          floatValue >= 0
-                                        }
-                                      />
-                                    )}
-                                  />
-                                </td>
                                 <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                                   <Controller
                                     name={`Users[${index}].Setting.CHI_TIEU_THAO_TAC`}
                                     control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
+                                    render={({ field }) => (
                                       <InputNumber
                                         thousandSeparator={true}
                                         value={field.value}
+                                        name={field.name}
+                                        aria-label="Chỉ tiêu thao tác"
                                         placeholder="Nhập chỉ tiêu"
                                         onValueChange={val =>
                                           field.onChange(
@@ -1166,13 +1178,12 @@ function SalarySettings(props) {
                                   <Controller
                                     name={`Users[${index}].Setting.CHI_TIEU_THANG`}
                                     control={control}
-                                    render={({
-                                      field: { ref, ...field },
-                                      fieldState
-                                    }) => (
+                                    render={({ field }) => (
                                       <InputNumber
                                         thousandSeparator={true}
                                         value={field.value}
+                                        name={field.name}
+                                        aria-label="Chỉ tiêu tháng"
                                         placeholder="Nhập chỉ tiêu tháng"
                                         onValueChange={val =>
                                           field.onChange(
@@ -1191,6 +1202,12 @@ function SalarySettings(props) {
                                     )}
                                   />
                                 </td>
+                              </>
+                            )}
+
+                            {GlobalConfig?.Admin
+                              ?.queen_chinhsachluongchitiet && (
+                              <>
                                 <td className="py-3.5 px-4 bg-white max-w-[220px] min-w-[220px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
                                   <Controller
                                     name={`Users[${index}].Setting.LUONG_DONG_BH`}
