@@ -38,7 +38,7 @@ const SelectBedType = ({ configName = 'room_nang_Cao', ...props }) => {
             x?.Children && x?.Children.length > 0
               ? x?.Children.map(o => ({
                   label: o.label,
-                  value: o.value
+                  value: o.label
                 }))
               : []
         }))
