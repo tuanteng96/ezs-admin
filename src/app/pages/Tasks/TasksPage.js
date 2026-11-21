@@ -52,10 +52,13 @@ function TaskList({ title, isAssigned = false, filter, setFilter }) {
       filters
     ],
     queryFn: async ({ pageParam = filters.Pi }) => {
+      const { FromDate, ToDate, ...otherFilters } = filters
+      const dateFilter = isAssigned
+        ? { FromDate: `>=${FromDate}`, ToDate: `<=${ToDate}` }
+        : { 'FromDate,ToDate': `<>${FromDate},${ToDate}` }
       const body = {
-        ...filters,
-        FromDate: `>=${filters.FromDate}`,
-        ToDate: `<=${filters.ToDate}`,
+        ...otherFilters,
+        ...dateFilter,
         Pi: pageParam
       }
       for (const key of ['ReceiverUserIDs', 'Tags', 'Title']) {
