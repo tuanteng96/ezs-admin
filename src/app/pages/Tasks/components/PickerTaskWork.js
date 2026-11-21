@@ -429,7 +429,11 @@ export default function PickerTaskWork({ children, initialValues }) {
                                           name={field.name}
                                           onBlur={field.onBlur}
                                           isClearable={false}
-                                          isDisabled={formState.isSubmitting}
+                                          isDisabled={
+                                            formState.isSubmitting ||
+                                            (item.name === 'Type' &&
+                                              Boolean(initialValues?.ID))
+                                          }
                                           options={item.options}
                                           value={
                                             item.options.find(
