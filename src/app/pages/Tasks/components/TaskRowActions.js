@@ -17,7 +17,7 @@ export default function TaskRowActions({ data, isAssigned = false }) {
   const [visible, setVisible] = useState(false)
   const queryClient = useQueryClient()
   const deleteMutation = useMutation({
-    mutationFn: isAssigned ? ToDoAPI.edit : ToDoAPI.schedulerDelete
+    mutationFn: isAssigned ? ToDoAPI.delete : ToDoAPI.schedulerDelete
   })
 
   let details = []
