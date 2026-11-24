@@ -34,7 +34,10 @@ import Swal from 'sweetalert2'
 import { useCatalogue } from 'src/app/pages/Catalogue/CatalogueLayout'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { formatString } from 'src/_ezs/utils/formatString'
-import { getDiscountFromPrice, getDiscountedPrice } from '../../pricing'
+import {
+  getDiscountFromPrice,
+  getDiscountedPrice
+} from 'src/_ezs/utils/PricingHelpers'
 
 function WareHouseImport(props) {
   const navigate = useNavigate()

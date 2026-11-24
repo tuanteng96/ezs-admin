@@ -1,4 +1,4 @@
-import { formatString } from 'src/_ezs/utils/formatString'
+import { formatString } from './formatString'
 
 export function getDiscountedPrice(origin, discount) {
   const value = Number(discount ?? 0)

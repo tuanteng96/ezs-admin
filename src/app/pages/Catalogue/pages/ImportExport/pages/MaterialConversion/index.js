@@ -23,7 +23,10 @@ import {
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import Tooltip from 'rc-tooltip'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
-import { getDiscountFromPrice, getDiscountedPrice } from '../../pricing'
+import {
+  getDiscountFromPrice,
+  getDiscountedPrice
+} from 'src/_ezs/utils/PricingHelpers'
 
 const buildProdCodeOption = item => ({
   ...item,
