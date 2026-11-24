@@ -23,6 +23,7 @@ import {
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import Tooltip from 'rc-tooltip'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
+import { getDiscountFromPrice, getDiscountedPrice } from '../../pricing'
 
 const buildProdCodeOption = item => ({
   ...item,
@@ -31,6 +32,20 @@ const buildProdCodeOption = item => ({
   }] ${item?.text || item?.source?.Title || ''}`,
   value: item?.source?.ID || item?.value || ''
 })
+
+const priceColumns = [
+  { key: 'fromPriceOrigin', title: 'Nguyên giá' },
+  { key: 'fromDiscount', title: 'Chiết khấu' },
+  { key: 'fromPrice', title: 'Đơn giá' }
+]
+
+function getSourcePricing(origin, price) {
+  return {
+    fromPriceOrigin: origin ?? '',
+    fromPrice: price ?? origin ?? '',
+    fromDiscount: getDiscountFromPrice(origin, price ?? origin)
+  }
+}
 
 // const FormAddMaterial = ({ onSubmit: onSubmitAdd }) => {
 //   const {
@@ -526,6 +541,56 @@ function MaterialConversion(props) {
         },
         flexGrow: !GlobalConfig?.Admin?.show_nvl_after_prodcode ? 1 : 0
       },
+      ...(xuat_nhap_diem?.hasRight
+        ? priceColumns.map(({ key, title }) => ({
+            key,
+            title,
+            dataKey: key,
+            width: 170,
+            sortable: false,
+            rowSpan: ({ rowData }) => rowData?.rowSpan || 1,
+            cellRenderer: ({ rowData, rowIndex }) => {
+              const index = rowData.__index ?? rowIndex
+              if (
+                rowData.timeStamp &&
+                fields[index - 1]?.timeStamp === rowData.timeStamp
+              ) {
+                return null
+              }
+
+              return (
+                <Controller
+                  name={`data[${index}].${key}`}
+                  control={control}
+                  render={({ field }) => (
+                    <div className="relative w-full">
+                      <InputNumber
+                        aria-label={title}
+                        placeholder={title}
+                        value={field.value ?? ''}
+                        thousandSeparator
+                        allowNegative={false}
+                        className={clsx(
+                          'py-2.5 pl-3 font-number',
+                          key === 'fromDiscount' ? 'pr-9' : 'pr-3'
+                        )}
+                        onValueChange={({ floatValue }, { source }) => {
+                          if (source !== 'event') return
+                          updateSourcePricing(index, key, floatValue ?? '')
+                        }}
+                      />
+                      {key === 'fromDiscount' && (
+                        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                          {field.value > 100 ? 'đ' : '%'}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                />
+              )
+            }
+          }))
+        : []),
       // {
       //   key: 'toQty',
       //   title: 'SL sau chuyển đổi',
@@ -592,8 +657,38 @@ function MaterialConversion(props) {
       }
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, fields, GlobalConfig?.admin?.hide_nvl_after_prodcode]
+    [
+      data,
+      fields,
+      GlobalConfig?.Admin?.show_nvl_after_prodcode,
+      xuat_nhap_diem?.hasRight
+    ]
   )
+
+  const updateSourcePricing = (index, key, value) => {
+    const rows = getValues('data')
+    const row = rows[index]
+    const next = { ...row, [key]: value }
+    if (key === 'fromPrice') {
+      next.fromDiscount = getDiscountFromPrice(next.fromPriceOrigin, value)
+    } else if (next.fromPriceOrigin > 0) {
+      next.fromPrice = getDiscountedPrice(
+        next.fromPriceOrigin,
+        next.fromDiscount
+      )
+    }
+
+    rows.forEach((item, rowIndex) => {
+      if (
+        rowIndex === index ||
+        (row.timeStamp && row.timeStamp === item.timeStamp)
+      ) {
+        priceColumns.forEach(({ key }) => {
+          setValue(`data[${rowIndex}].${key}`, next[key] ?? '')
+        })
+      }
+    })
+  }
 
   const resetSplitGroup = (
     index,
@@ -604,6 +699,14 @@ function MaterialConversion(props) {
     const currentData = (getValues('data') || []).map(item => ({ ...item }))
     const item = currentData[index]
     let newData = [...currentData]
+    const source = nextFromTitle?.source
+    const pricing =
+      xuat_nhap_diem?.hasRight && nextFromTitle !== item?.fromTitle
+        ? getSourcePricing(
+            source?.PriceProduct ?? source?.PriceBase,
+            source?.PriceBase || undefined
+          )
+        : {}
 
     if (item?.timeStamp) {
       const sameTimeStampIndexes = newData
@@ -616,6 +719,7 @@ function MaterialConversion(props) {
 
       newData[rootIndex] = {
         ...newData[rootIndex],
+        ...pricing,
         fromTitle: nextFromTitle || null,
         fromQty: nextFromQty,
         toTitle: null,
@@ -642,6 +746,9 @@ function MaterialConversion(props) {
     }
 
     setValue(`data[${index}].fromTitle`, nextFromTitle || null)
+    Object.entries(pricing).forEach(([key, value]) => {
+      setValue(`data[${index}].${key}`, value)
+    })
     setValue(`data[${index}].fromQty`, nextFromQty)
     setValue(`data[${index}].toTitleAutoChangeLocked`, nextAutoChangeLocked)
     setValue(`data[${index}].toTitleChange`, null)
@@ -724,6 +831,8 @@ function MaterialConversion(props) {
             fromQty: item.fromQty,
             fromBarcode: item.fromBarcode,
             fromPrice: item.fromPrice,
+            fromPriceOrigin: item.fromPriceOrigin,
+            fromDiscount: item.fromDiscount,
             toTitleChange: selectedOption,
             toTitleAutoChangeLocked: false,
             toCode: toItem.id,
@@ -765,7 +874,11 @@ function MaterialConversion(props) {
     //       <div className="spinner spinner-primary w-40px"></div> Đang tải ...
     //     </div>
     //   )
-    const indexList = [0, 1, 2, 3]
+    const indexList = columns.flatMap(({ key }, index) =>
+      index < 4 || priceColumns.some(column => column.key === key)
+        ? [index]
+        : []
+    )
     for (let index of indexList) {
       const rowSpan =
         columns[index]?.rowSpan && columns[index].rowSpan({ rowData, rowIndex })
@@ -825,7 +938,8 @@ function MaterialConversion(props) {
     let timeStampMap = new Map()
     let indexCounter = 0
 
-    for (let item of values.data || []) {
+    for (const { fromPriceOrigin, fromDiscount, ...item } of values.data ||
+      []) {
       let newItem = {
         ...item,
         fromUnit: item?.fromTitle?.source?.StockUnit,
@@ -897,11 +1011,20 @@ function MaterialConversion(props) {
             const results = await Promise.all(requests)
 
             if (results && results.length > 0) {
+              const groupTime = Date.now()
               let newValues = results
                 .map((val, i) => {
+                  const pricing = xuat_nhap_diem?.hasRight
+                    ? getSourcePricing(
+                        val?.from?.ImportPriceOrigin,
+                        val?.from?.ImportPrice ??
+                          val?.from?.ImportPriceOrigin ??
+                          0
+                      )
+                    : { fromPrice: 0 }
                   if (val?.items && val?.items.length > 0) {
                     let arr = val.items.map((item, idx) => {
-                      const timeStamp = new Date().getTime()
+                      const timeStamp = groupTime + i
 
                       let obj = null
                       let fromTitle = val?.from
@@ -934,7 +1057,7 @@ function MaterialConversion(props) {
                           fromTitle: fromOption,
                           fromQty: fromTitle?.Qty || 1,
                           fromBarcode: null,
-                          fromPrice: 0,
+                          ...pricing,
                           toCode: toTitle.id,
                           toUnit: toTitle.source?.StockUnit,
                           toTitleChange: {
@@ -986,7 +1109,7 @@ function MaterialConversion(props) {
                       fromTitle: fromOption,
                       fromQty: fromTitle?.Qty || 1,
                       fromBarcode: null,
-                      fromPrice: 0,
+                      ...pricing,
                       toCode: toTitle.id,
                       toUnit: toTitle.source?.StockUnit,
                       toTitleChange: toOption,
@@ -1209,7 +1332,10 @@ function MaterialConversion(props) {
               }}
             >
               <ReactBaseTable
-                fixed={Boolean(GlobalConfig?.Admin?.show_nvl_after_prodcode)}
+                fixed={Boolean(
+                  GlobalConfig?.Admin?.show_nvl_after_prodcode ||
+                    xuat_nhap_diem?.hasRight
+                )}
                 wrapClassName={clsx(
                   'grow p-5 BaseTable__body_radius BaseTable__body_noborder BaseTable__body_footer'
                 )}

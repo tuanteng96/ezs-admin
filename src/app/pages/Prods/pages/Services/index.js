@@ -1027,7 +1027,15 @@ function ServicesPage(props) {
                               {({ open }) => {
                                 return (
                                   <div
-                                    onClick={open}
+                                    onClick={() => {
+                                      if (!ReadCate?.hasRight) {
+                                        toast.error(
+                                          'Bạn không có quyền truy cập chức năng này.'
+                                        )
+                                        return
+                                      }
+                                      open()
+                                    }}
                                     className="text-sm cursor-pointer border-primary text-primary bg-white border px-3 h-10 rounded-lg flex items-center gap-1.5 transition-all"
                                   >
                                     <PlusCircleIcon className="w-5" />
@@ -1039,7 +1047,7 @@ function ServicesPage(props) {
                           )
                         })()}
 
-                        {item.Bonus > 0 && (
+                        {ReadCate?.hasRight && item.Bonus > 0 && (
                           <PickerRootAddEdit
                             initialValues={item}
                             focusField="_USERLEVEL"
@@ -1175,6 +1183,12 @@ function ServicesPage(props) {
                                     <div
                                       className="group flex text-sm font-medium w-full gap-2 items-center px-4 py-2.5 text-left hover:bg-[#f2f2f7] hover:text-primary transition cursor-pointer"
                                       onClick={() => {
+                                        if (!ReadCate?.hasRight) {
+                                          toast.error(
+                                            'Bạn không có quyền truy cập chức năng này.'
+                                          )
+                                          return
+                                        }
                                         pickers.open('edit')
                                       }}
                                     >

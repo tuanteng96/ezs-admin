@@ -34,6 +34,7 @@ import { useCatalogue } from 'src/app/pages/Catalogue/CatalogueLayout'
 import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import { PickerExportStocks } from './components'
 import { formatString } from 'src/_ezs/utils/formatString'
+import { getDiscountFromPrice, getDiscountedPrice } from '../../pricing'
 
 function WareHouseExportStock(props) {
   const navigate = useNavigate()
@@ -52,7 +53,7 @@ function WareHouseExportStock(props) {
 
   const { GlobalConfig } = useLayout()
 
-  const { control, handleSubmit, setValue, reset, watch } = useForm({
+  const { control, handleSubmit, setValue, reset, watch, getValues } = useForm({
     defaultValues: {
       ie: {
         CreateDate: new Date(),
@@ -271,14 +272,10 @@ function WareHouseExportStock(props) {
                           )
                           setValue(
                             `items[${rowIndex}].ImportDiscount`,
-                            val
-                              ? val?.source?.PriceBase > 0 &&
-                                val?.source?.PriceProduct >=
-                                  val?.source?.PriceBase
-                                ? val?.source?.PriceProduct -
-                                  val?.source?.PriceBase
-                                : 0
-                              : 0
+                            getDiscountFromPrice(
+                              val?.source?.PriceProduct,
+                              val?.source?.PriceBase
+                            ) || 0
                           )
                           setValue(
                             `items[${rowIndex}].ImportTotalPrice`,
@@ -363,12 +360,10 @@ function WareHouseExportStock(props) {
                       )
                       setValue(
                         `items[${rowIndex}].ImportDiscount`,
-                        val
-                          ? val?.source?.PriceBase > 0 &&
-                            val?.source?.PriceProduct >= val?.source?.PriceBase
-                            ? val?.source?.PriceProduct - val?.source?.PriceBase
-                            : 0
-                          : 0
+                        getDiscountFromPrice(
+                          val?.source?.PriceProduct,
+                          val?.source?.PriceBase
+                        ) || 0
                       )
                       setValue(
                         `items[${rowIndex}].ImportTotalPrice`,
@@ -516,26 +511,20 @@ function WareHouseExportStock(props) {
                 thousandSeparator={true}
                 value={field.value}
                 placeholder="Nhập nguyên giá"
-                onValueChange={val => {
-                  const { ImportDiscount } = watchForm.items[rowIndex]
-                  field.onChange(
-                    typeof val.floatValue === 'undefined' ? '' : val.floatValue
-                  )
-                  if (val?.floatValue) {
-                    if (ImportDiscount > 100) {
-                      setValue(
-                        `items[${rowIndex}].ImportPrice`,
-                        (val?.floatValue || 0) - ImportDiscount
-                      )
-                    } else {
-                      setValue(
-                        `items[${rowIndex}].ImportPrice`,
-                        (val?.floatValue || 0) -
-                          (ImportDiscount * (val?.floatValue || 0)) / 100
-                      )
-                    }
-                  }
+                onValueChange={({ floatValue }, { source }) => {
+                  if (source !== 'event') return
 
+                  const row = `items[${rowIndex}]`
+                  const { ImportDiscount, Qty } = getValues(row)
+                  field.onChange(floatValue ?? '')
+                  if (floatValue > 0) {
+                    const price = getDiscountedPrice(floatValue, ImportDiscount)
+                    setValue(`${row}.ImportPrice`, price)
+                    setValue(
+                      `${row}.ImportTotalPrice`,
+                      formatString.roundNumber(price * (Qty || 0))
+                    )
+                  }
                   onUpdate()
                 }}
               />
@@ -560,27 +549,23 @@ function WareHouseExportStock(props) {
                   thousandSeparator={true}
                   value={field.value}
                   placeholder="Nhập chiết khấu"
-                  onValueChange={val => {
-                    const { ImportPriceOrigin, Qty, ImportPrice } =
-                      watchForm.items[rowIndex]
-                    field.onChange(
-                      typeof val.floatValue === 'undefined'
-                        ? ''
-                        : val.floatValue
-                    )
+                  onValueChange={({ floatValue }, { source }) => {
+                    if (source !== 'event') return
 
-                    let newImportPrice =
-                      val?.floatValue >= 0 && ImportPriceOrigin > 0
-                        ? val?.floatValue > 100
-                          ? ImportPriceOrigin - val?.floatValue
-                          : ImportPriceOrigin -
-                            (ImportPriceOrigin * val?.floatValue) / 100
-                        : ImportPrice
-                    setValue(`items[${rowIndex}].ImportPrice`, newImportPrice)
-                    setValue(
-                      `items[${rowIndex}].ImportTotalPrice`,
-                      formatString.roundNumber(newImportPrice * (Qty || 0))
-                    )
+                    const row = `items[${rowIndex}]`
+                    const { ImportPriceOrigin, Qty } = getValues(row)
+                    field.onChange(floatValue ?? '')
+                    if (ImportPriceOrigin > 0 && (floatValue ?? 0) >= 0) {
+                      const price = getDiscountedPrice(
+                        ImportPriceOrigin,
+                        floatValue
+                      )
+                      setValue(`${row}.ImportPrice`, price)
+                      setValue(
+                        `${row}.ImportTotalPrice`,
+                        formatString.roundNumber(price * (Qty || 0))
+                      )
+                    }
                     onUpdate()
                   }}
                 />
@@ -606,17 +591,20 @@ function WareHouseExportStock(props) {
                 thousandSeparator={true}
                 value={field.value}
                 placeholder="Nhập đơn giá"
-                onValueChange={val => {
-                  const { Qty } = watchForm.items[rowIndex]
-                  // setValue(
-                  //   `items[${rowIndex}].ImportDiscount`,
-                  //   ImportPriceOrigin - (val.floatValue || 0)
-                  // )
+                onValueChange={({ floatValue }, { source }) => {
+                  if (source !== 'event') return
+
+                  const row = `items[${rowIndex}]`
+                  const { ImportPriceOrigin, Qty } = getValues(row)
+                  field.onChange(floatValue ?? '')
                   setValue(
-                    `items[${rowIndex}].ImportTotalPrice`,
-                    formatString.roundNumber(Qty * (val.floatValue || 0))
+                    `${row}.ImportDiscount`,
+                    getDiscountFromPrice(ImportPriceOrigin, floatValue)
                   )
-                  field.onChange(val.floatValue || '')
+                  setValue(
+                    `${row}.ImportTotalPrice`,
+                    formatString.roundNumber(Qty * (floatValue ?? 0))
+                  )
                   onUpdate()
                 }}
               />
@@ -732,15 +720,15 @@ function WareHouseExportStock(props) {
   )
 
   const onUpdate = () => {
-    const total = watchForm?.items.reduce(
+    const { items, ie } = getValues()
+    const total = items.reduce(
       (n, { ImportPrice, Qty }) =>
         n + formatString.roundNumber(ImportPrice * Qty),
       0
     )
+    const discount = ie.Discount || 0
     const ToPay =
-      watchForm?.ie?.Discount > 100
-        ? total - watchForm?.ie?.Discount
-        : total - (total * watchForm?.ie?.Discount) / 100
+      discount > 100 ? total - discount : total - (total * discount) / 100
     setValue('ie.Total', total)
     setValue('ie.ToPay', ToPay)
   }
