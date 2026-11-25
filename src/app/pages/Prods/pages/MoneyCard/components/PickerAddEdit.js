@@ -819,7 +819,7 @@ function PickerAddEdit({ children, initialValues }) {
                                     </div>
                                     <div className="mb-4 last:mb-0">
                                       <div className="font-number">
-                                        Phân loạ nhóm thẻ tiền
+                                        Phân loại nhóm thẻ tiền
                                       </div>
                                       <div className="mt-1">
                                         <Controller
