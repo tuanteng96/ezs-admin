@@ -1,6 +1,12 @@
 import React, { useState, useMemo } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
-import { CubeIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import {
+  ArrowUpIcon,
+  CubeIcon,
+  PlusIcon,
+  QrCodeIcon,
+  XMarkIcon
+} from '@heroicons/react/24/outline'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { Button } from 'src/_ezs/partials/button'
 import { FloatingPortal } from '@floating-ui/react'
@@ -27,7 +33,7 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
     }
   })
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, move, remove } = useFieldArray({
     control, // control props comes from useForm (optional: if you are using FormProvider)
     name: 'ngan_hang' // unique name for your Field Array
   })
@@ -220,6 +226,16 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
           return (
             <div className="flex justify-center w-full gap-1.5">
               <button
+                type="button"
+                aria-label="Đưa lên đầu"
+                title="Đưa lên đầu"
+                className="flex items-center justify-center text-gray-700 rounded-lg w-9 h-9 hover:text-primary hover:bg-primarylight focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 dark:text-gray-200"
+                disabled={actualIndex === 0}
+                onClick={() => move(actualIndex, 0)}
+              >
+                <ArrowUpIcon className="w-5" aria-hidden="true" />
+              </button>
+              <button
                 className="flex items-center justify-center text-gray-700 transition-all rounded-lg hover:text-danger hover:bg-dangerlight w-9 h-9 disabled:opacity-30"
                 type="button"
                 onClick={() => {
@@ -243,13 +259,12 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
           )
         },
         headerClassName: 'justify-center',
-        width: 70,
+        width: 104,
         sortable: false,
         frozen: 'right'
       }
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [control, move, remove]
   )
 
   const footerRenderer = arg => {
@@ -309,7 +324,9 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
               className="fixed inset-0 flex items-center justify-center z-[1003]"
               autoComplete="off"
               onKeyDown={e => {
-                if (e.key === 'Enter') e.preventDefault()
+                if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+                  e.preventDefault()
+                }
               }}
             >
               <m.div
@@ -339,10 +356,27 @@ function PickerBankAccounts({ children, initialValues, onChange }) {
                       <XMarkIcon className="w-8" />
                     </div>
                   </div>
+                  <div
+                    role="note"
+                    className="flex items-start gap-3 px-3 py-3 mx-5 mt-4 text-sm leading-5 border rounded-lg shrink-0 border-primarylight bg-infolight dark:border-slate-600 dark:bg-dark-primarylight font-number"
+                  >
+                    <div className="grid w-8 h-8 bg-white rounded-md shrink-0 place-items-center text-primaryhv dark:bg-dark-aside dark:text-primary">
+                      <QrCodeIcon className="w-5 h-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-site-color dark:text-white">
+                        Ngân hàng đầu tiên sẽ dùng để in mã QR thanh toán chung.
+                      </p>
+                      <p className="mt-1 text-gray-700 dark:text-dark-gray">
+                        Nếu bạn muốn cài riêng tài khoản cho từng ngân hàng, vui
+                        lòng cài đặt mẫu in hóa đơn.
+                      </p>
+                    </div>
+                  </div>
                   <ReactBaseTable
                     fixed={false}
                     wrapClassName={clsx(
-                      'grow p-5 BaseTable__body_radius BaseTable__body_noborder',
+                      'grow px-5 pb-5 pt-3 BaseTable__body_radius BaseTable__body_noborder',
                       isFooter && 'BaseTable__body_footer'
                     )}
                     rowKey="id"
