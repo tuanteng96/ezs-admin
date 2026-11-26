@@ -9,6 +9,7 @@ import { Input, InputTextarea } from 'src/_ezs/partials/forms'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { toast } from 'react-toastify'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 const schemaAdd = yup
   .object({
@@ -33,6 +34,8 @@ function EInvoice() {
   const { id, timestamp } = useParams()
   const [expired, setExpired] = useState(false)
 
+  const { GlobalConfig, isGlobalConfigLoading } = useLayout()
+
   const intervalRef = useRef(null)
 
   const { control, handleSubmit } = useForm({
@@ -47,7 +50,14 @@ function EInvoice() {
 
   // Format timestamp
   const createdAt = Number(timestamp)
-  const expireTime = createdAt + 3 * 60 * 60 * 1000
+  const configuredHours = Number(
+    String(GlobalConfig?.Admin?.Print?.so_gio_het_han_xuat_hd ?? '').trim() || 3
+  )
+  const expireHours =
+    Number.isFinite(configuredHours) && configuredHours >= 0
+      ? configuredHours
+      : 3
+  const expireTime = createdAt + expireHours * 60 * 60 * 1000
 
   let { data, isLoading, refetch } = useQuery({
     queryKey: ['EInvoice', id],
@@ -66,6 +76,8 @@ function EInvoice() {
   })
 
   useEffect(() => {
+    if (isGlobalConfigLoading) return
+
     // Clear interval nếu đang chạy
     if (intervalRef.current) {
       clearInterval(intervalRef.current)
@@ -104,6 +116,7 @@ function EInvoice() {
 
     let intervalTime = checkExpire()
     if (intervalTime === null) return
+    setExpired(false)
 
     intervalRef.current = setInterval(() => {
       const nextTime = checkExpire()
@@ -118,7 +131,7 @@ function EInvoice() {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current)
     }
-  }, [expireTime, id, timestamp, data])
+  }, [expireTime, id, timestamp, data, isGlobalConfigLoading])
 
   const updateMutation = useMutation({
     mutationFn: async body => {
@@ -127,6 +140,8 @@ function EInvoice() {
       return rs
     }
   })
+
+  if (isGlobalConfigLoading) return <div className="p-4">Đang tải ...</div>
 
   if (expired) {
     return (

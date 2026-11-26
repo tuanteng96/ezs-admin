@@ -22,7 +22,6 @@ const LayoutProvider = ({ children }) => {
     window?.top?.token || ['/massage/checkin', '/checkin'].includes(pathname)
   )
 
-  const [GlobalConfig, setGlobalConfig] = useState(null)
   const [InvoiceConfig, setInvoiceConfig] = useState(null)
 
   useEffect(() => {
@@ -35,7 +34,7 @@ const LayoutProvider = ({ children }) => {
     setLoadingContent(loading)
   }
 
-  useQuery({
+  const globalConfigQuery = useQuery({
     queryKey: ['GlobalConfig'],
     queryFn: async () => {
       let { data } = await axios.get(
@@ -63,9 +62,6 @@ const LayoutProvider = ({ children }) => {
         ...data,
         ...template
       }
-    },
-    onSuccess: data => {
-      setGlobalConfig(data)
     }
   })
 
@@ -201,7 +197,8 @@ const LayoutProvider = ({ children }) => {
         loadingContent,
         updateLoadingContent,
         LayoutIframe,
-        GlobalConfig,
+        GlobalConfig: globalConfigQuery.data ?? null,
+        isGlobalConfigLoading: globalConfigQuery.isLoading,
         InvoiceConfig
       }}
     >
