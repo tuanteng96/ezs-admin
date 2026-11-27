@@ -6,8 +6,11 @@ import {
   Bars3Icon,
   Cog6ToothIcon,
   MagnifyingGlassIcon,
-  QueueListIcon
+  PrinterIcon,
+  QueueListIcon,
+  TagIcon
 } from '@heroicons/react/24/outline'
+import { Menu } from '@headlessui/react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -38,6 +41,16 @@ import clsx from 'clsx'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
 import Text from 'react-texty'
 import { formatArray } from 'src/_ezs/utils/formatArray'
+import PickerPrinterConfig from 'src/app/pages/Cashs/components/PickerPrinterConfig'
+
+const inventoryPrinterPaths = [
+  'printImportExportSizeA5',
+  'printImportExportSizeK80'
+]
+const inventoryPrinterTitles = {
+  printImportExportSizeA5: 'A4 / A5',
+  printImportExportSizeK80: 'K80'
+}
 
 let initialQueryConfig = {
   cmd: 'prodinstock',
@@ -67,6 +80,7 @@ function Inventory(props) {
   const keyRef = useRef(null)
   const warehouseScaleRef = useRef(null)
   const [type, setType] = useState(null)
+  const [printerConfigVisible, setPrinterConfigVisible] = useState(false)
 
   const isFirstLoadRef = useRef(true)
 
@@ -364,8 +378,8 @@ function Inventory(props) {
           </button>
         </div>
       </div>
-      <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-        <div className="flex w-full gap-2 md:gap-3 md:w-auto">
+      <div className="flex flex-wrap justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded md:rounded-none md:mb-0 lg:flex-nowrap lg:gap-0">
+        <div className="flex w-full min-w-0 gap-2 md:gap-3 lg:w-auto">
           <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
             {[
               {
@@ -404,7 +418,7 @@ function Inventory(props) {
               </button>
             ))}
           </div>
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 text-muted2">
               <MagnifyingGlassIcon className="w-5" />
             </div>
@@ -459,7 +473,7 @@ function Inventory(props) {
             <AdjustmentsVerticalIcon className="w-5" />
           </NavLink>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center shrink-0 gap-2.5 ml-auto">
           {queryConfig?.StockID && !hasWarehouse && (
             <PickerWarehouseScale
               ref={warehouseScaleRef}
@@ -508,14 +522,56 @@ function Inventory(props) {
           )}
           <PickerInventoryTags>
             {({ open }) => (
-              <button
-                onClick={open}
-                className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-2.5 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
-              >
-                <Cog6ToothIcon className="w-5" />
-              </button>
+              <Menu as="div" className="relative shrink-0">
+                <Menu.Button
+                  type="button"
+                  aria-label="Cài đặt"
+                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transition-colors px-2.5 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <Cog6ToothIcon className="w-5" aria-hidden="true" />
+                </Menu.Button>
+                <Menu.Items className="absolute right-0 top-full z-[1001] w-[200px] py-2 bg-white rounded shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                  {[
+                    { label: 'Cài đặt tags', Icon: TagIcon, onClick: open },
+                    {
+                      label: 'Cài đặt máy in',
+                      Icon: PrinterIcon,
+                      onClick: () => setPrinterConfigVisible(true)
+                    }
+                  ].map(({ label, Icon, onClick }) => (
+                    <Menu.Item key={label}>
+                      {({ active }) => (
+                        <button
+                          type="button"
+                          onClick={onClick}
+                          className={clsx(
+                            'flex items-center w-full gap-3 px-4 py-2.5 text-sm font-inter transition-colors dark:text-white',
+                            active &&
+                              'bg-[#F4F6FA] text-primary dark:bg-dark-light dark:!text-primary'
+                          )}
+                        >
+                          <Icon
+                            className={clsx(
+                              'w-4 h-4',
+                              active ? 'text-primary' : 'text-gray-400'
+                            )}
+                            aria-hidden="true"
+                          />
+                          {label}
+                        </button>
+                      )}
+                    </Menu.Item>
+                  ))}
+                </Menu.Items>
+              </Menu>
             )}
           </PickerInventoryTags>
+          <PickerPrinterConfig
+            visible={printerConfigVisible}
+            onClose={() => setPrinterConfigVisible(false)}
+            paths={inventoryPrinterPaths}
+            titles={inventoryPrinterTitles}
+          />
         </div>
       </div>
       <ReactBaseTable

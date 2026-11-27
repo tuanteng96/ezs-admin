@@ -11,6 +11,7 @@ import {
   TrashIcon
 } from '@heroicons/react/24/outline'
 import { Link } from 'react-router-dom'
+import { Menu } from '@headlessui/react'
 import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
@@ -28,6 +29,7 @@ import Swal from 'sweetalert2'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
 import PickerFilter from './PickerFilter'
 import PickerBankAccounts from './PickerBankAccounts'
+import PickerPrinterConfig from './PickerPrinterConfig'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
 import PickerCashFlow from './PickerCashFlow'
 import PickerViewsOrder from './PickerViewsOrder'
@@ -176,23 +178,30 @@ function CashComponent(props) {
   })
 
   const [key, setKey] = useState('')
+  const [printerConfigVisible, setPrinterConfigVisible] = useState(false)
 
   const debouncedKey = useDebounce(key, 500)
 
   const skipDebouncedKeySyncRef = useRef(false)
   const prevActiveTagIdsRef = useRef(activeTagIds)
-  const bankAccountRef = useRef(null)
+  const openBankAccountsRef = useRef(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.top.location.search)
 
-    const action = params.get('action')
-    if (action === 'banks' && bankAccountRef?.current) {
-      bankAccountRef?.current?.click?.()
+    if (params.get('action') === 'banks') {
+      openBankAccountsRef.current?.()
+    }
+  }, [])
+
+  const openCashTool = open => {
+    if (!tong_hop?.hasRight) {
+      toast.error('Bạn không có quyền thực hiện chức năng này.')
+      return
     }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bankAccountRef?.current])
+    open()
+  }
 
   const requestFilters = useMemo(() => {
     const { keyValue, ...rest } = filters
@@ -1049,8 +1058,8 @@ function CashComponent(props) {
         </div>
 
         <div className="flex justify-between gap-2 p-4 mb-2 bg-[#f8f8fb] rounded sm:gap-0 md:rounded-none md:mb-0">
-          <div className="flex w-full gap-2 md:gap-3 md:w-auto">
-            <div className="flex -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg">
+          <div className="flex flex-wrap w-full min-w-0 gap-2 sm:flex-nowrap md:gap-3 md:w-auto">
+            <div className="flex basis-full -space-x-px bg-white shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] rounded-lg sm:basis-auto">
               {[
                 {
                   Title: 'Hôm nay',
@@ -1071,7 +1080,7 @@ function CashComponent(props) {
               ].map((x, i) => (
                 <button
                   className={clsx(
-                    'px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all',
+                    'min-h-[44px] flex-1 px-1.5 sm:flex-none sm:px-3 text-gray-700 border border-[#d3d3d3] font-number text-[14px] font-medium hover:bg-primary hover:text-white first:rounded-l-lg last:rounded-r-lg hover:border-primary hover:border-r-primary transition-all',
                     detectRangeType(filters.From, filters.To) === x.Value &&
                       'border-primary bg-primary text-white border-r-primary'
                   )}
@@ -1108,7 +1117,7 @@ function CashComponent(props) {
                 </button>
               ))}
             </div>
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <div className="absolute top-0 left-0 flex items-center justify-center h-full pointer-events-none w-11 text-muted2">
                 <MagnifyingGlassIcon className="w-5" />
               </div>
@@ -1173,53 +1182,83 @@ function CashComponent(props) {
               )}
             </PickerFilter>
           </div>
-          <div className="flex items-center gap-2.5">
-            <PickerBankAccounts>
-              {({ open }) => (
-                <button
-                  ref={bankAccountRef}
-                  onClick={() => {
-                    if (!tong_hop?.hasRight) {
-                      return toast.error(
-                        'Bạn không có quyền thực hiện chức năng này.'
-                      )
-                    }
+          <PickerBankAccounts>
+            {({ open: openBankAccounts }) => {
+              const openBanks = () => openCashTool(openBankAccounts)
+              openBankAccountsRef.current = openBanks
 
-                    open()
-                  }}
-                  type="button"
-                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
-                >
-                  <span className="hidden pr-2 text-sm font-medium font-number sm:block">
-                    Ngân hàng
-                  </span>
-                  <CreditCardIcon className="w-5" />
-                </button>
-              )}
-            </PickerBankAccounts>
-            <PickerCashFlow>
-              {({ open }) => (
-                <button
-                  onClick={() => {
-                    if (!tong_hop?.hasRight) {
-                      return toast.error(
-                        'Bạn không có quyền thực hiện chức năng này.'
-                      )
-                    }
-
-                    open()
-                  }}
-                  type="button"
-                  className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transiton-all px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)]"
-                >
-                  <span className="hidden pr-2 text-sm font-medium font-number sm:block">
-                    Phân loại
-                  </span>
-                  <Cog6ToothIcon className="w-5" />
-                </button>
-              )}
-            </PickerCashFlow>
-          </div>
+              return (
+                <PickerCashFlow>
+                  {({ open: openCashFlow }) => (
+                    <Menu
+                      as="div"
+                      className="relative self-end shrink-0 sm:self-center"
+                    >
+                      <Menu.Button
+                        type="button"
+                        aria-label="Cài đặt"
+                        className="flex items-center justify-center border border-[#d3d3d3] h-11 rounded-lg bg-white hover:bg-[#f5f5f5] transition-colors px-4 shadow-[0_1px_2px_0_rgb(0,0,0,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                      >
+                        <span className="hidden pr-2 text-sm font-medium font-number sm:block whitespace-nowrap">
+                          Cài đặt
+                        </span>
+                        <Cog6ToothIcon className="w-5" aria-hidden="true" />
+                      </Menu.Button>
+                      <Menu.Items className="absolute right-0 top-full z-[1001] rounded px-0 py-2 w-[200px] bg-white shadow-lg shadow-blue-gray-500/10 dark:bg-site-aside dark:shadow-dark-shadow">
+                        {[
+                          {
+                            label: 'Phân loại',
+                            Icon: Cog6ToothIcon,
+                            onClick: () => openCashTool(openCashFlow)
+                          },
+                          {
+                            label: 'Ngân hàng',
+                            Icon: CreditCardIcon,
+                            onClick: openBanks
+                          },
+                          {
+                            label: 'Máy in',
+                            Icon: PrinterIcon,
+                            onClick: () =>
+                              openCashTool(() => setPrinterConfigVisible(true))
+                          }
+                        ].map(({ label, Icon, onClick }) => (
+                          <Menu.Item key={label}>
+                            {({ active }) => (
+                              <button
+                                type="button"
+                                onClick={onClick}
+                                className={clsx(
+                                  'w-full gap-3 text-[14px] flex items-center px-4 py-2.5 font-inter transition-colors dark:text-white',
+                                  active &&
+                                    'bg-[#F4F6FA] text-primary dark:bg-dark-light dark:!text-primary'
+                                )}
+                              >
+                                <Icon
+                                  className={clsx(
+                                    'w-4 h-4',
+                                    active ? 'text-primary' : 'text-gray-400'
+                                  )}
+                                  aria-hidden="true"
+                                />
+                                {label}
+                              </button>
+                            )}
+                          </Menu.Item>
+                        ))}
+                      </Menu.Items>
+                    </Menu>
+                  )}
+                </PickerCashFlow>
+              )
+            }}
+          </PickerBankAccounts>
+          <PickerPrinterConfig
+            visible={printerConfigVisible}
+            onClose={() => setPrinterConfigVisible(false)}
+            paths={['printCashSizeA5', 'printCashSize80']}
+            titles={{ printCashSizeA5: 'A4 / A5', printCashSize80: 'K80' }}
+          />
         </div>
         <ReactBaseTable
           //fixed={false}
