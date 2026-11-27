@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import moment from 'moment'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useParams } from 'react-router'
 import InvoiceAPI from 'src/_ezs/api/invoice.api'
@@ -19,24 +19,13 @@ const schemaAdd = yup
   })
   .required()
 
-function formatExpire(expireTime) {
-  const m = moment(expireTime)
-
-  // Nếu giờ === 23 → set 23:00
-  if (m.hour() === 23) {
-    m.minute(0).second(0) // đưa phút/giây về 00
-  }
-
-  return m.format('HH:mm DD/MM/YYYY')
-}
+const DEFAULT_EXPIRE_MINUTES = 180
 
 function EInvoice() {
   const { id, timestamp } = useParams()
-  const [expired, setExpired] = useState(false)
+  const [remainingMinutes, setRemainingMinutes] = useState(null)
 
   const { GlobalConfig, isGlobalConfigLoading } = useLayout()
-
-  const intervalRef = useRef(null)
 
   const { control, handleSubmit } = useForm({
     defaultValues: {
@@ -48,16 +37,17 @@ function EInvoice() {
     resolver: yupResolver(schemaAdd)
   })
 
-  // Format timestamp
   const createdAt = Number(timestamp)
-  const configuredHours = Number(
-    String(GlobalConfig?.Admin?.Print?.so_gio_het_han_xuat_hd ?? '').trim() || 3
+  const configuredMinutes = Number(
+    String(GlobalConfig?.Print?.so_phut_het_han_xuat_hd ?? '').trim() ||
+      DEFAULT_EXPIRE_MINUTES
   )
-  const expireHours =
-    Number.isFinite(configuredHours) && configuredHours >= 0
-      ? configuredHours
-      : 3
-  const expireTime = createdAt + expireHours * 60 * 60 * 1000
+  console.log(configuredMinutes)
+  const expireMinutes =
+    Number.isFinite(configuredMinutes) && configuredMinutes >= 0
+      ? configuredMinutes
+      : DEFAULT_EXPIRE_MINUTES
+  const expireTime = createdAt + expireMinutes * 60 * 1000
 
   let { data, isLoading, refetch } = useQuery({
     queryKey: ['EInvoice', id],
@@ -78,15 +68,13 @@ function EInvoice() {
   useEffect(() => {
     if (isGlobalConfigLoading) return
 
-    // Clear interval nếu đang chạy
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-      intervalRef.current = null
-    }
-
-    // Nếu không có param => expired
-    if (!id || !timestamp || (data && !data.CreateDate)) {
-      setExpired(true)
+    if (
+      !id ||
+      !timestamp ||
+      !Number.isFinite(expireTime) ||
+      (data && !data.CreateDate)
+    ) {
+      setRemainingMinutes(0)
       return
     }
 
@@ -96,41 +84,23 @@ function EInvoice() {
       data?.CreateDate &&
       moment(data.CreateDate).valueOf() !== Number(timestamp)
     ) {
-      setExpired(true)
+      setRemainingMinutes(0)
       return
     }
 
+    let expireTimer
     function checkExpire() {
-      const now = Date.now()
-
-      if (now >= expireTime) {
-        setExpired(true)
-        return null
+      const timeLeft = Math.max(0, expireTime - Date.now())
+      const minutesLeft = Math.ceil(timeLeft / 60_000)
+      setRemainingMinutes(minutesLeft)
+      if (timeLeft > 0) {
+        const timeUntilNextMinute = timeLeft - (minutesLeft - 1) * 60_000
+        expireTimer = setTimeout(checkExpire, Math.ceil(timeUntilNextMinute))
       }
-
-      const timeLeft = expireTime - now
-
-      if (timeLeft <= 10 * 60 * 1000) return 60 * 1000 // <10 phút → 1 phút check
-      return Math.floor(timeLeft / 3)
     }
 
-    let intervalTime = checkExpire()
-    if (intervalTime === null) return
-    setExpired(false)
-
-    intervalRef.current = setInterval(() => {
-      const nextTime = checkExpire()
-
-      // Nếu hết hạn hoặc sai timestamp => dừng interval
-      if (nextTime === null) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
-    }, intervalTime)
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
-    }
+    checkExpire()
+    return () => clearTimeout(expireTimer)
   }, [expireTime, id, timestamp, data, isGlobalConfigLoading])
 
   const updateMutation = useMutation({
@@ -141,9 +111,10 @@ function EInvoice() {
     }
   })
 
-  if (isGlobalConfigLoading) return <div className="p-4">Đang tải ...</div>
+  if (isGlobalConfigLoading || remainingMinutes === null)
+    return <div className="p-4">Đang tải ...</div>
 
-  if (expired) {
+  if (remainingMinutes === 0) {
     return (
       <div className="flex items-center justify-center min-h-screen px-4">
         <div className="max-w-md px-6 py-8 text-center bg-white border border-gray-200 shadow-lg rounded-2xl">
@@ -156,8 +127,8 @@ function EInvoice() {
           </div>
 
           <div className="text-sm leading-relaxed text-gray-600">
-            Hệ thống nhập thông tin hóa đơn hết hiệu lực sau 120 phút kể từ khi
-            thanh toán và không muộn hơn 23:00 cùng ngày.
+            Liên kết nhập thông tin hóa đơn có hiệu lực trong {expireMinutes}{' '}
+            phút kể từ lúc tạo đơn.
           </div>
         </div>
       </div>
@@ -205,6 +176,12 @@ function EInvoice() {
     )
   }
 
+  const countdownHours = Math.floor(remainingMinutes / 60)
+  const countdownMinutes = remainingMinutes % 60
+  const countdown = [countdownHours, countdownMinutes]
+    .map(value => String(value).padStart(2, '0'))
+    .join(':')
+
   return (
     <div className="flex items-center justify-center min-h-full px-4">
       <form
@@ -217,8 +194,9 @@ function EInvoice() {
           </div>
           <div className="text-sm text-site-muted font-number">
             Bạn vui lòng nhập đầy đủ thông tin hoá đơn công ty bên dưới. Liên
-            kết này sẽ hết hạn lúc
-            <span className="pl-1">{formatExpire(expireTime)}</span>.
+            kết này sẽ hết hạn lúc{' '}
+            {moment(expireTime).format('HH:mm DD/MM/YYYY')} (
+            <span role="timer">còn {countdown}</span> phút).
           </div>
         </div>
         <div>
