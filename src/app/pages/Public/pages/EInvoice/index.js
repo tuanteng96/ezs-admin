@@ -42,7 +42,7 @@ function EInvoice() {
     String(GlobalConfig?.Print?.so_phut_het_han_xuat_hd ?? '').trim() ||
       DEFAULT_EXPIRE_MINUTES
   )
-  console.log(configuredMinutes)
+
   const expireMinutes =
     Number.isFinite(configuredMinutes) && configuredMinutes >= 0
       ? configuredMinutes
@@ -71,6 +71,7 @@ function EInvoice() {
     if (
       !id ||
       !timestamp ||
+      expireMinutes === 0 ||
       !Number.isFinite(expireTime) ||
       (data && !data.CreateDate)
     ) {
@@ -101,7 +102,7 @@ function EInvoice() {
 
     checkExpire()
     return () => clearTimeout(expireTimer)
-  }, [expireTime, id, timestamp, data, isGlobalConfigLoading])
+  }, [expireMinutes, expireTime, id, timestamp, data, isGlobalConfigLoading])
 
   const updateMutation = useMutation({
     mutationFn: async body => {
