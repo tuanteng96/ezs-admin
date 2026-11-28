@@ -449,6 +449,19 @@ function SalarySettings(props) {
                             </th>
                           </>
                         )}
+                        {GlobalConfig?.Admin?.chinhsachluongchitiet && (
+                          <>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Phạt A
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Phạt B
+                            </th>
+                            <th className="py-3.5 px-4 font-semibold text-left min-w-[200px] max-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0 font-number text-sm uppercase h-[50px]">
+                              Phạt C
+                            </th>
+                          </>
+                        )}
                       </tr>
                     </thead>
 
@@ -1017,6 +1030,7 @@ function SalarySettings(props) {
                                 </td>
                               </>
                             )}
+
                             {GlobalConfig?.Admin
                               ?.Nola_chinhsachluongchitiet && (
                               <>
@@ -1278,6 +1292,97 @@ function SalarySettings(props) {
                                         thousandSeparator={true}
                                         value={field.value}
                                         placeholder="Nhập % đóng BH"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                              </>
+                            )}
+                            {GlobalConfig?.Admin?.chinhsachluongchitiet && (
+                              <>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.PHAT_A`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={false}
+                                        value={field.value}
+                                        placeholder="Nhập số lần"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.PHAT_B`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={false}
+                                        value={field.value}
+                                        placeholder="Nhập số lần"
+                                        onValueChange={val =>
+                                          field.onChange(
+                                            typeof val.floatValue ===
+                                              'undefined'
+                                              ? val?.value
+                                              : val.floatValue
+                                          )
+                                        }
+                                        allowNegative={false}
+                                        isAllowed={({ floatValue }) =>
+                                          floatValue === undefined ||
+                                          floatValue >= 0
+                                        }
+                                      />
+                                    )}
+                                  />
+                                </td>
+                                <td className="py-3.5 px-4 bg-white max-w-[200px] min-w-[200px] border-b border-b-[#eee] border-r border-r-[#eee] last:border-r-0">
+                                  <Controller
+                                    name={`Users[${index}].Setting.PHAT_C`}
+                                    control={control}
+                                    render={({
+                                      field: { ref, ...field },
+                                      fieldState
+                                    }) => (
+                                      <InputNumber
+                                        thousandSeparator={false}
+                                        value={field.value}
+                                        placeholder="Nhập số lần"
                                         onValueChange={val =>
                                           field.onChange(
                                             typeof val.floatValue ===
