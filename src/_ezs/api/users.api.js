@@ -57,7 +57,8 @@ const UsersAPI = {
   getRewardPenalty: body =>
     http.get(`/api/v3/cash?${formatObject.toQueryString(body)}`),
   addEditCashs: body => http.post(`/api/v3/cash?cmd=save`, body),
-  deleteCashs: body => http.post(`/api/v3/cash?cmd=delete`, body)
+  deleteCashs: body => http.post(`/api/v3/cash?cmd=delete`, body),
+  getStaffsIds: body => http.post(`/api/v3/User24@getids`, body)
 }
 
 export default UsersAPI

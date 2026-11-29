@@ -36,6 +36,7 @@ import PickerViewsOrder from './PickerViewsOrder'
 import PickerViewsCashsWallet from './PickerViewsCashsWallet'
 import PickerViewsCashsIE from './PickerViewsCashsIE'
 import Text from 'react-texty'
+import UsersAPI from 'src/_ezs/api/users.api'
 
 let initials = {
   key: '',
@@ -147,7 +148,7 @@ const getRangeByType = (type, { iso = false, weekStart = 1 } = {}) => {
 }
 
 function CashComponent(props) {
-  const { CrStocks, auth } = useAuth()
+  const { CrStocks } = useAuth()
   const { active, TagCash } = useCashs()
 
   const { adminTools_byStock, tong_hop } = useRoles([
@@ -295,7 +296,20 @@ function CashComponent(props) {
         Pi: pageParam,
         Ps: requestFilters.ps
       })
-      return data?.data ? { ...data?.data } : null
+      let lists = data?.data?.list || []
+      if (data?.data?.list && data?.data?.list.length > 0) {
+        let users = await UsersAPI.getStaffsIds({
+          UserIDs: data?.data?.list.map(x => x.UserID)
+        })
+        lists = lists.map(x => {
+          return {
+            ...x,
+            UserName: users?.data?.find(k => k.ID === x.UserID)?.FullName || ''
+          }
+        })
+      }
+
+      return data?.data ? { ...data?.data, list: lists } : null
     },
     getNextPageParam: lastPage =>
       lastPage.Pi === lastPage.PCount ? undefined : lastPage.Pi + 1
@@ -613,14 +627,7 @@ function CashComponent(props) {
         title: 'Người tạo',
         dataKey: 'UserID',
         cellRenderer: ({ rowData }) => {
-          let UserName = ''
-          if (auth?.AllGroups && rowData.UserID) {
-            UserName =
-              auth?.AllGroups?.flatMap(x => x.Users).find(
-                x => x.ID === rowData.UserID
-              )?.FullName || ''
-          }
-          return UserName
+          return rowData?.UserName
         },
         width: 250,
         sortable: false,
