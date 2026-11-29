@@ -39,6 +39,8 @@ import {
   getDiscountedPrice
 } from 'src/_ezs/utils/PricingHelpers'
 
+import WarehouseScalePdfButton from '../../components/WarehouseScalePdfButton'
+
 function WareHouseExportStock(props) {
   const navigate = useNavigate()
   const scrollPositionRef = useRef({ scrollLeft: 0, scrollTop: 0 })
@@ -1430,6 +1432,7 @@ function WareHouseExportStock(props) {
                 </div>
                 {!hasWarehouse && (
                   <div className="flex gap-2.5 px-4 py-4 border-t lg:px-6 border-separator">
+                    {id && <WarehouseScalePdfButton other={data?.Other} />}
                     {id && xuat_nhap_diem?.hasRight && (
                       <Button
                         type="button"

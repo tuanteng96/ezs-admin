@@ -26,6 +26,7 @@ import { useCatalogue } from '../../CatalogueLayout'
 import clsx from 'clsx'
 import ExcelHepers from 'src/_ezs/utils/ExcelHepers'
 import { formatArray } from 'src/_ezs/utils/formatArray'
+import { getWarehouseScalePdfLink } from './warehouseScalePdfLink'
 
 let initialQueryConfig = {
   cmd: 'getie',
@@ -341,6 +342,31 @@ function ImportExport(props) {
         key: 'Other',
         title: 'Ghi chú',
         dataKey: 'Other',
+        cellRenderer: ({ rowData }) => {
+          const note = String(rowData.Other ?? '')
+            .replace(/\[CAN_KHO_PDF\][^\r\n]*?\[\/CAN_KHO_PDF\]/gi, '')
+            .trimEnd()
+          const pdfLink = getWarehouseScalePdfLink(rowData.Other)
+          if (!pdfLink) return note
+
+          return (
+            <div className="min-w-0 leading-5">
+              {note && (
+                <div className="mb-1 line-clamp-3 break-words" title={note}>
+                  {note}
+                </div>
+              )}
+              <a
+                href={pdfLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline focus-visible:underline"
+              >
+                Xem PDF chi tiết
+              </a>
+            </div>
+          )
+        },
         width: 200,
         sortable: false,
         className: '!font-number'

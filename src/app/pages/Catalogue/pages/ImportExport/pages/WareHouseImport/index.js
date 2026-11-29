@@ -39,6 +39,8 @@ import {
   getDiscountedPrice
 } from 'src/_ezs/utils/PricingHelpers'
 
+import WarehouseScalePdfButton from '../../components/WarehouseScalePdfButton'
+
 function WareHouseImport(props) {
   const navigate = useNavigate()
   const scrollPositionRef = useRef({ scrollLeft: 0, scrollTop: 0 })
@@ -1737,6 +1739,7 @@ function WareHouseImport(props) {
                       </Button>
                     )} */}
 
+                    {id && <WarehouseScalePdfButton other={data?.Other} />}
                     {id && xuat_nhap_diem?.hasRight && (
                       <Button
                         type="button"

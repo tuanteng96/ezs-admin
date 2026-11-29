@@ -9,6 +9,9 @@ const UploadsAPI = {
     }),
   sendMultiFiles: data => {
     return http.post('/api/v3/file25@uploads', data)
+  },
+  deleteFileToPath: data => {
+    return http.post('/api/v3/file25@delete', data)
   }
 }
 

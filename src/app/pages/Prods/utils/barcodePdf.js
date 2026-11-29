@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 import JsBarcode from 'jsbarcode'
-import fontUrl from '../assets/NotoSans-Regular.ttf'
+import { setVietnamesePdfFont } from 'src/_ezs/utils/pdfFont'
 
 // Dimensions in mm. Sheet grids are centered on the selected paper.
 const layouts = {
@@ -50,31 +50,6 @@ const layouts = {
     labelWidth: 36,
     labelHeight: 19
   }
-}
-
-let fontPromise
-function loadFont() {
-  if (!fontPromise) {
-    fontPromise = fetch(fontUrl)
-      .then(response => {
-        if (!response.ok)
-          throw new Error('Không thể tải font cho PDF. Vui lòng thử lại.')
-        return response.arrayBuffer()
-      })
-      .then(buffer => {
-        const bytes = new Uint8Array(buffer)
-        let binary = ''
-        for (let i = 0; i < bytes.length; i += 8192) {
-          binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
-        }
-        return btoa(binary)
-      })
-      .catch(error => {
-        fontPromise = null
-        throw error
-      })
-  }
-  return fontPromise
 }
 
 function prepareProduct(product, display, labelWidth) {
@@ -204,7 +179,6 @@ export async function createBarcodePdf({
   const prepared = products.map(product =>
     prepareProduct(product, display, labelWidth)
   )
-  const font = await loadFont()
   const orientation = width > height ? 'landscape' : 'portrait'
   const doc = new jsPDF({
     orientation,
@@ -213,9 +187,7 @@ export async function createBarcodePdf({
     compress: true,
     putOnlyUsedFonts: true
   })
-  doc.addFileToVFS('NotoSans-Regular.ttf', font)
-  doc.addFont('NotoSans-Regular.ttf', 'NotoSans', 'normal')
-  doc.setFont('NotoSans')
+  await setVietnamesePdfFont(doc)
   doc.setProperties({ title: 'In mã vạch' })
   doc.viewerPreferences({ PrintScaling: 'None' })
   const perPage = columns * rows

@@ -22,6 +22,7 @@ import React, {
   useState
 } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
+import UploadsAPI from 'src/_ezs/api/uploads.api'
 import WarehouseAPI from 'src/_ezs/api/warehouse.api'
 import { useAuth } from 'src/_ezs/core/Auth'
 import useDebounce from 'src/_ezs/hooks/useDebounce'
@@ -63,11 +64,17 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
 
   const queryClient = useQueryClient()
 
-  const { Stocks } = useAuth()
+  const { auth, Stocks } = useAuth()
 
   const inputRef = useRef()
 
-  const { control, handleSubmit, reset, watch } = useForm({
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { isSubmitting }
+  } = useForm({
     defaultValues: {
       Items: []
     }
@@ -328,12 +335,13 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
   )
 
   const updateMutation = useMutation({
-    mutationFn: async ({ ItemsN, ItemsX }) => {
+    mutationFn: async ({ ItemsN, ItemsX, reportItems }) => {
       let PostN = null
       let PostX = null
 
       let rsN = null
       let rsX = null
+      const performedAt = moment().utcOffset(420).format('HH:mm:ss DD/MM/YYYY')
 
       if (ItemsN.length > 0) {
         let dataN = await WarehouseAPI.getListInventory({
@@ -428,43 +436,97 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
         }
       }
 
-      if (PostN) rsN = await WarehouseAPI.updateImportExport(PostN)
-      if (PostX) rsX = await WarehouseAPI.updateImportExport(PostX)
+      let pdfPath
+      try {
+        const { createWarehouseScalePdf } = await import('./warehouseScalePdf')
+        const pdf = await createWarehouseScalePdf({
+          cutoff: queryConfig.to,
+          stockName: StockName,
+          userName: auth?.User?.FullName || auth?.User?.UserName || '',
+          performedAt,
+          items: reportItems,
+          importCode: PostN?.ie.Code,
+          exportCode: PostX?.ie.Code
+        })
+        const codes = [PostN?.ie.Code, PostX?.ie.Code]
+          .filter(Boolean)
+          .map(code =>
+            String(code)
+              .replace(/[^\w.-]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+          )
+          .filter(Boolean)
+        const filename = ['can-kho', ...codes, Date.now()].join('-')
+        const body = new FormData()
+        body.append('file', pdf, `${filename}.pdf`)
+        const { data } = await UploadsAPI.sendFile(body)
+        pdfPath = data?.data
+        if (
+          data?.error ||
+          typeof pdfPath !== 'string' ||
+          !/^(?:[\w-]+\/)+[\w.-]+\.pdf$/i.test(pdfPath)
+        ) {
+          console.error('Lỗi upload PDF cân kho:', data)
+          return { reportError: true }
+        }
+        console.log('Kết quả upload PDF cân kho:', data)
+      } catch (error) {
+        console.error(
+          'Lỗi tạo hoặc upload PDF cân kho:',
+          error?.response?.data ?? error
+        )
+        return { reportError: true }
+      }
 
-      if (rsN?.data?.data?.ID || rsX?.data?.data?.ID) {
-        await refetch()
-        await queryClient.invalidateQueries({ queryKey: ['ListInventory'] })
+      const pdfReference = `[CAN_KHO_PDF]/upload/image/${pdfPath}[/CAN_KHO_PDF]`
+      for (const post of [PostN, PostX]) {
+        if (!post) continue
+        const note = String(post.ie.Other)
+          .replace(/\[CAN_KHO_PDF\][^\r\n]*?\[\/CAN_KHO_PDF\]/g, '')
+          .trimEnd()
+        post.ie.Other = note ? `${note}\n${pdfReference}` : pdfReference
+      }
+
+      let saveError
+      try {
+        if (PostN) rsN = await WarehouseAPI.updateImportExport(PostN)
+        if (PostX) rsX = await WarehouseAPI.updateImportExport(PostX)
+      } catch (error) {
+        saveError = error?.response?.data?.error || error.message
+      } finally {
+        if (rsN?.data?.data?.ID || rsX?.data?.data?.ID) {
+          await refetch()
+          await queryClient.invalidateQueries({ queryKey: ['ListInventory'] })
+        }
       }
 
       return {
         rsN,
-        rsX
+        rsX,
+        saveError
       }
     }
   })
 
-  const onSubmit = async ({ Items }) => {
-    let ItemsX = []
-    let ItemsN = []
+  const onSubmit = async () => {
+    const reportItems = ClientData.filter(
+      item => item.ActualInventory !== '' && item.ActualInventory != null
+    ).map(item => ({ ...item }))
+    const ItemsX = []
+    const ItemsN = []
 
-    for (let item of ClientData) {
-      if (item.ActualInventory !== '') {
-        if (item.Qty - item.ActualInventory < 0) {
-          ItemsN.push({
-            ...item,
-            Qty: (item.Qty - item.ActualInventory) * -1
-          })
-        }
-        if (item.Qty - item.ActualInventory > 0) {
-          ItemsX.push({
-            ...item,
-            Qty: item.Qty - item.ActualInventory
-          })
-        }
-      }
+    for (const item of reportItems) {
+      const difference = item.ActualInventory - item.Qty
+      if (difference > 0) ItemsN.push({ ...item, Qty: difference })
+      if (difference < 0) ItemsX.push({ ...item, Qty: -difference })
     }
 
-    Swal.fire({
+    if (!ItemsN.length && !ItemsX.length) {
+      await Swal.fire({ icon: 'info', title: 'Không có chênh lệch tồn kho' })
+      return
+    }
+
+    const { isConfirmed, value } = await Swal.fire({
       customClass: {
         confirmButton: 'bg-success'
       },
@@ -483,41 +545,50 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
       reverseButtons: true,
       showLoaderOnConfirm: true,
       preConfirm: async () => {
-        let { rsN, rsX } = await updateMutation.mutateAsync({
-          ItemsN,
-          ItemsX
-        })
-        return { rsN, rsX }
+        try {
+          const result = await updateMutation.mutateAsync({
+            ItemsN,
+            ItemsX,
+            reportItems
+          })
+          if (result.reportError) {
+            Swal.showValidationMessage(
+              'Không thể tạo hoặc tải lên PDF cân kho.'
+            )
+            return false
+          }
+          return result
+        } catch (error) {
+          return { saveError: error?.response?.data?.error || error.message }
+        }
       },
       allowOutsideClick: () => !Swal.isLoading()
-    }).then(({ isConfirmed, value }) => {
-      if (isConfirmed) {
-        let { rsN, rsX } = value
-        if (rsN?.data?.data?.ID || rsX?.data?.data?.ID) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Cân kho thành công',
-            html: `Tạo thành công ${ItemsN.length > 0 ? 1 : 0} đơn nhập${
-              rsN?.data?.data?.Code ? ` - Mã ${rsN?.data?.data?.Code}` : ``
-            } ( ${ItemsN.length} sản phẩm ) - ${
-              ItemsX.length > 0 ? 1 : 0
-            } đơn xuất${
-              rsX?.data?.data?.Code ? ` - Mã ${rsX?.data?.data?.Code}` : ``
-            } ( ${ItemsX.length} sản phẩm ).`,
-            confirmButtonText: 'Đóng'
-          })
-          setExcelName('')
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Cân kho lỗi',
-            html: `<span class="text-danger">Cân kho không thành công (${
-              rsN?.data?.error || rsX?.data?.error || '202'
-            }).</span>`
-          })
-        }
-      }
     })
+
+    if (!isConfirmed) return
+    const { rsN, rsX, saveError } = value
+    const savedN = Boolean(rsN?.data?.data?.ID)
+    const savedX = Boolean(rsX?.data?.data?.ID)
+    const saved = (!ItemsN.length || savedN) && (!ItemsX.length || savedX)
+
+    const error = saveError || rsN?.data?.error || rsX?.data?.error || '202'
+    await Swal.fire({
+      icon: saved ? 'success' : 'error',
+      title: saved ? 'Cân kho thành công' : 'Cân kho lỗi',
+      text: saved
+        ? `Đã tạo ${savedN ? 1 : 0} đơn nhập${
+            savedN && rsN.data.data.Code ? ` - Mã ${rsN.data.data.Code}` : ''
+          } (${ItemsN.length} sản phẩm) và ${savedX ? 1 : 0} đơn xuất${
+            savedX && rsX.data.data.Code ? ` - Mã ${rsX.data.data.Code}` : ''
+          } (${ItemsX.length} sản phẩm).`
+        : `${
+            savedN || savedX
+              ? 'Chỉ tạo được một phần phiếu nhập/xuất'
+              : 'Cân kho không thành công'
+          } (${error}).`,
+      confirmButtonText: 'Đóng'
+    })
+    if (saved) setExcelName('')
   }
 
   const normalizeDynamicID = value =>
@@ -756,8 +827,9 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
                       </div>
                     </div>
                     <Button
-                      loading={updateMutation.isLoading}
+                      loading={isSubmitting || updateMutation.isLoading}
                       disabled={
+                        isSubmitting ||
                         updateMutation.isLoading ||
                         ClientData.filter(
                           x =>
