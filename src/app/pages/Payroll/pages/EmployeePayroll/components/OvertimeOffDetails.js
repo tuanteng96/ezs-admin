@@ -9,7 +9,7 @@ function OvertimeOffDetails({ items = [], hourlySalary = 0, total }) {
     <AttendanceDetails title="Tăng ca OFF" totalLabel="Tổng cộng" total={total}>
       <div className="mb-3 uppercase">
         <div>Lương giờ: {formatString.formatVND(hourlySalary)} đ/giờ</div>
-        <div className="mt-1">Số phút ÷ 60 × lương giờ × 2</div>
+        <div className="mt-1">Số phút ÷ 60 × lương giờ ÷ 1,5 × 2</div>
       </div>
       {items.map((item, index) => {
         const minutes = DatetimeHelpers.getTotalWorkingMinutes([item])
@@ -33,8 +33,11 @@ function OvertimeOffDetails({ items = [], hourlySalary = 0, total }) {
               {hasCheckOut ? moment(item.CheckOut).format('HH:mm') : '--:--'}
             </div>
             <div className="mt-1">
-              {minutes} phút ÷ 60 × {formatString.formatVND(hourlySalary)} × 2 ={' '}
-              {formatString.formatVND((minutes / 60) * (hourlySalary || 0) * 2)}{' '}
+              {minutes} phút ÷ 60 × {formatString.formatVND(hourlySalary)} ÷ 1,5
+              × 2 ={' '}
+              {formatString.formatVND(
+                (((minutes / 60) * (hourlySalary || 0)) / 1.5) * 2
+              )}{' '}
               đ
             </div>
           </div>

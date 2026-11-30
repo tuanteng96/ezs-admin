@@ -365,7 +365,10 @@ function EmployeePayroll3(props) {
       }
 
       newObj['TANG_CA_LE_DS'] = newObj?.TrackValue?.List
-        ? newObj?.TrackValue?.List?.filter(x => x?.Info?.Ratio)
+        ? newObj.TrackValue.List.filter(x => x?.Info?.Ratio).map(item => ({
+            ...item,
+            HolidayOvertimeValue: 0
+          }))
         : []
 
       newObj['TANG_CA_LE'] = 0
@@ -383,24 +386,26 @@ function EmployeePayroll3(props) {
             const checkIn = moment(item.CheckIn)
             const checkOut = moment(item.CheckOut)
 
-            newObj['TANG_CA_LE'] +=
+            item.HolidayOvertimeValue =
               (checkOut.diff(checkIn, 'minutes') / 60) *
               (newObj['LUONG_GIO_TANG_CA_OFF'] || 0) *
               Ratio
           } else {
-            newObj['TANG_CA_LE'] +=
+            item.HolidayOvertimeValue =
               (WorkTodayValue - WorkTodayValue / Ratio) *
               newObj['LUONG_NGAY_CONG']
 
             if (item?.Info?.['DI_SOM']?.Value) {
               const value = Number(item.Info['DI_SOM'].Value)
-              newObj['TANG_CA_LE'] += value - value / Ratio
+              item.HolidayOvertimeValue += value - value / Ratio
             }
             if (item?.Info?.CheckOut?.['VE_MUON']?.Value) {
               const value = Number(item.Info.CheckOut['VE_MUON'].Value)
-              newObj['TANG_CA_LE'] += value - value / Ratio
+              item.HolidayOvertimeValue += value - value / Ratio
             }
           }
+
+          newObj['TANG_CA_LE'] += item.HolidayOvertimeValue
         }
       }
 

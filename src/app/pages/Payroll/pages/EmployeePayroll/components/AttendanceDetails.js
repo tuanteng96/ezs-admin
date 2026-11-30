@@ -18,6 +18,36 @@ import {
 import React, { useState } from 'react'
 import { formatString } from 'src/_ezs/utils/formatString'
 
+const formatDate = (value, format) =>
+  value && moment(value).isValid() ? moment(value).format(format) : '--'
+
+function HolidayOvertimeGroup({ title, items }) {
+  return (
+    <div className="pb-3 mb-3 border-b border-separator">
+      <div className="mb-2 font-medium">
+        {title}: {items.length} lượt
+      </div>
+      {!items.length && <div>Không có lượt chấm công</div>}
+      {items.map((item, index) => (
+        <div key={index} className="mt-2">
+          <div className="flex justify-between gap-2 font-medium">
+            <span>{formatDate(item.CheckIn, 'DD/MM/YYYY')}</span>
+            <span>{formatString.formatVND(item.HolidayOvertimeValue)} đ</span>
+          </div>
+          <div>
+            IN: {formatDate(item.CheckIn, 'HH:mm')} - OUT:{' '}
+            {formatDate(item.CheckOut, 'HH:mm')}
+          </div>
+          <div>Hệ số lễ: {item?.Info?.Ratio?.ratio || 0}</div>
+          {item?.Info?.WorkToday?.Title && (
+            <div>{item.Info.WorkToday.Title}</div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function AttendanceDetails({
   title,
   trackValue,
@@ -84,6 +114,16 @@ function AttendanceDetails({
             {children ??
               groups.map(({ key, title }) => {
                 const items = trackValue?.[`${key}_DS`] || []
+
+                if (key === 'TANG_CA_LE') {
+                  return (
+                    <HolidayOvertimeGroup
+                      key={key}
+                      title={title}
+                      items={items}
+                    />
+                  )
+                }
 
                 return (
                   <div
