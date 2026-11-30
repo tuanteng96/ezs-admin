@@ -81,11 +81,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
 
   const onHide = () => {
     onClose?.()
-
-    reset(defaultValues)
-    clearErrors()
-    setOpenDisclosureId(null)
-    setStepCurrent(1)
     setVisible(false)
   }
 
@@ -95,7 +90,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     reset,
     trigger,
     watch,
-    clearErrors,
     formState: { errors }
   } = useForm({
     defaultValues,
@@ -125,14 +119,6 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     }
     prevFieldsLengthRef.current = fields.length
   }, [fields])
-
-  useEffect(() => {
-    if (visible && isAddMode) {
-      setStepCurrent(1)
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible])
 
   let { isLoading } = useQuery({
     queryKey: ['PromotionAddEdit', { id: rowData?.ID }],
@@ -345,6 +331,10 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
     <>
       {children({
         open: () => {
+          reset(defaultValues)
+          setOpenDisclosureId(null)
+          shouldOpenLastRef.current = false
+          setStepCurrent(isAddMode ? 1 : 0)
           setVisible(true)
           onOpen?.()
           requestAnimationFrame(() => {
