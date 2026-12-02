@@ -179,16 +179,14 @@ function PickerAddEdit({ children, rowData, onOpen, onClose }) {
                 }
 
                 if (x?.ProdTextIds) {
-                  obj.OnProdIDs = x?.ProdTextIds.split(',')
-                    .map(item => {
-                      const lastColonIndex = item.lastIndexOf(':')
-
-                      return {
-                        label: item.slice(0, lastColonIndex).trim(),
-                        value: Number(item.slice(lastColonIndex + 1).trim())
-                      }
+                  // Mỗi mục kết thúc bằng :ID trước dấu phẩy hoặc cuối chuỗi.
+                  obj.OnProdIDs = Array.from(
+                    x.ProdTextIds.matchAll(/([\s\S]*?):\s*(-?\d+)\s*(?:,|$)/gy),
+                    ([, title, id]) => ({
+                      label: title.trim(),
+                      value: Number(id)
                     })
-                    .filter(k => k.value)
+                  ).filter(option => option.value)
                 }
 
                 if (x?.StockTextIds) {
