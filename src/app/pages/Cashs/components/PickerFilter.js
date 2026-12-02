@@ -16,13 +16,25 @@ import clsx from 'clsx'
 import Select from 'react-select'
 import { useCashs } from '../CashsContext'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 function PickerFilter({ children, initialValues, onChange }) {
   const [visible, setVisible] = useState(false)
 
+  const { GlobalConfig } = useLayout()
+
   const { TagCash } = useCashs()
 
-  const { thu_chi } = useRoles(['thu_chi'])
+  const { thu_chi, tong_hop_cash } = useRoles(['thu_chi', 'tong_hop_cash'])
+
+  let remove_classify = ''
+  if (
+    !tong_hop_cash?.hasRight &&
+    GlobalConfig?.Admin?.isCalendarKaraoke &&
+    GlobalConfig?.Admin?.Karaoke_phan_loai_co_ban_an
+  ) {
+    remove_classify = GlobalConfig?.Admin?.Karaoke_phan_loai_co_ban_an
+  }
 
   const onHide = () => {
     setVisible(false)
@@ -239,6 +251,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <SelectClassifyCash
+                            remove_classify={remove_classify}
                             isMulti
                             isClearable
                             Type="THU,CHI"

@@ -16,6 +16,7 @@ import { ReactBaseTable } from 'src/_ezs/partials/table'
 import { formatArray } from 'src/_ezs/utils/formatArray'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import CashAPI from 'src/_ezs/api/cash.api'
+import ConfigAPI from 'src/_ezs/api/config'
 import moment from 'moment'
 import { useAuth } from 'src/_ezs/core/Auth'
 import { formatString } from 'src/_ezs/utils/formatString'
@@ -31,6 +32,7 @@ import PickerFilter from './PickerFilter'
 import PickerBankAccounts from './PickerBankAccounts'
 import PickerPrinterConfig from './PickerPrinterConfig'
 import { useRoles } from 'src/_ezs/hooks/useRoles'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 import PickerCashFlow from './PickerCashFlow'
 import PickerViewsOrder from './PickerViewsOrder'
 import PickerViewsCashsWallet from './PickerViewsCashsWallet'
@@ -150,10 +152,12 @@ const getRangeByType = (type, { iso = false, weekStart = 1 } = {}) => {
 function CashComponent(props) {
   const { CrStocks } = useAuth()
   const { active, TagCash } = useCashs()
+  const { GlobalConfig, isGlobalConfigLoading } = useLayout()
 
-  const { adminTools_byStock, tong_hop } = useRoles([
+  const { adminTools_byStock, tong_hop, tong_hop_cash } = useRoles([
     'adminTools_byStock',
-    'tong_hop'
+    'tong_hop',
+    'tong_hop_cash'
   ])
 
   const fetchedOrderCashIdsRef = useRef(new Set())
@@ -209,6 +213,13 @@ function CashComponent(props) {
     return rest
   }, [filters])
 
+  const excludedClassifications =
+    !requestFilters.CustomType?.length &&
+    !tong_hop_cash?.hasRight &&
+    GlobalConfig?.Admin?.isCalendarKaraoke
+      ? GlobalConfig.Admin.Karaoke_phan_loai_co_ban_an
+      : undefined
+
   useEffect(() => {
     if (skipDebouncedKeySyncRef.current) {
       skipDebouncedKeySyncRef.current = false
@@ -261,13 +272,42 @@ function CashComponent(props) {
     fetchNextPage,
     refetch
   } = useInfiniteQuery({
-    queryKey: ['ListCashs', { filters: requestFilters }],
+    queryKey: [
+      'ListCashs',
+      { filters: requestFilters, excludedClassifications }
+    ],
+    enabled: Boolean(tong_hop_cash?.hasRight || !isGlobalConfigLoading),
     staleTime: 1000,
     queryFn: async ({ pageParam = 1 }) => {
       let tags = requestFilters.ActiveTagIds
 
       if (requestFilters?.tag && requestFilters?.tag.length > 0) {
         tags = requestFilters?.tag.map(x => x.ID).toString()
+      }
+
+      let customType = requestFilters.CustomType?.length
+        ? requestFilters.CustomType.map(x => x.value).join(',')
+        : ''
+
+      if (excludedClassifications) {
+        const excluded = new Set(
+          String(excludedClassifications)
+            .split(',')
+            .map(value => value.trim().toUpperCase())
+        )
+        const { data: config } = await ConfigAPI.getName(
+          'CashCustomType:CHI_THUONG,CashCustomType:THU_PHAT'
+        )
+        const allowed = (config?.data || [])
+          .flatMap(item => item.Value?.split(',') || [])
+          .filter(
+            value => value.trim() && !excluded.has(value.trim().toUpperCase())
+          )
+
+        if (!allowed.length)
+          return { list: [], Pi: pageParam, PCount: pageParam }
+
+        customType = [...new Set(allowed)].join(',')
       }
 
       const { data } = await CashAPI.listCashs({
@@ -277,9 +317,7 @@ function CashComponent(props) {
         '(filter)tag': tags,
         '(filter)StockID': requestFilters?.StockID || '',
         '(filter)MethodID': requestFilters.MethodID || '',
-        '(filter)CustomType': requestFilters.CustomType
-          ? requestFilters.CustomType.map(x => x.value).toString()
-          : '',
+        '(filter)CustomType': customType,
         '(filter)key': requestFilters.key,
         '(filter)from': filters.From
           ? moment(filters.From).format('DD-MM-YYYY')

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AsyncPaginate } from 'react-select-async-paginate'
 import ConfigAPI from 'src/_ezs/api/config'
 
-function SelectClassifyCash({ Type, ...props }) {
+function SelectClassifyCash({ Type, remove_classify = '', ...props }) {
   const { data } = useQuery({
     queryKey: ['SelectClassifyCash', Type],
     queryFn: async () => {
@@ -64,6 +64,28 @@ function SelectClassifyCash({ Type, ...props }) {
 
   const options = useMemo(() => data || [], [data])
 
+  const filterClassifications = useCallback(
+    options => {
+      if (!remove_classify || !options.length) return options
+
+      const removed = new Set(
+        String(remove_classify)
+          .split(',')
+          .map(value => value.trim().toUpperCase())
+          .filter(Boolean)
+      )
+      const isAllowed = option =>
+        !removed.has(option.value.trim().toUpperCase())
+
+      if (!options[0]?.options) return options.filter(isAllowed)
+
+      return options
+        .map(group => ({ ...group, options: group.options.filter(isAllowed) }))
+        .filter(group => group.options.length > 0)
+    },
+    [remove_classify]
+  )
+
   const loadOptions = useCallback(
     async search => {
       const keyword = search?.trim().toLowerCase()
@@ -104,6 +126,7 @@ function SelectClassifyCash({ Type, ...props }) {
         debounceTimeout={500}
         loadOptions={loadOptions}
         defaultOptions={options}
+        mapOptionsForMenu={filterClassifications}
         cacheUniqs={[Type]}
         reduceOptions={(_, loadedOptions) => loadedOptions}
         additional={{
