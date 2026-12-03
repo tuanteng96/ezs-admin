@@ -25,6 +25,7 @@ import { FloatingPortal } from '@floating-ui/react'
 import {
   SelectBedType,
   SelectCategoryProds,
+  SelectOriginalService,
   SelectStatusGenerate,
   SelectStocks
 } from 'src/_ezs/partials/select'
@@ -127,6 +128,7 @@ function PickerRootAddEdit({
       IsNVL: false,
       IsNail: false,
       PhacDo: false,
+      ToProdServiceID2: [],
       DynamicID: '',
       PriceBase: '',
       id: 0,
@@ -255,27 +257,37 @@ function PickerRootAddEdit({
         key: initialValues?.ID,
         foredit: initialValues?.ID
       })
-      let formData = new FormData()
-      formData.append(
-        'did',
-        data?.data?.list && data?.data?.list.length > 0
-          ? data?.data?.list[0]?.DynamicID || data?.data?.list[0].DynamicID_1
-          : ''
-      )
+      const product = data?.data?.list?.[0]
+      if (!product) return null
 
-      let { data: Options } = await ProdsAPI.getProdsIdOption(formData)
+      const formData = new FormData()
+      formData.append('did', product.DynamicID || product.DynamicID_1 || '')
+      const serviceIds = String(product.ToProdServiceID2 ?? '')
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean)
 
-      return data?.data?.list && data?.data?.list.length > 0
-        ? {
-            ...data?.data?.list[0],
-            Options: Options?.data || [
-              {
-                Title: '',
-                ProdID: ''
-              }
-            ]
-          }
-        : null
+      const [{ data: options }, services] = await Promise.all([
+        ProdsAPI.getProdsIdOption(formData),
+        serviceIds.length
+          ? ProdsAPI.getListSelect2({
+              direct: '1',
+              selected: serviceIds.join(','),
+              cmd: 'prod'
+            })
+              .then(response => response.data?.data || [])
+              .catch(() => [])
+          : []
+      ])
+
+      return {
+        ...product,
+        Options: options?.data || [{ Title: '', ProdID: '' }],
+        ToProdServiceID2: serviceIds.map(id => ({
+          value: id,
+          label: services.find(service => String(service.id) === id)?.text || id
+        }))
+      }
     },
     onSuccess: data => {
       if (data) {
@@ -316,6 +328,7 @@ function PickerRootAddEdit({
 
         setValue('CostBaseOption', data?.CostBaseOption?.toString() || '0')
         setValue('PhacDo', data?.PhacDo)
+        setValue('ToProdServiceID2', data.ToProdServiceID2)
         setValue('Status', data?.Status?.toString() || '')
 
         setValue('SaleDecs', data?.SaleDecs || '')
@@ -452,6 +465,9 @@ function PickerRootAddEdit({
         IsNail: values?.IsNail || false
       }),
       ProcessBookDay: '',
+      ToProdServiceID2: values.PhacDo
+        ? values.ToProdServiceID2.map(service => service.value).join(',')
+        : '',
       Rels: values?.Rels ? values?.Rels.map(x => x.value).toString() : ''
     }
 
@@ -505,7 +521,7 @@ function PickerRootAddEdit({
     })
   }
 
-  let { id, CostBaseOption, AutoScheduleConfig, _USERLEVEL } = watch()
+  let { id, CostBaseOption, AutoScheduleConfig, _USERLEVEL, PhacDo } = watch()
   const isInitialFetching = initialValues?.ID
     ? initialProductsID?.isFetching
     : initialProducts?.isFetching
@@ -1703,7 +1719,7 @@ function PickerRootAddEdit({
                                               )}
                                             >
                                               <span className="sr-only">
-                                                Use setting
+                                                Dịch vụ phác đồ
                                               </span>
                                               <span
                                                 aria-hidden="true"
@@ -1728,6 +1744,33 @@ function PickerRootAddEdit({
                                           </div>
                                         )}
                                       />
+                                      {PhacDo && (
+                                        <div className="mt-3 ml-[44px]">
+                                          <Controller
+                                            name="ToProdServiceID2"
+                                            control={control}
+                                            render={({
+                                              field: { ref, ...field }
+                                            }) => (
+                                              <SelectOriginalService
+                                                {...field}
+                                                inputId="ToProdServiceID2"
+                                                getOptionValue={option =>
+                                                  String(option.value)
+                                                }
+                                                className="select-control"
+                                                aria-label="Dịch vụ chọn khi chuyển đổi"
+                                                placeholder="Chọn dịch vụ chọn khi chuyển đổi"
+                                                loadingMessage={() =>
+                                                  'Đang tải…'
+                                                }
+                                                isMulti
+                                                isClearable
+                                              />
+                                            )}
+                                          />
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
                                 </div>

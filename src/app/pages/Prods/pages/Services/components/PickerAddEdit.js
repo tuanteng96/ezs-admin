@@ -33,6 +33,7 @@ import { FloatingPortal } from '@floating-ui/react'
 import {
   SelectBedType,
   SelectCategoryProds,
+  SelectOriginalService,
   SelectMeasure,
   SelectStatusGenerate,
   SelectStocks,
@@ -211,6 +212,7 @@ let defaultValues = {
     },
     IsNail: false,
     PhacDo: false,
+    ToProdServiceID2: [],
     IsRootPublic: true,
     SaleDecs: '',
     TourSalaryRatio: '',
@@ -714,6 +716,9 @@ function PickerAddEdit({ children, initialValues }) {
     let newRootsValues = {
       ...values,
       ...values?.Roots,
+      ToProdServiceID2: values.Roots.PhacDo
+        ? values.Roots.ToProdServiceID2.map(service => service.value).join(',')
+        : '',
       DynamicID: values.DynamicID + 'G',
       RenewDate: values.RenewDate
         ? moment(values.RenewDate).format('MM/DD/YYYY HH:mm')
@@ -2680,6 +2685,30 @@ function PickerAddEdit({ children, initialValues }) {
                                                     </label>
                                                   )}
                                                 />
+                                                {Roots?.PhacDo && (
+                                                  <div className="mt-3 ml-6">
+                                                    <Controller
+                                                      name="Roots.ToProdServiceID2"
+                                                      control={control}
+                                                      render={({
+                                                        field: { ref, ...field }
+                                                      }) => (
+                                                        <SelectOriginalService
+                                                          {...field}
+                                                          inputId="Roots.ToProdServiceID2"
+                                                          className="select-control"
+                                                          aria-label="Dịch vụ chọn khi chuyển đổi"
+                                                          placeholder="Chọn dịch vụ chọn khi chuyển đổi"
+                                                          loadingMessage={() =>
+                                                            'Đang tải…'
+                                                          }
+                                                          isMulti
+                                                          isClearable
+                                                        />
+                                                      )}
+                                                    />
+                                                  </div>
+                                                )}
                                               </div>
                                             </div>
                                           </div>
