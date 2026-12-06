@@ -104,7 +104,7 @@ function PayrollPage(props) {
             path="employees"
             element={
               <SuspensedView>
-                {GlobalConfig?.Admin?.Nola_chinhsachluongchitiet ? (
+                {!GlobalConfig?.Admin?.Nola_chinhsachluongchitiet ? (
                   <EmployeePayroll3 />
                 ) : GlobalConfig?.Admin?.queen_chinhsachluongchitiet ? (
                   <EmployeePayroll2 />

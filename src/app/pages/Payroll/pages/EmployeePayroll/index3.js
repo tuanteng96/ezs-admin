@@ -237,6 +237,11 @@ function EmployeePayroll3(props) {
         Name: 'LUONG'
       })
 
+      newObj['THUONG_HIEU_SUAT'] = getValueByName({
+        Items: newObj?.UserSalaryConfig,
+        Name: 'THUONG_HIEU_SUAT'
+      })
+
       newObj['TOI_DA_UNG_LUONG'] = getValueByName({
         Items: newObj?.UserSalaryConfig,
         Name: 'TOI_DA_UNG_LUONG'
@@ -426,6 +431,7 @@ function EmployeePayroll3(props) {
           (newObj['TANG_CA_OFF'] || 0) +
           (newObj['TANG_CA_LE'] || 0)) +
         newObj['LUONG_TOUR'] +
+        newObj['THUONG_HIEU_SUAT'] +
         newObj['THUONG_DOANH_SO'] +
         newObj['THUONG_KHAC'] -
         newObj['PHAT_KHAC']
@@ -1137,6 +1143,19 @@ function EmployeePayroll3(props) {
                 </div>
                 <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-semibold text-base">
                   {formatString.formatVND(data?.THUONG_DOANH_SO)}
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-hidden bg-white rounded-lg shadow">
+              <div>
+                <div className="flex justify-between border-b border-separator last:border-0 font-number hover:bg-[#f6f6f6] transition-colors duration-200 ease-in-out">
+                  <div className="flex-1 min-w-0 px-4 py-3 text-gray-800">
+                    Thưởng
+                  </div>
+                  <div className="border-l border-separator w-[250px] text-right px-4 flex items-center justify-end font-medium">
+                    {formatString.formatVND(data?.THUONG_HIEU_SUAT)}
+                  </div>
                 </div>
               </div>
             </div>
