@@ -279,9 +279,16 @@ function EmployeePayroll3(props) {
         Name: 'NGAY_KY_HOP_DONG'
       })
 
-      newObj['NGAY_CONG_THANG'] =
-        moment(newObj.From, 'YYYY-MM-DD').daysInMonth() -
-        newObj['LICH_NGHI_CO_DINH']
+      let NGAY_CONG = getValueByName({
+        Items: newObj?.UserSalaryConfig,
+        Name: 'NGAY_CONG'
+      })
+
+      newObj['NGAY_CONG_THANG'] = NGAY_CONG || 26
+
+      // newObj['NGAY_CONG_THANG'] =
+      //   moment(newObj.From, 'YYYY-MM-DD').daysInMonth() -
+      //   newObj['LICH_NGHI_CO_DINH']
 
       newObj['LUONG_NGAY_CONG'] =
         Math.floor(newObj['LUONG_CB'] / newObj['NGAY_CONG_THANG'] / 10) * 10
