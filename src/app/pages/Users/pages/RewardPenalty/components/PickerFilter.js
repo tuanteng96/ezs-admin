@@ -64,6 +64,10 @@ function PickerFilter({ children, initialValues, onChange }) {
 
   let { tag } = watch()
 
+  let StocksRoles = thuong_phat?.StockRolesSystem || []
+  if (thuong_phat?.IsStocks) {
+    StocksRoles = [{ label: 'Hệ thống', value: 0 }, ...StocksRoles]
+  }
   return (
     <>
       {children({
@@ -117,7 +121,15 @@ function PickerFilter({ children, initialValues, onChange }) {
                           }) => (
                             <SelectStocks
                               isClearable
-                              StockRoles={thuong_phat?.StockRoles || []}
+                              StockRoles={
+                                thuong_phat?.StockRolesSystem
+                                  ? thuong_phat.StockRolesSystem.map(x => ({
+                                      ...x,
+                                      label:
+                                        x.value === 778 ? 'Hệ thống' : x.label
+                                    }))
+                                  : []
+                              }
                               value={field.value}
                               onChange={val => field.onChange(val?.value || '')}
                               className="select-control"
@@ -258,7 +270,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <SelectUserAdmin
-                            StockRoles={thuong_phat?.StockRoles || []}
+                            StockRoles={StocksRoles || []}
                             className="select-control"
                             isClearable
                             value={field.value}
@@ -282,7 +294,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <SelectUserAdmin
-                            StockRoles={thuong_phat?.StockRoles || []}
+                            StockRoles={StocksRoles || []}
                             className="select-control"
                             isClearable
                             value={field.value}
