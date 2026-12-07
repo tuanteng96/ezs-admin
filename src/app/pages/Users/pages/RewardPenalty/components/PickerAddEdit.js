@@ -30,9 +30,10 @@ function PickerAddEdit({ children, initialValues, Type }) {
 
   const { CrStocks, Stocks } = useAuth()
 
-  const { adminTools_byStock, thuong_phat } = useRoles([
+  const { adminTools_byStock, thuong_phat, ezs_cham_cong } = useRoles([
     'adminTools_byStock',
-    'thuong_phat'
+    'thuong_phat',
+    'ezs_cham_cong'
   ])
 
   const [visible, setVisible] = useState(false)
@@ -168,6 +169,12 @@ function PickerAddEdit({ children, initialValues, Type }) {
     handleSubmit(onSubmit)(e)
   }
 
+  const employeeRole = initialValues?.ID ? thuong_phat : ezs_cham_cong
+  let StocksRoles = employeeRole?.StockRolesSystem || []
+  if (employeeRole?.IsStocks) {
+    StocksRoles = [{ label: 'Hệ thống', value: 0 }, ...StocksRoles]
+  }
+
   let Title = ''
 
   if (Type === 'reward' || initialValues?.SysTagID === 2051)
@@ -225,7 +232,7 @@ function PickerAddEdit({ children, initialValues, Type }) {
                         control={control}
                         render={({ field: { ref, ...field }, fieldState }) => (
                           <SelectUserAdmin
-                            StockRoles={thuong_phat?.StockRoles || []}
+                            StockRoles={StocksRoles}
                             className={clsx(
                               'select-control',
                               fieldState?.invalid && 'select-control-error'

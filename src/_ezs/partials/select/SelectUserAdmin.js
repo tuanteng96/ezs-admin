@@ -14,7 +14,12 @@ const SelectUserAdmin = ({
   ...props
 }) => {
   const ListUsers = useQuery({
-    queryKey: ['ListUserAdmin'],
+    queryKey: [
+      'ListUserAdmin',
+      StockID || 0,
+      StockRoles?.map(x => x.value),
+      removes
+    ],
     queryFn: async () => {
       const data = await UsersAPI.listFull({ StockID: StockID || 0 })
       let newData = []
