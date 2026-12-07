@@ -711,11 +711,12 @@ function CashComponent(props) {
                             className="group w-full font-medium text-sm flex items-center gap-2 px-4 py-2.5 text-left hover:bg-[#f2f2f7] transition cursor-pointer hover:text-primary"
                             onClick={() => {
                               if (
+                                !GlobalConfig?.Admin?.isCalendarKaraoke &&
                                 moment(
                                   rowData.CreateDate,
                                   'YYYY-MM-DD HH:mm'
                                 ).format('DD-MM-YYYY') !==
-                                moment().format('DD-MM-YYYY')
+                                  moment().format('DD-MM-YYYY')
                               ) {
                                 if (!adminTools_byStock?.hasRight) {
                                   toast.error(

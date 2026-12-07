@@ -239,7 +239,7 @@ function EmployeePayroll3(props) {
 
       newObj['THUONG_HIEU_SUAT'] = getValueByName({
         Items: newObj?.UserSalaryConfig,
-        Name: 'THUONG_HIEU_SUAT'
+        Name: 'PHU_CAP_TIEN_AN'
       })
 
       newObj['TOI_DA_UNG_LUONG'] = getValueByName({
