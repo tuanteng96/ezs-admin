@@ -30,10 +30,9 @@ function PickerAddEdit({ children, initialValues, Type }) {
 
   const { CrStocks, Stocks } = useAuth()
 
-  const { adminTools_byStock, thuong_phat, ezs_cham_cong } = useRoles([
+  const { adminTools_byStock, thuong_phat } = useRoles([
     'adminTools_byStock',
-    'thuong_phat',
-    'ezs_cham_cong'
+    'thuong_phat'
   ])
 
   const [visible, setVisible] = useState(false)
@@ -169,9 +168,8 @@ function PickerAddEdit({ children, initialValues, Type }) {
     handleSubmit(onSubmit)(e)
   }
 
-  const employeeRole = initialValues?.ID ? thuong_phat : ezs_cham_cong
-  let StocksRoles = employeeRole?.StockRolesSystem || []
-  if (employeeRole?.IsStocks) {
+  let StocksRoles = thuong_phat?.StockRolesSystem || []
+  if (thuong_phat?.IsStocks) {
     StocksRoles = [{ label: 'Hệ thống', value: 0 }, ...StocksRoles]
   }
 
