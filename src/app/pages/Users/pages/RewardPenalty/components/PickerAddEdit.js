@@ -154,6 +154,10 @@ function PickerAddEdit({ children, initialValues, Type }) {
 
     updateMutation.mutate(formData, {
       onSuccess: data => {
+        if (data?.error || data?.data?.error) {
+          toast.error(data?.error || data?.data?.error)
+          return
+        }
         toast.success(
           initialValues?.ID ? 'Cập nhật thành công' : 'Thêm mới thành công'
         )
