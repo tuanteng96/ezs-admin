@@ -290,7 +290,9 @@ function IeProcessedImport(props) {
                   className={clsx('px-3 py-2.5')}
                   placeholder="Nhập SL"
                   value={field.value}
-                  onValueChange={val => {
+                  onValueChange={(val, { source }) => {
+                    if (source !== 'event') return
+
                     field.onChange(val.floatValue || '')
                     onUpdate()
                   }}
@@ -323,7 +325,9 @@ function IeProcessedImport(props) {
                 thousandSeparator={true}
                 value={field.value}
                 placeholder="Nhập nguyên giá"
-                onValueChange={val => {
+                onValueChange={(val, { source }) => {
+                  if (source !== 'event') return
+
                   const { ImportDiscount } = watchForm.items[rowIndex]
                   field.onChange(val.floatValue || '')
                   if (val?.floatValue) {
@@ -365,7 +369,9 @@ function IeProcessedImport(props) {
                   thousandSeparator={true}
                   value={field.value}
                   placeholder="Nhập chiết khấu"
-                  onValueChange={val => {
+                  onValueChange={(val, { source }) => {
+                    if (source !== 'event') return
+
                     const { ImportPriceOrigin, Qty } = watchForm.items[rowIndex]
                     field.onChange(val.floatValue || '')
 
@@ -404,7 +410,9 @@ function IeProcessedImport(props) {
                 thousandSeparator={true}
                 value={field.value}
                 placeholder="Nhập đơn giá"
-                onValueChange={val => {
+                onValueChange={(val, { source }) => {
+                  if (source !== 'event') return
+
                   const { ImportPriceOrigin } = watchForm.items[rowIndex]
                   setValue(
                     `items[${rowIndex}].ImportDiscount`,
@@ -549,7 +557,6 @@ function IeProcessedImport(props) {
       let index = Stocks.findIndex(x => x.ID === values?.ie?.Source)
       if (index > -1) TargetTitle = Stocks[index].Title
     }
-
     updateMutation.mutate(
       {
         ...values,
@@ -558,7 +565,7 @@ function IeProcessedImport(props) {
           CreateDate: moment().format('YYYY-MM-DD HH:mm'),
           stockItems: values.items.map(x => ({
             ...x,
-            ProdTitle: x.ProdTitle.text,
+            ProdTitle: x?.ProdTitle?.text || x?.ProdTitle?.label,
             Desc: x?.Other
               ? `${x?.Other} - [Từ cơ sở ${TargetTitle}]`
               : `[Từ cơ sở ${TargetTitle}]`
@@ -569,7 +576,7 @@ function IeProcessedImport(props) {
         },
         items: values.items.map(x => ({
           ...x,
-          ProdTitle: x.ProdTitle.text,
+          ProdTitle: x?.ProdTitle?.text || x?.ProdTitle?.label,
           Desc: x?.Other || ''
         })),
         receive: true
@@ -977,17 +984,17 @@ function IeProcessedImport(props) {
                                     thousandSeparator={true}
                                     value={field.value}
                                     placeholder="Nhập số tiền"
-                                    onValueChange={val => {
+                                    onValueChange={(val, { source }) => {
                                       field.onChange(val.floatValue || '')
+                                      if (source !== 'event') return // chỉ tính lại khi người dùng gõ
+
+                                      const total = watchForm?.ie?.Total || 0
+                                      const discount = val.floatValue || 0 // xoá ô chiết khấu không ra NaN
                                       setValue(
                                         'ie.ToPay',
-                                        val.floatValue > 100
-                                          ? watchForm?.ie?.Total -
-                                              val.floatValue
-                                          : watchForm?.ie?.Total -
-                                              (val.floatValue *
-                                                watchForm?.ie?.Total) /
-                                                100
+                                        discount > 100
+                                          ? total - discount
+                                          : total - (total * discount) / 100
                                       )
                                     }}
                                   />

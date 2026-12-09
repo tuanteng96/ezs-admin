@@ -455,7 +455,9 @@ function WareHouseImport(props) {
                     //className={clsx('px-3 py-2.5')}
                     placeholder="Nhập SL"
                     value={field.value}
-                    onValueChange={val => {
+                    onValueChange={(val, { source }) => {
+                      if (source !== 'event') return
+
                       const { ImportPrice } = watchForm.items[rowIndex]
                       setValue(
                         `items[${rowIndex}].ImportTotalPrice`,
@@ -1658,17 +1660,17 @@ function WareHouseImport(props) {
                                     thousandSeparator={true}
                                     value={field.value}
                                     placeholder="Nhập số tiền"
-                                    onValueChange={val => {
+                                    onValueChange={(val, { source }) => {
                                       field.onChange(val.floatValue || '')
+                                      if (source !== 'event') return
+
+                                      const total = watchForm?.ie?.Total || 0
+                                      const discount = val.floatValue || 0
                                       setValue(
                                         'ie.ToPay',
-                                        val.floatValue > 100
-                                          ? watchForm?.ie?.Total -
-                                              val.floatValue
-                                          : watchForm?.ie?.Total -
-                                              (val.floatValue *
-                                                watchForm?.ie?.Total) /
-                                                100
+                                        discount > 100
+                                          ? total - discount
+                                          : total - (total * discount) / 100
                                       )
                                     }}
                                   />
