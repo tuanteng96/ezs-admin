@@ -55,7 +55,7 @@ let OptionsStatus = [
 // ]
 
 function SalarySettings(props) {
-  const { CrStocks } = useAuth()
+  const { CrStocks, auth } = useAuth()
   const { GlobalConfig } = useLayout()
   const showTargets =
     GlobalConfig?.Admin?.bang_luong_nang_cao ||
@@ -1413,6 +1413,7 @@ function SalarySettings(props) {
                 loading={!updateMutation.isLoading && (isLoading || isFetching)}
               />
             </div>
+
             <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-separator">
               <Controller
                 name="Mon"
