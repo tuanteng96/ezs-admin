@@ -55,7 +55,7 @@ let OptionsStatus = [
 // ]
 
 function SalarySettings(props) {
-  const { CrStocks, auth } = useAuth()
+  const { CrStocks } = useAuth()
   const { GlobalConfig } = useLayout()
   const showTargets =
     GlobalConfig?.Admin?.bang_luong_nang_cao ||

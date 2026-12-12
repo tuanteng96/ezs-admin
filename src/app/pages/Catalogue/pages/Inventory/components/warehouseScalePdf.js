@@ -9,6 +9,11 @@ const columns = [
   { title: 'Cân kho', width: 26, numeric: true }
 ]
 
+const remainingColumns = columns.slice(0, 3).map((column, index) => ({
+  ...column,
+  width: [114, 36, 36][index]
+}))
+
 const colors = {
   navy: '#173253',
   accent: '#3699ff',
@@ -51,10 +56,10 @@ export async function createWarehouseScalePdf({
   let y = margin
   let bodyTop
 
-  function drawCells(cells, colorForLine, header = false) {
+  function drawCells(tableColumns, cells, colorForLine, header = false) {
     let x = margin
     const firstLineY = y + (header ? headerHeight / 2 : paddingY)
-    columns.forEach(({ width, numeric }, index) => {
+    tableColumns.forEach(({ width, numeric }, index) => {
       cells[index].forEach((line, lineIndex) => {
         doc.setTextColor(colorForLine(index, lineIndex))
         doc.text(
@@ -71,12 +76,13 @@ export async function createWarehouseScalePdf({
     })
   }
 
-  function drawHeader() {
+  function drawHeader(tableColumns) {
     doc.setFillColor(colors.navy)
     doc.rect(margin, y, tableWidth, headerHeight, 'F')
     doc.setFontSize(9.5)
     drawCells(
-      columns.map(({ title }) => [title]),
+      tableColumns,
+      tableColumns.map(({ title }) => [title]),
       () => '#ffffff',
       true
     )
@@ -128,7 +134,7 @@ export async function createWarehouseScalePdf({
 
   const sectionHeadingHeight = 7
 
-  function drawTableHeader(heading, count) {
+  function drawTableHeader(heading, count, tableColumns) {
     doc.setFontSize(13)
     doc.setTextColor(colors.navy)
     const lines = textLines(doc, heading, tableWidth - 34)
@@ -142,7 +148,7 @@ export async function createWarehouseScalePdf({
       { align: 'right', baseline: 'top' }
     )
     y += lines.length * sectionHeadingHeight
-    drawHeader()
+    drawHeader(tableColumns)
   }
 
   function remainingLines() {
@@ -158,7 +164,7 @@ export async function createWarehouseScalePdf({
     y += 8
   }
 
-  function drawTable(heading, rows) {
+  function drawTable(heading, rows, tableColumns = columns) {
     y += 7
     doc.setFontSize(13)
     const headingHeight =
@@ -169,7 +175,7 @@ export async function createWarehouseScalePdf({
     ) {
       nextPage()
     }
-    drawTableHeader(heading, rows.length)
+    drawTableHeader(heading, rows.length, tableColumns)
 
     if (!rows.length) {
       doc.setTextColor(colors.muted)
@@ -182,7 +188,7 @@ export async function createWarehouseScalePdf({
 
     for (const [rowIndex, { item, difference }] of rows.entries()) {
       doc.setFontSize(9.5)
-      const productWidth = columns[0].width - paddingX * 2
+      const productWidth = tableColumns[0].width - paddingX * 2
       const title = textLines(
         doc,
         `${item.OnStocks === '' ? '[Ngừng kinh doanh] ' : ''}${
@@ -193,15 +199,13 @@ export async function createWarehouseScalePdf({
       const code = item.ProdCode
         ? textLines(doc, item.ProdCode, productWidth)
         : []
-      const values = [
-        item.Unit,
-        item.Qty,
-        item.ActualInventory,
-        difference
-      ].map((value, index) =>
-        textLines(doc, value, columns[index + 1].width - paddingX * 2)
-      )
-      const cells = [[...title, ...code], ...values]
+      const values = [item.Unit, item.Qty, item.ActualInventory, difference]
+      const valueCells = tableColumns
+        .slice(1)
+        .map(({ width }, index) =>
+          textLines(doc, values[index], width - paddingX * 2)
+        )
+      const cells = [[...title, ...code], ...valueCells]
       const rowLines = Math.max(...cells.map(cell => cell.length))
       const differenceColor = difference > 0 ? colors.positive : colors.negative
       let start = 0
@@ -213,7 +217,7 @@ export async function createWarehouseScalePdf({
           (start === 0 && rowLines > available && y > bodyTop)
         ) {
           nextPage()
-          drawTableHeader(heading, rows.length)
+          drawTableHeader(heading, rows.length, tableColumns)
           available = remainingLines()
         }
         const firstLine = start
@@ -224,6 +228,7 @@ export async function createWarehouseScalePdf({
           doc.rect(margin, y, tableWidth, height, 'F')
         }
         drawCells(
+          tableColumns,
           cells.map(cell => cell.slice(firstLine, firstLine + count)),
           (columnIndex, lineIndex) => {
             if (columnIndex === 4) return differenceColor
@@ -242,10 +247,16 @@ export async function createWarehouseScalePdf({
 
   const incoming = []
   const outgoing = []
+  const remaining = []
   for (const item of items) {
+    if (item.ActualInventory === '' || item.ActualInventory == null) {
+      remaining.push({ item })
+      continue
+    }
     const difference = item.ActualInventory - item.Qty
     if (difference > 0) incoming.push({ item, difference })
-    if (difference < 0) outgoing.push({ item, difference })
+    else if (difference < 0) outgoing.push({ item, difference })
+    else remaining.push({ item })
   }
   drawTable(
     importCode ? `Chi tiết nhập kho (${importCode})` : 'Chi tiết nhập kho',
@@ -255,6 +266,7 @@ export async function createWarehouseScalePdf({
     exportCode ? `Chi tiết xuất kho (${exportCode})` : 'Chi tiết xuất kho',
     outgoing
   )
+  drawTable(`Tồn tại thời điểm ${cutoff || '-'}`, remaining, remainingColumns)
 
   const pageCount = doc.getNumberOfPages()
   for (let page = 1; page <= pageCount; page++) {

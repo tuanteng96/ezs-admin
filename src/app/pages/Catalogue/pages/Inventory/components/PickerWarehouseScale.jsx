@@ -51,6 +51,11 @@ const ConvertViToEn = (str, toUpperCase = false) => {
   return toUpperCase ? str.toUpperCase() : str
 }
 
+const getProductKey = item =>
+  String(
+    item.ProdID || item.ProdId || item.ID || item.ID_1 || item.ProdCode || ''
+  )
+
 const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
   { children, queryConfig },
   ref
@@ -91,37 +96,46 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
 
   let StockName = indexStock > -1 ? Stocks[indexStock]?.Title : 'Kho tổng'
 
-  const { data, isLoading, fetchNextPage, refetch, hasNextPage, isFetching } =
-    useInfiniteQuery({
-      queryKey: ['WarehouseScale', queryConfig],
-      queryFn: async ({ pageParam = 1 }) => {
-        let newQueryConfig = {
-          cmd: queryConfig.cmd,
-          Pi: pageParam,
-          Ps: 5000,
-          manus: queryConfig.manus,
-          to: queryConfig?.to,
-          '(filter)Only': queryConfig.Only,
-          '(filter)RootTypeID': queryConfig.RootTypeID,
-          '(filter)StockID': queryConfig.StockID,
-          '(filter)key': queryConfig.Key,
-          '(filter)NotDelv': queryConfig.NotDelv,
-          '(filter)IsPublic': queryConfig.IsPublic ? true : false,
-          Qty: 0,
-          cankho: 1
-        }
-        if (!queryConfig.IsPublic) {
-          delete newQueryConfig['(filter)IsPublic']
-        }
-        let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
-        return data?.data
-      },
-      getNextPageParam: formatArray.getNextPageParam,
-      enabled: visible,
-      cacheTime: 0,
-      staleTime: 0,
-      keepPreviousData: true
-    })
+  const fetchInventoryPage = async ({ pageParam = 1 }) => {
+    let newQueryConfig = {
+      cmd: queryConfig.cmd,
+      Pi: pageParam,
+      Ps: 5000,
+      manus: queryConfig.manus,
+      to: queryConfig?.to,
+      '(filter)Only': queryConfig.Only,
+      '(filter)RootTypeID': queryConfig.RootTypeID,
+      '(filter)StockID': queryConfig.StockID,
+      '(filter)key': queryConfig.Key,
+      '(filter)NotDelv': queryConfig.NotDelv,
+      '(filter)IsPublic': queryConfig.IsPublic ? true : false,
+      Qty: 0,
+      cankho: 1
+    }
+    if (!queryConfig.IsPublic) {
+      delete newQueryConfig['(filter)IsPublic']
+    }
+    let { data } = await WarehouseAPI.getListInventory(newQueryConfig)
+    return data?.data
+  }
+
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    refetch,
+    hasNextPage,
+    isFetching,
+    isPreviousData
+  } = useInfiniteQuery({
+    queryKey: ['WarehouseScale', queryConfig],
+    queryFn: fetchInventoryPage,
+    getNextPageParam: formatArray.getNextPageParam,
+    enabled: visible,
+    cacheTime: 0,
+    staleTime: 0,
+    keepPreviousData: true
+  })
 
   const Lists = formatArray.useInfiniteQuery(data?.pages, 'list')
 
@@ -438,13 +452,32 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
 
       let pdfPath
       try {
+        const inventoryPages = isPreviousData ? [] : [...(data?.pages || [])]
+        let nextPage = inventoryPages.length
+          ? formatArray.getNextPageParam(inventoryPages.at(-1))
+          : 1
+        while (nextPage !== undefined) {
+          const page = await fetchInventoryPage({ pageParam: nextPage })
+          if (!Array.isArray(page?.list)) {
+            throw new Error('Không thể tải danh sách tồn kho cho PDF.')
+          }
+          inventoryPages.push(page)
+          nextPage = formatArray.getNextPageParam(page)
+        }
+
+        const countedProductKeys = new Set(reportItems.map(getProductKey))
+        const uncountedItems = formatArray
+          .useInfiniteQuery(inventoryPages, 'list')
+          .filter(item => !countedProductKeys.has(getProductKey(item)))
+          .map(item => ({ ...item, ActualInventory: '' }))
+
         const { createWarehouseScalePdf } = await import('./warehouseScalePdf')
         const pdf = await createWarehouseScalePdf({
           cutoff: queryConfig.to,
           stockName: StockName,
           userName: auth?.User?.FullName || auth?.User?.UserName || '',
           performedAt,
-          items: reportItems,
+          items: [...reportItems, ...uncountedItems],
           importCode: PostN?.ie.Code,
           exportCode: PostX?.ie.Code
         })
@@ -459,17 +492,17 @@ const PickerWarehouseScale = forwardRef(function PickerWarehouseScale(
         const filename = ['can-kho', ...codes, Date.now()].join('-')
         const body = new FormData()
         body.append('file', pdf, `${filename}.pdf`)
-        const { data } = await UploadsAPI.sendFile(body)
-        pdfPath = data?.data
+        const { data: uploadData } = await UploadsAPI.sendFile(body)
+        pdfPath = uploadData?.data
         if (
-          data?.error ||
+          uploadData?.error ||
           typeof pdfPath !== 'string' ||
           !/^(?:[\w-]+\/)+[\w.-]+\.pdf$/i.test(pdfPath)
         ) {
-          console.error('Lỗi upload PDF cân kho:', data)
+          console.error('Lỗi upload PDF cân kho:', uploadData)
           return { reportError: true }
         }
-        console.log('Kết quả upload PDF cân kho:', data)
+        console.log('Kết quả upload PDF cân kho:', uploadData)
       } catch (error) {
         console.error(
           'Lỗi tạo hoặc upload PDF cân kho:',
