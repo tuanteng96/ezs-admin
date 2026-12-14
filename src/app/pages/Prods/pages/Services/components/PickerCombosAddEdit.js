@@ -304,7 +304,7 @@ function PickerCombosAddEdit({ children, initialValues, RootActive }) {
         setValue('Combo[0].qty', 1)
         setValue('Combo[0].isService', RootActive.IsService ? 1 : 0)
         setValue('Type', {
-          label: RootActive.TypeTitle,
+          label: RootActive.TypeTitle || RootActive.TypeName,
           value: RootActive.Types
         })
         setActiveStep(1)
