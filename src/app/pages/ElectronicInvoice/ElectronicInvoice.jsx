@@ -73,6 +73,16 @@ const getVATRateName = VAT => {
   return `KHAC:${VAT}%`
 }
 
+const getVATRateMISA = VAT => {
+  if (Number(VAT) === -1) {
+    return -1
+  }
+  if (Number(VAT) === -2) {
+    return -3
+  }
+  return VAT
+}
+
 function ElectronicInvoice(props) {
   const { CrStocks, auth } = useAuth()
   const { GlobalConfig, InvoiceConfig } = useLayout()
@@ -766,6 +776,7 @@ function ElectronicInvoice(props) {
                 AmountWithoutVATOC: PriceVAT,
                 AmountWithoutVAT: PriceVAT,
                 VATRateName: getVATRateName(x.VAT),
+                VATRate: getVATRateMISA(x.VAT),
                 VATAmountOC: PriceTotalVAT,
                 VATAmount: PriceTotalVAT
               }
@@ -3052,6 +3063,7 @@ function ElectronicInvoice(props) {
         AmountWithoutVATOC: PriceVAT,
         AmountWithoutVAT: PriceVAT,
         VATRateName: getVATRateName(x.VAT),
+        VATRate: getVATRateMISA(x.VAT),
         VATAmountOC: PriceTotalVAT,
         VATAmount: PriceTotalVAT
       }

@@ -11,9 +11,13 @@ import {
   QuestionMarkCircleIcon,
   TagIcon,
   PhotoIcon,
-  ListBulletIcon
+  ListBulletIcon,
+  ChatBubbleLeftRightIcon
 } from '@heroicons/react/24/outline'
 import Tooltip from 'rc-tooltip'
+import { useQuery } from '@tanstack/react-query'
+import SocialChatAPI from 'src/_ezs/api/socialchat.api'
+import useSocialChatNotify from 'src/_ezs/hooks/useSocialChatNotify'
 import { AsideMenuItem } from './AsideMenuItem'
 
 const AsideMenuList = [
@@ -59,6 +63,11 @@ const AsideMenuList = [
     title: 'Profile'
   },
   {
+    to: '/social-chat',
+    icon: () => <ChatBubbleLeftRightIcon className="w-8 h-8 text-white" />,
+    title: 'Chat'
+  },
+  {
     to: '/promote',
     icon: () => <MegaphoneIcon className="w-8 h-8 text-white" />,
     title: 'Promote'
@@ -76,6 +85,22 @@ const AsideMenuList = [
 ]
 
 const Aside = () => {
+  // Kết nối realtime chat mạng xã hội dùng chung cho toàn app: cập nhật badge
+  // ngay khi có tin mới, phát tiếng báo và đổi tiêu đề tab nếu đang ở trang khác.
+  useSocialChatNotify()
+
+  // Badge số hội thoại chưa đọc trên menu. refetchInterval chỉ là lưới an toàn
+  // khi mất kết nối SSE; bình thường badge đã được cập nhật tức thì qua SSE.
+  const { data: unread } = useQuery({
+    queryKey: ['SocialChatUnreadCount'],
+    queryFn: () => SocialChatAPI.unreadCount(),
+    select: res => res.data?.count ?? 0,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: true,
+    staleTime: 30000,
+    retry: false
+  })
+
   return (
     <div
       id="aside"
@@ -84,7 +109,11 @@ const Aside = () => {
       <div className="flex flex-col items-center justify-between h-full p-3 overflow-x-hidden overflow-y-auto scrollbar-dark">
         <div>
           {AsideMenuList.map((menu, index) => (
-            <AsideMenuItem {...menu} key={index} />
+            <AsideMenuItem
+              {...menu}
+              badge={menu.to === '/social-chat' ? unread : undefined}
+              key={index}
+            />
           ))}
         </div>
         <div>

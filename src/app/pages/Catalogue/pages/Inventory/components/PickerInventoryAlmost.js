@@ -14,13 +14,13 @@ import PickerInventoryMinimum from './PickerInventoryMinimum'
 function PickerInventoryAlmost({ queryConfig }) {
   const [visible, setVisible] = useState(false)
 
-  const [filters] = useState({
-    Pi: 1,
+  const filters = {
     Ps: 20,
     To: moment(queryConfig.to, 'HH:mm DD/MM/YYYY').format('HH:mm DD/MM/YYYY'),
     StockID: queryConfig.StockID,
+    RootTypeID: '794,3298',
     Key: ''
-  })
+  }
 
   const { data, isLoading, fetchNextPage, hasNextPage, isFetching } =
     useInfiniteQuery({
@@ -28,7 +28,6 @@ function PickerInventoryAlmost({ queryConfig }) {
       queryFn: async ({ pageParam = 1 }) => {
         let { data } = await WarehouseAPI.getListInventoryAlmost({
           ...filters,
-          RootTypeID: '794,3298',
           Pi: pageParam
         })
         return data?.data
@@ -36,7 +35,6 @@ function PickerInventoryAlmost({ queryConfig }) {
       getNextPageParam: formatArray.getNextPageParam,
       cacheTime: 0,
       staleTime: 0,
-      keepPreviousData: true,
       enabled: visible
     })
 
@@ -191,7 +189,6 @@ function PickerInventoryAlmost({ queryConfig }) {
                         fetchNextPage({ cancelRefetch: false })
                       }
                     }}
-                    //isPreviousData={isPreviousData}
                     loading={isLoading}
                   />
                 </div>

@@ -3,7 +3,7 @@ import Tooltip from 'rc-tooltip'
 import React from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
-const AsideMenuItem = ({ to, title, icon, actives }) => {
+const AsideMenuItem = ({ to, title, icon, actives, badge }) => {
   const { pathname } = useLocation()
   const hasActive = actives && actives.some(x => pathname.includes(x))
   return (
@@ -24,12 +24,20 @@ const AsideMenuItem = ({ to, title, icon, actives }) => {
         to={to}
         className={({ isActive }) =>
           clsx(
-            'flex items-center justify-center w-12 h-12 mb-3 rounded-md transition',
+            'relative flex items-center justify-center w-12 h-12 mb-3 rounded-md transition',
             isActive || hasActive ? 'bg-primary' : 'hover:bg-site-aside-hover'
           )
         }
       >
         {icon()}
+        {!!badge && (
+          <span
+            className="absolute flex items-center justify-center h-5 px-1 text-[11px] font-bold text-white rounded-full -top-1 -right-1 min-w-[20px] bg-danger font-number"
+            aria-label={`${badge} hội thoại chưa đọc`}
+          >
+            {badge > 99 ? '99+' : badge}
+          </span>
+        )}
       </NavLink>
     </Tooltip>
   )
