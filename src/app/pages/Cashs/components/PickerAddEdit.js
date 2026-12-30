@@ -24,6 +24,7 @@ import CashAPI from 'src/_ezs/api/cash.api'
 import moment from 'moment'
 import { useCashs } from '../CashsContext'
 import Tooltip from 'rc-tooltip'
+import { useLayout } from 'src/_ezs/layout/LayoutProvider'
 
 const schemaAddEdit = yup
   .object({
@@ -47,6 +48,7 @@ let defaultValues = {
 
 function PickerAddEdit({ children, data, initialValues }) {
   const { CrStocks } = useAuth()
+  const { GlobalConfig } = useLayout()
   const { TagCash, setActive, active } = useCashs()
   const { adminTools_byStock, thu_chi } = useRoles([
     'adminTools_byStock',
@@ -143,6 +145,18 @@ function PickerAddEdit({ children, data, initialValues }) {
       )
     } else {
       delete newValues.CreateDate
+
+      if (GlobalConfig?.Admin?.checkout_time) {
+        const [start, end] = GlobalConfig.Admin.checkout_time
+          .split(';')
+          .map(x => moment(x, 'HH:mm'))
+        if (end.isSameOrBefore(start) && moment().isBefore(end)) {
+          newValues['CreateDate'] = moment()
+            .subtract(1, 'day')
+            .set({ hour: 23, minute: 59, second: 0 })
+            .format('DD/MM/YYYY HH:mm')
+        }
+      }
     }
 
     if (newValues.MethodID === 2) {
