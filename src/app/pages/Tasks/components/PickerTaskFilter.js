@@ -353,7 +353,11 @@ export default function PickerTaskFilter({
                             StockID={selectedStockID || CrStocks?.ID || ''}
                             params={{
                               cmd: 'user',
-                              crstockid: selectedStockID || CrStocks?.ID || ''
+                              crstockid: selectedStockID || CrStocks?.ID || '',
+                              includeGlobalUsers:
+                                Number(selectedStockID || CrStocks?.ID) === 778
+                                  ? 1
+                                  : ''
                             }}
                             loadOptionsOnMenuOpen
                             isMulti

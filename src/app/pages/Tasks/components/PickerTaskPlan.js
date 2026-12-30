@@ -361,7 +361,9 @@ export default function PickerTaskPlan({ children, initialValues }) {
                                           params={{
                                             cmd: 'user',
                                             crstockid: stockID,
-                                            includeSource: 1
+                                            includeSource: 1,
+                                            includeGlobalUsers:
+                                              Number(stockID) === 778 ? 1 : ''
                                           }}
                                           loadOptionsOnMenuOpen
                                           isMulti

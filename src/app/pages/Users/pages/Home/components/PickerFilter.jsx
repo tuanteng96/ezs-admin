@@ -79,7 +79,7 @@ function PickerFilter({ children, initialValues, onChange }) {
         <FloatingPortal root={document.body}>
           <form
             onSubmit={handleSubmitWithoutPropagation}
-            className="fixed inset-0 flex items-center justify-center z-[1003]"
+            className="font-number fixed inset-0 flex items-center justify-center z-[1003]"
             autoComplete="off"
             onKeyDown={e => {
               if (e.key === 'Enter') e.preventDefault()
@@ -114,7 +114,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                 </div>
                 <div className="p-5 overflow-auto grow">
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Tên nhân viên</div>
+                    <div>Tên nhân viên</div>
                     <div className="mt-1">
                       <Controller
                         name="key"
@@ -130,7 +130,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Cơ sở</div>
+                    <div>Cơ sở</div>
                     <div className="mt-1">
                       <Controller
                         name="StockIDs"
@@ -173,7 +173,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Nhóm</div>
+                    <div>Nhóm</div>
                     <div className="mt-1">
                       <Controller
                         name="GroupIDs"
@@ -209,7 +209,7 @@ function PickerFilter({ children, initialValues, onChange }) {
                     </div>
                   </div>
                   <div className="mb-4 last:mb-0">
-                    <div className="font-semibold">Trạng thái</div>
+                    <div>Trạng thái</div>
                     <div className="mt-1">
                       <Controller
                         name="Status"
