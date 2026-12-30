@@ -28,7 +28,6 @@ const PromotionsPage = lazy(() => import('../pages/Promotions'))
 const SearchPage = lazy(() => import('../pages/Search'))
 const UnauthorizedPage = lazy(() => import('../pages/Unauthorized'))
 const TasksPage = lazy(() => import('../pages/Tasks'))
-const SocialChatPage = lazy(() => import('../pages/SocialChat'))
 
 function PrivateRoutes(props) {
   const [searchParams] = useSearchParams()
@@ -73,14 +72,6 @@ function PrivateRoutes(props) {
             }
           />
         </Route>
-        <Route
-          path="social-chat"
-          element={
-            <SuspensedView>
-              <SocialChatPage />
-            </SuspensedView>
-          }
-        />
         <Route
           path="profile"
           element={
