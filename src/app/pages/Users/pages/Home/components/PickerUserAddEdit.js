@@ -102,6 +102,10 @@ const OptionsContract3 = [
   {
     value: 'HO',
     label: 'HO'
+  },
+  {
+    value: 'Bảo vệ',
+    label: 'Bảo vệ'
   }
 ]
 
