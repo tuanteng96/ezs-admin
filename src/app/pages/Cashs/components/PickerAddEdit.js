@@ -146,7 +146,10 @@ function PickerAddEdit({ children, data, initialValues }) {
     } else {
       delete newValues.CreateDate
 
-      if (GlobalConfig?.Admin?.checkout_time) {
+      if (
+        GlobalConfig?.Admin?.checkout_time &&
+        GlobalConfig?.Admin?.isCalendarKaraoke
+      ) {
         const [start, end] = GlobalConfig.Admin.checkout_time
           .split(';')
           .map(x => moment(x, 'HH:mm'))
